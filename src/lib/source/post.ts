@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { FILENAME_POSTS } from '@/constants';
 import { createEagerSource } from '@/lib/distLoader/eagerSource';
@@ -20,7 +21,8 @@ function isPost(value: unknown): value is Post {
     isStringArray(value.tags) &&
     (value.updated === undefined || typeof value.updated === 'string') &&
     (value.note === undefined || typeof value.note === 'string') &&
-    (value.noindex === undefined || typeof value.noindex === 'boolean')
+    (value.noindex === undefined || typeof value.noindex === 'boolean') &&
+    (value.unlisted === undefined || typeof value.unlisted === 'boolean')
   );
 }
 
@@ -62,6 +64,13 @@ export function getPostBySlug(slug: string): Post | null {
     return null;
   }
   return postLoader.load(`${slug}.json`);
+}
+
+/** 記事ページを生成する slug の一覧。一覧に載せない記事(unlisted)も含むので、一覧用には使わない */
+export function getPostSlugs(): string[] {
+  return readdirSync(POSTS_DIR)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => path.basename(file, '.json'));
 }
 
 /** PostList (date 降順の PostSummary[]) を取得する。 */

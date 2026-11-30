@@ -17,17 +17,16 @@ import { Alert } from '@/components/UI/Alert';
 import { AUTHOR_NAME, AUTHOR_URL, BRIDGY_FED_URL } from '@/constants';
 import { buildId } from '@/lib/config/environment';
 import { getBlogPostingStructured, getBreadcrumbStructured, getDescriptionText } from '@/lib/domain/json-ld';
-import { getPostsListJson } from '@/lib/source/post';
+import { getPostSlugs } from '@/lib/source/post';
 import { tagPath } from '@/lib/tag/navigation';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 
 type Params = Promise<{ slug: string }>;
 
-const postsList = getPostsListJson();
-
 export async function generateStaticParams() {
-  return postsList.map((post) => ({
-    slug: `${post.slug}.html`,
+  // 一覧(posts-list)でなく dist/posts から作る。公開日が未来の記事も、直リンクで開けるようにページを生成するため
+  return getPostSlugs().map((slug) => ({
+    slug: `${slug}.html`,
   }));
 }
 
@@ -52,8 +51,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     openGraph: {
       type: 'article',
       images: [{ url: ogpImage }],
-      section: tagsWithCount[0]?.slug,
-      tags: tagsWithCount.map((tag) => tag.slug),
+      section: tagsWithCount[0]?.name,
+      tags: tagsWithCount.map((tag) => tag.name),
       publishedTime,
       modifiedTime: modifiedTime || publishedTime,
     },
@@ -119,9 +118,9 @@ export default async function Page({ params }: { params: Params }) {
           {mostPopularTag && sameTagPosts.length > 0 && (
             <PostSection
               as="aside"
-              heading={`「${mostPopularTag.slug}」タグの記事`}
+              heading={`「${mostPopularTag.name}」タグの記事`}
               headingLevel="h2"
-              href={tagPath(mostPopularTag.slug)}
+              href={tagPath(mostPopularTag.name)}
               posts={sameTagPosts}
               prefetch={false}
             />

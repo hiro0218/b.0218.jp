@@ -83,7 +83,7 @@ function rate(value: number, { good, poor }: { good: number; poor: number }): ke
   return value <= poor ? 'needs improvement' : 'poor';
 }
 
-// 端末 1 つ分の見出しと表を、行の配列で返す。reports は測定順に並んでいて、ページの順もそれに従う。
+// 端末 1 つ分の見出しと表を、行の配列で返す。reports はページ順に並んでいて、表の行の順もそれに従う。
 function renderSection(formFactor: string, reports: Lhr[]): string[] {
   // 1 回の測定は外れ値になりうる(広告を止めても /archive は 2.7 秒と 3.5 秒に割れる)ため、中央値を表示する。
   const rows = [...Map.groupBy(reports, pagePath)].map(([page, runs]) => {
@@ -113,7 +113,7 @@ function describeBounds(formFactor: string): string {
   return `${FORM_FACTORS[formFactor]}の境界: ${bounds.join('、')}`;
 }
 
-/** LHR を端末とページごとに集計し、LCP / CLS / TBT の中央値を Markdown の表にして返す。 */
+/** LHR を端末とページごとに集計し、LCP / CLS / TBT の中央値を Markdown の表にして返す。reports はページ順に並べて渡す。 */
 export function summarize(reports: Lhr[]): string {
   if (reports.length === 0) throw new Error('Lighthouse のレポートがありません');
 
@@ -127,13 +127,13 @@ export function summarize(reports: Lhr[]): string {
   if (counts.size !== 1) throw new Error(`端末・ページごとの測定回数が揃っていません: ${[...counts].join(', ')}`);
   const [runs] = counts;
 
-  // 表のページ順を測定順に揃えるため、fetchTime の昇順に並べてから、端末ごとにまとめる。
-  const sorted = reports.toSorted((a, b) => a.fetchTime.localeCompare(b.fetchTime));
-  const byFormFactor = Map.groupBy(sorted, (lhr) => lhr.configSettings.formFactor);
+  // 表のページ順は、呼び出し側が渡した並びに従う。fetchTime では並べない。測定を並列の job に分けると、
+  // 別の job が測ったページの fetchTime が入り混じり、ページ順が崩れるため。
+  const byFormFactor = Map.groupBy(reports, (lhr) => lhr.configSettings.formFactor);
   const measured = Object.keys(FORM_FACTORS).filter((formFactor) => byFormFactor.has(formFactor));
 
   // 注記は LHR に記録された測定条件から作る。条件を変えても、表示が実際の測定と食い違わないようにするため。
-  const first = sorted[0];
+  const [first] = reports;
   const blockedNote = first.configSettings.blockedUrlPatterns?.length
     ? '外部の広告・計測スクリプトの通信をブロックして測った'
     : '';
@@ -157,8 +157,10 @@ if (require.main === module) {
   if (!dir)
     throw new Error('使い方: node --require esbuild-register scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>');
 
+  // ファイル名の連番(例: mobile-03-1.json)は scripts/cwv-measure.sh が全ページに通しで振るため、名前順がページ順になる。
   const reports = readdirSync(dir)
     .filter((name) => name.endsWith('.json'))
+    .toSorted()
     .map((name) => JSON.parse(readFileSync(join(dir, name), 'utf8')) as Lhr);
   process.stdout.write(summarize(reports));
 }

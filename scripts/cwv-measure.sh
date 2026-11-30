@@ -2,7 +2,11 @@
 # 代表ページの Core Web Vitals(LCP / CLS / TBT)を、モバイルとデスクトップの両方で Lighthouse で測り、
 # LHR(JSON)を出力ディレクトリへ置く。.github/workflows/cwv.yml から呼ぶ。事前に next build が済んでいること。
 #
-# 使い方: bash scripts/cwv-measure.sh <lighthouse の実行ファイル> <出力ディレクトリ>
+# 使い方: bash scripts/cwv-measure.sh <lighthouse の実行ファイル> <出力ディレクトリ> [<端末> [<分担>]]
+#   <端末>  mobile か desktop。省略すると両方測る
+#   <分担>  <番号>/<総数>(例: 1/2)。ページの連番を総数で割った余りで分け、番号の担当だけ測る。省略すると全ページ測る
+# job を並列に分けて待ち時間を縮めるための引数である。出力のファイル名はどの分担でも同じ連番を使うため、
+# 分担ごとの出力を 1 つのディレクトリへ集めても衝突せず、ファイル名の順が測定対象のページ順になる。
 #
 # 測る対象は next dev ではなく、ビルド済みの成果物を配信する next start にする。
 # dev は未最適化の JS を配るため、同じページでも TBT が 2430ms(next start は 18ms)になり、PR 間の比較に使えない。
@@ -10,6 +14,14 @@ set -euo pipefail
 
 lighthouse_bin="${1:?Lighthouse の実行ファイルを指定してください}"
 out_dir="${2:?出力ディレクトリを指定してください}"
+only_form_factor="${3:-}"
+shard="${4:-1/1}"
+if [[ ! "$shard" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]] || (("${shard%/*}" > "${shard#*/}")); then
+  echo "::error::分担は <番号>/<総数> の形で、番号は総数以下にしてください: ${shard}"
+  exit 1
+fi
+shard_index="${shard%/*}"
+shard_count="${shard#*/}"
 
 port=3101
 base="http://127.0.0.1:${port}"
@@ -18,6 +30,11 @@ runs=3 # 中央値を取るため奇数にする。1 回だと外れ値がその
 # CWV はモバイルとデスクトップを別々に評価する(web.dev)ため、両方測る。
 # desktop は Lighthouse の desktop プリセット(画面・回線・CPU の設定がデスクトップ用)で測る。
 form_factors=(mobile desktop)
+
+if [ -n "$only_form_factor" ] && [[ " ${form_factors[*]} " != *" ${only_form_factor} "* ]]; then
+  echo "::error::cwv-measure.sh が対応していない端末です: ${only_form_factor}"
+  exit 1
+fi
 
 # src/app のルートテンプレート 9 種類から 1 件ずつ選び、記事だけは HTML サイズが最大のものも加える。
 # prerender 済みの全ページは測りきれないため、型ごとの代表で見る。
@@ -85,6 +102,10 @@ curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-connrefused
 # (記事の一部は CodePen の埋め込みと webmention.io の取得を含み、これらは止めていない)。
 mkdir -p "$out_dir"
 for form_factor in "${form_factors[@]}"; do
+  if [ -n "$only_form_factor" ] && [ "$only_form_factor" != "$form_factor" ]; then
+    continue
+  fi
+
   # mobile は Lighthouse の既定と同じ値を明示する。配列を空にしないため
   # (bash 3.2 は set -u のとき、空の配列の展開に失敗する)。
   # 未知の端末は mobile として測らず、ここで止める(form_factors に足したら、ここにも足す)。
@@ -100,6 +121,10 @@ for form_factor in "${form_factors[@]}"; do
   index=0
   for path in "${paths[@]}"; do
     index=$((index + 1))
+    # 連番は分担に関係なく全ページで振る(ファイル名の衝突を避け、集めたあとにページ順を保つため)
+    if (((index - 1) % shard_count != shard_index - 1)); then
+      continue
+    fi
     for run in $(seq 1 "$runs"); do
       "$lighthouse_bin" "${base}${path}" \
         --only-categories=performance \
