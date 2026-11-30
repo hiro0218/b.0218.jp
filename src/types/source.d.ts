@@ -70,6 +70,8 @@ export type PostMetadata = WithTags & {
   note?: string;
   /** 検索エンジンのインデックスを拒否するフラグ */
   noindex?: boolean;
+  /** 公開日が未来で、一覧に載せない記事のフラグ。記事ページだけを生成する(dist/posts のみ。posts-list には載せない) */
+  unlisted?: boolean;
 };
 
 /**

@@ -4,7 +4,7 @@
 
 ## 記事
 
-- **Post** — 公開された記事。HTML 本体・メタデータ・タグを持つ。`dist/posts/<slug>.json` に永続化される。公開の条件は、ビルドした時点で `date` が現在以前であること。環境変数 `IS_DEVELOPMENT` が `true` の preview ビルドでは、未来の日付の記事も含める（`build/article/visibility.ts`）。
+- **Post** — 公開された記事。HTML 本体・メタデータ・タグを持つ。`dist/posts/<slug>.json` に永続化される。ビルドした時点で `date` が現在より未来の記事は、記事ページだけを生成し(直リンクで開ける)、一覧・タグ・検索・RSS・sitemap・関連記事には載せない。この記事の `dist/posts/<slug>.json` には `unlisted: true` が付き、`dist/posts-list.json` には入らない。環境変数 `IS_DEVELOPMENT` が `true` の preview ビルドでは、未来の日付の記事も一覧に載せる（`build/article/visibility.ts`）。
 - **Article** — Post と Page に共通の基底型（`src/types/source.d.ts`）。`title`・`slug`・`date`・`updated`・本文 `content`（HTML）を持つ。Post は Article にタグ・`note`・`noindex` を足した型で、Page は Article そのものである。この文書で「記事」と書くときは Post を指し、Page を含めない（Page を含めるときは Article と書く）。
 - **ArticleSummary** — Article から `content` を除き、省略可の `tags` を足した一覧用の型。PostSummary は、これに必須の `tags` と、省略可の `noindex` を足した型である。
 - **RawPost** — Post の素。markdown 本文と検証済み frontmatter から組み立てる中間表現。slug 確定済・日付 ISO 化済・HTML 化はまだ。本文フィールドは意図的に `markdown` と命名しており、`Post.content` との相互代入をコンパイル時に弾くための非対称である。`content` に揃えてはならない。

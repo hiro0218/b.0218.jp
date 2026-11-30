@@ -68,16 +68,17 @@ export async function writeDist<K extends DistName>(name: K, data: DistFiles[K])
   Log.info(`Write dist/${name}.json`);
 }
 
-/** date の降順で返す */
+/** date の降順で返す。unlisted の記事は返さない(similarity の入力に混ざり、関連記事として一覧の外から辿れてしまうため) */
 export function readDistPosts(): Array<Post> {
   const files = readdirSync(BUILD_PATHS.distPosts).filter((file) => file.endsWith('.json'));
 
   return files
     .map((file) => JSON.parse(readFileSync(path.join(BUILD_PATHS.distPosts, file), 'utf-8')) as Post)
+    .filter((post) => !post.unlisted)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-/** posts に無い JSON を残さない。消した記事や未来日にした記事が dist/posts に残ると、similarity の入力に混ざるため */
+/** posts に無い JSON を残さない。消した記事が dist/posts に残ると、記事ページが生成され続けるため */
 export async function writeDistPosts(posts: ReadonlyArray<Post>): Promise<void> {
   await mkdir(BUILD_PATHS.distPosts, { recursive: true });
   await Promise.all(

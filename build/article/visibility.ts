@@ -6,10 +6,10 @@ export type VisibilityContext = {
 };
 
 /**
- * このビルドで記事を公開すべき場合に true を返す。
- * preview モードでない限り、未来日付の記事は非公開扱い。
+ * このビルドで記事を一覧(記事一覧・タグ・検索・RSS・sitemap など)に載せる場合に true を返す。
+ * preview モードでない限り、未来日付の記事は載せない。記事ページ自体は、載せない記事でも生成する。
  */
-export function isPubliclyVisible(raw: RawPost, ctx: VisibilityContext): boolean {
+export function isListed(raw: RawPost, ctx: VisibilityContext): boolean {
   if (ctx.isContentPreview) return true;
   return new Date(raw.date) <= ctx.now;
 }

@@ -18,7 +18,7 @@ import { buildTagNormalizationMap, normalizeTags } from './normalizeTag';
 import { buildPage } from './page';
 import { isValidFrontmatter, parseFrontmatter, type RawPost, tryToIso } from './raw';
 import { getMarkdownFiles, getSlug } from './utils';
-import { isPubliclyVisible } from './visibility';
+import { isListed } from './visibility';
 
 const POST_CONCURRENCY = 4;
 
@@ -26,6 +26,7 @@ export async function buildPost(): Promise<Post[]> {
   const files = await getMarkdownFiles(BUILD_PATHS.posts, 1);
 
   const rawPosts: RawPost[] = [];
+  const unlistedSlugs = new Set<string>();
   // モジュールの先頭で評価しない。import 時に決まると、index.ts の loadEnvConfig より先になり、.env の IS_DEVELOPMENT が効かないため
   const visibilityCtx = { now: new Date(), isContentPreview: process.env.IS_DEVELOPMENT === 'true' };
 
@@ -48,9 +49,10 @@ export async function buildPost(): Promise<Post[]> {
       noindex: typeof frontmatter.noindex === 'boolean' ? frontmatter.noindex : undefined,
     };
 
-    if (!isPubliclyVisible(raw, visibilityCtx)) {
-      Log.info(`Skip future-dated post: ${file}`);
-      continue;
+    // 変換から外さない。外すと記事ページが生成されず、公開前に直リンクで確かめられない
+    if (!isListed(raw, visibilityCtx)) {
+      Log.info(`Unlisted future-dated post: ${file}`);
+      unlistedSlugs.add(raw.slug);
     }
 
     rawPosts.push(raw);
@@ -102,17 +104,16 @@ export async function buildPost(): Promise<Post[]> {
   // sort: 日付順
   posts.sort((a, b) => b.date.localeCompare(a.date));
 
-  // タグを正規化（異なる表記を統一）
-  const normalizationMap = buildTagNormalizationMap(posts);
+  // タグを正規化（異なる表記を統一）。公開前の記事の表記で、公開済みの記事のタグ表記が決まらないよう、一覧に載せる記事だけで map を作る
+  const normalizationMap = buildTagNormalizationMap(posts.filter((post) => !unlistedSlugs.has(post.slug)));
   const normalizedPosts = posts.map((post) => {
-    if (post.tags && post.tags.length > 0) {
-      return { ...post, tags: normalizeTags(post.tags, normalizationMap) };
-    }
-    return post;
+    const tags = post.tags && post.tags.length > 0 ? normalizeTags(post.tags, normalizationMap) : post.tags;
+    // unlisted は変換キャッシュの Post に入れない。公開日を過ぎた次のビルドで、キャッシュに当たったまま一覧に載らなくなるため
+    return { ...post, tags, ...(unlistedSlugs.has(post.slug) && { unlisted: true }) };
   });
 
-  // 記事単位の個別JSONファイルを生成
+  // 記事単位の個別JSONファイルを生成。一覧に載せない記事も書く(記事ページの生成元)
   await writeDistPosts(normalizedPosts);
 
-  return normalizedPosts;
+  return normalizedPosts.filter((post) => !post.unlisted);
 }

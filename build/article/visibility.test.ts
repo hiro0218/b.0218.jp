@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RawPost } from './raw';
-import { isPubliclyVisible } from './visibility';
+import { isListed } from './visibility';
 
 const baseRaw: RawPost = {
   slug: 'x',
@@ -10,26 +10,26 @@ const baseRaw: RawPost = {
   tags: [],
 };
 
-describe('isPubliclyVisible', () => {
-  it('現在より過去の投稿は表示する', () => {
+describe('isListed', () => {
+  it('現在より過去の投稿は一覧に載せる', () => {
     const ctx = { now: new Date('2025-06-01'), isContentPreview: false };
-    expect(isPubliclyVisible(baseRaw, ctx)).toBe(true);
+    expect(isListed(baseRaw, ctx)).toBe(true);
   });
 
-  it('現在より未来の投稿は非表示にする', () => {
+  it('現在より未来の投稿は一覧に載せない', () => {
     const future = { ...baseRaw, date: '2026-01-01T00:00:00.000Z' };
     const ctx = { now: new Date('2025-06-01'), isContentPreview: false };
-    expect(isPubliclyVisible(future, ctx)).toBe(false);
+    expect(isListed(future, ctx)).toBe(false);
   });
 
-  it('preview モードでは未来の投稿も表示する', () => {
+  it('preview モードでは未来の投稿も一覧に載せる', () => {
     const future = { ...baseRaw, date: '2026-01-01T00:00:00.000Z' };
     const ctx = { now: new Date('2025-06-01'), isContentPreview: true };
-    expect(isPubliclyVisible(future, ctx)).toBe(true);
+    expect(isListed(future, ctx)).toBe(true);
   });
 
-  it('現在と同時刻の投稿は表示する', () => {
+  it('現在と同時刻の投稿は一覧に載せる', () => {
     const ctx = { now: new Date('2025-01-01T00:00:00.000Z'), isContentPreview: false };
-    expect(isPubliclyVisible(baseRaw, ctx)).toBe(true);
+    expect(isListed(baseRaw, ctx)).toBe(true);
   });
 });
