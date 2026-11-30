@@ -52,11 +52,11 @@ test.each([
   expect(summarize([report])).toContain(expected);
 });
 
-test('ページは測定した順(fetchTime の昇順)に並べる', () => {
-  // 入力の並びは測定順と逆にしておく
+test('ページは渡された並びの順に表へ出す', () => {
+  // fetchTime は並びと逆にしておき、fetchTime で並べ替えていないことを確かめる
   const reports = [
-    makeLhr('/archive', GOOD, { fetchTime: '2026-10-05T00:00:02Z' }),
-    makeLhr('/', GOOD, { fetchTime: '2026-10-05T00:00:01Z' }),
+    makeLhr('/', GOOD, { fetchTime: '2026-10-05T00:00:02Z' }),
+    makeLhr('/archive', GOOD, { fetchTime: '2026-10-05T00:00:01Z' }),
   ];
 
   const table = summarize(reports);
