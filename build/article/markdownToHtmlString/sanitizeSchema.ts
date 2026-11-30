@@ -22,6 +22,7 @@ export const sanitizeSchema: Schema = {
       'referrerPolicy',
       'sandbox',
       'scrolling',
+      'srcDoc',
     ],
   },
   protocols: {

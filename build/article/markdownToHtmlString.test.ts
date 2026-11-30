@@ -81,6 +81,14 @@ describe('createMarkdownToNoteHtmlString', () => {
     expect(html).toContain('src="//codepen.io/user/embed/abc"');
   });
 
+  it('iframe で srcdoc を持つ場合、それを保持した HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToNoteHtmlString();
+    const html = await markdownToHtml('<iframe sandbox srcdoc="<p>demo</p>" title="demo"></iframe>');
+
+    expect(html).toContain('srcdoc="<p>demo</p>"');
+    expect(html).toContain('sandbox');
+  });
+
   it('iframe で javascript: の src を持つ場合、src を除去した HTML を返す', async () => {
     const markdownToHtml = createMarkdownToNoteHtmlString();
     const html = await markdownToHtml('<iframe src="javascript:alert(1)"></iframe>');
