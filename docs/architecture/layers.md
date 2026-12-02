@@ -32,7 +32,7 @@ Feature Module 構造は `Page/` 配下のドメインにも適用できる。�
 
 ## 🔴 レイヤー依存関係 (CRITICAL)
 
-層ごとに、import しない先を次の表に示す。oxlint は [.oxlintrc.json](../../.oxlintrc.json) の `overrides` に書いた `no-restricted-imports` で lint の error にする（コミット時の nano-staged と、`.github/workflows/pr-validation.yml` の `npm run lint`）。dependency-cruiser は [.dependency-cruiser.js](../../.dependency-cruiser.js) の規則に当たる import を PR の依存関係レポート（`.github/workflows/pr-dependency-graph-report.yml`）に示すが、違反があってもワークフローは失敗しない。
+層ごとに、import しない先を次の表に示す。oxlint は [oxlint.config.mts](../../oxlint.config.mts) の `overrides` に書いた `no-restricted-imports` で lint の error にする（コミット時の nano-staged と、`.github/workflows/pr-validation.yml` の `npm run lint`）。dependency-cruiser は [.dependency-cruiser.js](../../.dependency-cruiser.js) の規則に当たる import を PR の依存関係レポート（`.github/workflows/pr-dependency-graph-report.yml`）に示すが、違反があってもワークフローは失敗しない。
 
 | import する側   | import しない先                                                      | 検出                       |
 | --------------- | -------------------------------------------------------------------- | -------------------------- |
