@@ -1,4 +1,4 @@
-import type { MockInstance } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getSessionStorage, removeSessionStorage, setSessionStorage } from './safeSessionStorage';
 
@@ -13,21 +13,28 @@ vi.mock('./isSSR', () => ({
 describe('safeSessionStorage', () => {
   let mockStorage: Record<string, string> = {};
   let consoleSpy: MockInstance;
+  let getItem: Mock<(key: string) => string | null>;
+  let setItem: Mock<(key: string, value: string) => void>;
+  let removeItem: Mock<(key: string) => void>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockStorage = {};
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
+    getItem = vi.fn((key: string) => mockStorage[key] || null);
+    setItem = vi.fn((key: string, value: string) => {
+      mockStorage[key] = value;
+    });
+    removeItem = vi.fn((key: string) => {
+      delete mockStorage[key];
+    });
+
     Object.defineProperty(window, 'sessionStorage', {
       value: {
-        getItem: vi.fn((key: string) => mockStorage[key] || null),
-        setItem: vi.fn((key: string, value: string) => {
-          mockStorage[key] = value;
-        }),
-        removeItem: vi.fn((key: string) => {
-          delete mockStorage[key];
-        }),
+        getItem,
+        setItem,
+        removeItem,
         clear: vi.fn(() => {
           for (const key of Object.keys(mockStorage)) delete mockStorage[key];
         }),
@@ -47,7 +54,7 @@ describe('safeSessionStorage', () => {
 
       const result = getSessionStorage<{ name: string; value: number }>('test-key');
       expect(result).toEqual({ name: 'test', value: 123 });
-      expect(sessionStorage.getItem).toHaveBeenCalledWith('test-key');
+      expect(getItem).toHaveBeenCalledWith('test-key');
     });
 
     test('キーが存在しない場合nullを返す', () => {
@@ -63,7 +70,7 @@ describe('safeSessionStorage', () => {
     });
 
     test('sessionStorage.getItemがエラーを投げた場合nullを返す', () => {
-      vi.mocked(sessionStorage.getItem).mockImplementation(() => {
+      getItem.mockImplementation(() => {
         throw new Error('Storage error');
       });
 
@@ -79,7 +86,7 @@ describe('safeSessionStorage', () => {
       const result = setSessionStorage('test-key', data);
 
       expect(result).toBe(true);
-      expect(sessionStorage.setItem).toHaveBeenCalledWith('test-key', '{"name":"test","value":123}');
+      expect(setItem).toHaveBeenCalledWith('test-key', '{"name":"test","value":123}');
       expect(mockStorage['test-key']).toBe('{"name":"test","value":123}');
     });
 
@@ -93,11 +100,11 @@ describe('safeSessionStorage', () => {
 
       const result = setSessionStorage('test-key', obj);
       expect(result).toBe(false);
-      expect(sessionStorage.setItem).not.toHaveBeenCalled();
+      expect(setItem).not.toHaveBeenCalled();
     });
 
     test('sessionStorage.setItemがエラーを投げた場合falseを返す', () => {
-      vi.mocked(sessionStorage.setItem).mockImplementation(() => {
+      setItem.mockImplementation(() => {
         throw new Error('Storage quota exceeded');
       });
 
@@ -113,12 +120,12 @@ describe('safeSessionStorage', () => {
       const result = removeSessionStorage('test-key');
 
       expect(result).toBe(true);
-      expect(sessionStorage.removeItem).toHaveBeenCalledWith('test-key');
+      expect(removeItem).toHaveBeenCalledWith('test-key');
       expect(mockStorage['test-key']).toBeUndefined();
     });
 
     test('sessionStorage.removeItemがエラーを投げた場合falseを返す', () => {
-      vi.mocked(sessionStorage.removeItem).mockImplementation(() => {
+      removeItem.mockImplementation(() => {
         throw new Error('Storage error');
       });
 
