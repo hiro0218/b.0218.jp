@@ -23,7 +23,7 @@ export function Avatar({ name, src }: Props) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
-    const initial = [...name][0] ?? '';
+    const initial = Array.from(name)[0] ?? '';
     return (
       <span aria-hidden="true" className={cx(baseStyle, fallbackStyle)} style={style}>
         {initial}
