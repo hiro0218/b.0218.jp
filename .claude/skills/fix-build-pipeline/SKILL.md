@@ -49,5 +49,5 @@ BLD-02: × <理由>
 - 手順 11 の prebuild の終了コードが 0 である。
 - 手順 12 に当たる場合、`npm run build` の終了コードが 0 である。
 - `git -C _article status --porcelain` の出力が 0 行である。
-- `rg -c "run: npm run dist:empty" .github/workflows/pr-validation.yml` の出力が 1 である。
+- `rg -c "run: npm run dist:empty" .github/workflows/pr-validation.yml` の出力が 2 である（`lint` ジョブと `test` ジョブ）。
 - checklist の全 ID に ○ か × が付いている。

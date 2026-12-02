@@ -35,7 +35,7 @@ type DistFiles = {
 
 type DistName = keyof DistFiles;
 
-/** dist を作らない環境(CI の Unit Tests)で、src の静的 import を通すための空の dist。`npm run dist:empty` が dist/ へ書く。fixture の一覧を workflow に手書きさせないため、ここを唯一の一覧にする */
+/** dist を作らない環境(CI の検証ジョブ)で、src の静的 import を通すための空の dist。`npm run dist:empty` が dist/ へ書く。fixture の一覧を workflow に手書きさせないため、ここを唯一の一覧にする */
 export const EMPTY_DIST: { [K in DistName]: DistFiles[K] } = {
   'posts-list': [],
   pages: [],

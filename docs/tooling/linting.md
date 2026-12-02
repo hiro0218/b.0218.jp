@@ -56,7 +56,7 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 
 ## npm scripts / AI 実行
 
-- `npm run lint`: `oxlint src build scripts tests && oxfmt --check src build scripts tests`。CI の `lint` ジョブ（`.github/workflows/pr-validation.yml`）が実行する。`oxfmt --check` は整形の差分を確かめるだけで、ファイルを書き換えない。
+- `npm run lint`: `oxlint src build scripts tests && oxfmt --check src build scripts tests`。CI の `lint` ジョブ（`.github/workflows/pr-validation.yml`）が実行する。型検査が `styled-system/` と `dist/*.json` の import を解決するため、このジョブは先に `panda codegen` と `npm run dist:empty` を実行する。`oxfmt --check` は整形の差分を確かめるだけで、ファイルを書き換えない。
 - `npm run lint:write`: `oxlint --fix --fix-suggestions src build scripts tests && oxfmt src build scripts tests`。
 - コミット時は、`nano-staged` が staged な `**/*.{ts,tsx,js,mjs}` に `oxlint --fix`、`oxfmt`、`tsrs --noEmit --skipLibCheck` を順に実行する。`tsrs` は、TypeScript 7 の型検査器の Rust 実装（`package.json` の `tsrs`）で、`tsc` と同じ引数を受け取る。`oxlint` と `oxfmt` に `--no-error-on-unmatched-pattern` を付けるのは、`ignorePatterns` で除外されるファイルだけを渡すと、oxlint は `No files found to lint.` で終了コード 1、oxfmt は `Expected at least one target file.` で終了コード 2 になるためである。
 - 編集ファイルだけを確認する場合は、`./node_modules/.bin/oxlint <files...>` と `./node_modules/.bin/oxfmt --check <files...>` を直接実行する（`npx` はこの作業環境で失敗することがある。詳細は [CLAUDE.md](../../CLAUDE.md) の npx 既知問題を参照）。
