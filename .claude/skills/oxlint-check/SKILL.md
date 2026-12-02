@@ -5,7 +5,7 @@ description: Run oxlint and oxfmt checks on modified TypeScript and JavaScript f
 
 # Oxlint Check
 
-プロジェクト規約 (`.oxlintrc.json` + `.oxfmtrc.json` + `docs/tooling/linting.md`) に従って lint / format 違反を検出・修正する。
+プロジェクト規約 (`oxlint.config.mts` + `oxfmt.config.mts` + `docs/tooling/linting.md`) に従って lint / format 違反を検出・修正する。
 
 ## When to use
 
@@ -15,7 +15,7 @@ description: Run oxlint and oxfmt checks on modified TypeScript and JavaScript f
 
 ## Skip when
 
-- 編集が非コードファイル (`.md`, `.json`, `.yml`, `.toml`, `.css`) のみ。ただし `.oxlintrc.json` を編集した場合は `./node_modules/.bin/oxlint src`、`.oxfmtrc.json` を編集した場合は `./node_modules/.bin/oxfmt --check src` を実行して、設定を読み込めることを確かめる
+- 編集が非コードファイル (`.md`, `.json`, `.yml`, `.toml`, `.css`) のみ。ただし `oxlint.config.mts` を編集した場合は `./node_modules/.bin/oxlint src`、`oxfmt.config.mts` を編集した場合は `./node_modules/.bin/oxfmt --check src` を実行して、設定を読み込めることを確かめる
 - 既に直前で同じファイル群を check 済み
 
 ## Steps
@@ -26,7 +26,7 @@ description: Run oxlint and oxfmt checks on modified TypeScript and JavaScript f
 
 1. 当該タスクで編集 / 作成したファイル
 2. `git status --short` の `M` / `A` / `??` から `*.{ts,tsx,js,jsx,mjs}` を抽出
-3. `_article/**`, `dist/**`, `styled-system/**`, `node_modules/**`, `.next/**` は除外する。`_article` は `.oxlintrc.json` と `.oxfmtrc.json` の `ignorePatterns`、`dist` / `styled-system` / `node_modules` / `.next` は `.gitignore` で除外される
+3. `_article/**`, `dist/**`, `styled-system/**`, `node_modules/**`, `.next/**` は除外する。`_article` は `oxlint.config.mts` と `oxfmt.config.mts` の `ignorePatterns`、`dist` / `styled-system` / `node_modules` / `.next` は `.gitignore` で除外される
 
 ### 2. Read-only check
 
@@ -45,7 +45,7 @@ description: Run oxlint and oxfmt checks on modified TypeScript and JavaScript f
 
 - 違反の rule id (例: 診断の `typescript(no-explicit-any)`。設定と抑制コメントでは `typescript/no-explicit-any` と書く) を確認
 - `docs/tooling/linting.md` でプロジェクト固有の意図を確認 (`correctness` からの変更や厳格化の理由)
-- 必要に応じて `.oxlintrc.json` の該当 rule 設定を読む
+- 必要に応じて `oxlint.config.mts` の該当 rule 設定を読む
 - 修正方針:
   - **意図的な逸脱**でない限り、コード側を修正する (rule を抑制しない)
   - lint の安全な auto-fix のみ適用したい場合は `./node_modules/.bin/oxlint --fix <files>`
