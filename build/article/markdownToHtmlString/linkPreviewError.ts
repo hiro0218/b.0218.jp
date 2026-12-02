@@ -1,3 +1,5 @@
+import { inspect } from 'node:util';
+
 import * as Log from '~/build/shared/logger';
 
 class NetworkError extends Error {
@@ -44,7 +46,7 @@ export function handleError(error: unknown, message?: string): void {
       break;
     default:
       errorType = 'Occurred unexpected error';
-      errorMessage = String(error);
+      errorMessage = error instanceof Error ? String(error) : inspect(error);
       break;
   }
 

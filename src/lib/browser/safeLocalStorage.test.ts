@@ -1,4 +1,4 @@
-import type { MockInstance } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getLocalStorage, setLocalStorage } from './safeLocalStorage';
 
@@ -11,19 +11,21 @@ vi.mock('./isSSR', () => ({
 
 let mockStorage: Record<string, string> = {};
 let consoleSpy: MockInstance;
+let getItem: Mock<(key: string) => string | null>;
+let setItem: Mock<(key: string, value: string) => void>;
 
 beforeEach(() => {
   mockStorage = {};
   mockIsSSR = false;
   consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
+  getItem = vi.fn((key: string) => mockStorage[key] ?? null);
+  setItem = vi.fn((key: string, value: string) => {
+    mockStorage[key] = value;
+  });
+
   Object.defineProperty(window, 'localStorage', {
-    value: {
-      getItem: vi.fn((key: string) => mockStorage[key] ?? null),
-      setItem: vi.fn((key: string, value: string) => {
-        mockStorage[key] = value;
-      }),
-    },
+    value: { getItem, setItem },
     writable: true,
     configurable: true,
   });
@@ -50,7 +52,7 @@ test('値が不正な JSON の場合、null を返す', () => {
 });
 
 test('localStorage の読み取りが失敗した場合、ログを残して null を返す', () => {
-  vi.mocked(localStorage.getItem).mockImplementation(() => {
+  getItem.mockImplementation(() => {
     throw new Error('Storage access denied');
   });
 
@@ -66,7 +68,7 @@ test('値を保存する場合、JSON にして書き込み、true を返す', (
 });
 
 test('localStorage の書き込みが失敗した場合、ログを残して false を返す', () => {
-  vi.mocked(localStorage.setItem).mockImplementation(() => {
+  setItem.mockImplementation(() => {
     throw new Error('Storage quota exceeded');
   });
 
@@ -79,6 +81,6 @@ test('サーバーサイドの場合、読み書きせず null と false を返�
 
   expect(getLocalStorage('test-key')).toBeNull();
   expect(setLocalStorage('test-key', ['a'])).toBe(false);
-  expect(localStorage.getItem).not.toHaveBeenCalled();
-  expect(localStorage.setItem).not.toHaveBeenCalled();
+  expect(getItem).not.toHaveBeenCalled();
+  expect(setItem).not.toHaveBeenCalled();
 });

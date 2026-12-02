@@ -13,7 +13,7 @@ async function removeLegacySearchArtifacts(): Promise<void> {
   ]);
 }
 
-(async () => {
+void (async () => {
   try {
     Log.info('転置インデックス生成を開始します...');
 

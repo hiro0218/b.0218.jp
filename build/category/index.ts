@@ -5,7 +5,7 @@ import { classifyTags } from './classifyTags';
 import { buildJaccardAdjacency } from './jaccard';
 import { labelPropagation } from './labelPropagation';
 
-(async () => {
+void (async () => {
   const startTime = Date.now();
 
   try {

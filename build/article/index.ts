@@ -29,7 +29,7 @@ async function removeLegacyArticleArtifacts(): Promise<void> {
   await unlink(`${BUILD_PATHS.dist}/uniqueChars.ts`).catch(() => undefined);
 }
 
-(async () => {
+void (async () => {
   const posts = await buildPost();
   await Promise.all([
     buildTerm(posts),

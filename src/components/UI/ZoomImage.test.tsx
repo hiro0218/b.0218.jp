@@ -34,8 +34,10 @@ import { ZoomImage } from './ZoomImage';
 const ALT = '風景写真';
 const LARGE = { width: 640, height: 480 };
 
-const originalShowModal = HTMLDialogElement.prototype.showModal;
-const originalClose = HTMLDialogElement.prototype.close;
+// jsdom の版によっては showModal・close が無く、descriptor が undefined になる。その場合は value が undefined の定義で戻す
+const missing: PropertyDescriptor = { configurable: true, value: undefined };
+const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal') ?? missing;
+const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close') ?? missing;
 
 // hydration のテストで作った root を、各テストの末尾では片付けない。失敗したテストの root が次のテストへ残るため、afterEach で片付ける
 let unmountHydrated: (() => Promise<void>) | undefined;
@@ -61,8 +63,8 @@ afterEach(async () => {
   await unmountHydrated?.();
   unmountHydrated = undefined;
   document.startViewTransition = undefined;
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: originalShowModal });
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value: originalClose });
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', originalShowModal);
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', originalClose);
   vi.restoreAllMocks();
   cleanup();
 });

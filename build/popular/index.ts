@@ -6,7 +6,7 @@ import { getBookmarkArticles } from './hatena';
 const sortByTotal = (obj: PostPopularityScores): PostPopularityScores =>
   Object.fromEntries(Object.entries(obj).sort(([, a], [, b]) => b.total - a.total));
 
-(async () => {
+void (async () => {
   const [bookmark, ga] = await Promise.all([getBookmarkArticles(), getPopularArticles()]);
 
   const allSlugs = new Set([...Object.keys(bookmark), ...Object.keys(ga)]);

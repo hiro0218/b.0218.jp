@@ -1,7 +1,7 @@
 ---
 paths:
-  - '.oxlintrc.json'
-  - '.oxfmtrc.json'
+  - 'oxlint.config.mts'
+  - 'oxfmt.config.mts'
   - 'package.json'
   - '**/*.{ts,tsx,js,jsx,mjs}'
 ---

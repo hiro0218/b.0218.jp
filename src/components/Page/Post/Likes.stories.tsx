@@ -12,7 +12,7 @@ const TARGET_URL = `${SITE_URL}/example-post.html`;
 function mockLikesEndpoint(children: unknown[]) {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = typeof input === 'string' ? input : input.toString();
+    const url = input instanceof Request ? input.url : String(input);
     if (url.includes('webmention.io')) {
       return { ok: true, json: async () => ({ type: 'feed', children }) } as Response;
     }
