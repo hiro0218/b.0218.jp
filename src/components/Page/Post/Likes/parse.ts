@@ -35,7 +35,7 @@ function parseLike(value: unknown): Like | null {
 
   const author = isObject(value.author) ? value.author : null;
   const wmId = value['wm-id'];
-  const id = wmId == null ? url : String(wmId);
+  const id = typeof wmId === 'string' || typeof wmId === 'number' ? String(wmId) : url;
 
   return {
     id,

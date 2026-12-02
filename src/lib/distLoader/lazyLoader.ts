@@ -48,7 +48,7 @@ export function createLazyLoader<T>(config: LazyLoaderConfig<T>): LazyLoader<T> 
       try {
         parsed = JSON.parse(raw);
       } catch (error: unknown) {
-        const reason = error instanceof Error ? error.message : String(error);
+        const reason = error instanceof Error ? error.message : 'unknown error';
         throw new Error(`[dist/${config.label}] JSON parse error in ${filename}: ${reason}`);
       }
       if (!config.validate(parsed)) {
