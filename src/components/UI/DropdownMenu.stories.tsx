@@ -69,11 +69,11 @@ export const ToggleMenu: Story = {
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
     const panelId = trigger.getAttribute('aria-controls');
-    expect(panelId).toBeTruthy();
-    expect(document.getElementById(panelId ?? '')).not.toBeNull();
+    await expect(panelId).toBeTruthy();
+    await expect(document.getElementById(panelId ?? '')).not.toBeNull();
 
     const links = canvas.getAllByRole('link');
-    expect(links).toHaveLength(3);
+    await expect(links).toHaveLength(3);
 
     // リンク選択で閉じてトリガーへ focus が戻る
     await userEvent.click(links[0]);
