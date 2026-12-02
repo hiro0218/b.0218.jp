@@ -3,7 +3,11 @@ import { defineConfig } from 'oxlint';
 export default defineConfig({
   plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'jsx-a11y', 'nextjs'],
   categories: { correctness: 'error' },
-  options: { reportUnusedDisableDirectives: 'warn' },
+  options: {
+    reportUnusedDisableDirectives: 'warn',
+    typeAware: true, // type-aware linting の型情報は tsrs から得る
+    typeCheck: true, // 型エラーも oxlint の結果として出す
+  },
   ignorePatterns: ['_article', '.github/scripts', 'public/**', '**/*.config.js'],
   rules: {
     'no-unused-vars': ['error', { ignoreRestSiblings: true }],
@@ -20,6 +24,8 @@ export default defineConfig({
     'jsx-a11y/control-has-associated-label': 'off',
     'react/set-state-in-effect': 'off',
     'unicorn/no-useless-spread': 'off',
+    // tsconfig.json の strict が false で strictNullChecks が無いため、有効にしない。有効にすると、検査したすべてのファイルで設定エラーになる
+    'typescript/no-useless-default-assignment': 'off',
   },
   // 各 override の no-restricted-imports から barrel（**/index）の patterns を省かない。src の override は ~/build/** の patterns も省かない。
   // 同じ rule の options は後ろの override が丸ごと置き換えるため、省いた層では barrel import や build の import が通る
