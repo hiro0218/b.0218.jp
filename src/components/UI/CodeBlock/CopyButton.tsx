@@ -20,7 +20,7 @@ export function CopyButton() {
 
   const handleCopy = () => {
     const text = getCodeText(buttonRef.current);
-    if (text) copy(text);
+    if (text) void copy(text);
   };
 
   const announcement = isCopyResultState(state) ? label : '';

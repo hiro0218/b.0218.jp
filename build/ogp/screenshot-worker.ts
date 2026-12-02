@@ -124,14 +124,14 @@ async function processImages(posts: Post[]): Promise<void> {
       completed++;
     } finally {
       releasePage(pageIndex);
-      processQueue();
+      void processQueue();
     }
   };
 
   const initialTasks = Math.min(posts.length, OGP_CONFIG.worker.pagesPerWorker * 3);
 
   for (let i = 0; i < initialTasks; i++) {
-    processQueue();
+    void processQueue();
   }
 
   while (completed < posts.length) {

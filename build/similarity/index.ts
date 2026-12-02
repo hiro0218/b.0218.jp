@@ -4,7 +4,7 @@ import * as Log from '~/build/shared/logger';
 import { getRelatedPosts } from './post';
 import { getRelatedTags } from './tag';
 
-(async () => {
+void (async () => {
   const startTime = Date.now();
   let exitCode = 0;
 
