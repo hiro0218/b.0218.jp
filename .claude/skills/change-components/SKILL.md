@@ -29,7 +29,7 @@ description: コンポーネントを追加・改名する。「コンポーネ�
 9. 改名のときは、import 元、story の `title`、文書の中のパスを新名に直す。
 10. `oxlint-check` skill を実行する。層の依存、barrel、default export、`page.tsx` の `css`・`styled` は oxlint が検査する。
 11. 次を順に実行する。
-    - `./node_modules/.bin/tsc --noEmit --skipLibCheck`
+    - `./node_modules/.bin/tsrs --noEmit --skipLibCheck`
     - `npm test`(相対 import は `build/shared/relativeImports.test.ts`、文書のパスは `build/shared/docPaths.test.ts` が検査する)
     - `./node_modules/.bin/stylelint <変更した .css・.ts・.tsx>`
     - `./node_modules/.bin/markuplint <変更した .tsx>`（`npm run lint:css` と `npm run lint:markup` は、基準で既存の違反により失敗するので、全体では回さない）
@@ -42,7 +42,7 @@ description: コンポーネントを追加・改名する。「コンポーネ�
 ## Done when
 
 - `oxlint-check` skill の再 check で、`./node_modules/.bin/oxlint <変更したファイル>` と `./node_modules/.bin/oxfmt --check <変更したファイル>` の終了コードが 0 である。
-- `./node_modules/.bin/tsc --noEmit --skipLibCheck` の終了コードが 0 である。
+- `./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0 である。
 - `npm test` の終了コードが 0 である。
 - 変更したファイルに対する `./node_modules/.bin/stylelint` と `./node_modules/.bin/markuplint` の終了コードが 0 である。
 - 追加した UI の公開入口で、`grep -c "@summary" <公開入口>` が 1 以上である。

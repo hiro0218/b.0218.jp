@@ -5,7 +5,7 @@
 - BLD-03: `dist/` 配下と `public/images/ogp/` 配下のファイルを、Edit・Write で編集していない
 - BLD-04: 足した・変えた `dist/<キー>.json` の読み書きは、すべて `readDist`・`writeDist` を通している
 - BLD-05: 足した・変えた `dist/posts/` 配下の読み書きは、すべて `readDistPosts`・`writeDistPosts` を通している
-- BLD-06: `DistFiles` のキーの集合と `EMPTY_DIST` のキーの集合が一致している(`./node_modules/.bin/tsc --noEmit --skipLibCheck` の終了コードが 0)
+- BLD-06: `DistFiles` のキーの集合と `EMPTY_DIST` のキーの集合が一致している(`./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0)
 - BLD-07: `rg -n "~/dist/" src` が出す `<キー>` は、すべて `DistFiles` のキーにある
 - BLD-08: `DistFiles` のキーを変えた場合、`docs/architecture/content-pipeline.md` の「出力先」に旧キーが残っていない(変えていなければ ○)
 - BLD-09: `.github/workflows/pr-validation.yml` の「Create dist fixtures」の `run` が `npm run dist:empty` である

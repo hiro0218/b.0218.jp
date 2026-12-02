@@ -10,7 +10,7 @@
 - DEP-08: lockfile を作り直した後に `npm ci --ignore-scripts` と `./node_modules/.bin/panda codegen` を実行し、どちらも終了コードが 0 である
 - DEP-09: `npm run lint` の終了コードが 0 である
 - DEP-10: `npm test` の終了コードが 0 である
-- DEP-11: `./node_modules/.bin/tsc --noEmit --skipLibCheck` の終了コードが 0 である
+- DEP-11: `./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0 である
 - DEP-12: 更新の前後で、`npm run lint:css` と `npm run lint:markup` の末尾の問題件数、`npm run knip 2>&1 | wc -l` の行数を比べ、増えていない(更新前の値を報告に書いた)
 - DEP-13: `dependencies` を変えた場合、`npm run build` の終了コードが 0 である
 - DEP-14: 手元で `npm run dist:empty` を実行していない

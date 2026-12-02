@@ -4,7 +4,7 @@ lint は oxlint、整形は oxfmt で行う。設定は、リポジトリ直下�
 
 ## 設定方針
 
-`plugins` で使う規則群を選び、`categories` の `correctness`（明らかな誤りや無駄なコードを検出する規則の分類）を error にする。基本設定に無い規則の追加、重大度の変更、例外だけを `rules` と `overrides` に書く。`categories` で有効にしているため、`correctness` の規則は、設定に個別に書かなくても有効になる（`oxlint --print-config` は 200 規則を出す）。oxlint のアップデートで `correctness` に規則が加わったとき、設定を変えずに有効になるかは、新しい版で試していない（1.93.0 と 1.94.0 では、この設定で有効になる規則は同じである）。`options.reportUnusedDisableDirectives` を `warn` にしてあり、不要になった抑制コメントは警告になる。
+`plugins` で使う規則群を選び、`categories` の `correctness`（明らかな誤りや無駄なコードを検出する規則の分類）を error にする。基本設定に無い規則の追加、重大度の変更、例外だけを `rules` と `overrides` に書く。`categories` で有効にしているため、`correctness` の規則は、設定に個別に書かなくても有効になる（`oxlint --print-config` は 200 規則を出す）。oxlint のアップデートで `correctness` に規則が加わったとき、設定を変えずに有効になるかは、新しい版で試していない（1.93.0 と 1.94.0 では、この設定で有効になる規則は同じである）。`options.reportUnusedDisableDirectives` を `warn` にしてあり、不要になった抑制コメントは警告になる。`options.typeAware` で型情報を使う規則を有効にし、`options.typeCheck` で型エラーも oxlint の診断として出す。型情報は `tsrs` から得る。
 
 | plugin       | 役割                                                          |
 | ------------ | ------------------------------------------------------------- |
@@ -58,7 +58,7 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 
 - `npm run lint`: `oxlint src build scripts tests && oxfmt --check src build scripts tests`。CI の `lint` ジョブ（`.github/workflows/pr-validation.yml`）が実行する。`oxfmt --check` は整形の差分を確かめるだけで、ファイルを書き換えない。
 - `npm run lint:write`: `oxlint --fix --fix-suggestions src build scripts tests && oxfmt src build scripts tests`。
-- コミット時は、`nano-staged` が staged な `**/*.{ts,tsx,js,mjs}` に `oxlint --fix`、`oxfmt`、`tsc --noEmit --skipLibCheck` を順に実行する。`oxlint` と `oxfmt` に `--no-error-on-unmatched-pattern` を付けるのは、`ignorePatterns` で除外されるファイルだけを渡すと、oxlint は `No files found to lint.` で終了コード 1、oxfmt は `Expected at least one target file.` で終了コード 2 になるためである。
+- コミット時は、`nano-staged` が staged な `**/*.{ts,tsx,js,mjs}` に `oxlint --fix`、`oxfmt`、`tsrs --noEmit --skipLibCheck` を順に実行する。`tsrs` は、TypeScript 7 の型検査器の Rust 実装（`package.json` の `tsrs`）で、`tsc` と同じ引数を受け取る。`oxlint` と `oxfmt` に `--no-error-on-unmatched-pattern` を付けるのは、`ignorePatterns` で除外されるファイルだけを渡すと、oxlint は `No files found to lint.` で終了コード 1、oxfmt は `Expected at least one target file.` で終了コード 2 になるためである。
 - 編集ファイルだけを確認する場合は、`./node_modules/.bin/oxlint <files...>` と `./node_modules/.bin/oxfmt --check <files...>` を直接実行する（`npx` はこの作業環境で失敗することがある。詳細は [CLAUDE.md](../../CLAUDE.md) の npx 既知問題を参照）。
 - AI セッション中の自動修正では [oxlint-check Skill](../../.claude/skills/oxlint-check/SKILL.md) を優先し、`--fix` までにとどめる。`--fix-suggestions` は、プログラムの挙動を変えうる修正も適用するため使わない。
 - 設定ファイルを編集した場合は、設定ファイルだけの変更でも読み込めることを確かめる。`.oxlintrc.json` は `./node_modules/.bin/oxlint src`、`.oxfmtrc.json` は `./node_modules/.bin/oxfmt --check src` を実行する。oxlint は、読み込みに失敗すると `Failed to parse oxlint configuration file.` を出して終了コード 1 になる（規則名の誤りも同じ）。oxfmt は、構文の誤りで `Failed to load configuration file.`、値の型の誤りで `Failed to parse configuration.` を出して終了コード 1 になる。存在しない設定名は、エラーにならずに無視されるため、`node_modules/oxfmt/configuration_schema.json` の設定名と見比べる。
@@ -70,12 +70,13 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 
 `categories` の `correctness` に含まれる規則のうち、重大度か options を変えたものである。
 
-| ルール                                | 設定                                | 理由                                        |
-| ------------------------------------- | ----------------------------------- | ------------------------------------------- |
-| `nextjs/no-img-element`               | off                                 | ZoomImage・Logo 等で意図的に `<img>` を使用 |
-| `jsx-a11y/no-noninteractive-tabindex` | warn                                | カスタムウィジェットでの意図的な使用あり    |
-| `react/exhaustive-deps`               | warn                                | pathname トリガー等の意図的な依存省略を許容 |
-| `no-unused-vars`                      | error（`ignoreRestSiblings: true`） | 分割代入の残余は許容                        |
+| ルール                                     | 設定                                | 理由                                                                                                        |
+| ------------------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `nextjs/no-img-element`                    | off                                 | ZoomImage・Logo 等で意図的に `<img>` を使用                                                                 |
+| `jsx-a11y/no-noninteractive-tabindex`      | warn                                | カスタムウィジェットでの意図的な使用あり                                                                    |
+| `react/exhaustive-deps`                    | warn                                | pathname トリガー等の意図的な依存省略を許容                                                                 |
+| `no-unused-vars`                           | error（`ignoreRestSiblings: true`） | 分割代入の残余は許容                                                                                        |
+| `typescript/no-useless-default-assignment` | off                                 | `tsconfig.json` の `strict` が false で `strictNullChecks` が無く、有効にすると全ファイルで設定エラーになる |
 
 次の規則は、現在のコードに該当箇所があるため、off にしている。有効にしたい場合は、該当箇所の修正とセットで行う。
 

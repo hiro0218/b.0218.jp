@@ -25,7 +25,7 @@ description: build パイプラインを直す。build/ 配下の生成スクリ
 5. `.github/workflows/pr-validation.yml` の「Create dist fixtures」は `npm run dist:empty` のままにする。fixture のファイル名を workflow に手書きしない。
 6. `npm run dist:empty` を手元で実行しない。本物の `dist/` を空の内容で上書きする。
 7. 変えた関数のテストを、対象と同じディレクトリの `*.test.ts` に足すか直す。
-8. `./node_modules/.bin/tsc --noEmit --skipLibCheck` を実行する。
+8. `./node_modules/.bin/tsrs --noEmit --skipLibCheck` を実行する。
 9. `npm test` を実行する。
 10. 編集した `*.ts` に oxlint-check スキルを実行し、続けて `npm run lint` を実行する。
 11. `SKIP_OGP=true npm run prebuild` を実行する。`build/ogp/` 配下、OGP の URL、OGP 画像の生成条件を変えたときは `npm run prebuild` を実行する。実行後に `git status` へ `_article` が出るのは submodule の更新で、戻さない。
@@ -43,7 +43,7 @@ BLD-02: × <理由>
 
 ## Done when
 
-- `./node_modules/.bin/tsc --noEmit --skipLibCheck` の終了コードが 0 である。
+- `./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0 である。
 - `npm test` の終了コードが 0 である。
 - `npm run lint` の終了コードが 0 である。
 - 手順 11 の prebuild の終了コードが 0 である。

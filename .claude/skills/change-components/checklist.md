@@ -5,7 +5,7 @@
 ## プログラムで判定する項目
 
 - CMP-01: `oxlint-check` skill を実行し、oxlint の error が 0 件、oxfmt の違反が 0 件だった(層の依存、barrel import、default export、`page.tsx` の `css`・`styled` の import はここで検査される)。
-- CMP-02: `./node_modules/.bin/tsc --noEmit --skipLibCheck` の終了コードが 0 だった。
+- CMP-02: `./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0 だった。
 - CMP-03: `npm test` の終了コードが 0 だった(相対 import の範囲と、文書が指すパスの実在はここで検査される)。
 - CMP-04: 変更したファイルに対する `./node_modules/.bin/stylelint`(.css・.ts・.tsx)と `./node_modules/.bin/markuplint`(.tsx)の終了コードが 0 だった。
 - CMP-05: 追加した UI の公開入口で、`grep -c "@summary" <ファイル>` が 1 以上だった。
