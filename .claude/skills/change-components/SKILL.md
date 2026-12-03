@@ -37,7 +37,7 @@ description: コンポーネントを追加・改名する。「コンポーネ�
 
 ## Checklist block
 
-作業の報告に、`.claude/skills/change-components/checklist.md` の全 ID を 1 行ずつ `<ID>: ○` か `<ID>: ×` で書く。× には理由を続ける。作業に当たらない項目は ○ とし、行末に「対象外」と書く。「人が確認」の項目は、見た行番号を添える。ID を 1 つも省かない。
+作業の報告に、`.claude/skills/change-components/checklist.md` の全 ID を 1 行ずつ `<ID>: ○` か `<ID>: ×` で書く。× には理由を続ける。作業に当たらない項目は ○ とし、行末に「対象外」と書く。「読んで確認」の項目は、見た行番号を添える。ID を 1 つも省かない。
 
 ## Done when
 
