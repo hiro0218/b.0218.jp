@@ -7,7 +7,7 @@ UI 命名から、責務・HTML/CSS の実体・再利用範囲・変更影響�
 
 [domain-vocabulary.md](../architecture/domain-vocabulary.md) の Post / Tag / Source などのドメイン語彙は対象外である。ドメイン語彙は、その文書を優先する。
 
-## 🔴 既存語の扱い (CRITICAL)
+## 既存語の扱い
 
 新規命名と変更対象の正式名称を優先して整える。既存の公開 API、CSS custom property、Storybook title、JSDoc、テスト名は、規則変更に巻き込んで影響範囲未確認のまま改名しない（暗黙の利用箇所が壊れるため）。
 
@@ -20,7 +20,7 @@ UI 命名から、責務・HTML/CSS の実体・再利用範囲・変更影響�
 | 人間向けの説明文・見出し             | 既存 API 名を説明する場合でも、責務名を併記して誤読を避ける                                      |
 | 色 token / semantic token の role 名 | `Text Heading` など、色ロールの接頭辞としての `Text` は許容する。UI 部品名の `Text` とは区別する |
 
-## 🔴 公開範囲とスコープ修飾 (CRITICAL)
+## 公開範囲とスコープ修飾
 
 名称は再利用範囲に合わせる。汎用 UI primitive、Page / App 固有コンポーネント、内部子要素を同じ粒度の名前にしない（名前から再利用範囲と変更影響を読めるようにするため）。
 
@@ -34,7 +34,7 @@ UI 命名から、責務・HTML/CSS の実体・再利用範囲・変更影響�
 新規名は、公開 API なら汎用名、特定ページや section の内部要素なら scope prefix 付きの名前にする。
 再利用範囲が不明なレビューでは決め打ちせず、「汎用なら scope なしの責務名、特定 scope 専用なら scope prefix 付き（例: `PostShare`）」と両案を条件付きで提案する。
 
-## 🔴 Web 標準語との衝突回避 (CRITICAL)
+## Web 標準語との衝突回避
 
 Web 標準で意味が定まっている語は再定義しない（HTML/CSS/ARIA の意味と命名が食い違うと、読み手の標準語前提が誤誘導になるため）。特に `block`、`button`、`menu`、`columns`、`row` は便利な総称として使わない。
 
@@ -44,7 +44,7 @@ Web 標準で意味が定まっている語は再定義しない（HTML/CSS/ARIA
 - `Row` は配置結果として説明し、独立要素名にしない。
 - `container` は、`container-type` を持ち、サイズクエリの問い合わせ先になった要素の意味でだけ使う。幅を制限して中央に寄せるだけの要素には使わない（`Inner` を使う）。
 
-## 🔴 構造・余白・レイアウト用語 (CRITICAL)
+## 構造・余白・レイアウト用語
 
 | 用途                                                      | 推奨語                                                      | 避ける語                                                |
 | --------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------- |
@@ -64,7 +64,7 @@ Web 標準で意味が定まっている語は再定義しない（HTML/CSS/ARIA
 
 `Wrapper` は責務が曖昧で禁止する（「何かを包む」だけでは内部レイアウト・gutter・幅制御のどれが責務か読めないため）。既存の `Wrapper` 名を変更する場合は、利用箇所、Storybook、JSDoc、テストへの影響を確認したうえで `Inner` または scope 付き責務名へ置き換える。
 
-## 🟡 用語分類軸 (IMPORTANT)
+## 用語分類軸
 
 `Component`、`Template`、`Dynamic Element`、`Theme` を同じ分類軸で扱わない。
 
@@ -77,12 +77,12 @@ React コンポーネントであることだけを理由に、すべてを `Com
 
 `primitive` が指すのは、次の 2 つだけである。
 
-- `UI/Layout/` の layout primitive（[layout.md](../components/layout.md#-every-layout-原則-important)）
-- デザイントークンの primitive 階層（[tokens.md](./tokens.md#-トークン階層-important)）
+- `UI/Layout/` の layout primitive（[layout.md](../components/layout.md#every-layout-原則)）
+- デザイントークンの primitive 階層（[tokens.md](./tokens.md#トークン階層)）
 
 状態や操作を束ねる hook・部品の分割には使わない。「機能」を層の名前にしない。業務の知識を持つ部品は `Page/` と `App/` に置き、`Functional/` は視覚 DOM を持たない副作用コンポーネントの層である。
 
-## 🟡 テキスト用語 (IMPORTANT)
+## テキスト用語
 
 `Text` は正式名称として広すぎる。公開 API、Storybook、JSDoc では具体化する。
 

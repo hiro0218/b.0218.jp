@@ -32,7 +32,7 @@ description: コンポーネントを追加・改名する。「コンポーネ�
     - `./node_modules/.bin/tsrs --noEmit --skipLibCheck`
     - `npm test`(相対 import は `build/shared/relativeImports.test.ts`、文書のパスは `build/shared/docPaths.test.ts` が検査する)
     - `./node_modules/.bin/stylelint <変更した .css・.ts・.tsx>`
-    - `./node_modules/.bin/markuplint <変更した .tsx>`（`npm run lint:markup` は、基準で既存の違反により失敗するので、全体では回さない）
+    - `./node_modules/.bin/markuplint <変更した .tsx>`（全体は回さず、変更したファイルだけを対象にする）
 12. checklist.md の grep を、追加・変更したファイルに対して実行する。
 
 ## Checklist block

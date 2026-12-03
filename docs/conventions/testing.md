@@ -7,7 +7,7 @@
 - `export` された関数・クラス・メソッド、公開 API として利用される機能を対象にする。
 - 配置型 B の内部実装は、親から相対 import するために export していても、公開入口テストで振る舞いを十分に覆えるなら個別テスト必須ではない。分岐・状態・アクセシビリティ責務が内部実装に閉じる場合は内部実装を直接テストする。
 
-## 🔴 配置ルール (CRITICAL)
+## 配置ルール
 
 ユニットテストのファイルは対象ファイルと同じディレクトリに配置する。`__tests__` / `__test__` ディレクトリは使用しない。
 
@@ -27,7 +27,7 @@ src/components/Page/_shared/ArticleCard.test.tsx
 - 外部 API、ファイルシステム、時刻依存はモックする。
 - 時刻依存は `vi.useFakeTimers` + `vi.setSystemTime` を使う。
 
-## 🟡 対話する部品のテスト (IMPORTANT)
+## 対話する部品のテスト
 
 開閉・焦点・キー操作を持つ部品は、振る舞いを決めるものでテストの置き場を分ける。
 
@@ -36,6 +36,11 @@ src/components/Page/_shared/ArticleCard.test.tsx
   - サイトの画面で操作するものは `tests/e2e/specs/` に置く（`searchDialog.spec.ts`）
   - Storybook のストーリーで描ける UI 部品は、`tests/vrt/` に `*.interaction.spec.ts` として置く（`zoomImage.interaction.spec.ts`）
 - jsdom の `HTMLDialogElement` には `showModal()` と `close()` が無い。スタブで通ったテストは、ブラウザの挙動を保証しない（`ZoomImage.test.tsx` はスタブしている）
+
+- 要素はロールとアクセシブルな名前で探し、利用者と同じ操作で確かめる
+- キーボード操作と ARIA 属性の期待値は、WAI-ARIA Authoring Practices の該当するパターンに合わせる。React Aria の挙動がこれと異なる場合は React Aria の挙動を採り、テストに理由を書く
+- React Aria の内部の実装は、重ねてテストしない
+- ブラウザの API を使う部品は、サーバーでのレンダリングで例外が出ないことも確かめる
 
 ## 既知の欠陥の残し方
 
@@ -48,7 +53,7 @@ src/components/Page/_shared/ArticleCard.test.tsx
 ## Visual Regression
 
 - Playwright で Storybook のストーリーを撮影し、ベースラインと比べる。対象のストーリーと、ベースラインの取得・更新の手順は [tests/vrt/README.md](../../tests/vrt/README.md) に従う。
-- 撮影は Chrome のデスクトップの 1 種類（ビューポートは幅 1280px・高さ 800px）で行う（`playwright.vrt.config.ts`）。
+- 撮影は Chrome のデスクトップの 1 種類で行う（ビューポートは `playwright.vrt.config.ts`）。
 - ライトモードのみ（ダークモード未対応）。
 
 ## Accessibility
@@ -64,7 +69,7 @@ src/components/Page/_shared/ArticleCard.test.tsx
 - Playwright（chromium のみ）を使用する。
 - テスト名は日本語で、「〜の場合、〜する」の形にする（Unit Test Style と同じ）。
 - 手動 dev server は HTTPS 必須: `https://localhost:8080`。
-- Playwright E2E は `playwright.e2e.config.ts` の `webServer` と `baseURL` に従う（現在は `http://127.0.0.1:3100`）。
+- Playwright E2E は `playwright.e2e.config.ts` の `webServer` と `baseURL` に従う。
 - タイムアウトベースのアサーションを避け、deterministic な待機を使用する。
 - `waitForTimeout`, `waitUntil: 'networkidle'`, `waitForNavigation`, `{ force: true }`, `page.pause()` は禁止（oxlint error）。
 - `waitForSelector`, ElementHandle, `$eval` は locator / web-first assertion へ寄せる（oxlint warn）。
@@ -88,10 +93,10 @@ oxlint の warn は既存移行の猶予であり、新規コードでの推奨�
 ## Cross-Browser
 
 - 確認の対象は Chrome・Firefox・Safari とする。CI の Playwright は、Chromium のデスクトップだけで動かす（`playwright.e2e.config.ts`・`playwright.vrt.config.ts`）。Firefox と Safari は、手元か実機で確認する。
-- Playwright が同梱する Firefox と WebKit は、`browserslist` の下限（Firefox 145・Safari 26.2）より新しい。下限に届かない機能の「無い側」（`@supports` の外）を再現できないため、CI には入れない。
+- Playwright が同梱する Firefox と WebKit は、`browserslist` の下限より新しい。下限に届かない機能の「無い側」（`@supports` の外）を再現できないため、CI には入れない。
 - スクロール、モーション、フォールバックの動作を検証する。
 
 ## 参照
 
-- コンポーネント配置: [file-placement.md](../architecture/file-placement.md#-ファイル配置パターン-important)
+- コンポーネント配置: [file-placement.md](../architecture/file-placement.md#ファイル配置パターン)
 - Linting: [linting.md](../tooling/linting.md)

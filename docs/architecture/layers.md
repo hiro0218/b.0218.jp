@@ -30,7 +30,7 @@ Feature Module 構造は `Page/` 配下のドメインにも適用できる。�
 
 公開入口は 1 ファイルに限定しない。外部から直接使う必要がある top-level component / provider / lifecycle API を公開入口とし、内部実装は module 外から直接 import しない。外部が lifecycle API を必要とする場合は、top-level facade を作る。純粋な re-export barrel で公開範囲を広げない。
 
-## 🔴 レイヤー依存関係 (CRITICAL)
+## レイヤー依存関係
 
 層ごとに、import しない先を次の表に示す。oxlint は [oxlint.config.mts](../../oxlint.config.mts) の `overrides` に書いた `no-restricted-imports` で lint の error にする（コミット時の nano-staged と、`.github/workflows/pr-validation.yml` の `npm run lint`）。dependency-cruiser は [.dependency-cruiser.js](../../.dependency-cruiser.js) の規則に当たる import を PR の依存関係レポート（`.github/workflows/pr-dependency-graph-report.yml`）に示すが、違反があってもワークフローは失敗しない。
 
@@ -48,5 +48,5 @@ barrel 経由の import と `~/styled-system/*` の直接 import の禁止、oxl
 
 - 配置: [file-placement.md](./file-placement.md)
 - 用語規則: [terminology.md](../design-system/terminology.md)
-- page.tsx のスタイル: [app-router.md](./app-router.md#-pagetsx-にスタイルを定義しない-critical)
+- page.tsx のスタイル: [app-router.md](./app-router.md#pagetsx-にスタイルを定義しない)
 - Lint の設定: [linting.md](../tooling/linting.md)

@@ -2,7 +2,7 @@
 
 ## プロジェクト
 
-TypeScript + React 19 + Panda CSS を使用する Next.js 16 ブログ。SSG、日本語コンテンツ、ML活用。
+TypeScript + React + Panda CSS を使用する Next.js ブログ。SSG、日本語コンテンツ、ML活用。
 
 **言語**: すべての説明・コメント・ドキュメントは日本語（だ・である調）。技術用語とコードは英語。
 

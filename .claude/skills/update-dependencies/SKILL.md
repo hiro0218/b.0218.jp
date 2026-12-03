@@ -10,13 +10,12 @@ description: 依存を更新する。npm パッケージの版を上げ、lockfi
 - `.github/workflows/scheduled-npm-dependencies-update.yml`（`lockfile_npm` の値と、その理由のコメント）
 - `.github/workflows/pr-validation.yml`（CI が回す検査）
 - `.github/dependabot.yml` と `.github/workflows/deps-dependabot-auto-merge.yml`（Dependabot の PR を取り込むとき）
-- `docs/tooling/config-files.md`
 - `docs/conventions/performance.md`（`react`、`next`、`babel-plugin-react-compiler` を上げるとき）
 - `node_modules/next/dist/docs/` の該当ガイド（`next` を上げるとき。インストール後に読む）
 
 ## Steps
 
-1. 上げるパッケージと、更新の種類（major・minor・patch）と、`dependencies` か `devDependencies` かを書き出す。更新の前に、`npm run lint:markup` の末尾の問題件数と、`npm run knip 2>&1 | wc -l` の行数を書き留める（この 2 つは基準で失敗しており、CI も回さないので、比べる相手は更新前の件数である）。
+1. 上げるパッケージと、更新の種類（major・minor・patch）と、`dependencies` か `devDependencies` かを書き出す。更新の前に、`npm run lint:markup` の末尾の問題件数と、`npm run knip 2>&1 | wc -l` の行数を書き留める（この 2 つは CI が回さないので、合否ではなく更新前との件数の差で判定する）。
 2. 上げ先の版を `https://registry.npmjs.org/<pkg>/latest` で確かめる。記憶の版番号を書かない。
 3. `package.json` の版を書き換える。版は完全一致で書く（`^` と `~` を付けない）。
 4. 同じ版でそろえる組を一緒に上げる: `next` と `@next/third-parties`、`react` と `react-dom`、`@pandacss/dev` と `@pandacss/types`、`storybook` と `@storybook/*`、`vitest` と `@vitest/coverage-v8`、`markuplint` と `@markuplint/*`、`@playwright/test` と `playwright-chromium`。

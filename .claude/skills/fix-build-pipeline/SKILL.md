@@ -30,7 +30,7 @@ description: build パイプラインを直す。build/ 配下の生成スクリ
 10. 編集した `*.ts` に oxlint-check スキルを実行し、続けて `npm run lint` を実行する。
 11. `SKIP_OGP=true npm run prebuild` を実行する。`build/ogp/` 配下、OGP の URL、OGP 画像の生成条件を変えたときは `npm run prebuild` を実行する。実行後に `git status` へ `_article` が出るのは submodule の更新で、戻さない。
 12. dist の JSON の形、`DistFiles` のキー、`src/lib/source/` 配下を変えたときは、手順 11 と同じ `SKIP_OGP` の付け方で `npm run build` を実行する（`npm run build` は `prebuild` を自動で実行する）。
-13. `build/prebuild.sh` の段を変えたら、update-docs スキルで `docs/architecture/content-pipeline.md` と `README.md` の prebuild の記述を合わせる。
+13. `build/prebuild.sh` の段を変えたら、update-docs スキルで `README.md` の prebuild の記述を合わせる。
 
 ## Checklist block
 
@@ -49,5 +49,4 @@ BLD-02: × <理由>
 - 手順 11 の prebuild の終了コードが 0 である。
 - 手順 12 に当たる場合、`npm run build` の終了コードが 0 である。
 - `git -C _article status --porcelain` の出力が 0 行である。
-- `rg -c "run: npm run dist:empty" .github/workflows/pr-validation.yml` の出力が 2 である（`lint` ジョブと `test` ジョブ）。
 - checklist の全 ID に ○ か × が付いている。
