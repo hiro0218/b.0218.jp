@@ -61,6 +61,9 @@ test('公開日が未来の記事は、記事ページの元になる JSON を�
     writeFileSync(join(root, '_article', '_posts', 'future.md'), '---\ntitle: future\ndate: 2999-01-01\n---\n本文\n');
     // 前のテストの root を BUILD_PATHS に固定したモジュールを使い回さない
     vi.resetModules();
+    // 実行環境の値に任せない。vitest.config.mts の Storybook プラグインが .env を process.env に読み込み、
+    // IS_DEVELOPMENT=true だと未来の記事も一覧に載る
+    vi.stubEnv('IS_DEVELOPMENT', 'false');
     const { buildPost } = await import('./post');
     const { readDistPosts } = await import('~/build/shared/dist');
 
@@ -73,6 +76,7 @@ test('公開日が未来の記事は、記事ページの元になる JSON を�
     expect(readPost('past').unlisted).toBeUndefined();
     expect(readDistPosts().map((post) => post.slug)).toEqual(['past']);
   } finally {
+    vi.unstubAllEnvs();
     cwd.mockRestore();
     rmSync(root, { recursive: true, force: true });
   }
