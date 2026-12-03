@@ -275,7 +275,9 @@
     }
   }
 
-  figure {
+  /* figure と hr の指定の詳細度を、流れの margin（.post-content > * + *）より上げない。
+     上げると、見出しの直後でも上の margin がこの値になり、見出しの下（heading-tight）が効かないため */
+  :where(figure, hr) {
     margin: var(--spacing-600) auto;
   }
 
@@ -289,7 +291,6 @@
     display: flex;
     align-items: center;
     width: 80%;
-    margin: var(--spacing-600) auto;
     border: 0;
 
     &::after {
