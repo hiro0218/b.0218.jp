@@ -3,7 +3,7 @@
 - DOC-01: `docs/conventions/documentation.md` を、この作業の中で Read した
 - DOC-02: 編集したファイルは、依頼された範囲と、その変更で内容が合わなくなる要約・一覧・リンクだけである
 - DOC-03: `CLAUDE.md` と `AGENTS.md` を編集せず、実体の `.github/copilot-instructions.md` を編集した(触れていなければ ○)
-- DOC-04: `<!-- BEGIN:nextjs-agent-rules -->` から `<!-- END:nextjs-agent-rules -->` までの行を変えていない
+- DOC-04: `<!-- BEGIN:nextjs-agent-rules -->` から `<!-- END:nextjs-agent-rules -->` まで、`<!-- BEGIN:nextjs-agent-upgrade -->` から `<!-- END:nextjs-agent-upgrade -->` までの行を変えていない
 - DOC-05: 足した・直したパスは、すべて `ls` か Read で実在を確かめた
 - DOC-06: 足した・直した関数名・型名・コンポーネント名は、すべて `rg` で実在を確かめた
 - DOC-07: 足した・直したコマンドは、すべて `package.json` の `scripts` か実在するバイナリで確かめた
