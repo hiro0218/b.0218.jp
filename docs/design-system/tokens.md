@@ -62,15 +62,16 @@ hover / active の色は、色相を変えず濃度で差を付ける。
 
 ## 🟡 余白の運用 (IMPORTANT)
 
-余白は Spectrum spacing スケール（`--spacing-50`〜`--spacing-1000`、2〜96px の 12 段）を唯一の尺度とする。
+余白は Spectrum spacing スケール（`--spacing-50`〜`--spacing-1000`、2〜96px の 12 段）を唯一の尺度とする。値の選び方と距離の測り方は [spacing.md](./spacing.md) にある。
 値は `@adobe/spectrum-tokens` から抽出し、期待 px 値と照合してから公開する（[tokens/spacing.ts](../../src/ui/styled/theme/tokens/spacing.ts)。パッケージ更新による暗黙のスケール変動を codegen 時に検知するため）。primitive 12 段は長期固定の契約として扱う。
 
-- layout primitive の gap API（`SpaceGap`）は、サイトのリズムを構成する subset（75 / 100 / 300 / 400 / 500 / 600 / 700 / 800 / 1000）に制限する。段を増やす場合は実際の利用箇所を提示する（500 は格子・タグの一覧で見出しと内容の間に使い、PostSection の card と TagSection が使う。700 は見出しと行の並びの間に使い、base CSS の `--spacing-title` と同じ値である。PostSection の timeline と ArchiveTimelinesByYear の年ごとの区切りが使う）。
+- layout primitive の gap API（`SpaceGap`）は、サイトのリズムを構成する subset（75 / 100 / 300 / 400 / 500 / 600 / 700 / 800 / 1000）に制限する。段を増やす場合は実際の利用箇所を提示する（500 は格子・タグの一覧で見出しと内容の間に使い、PostSection の card と TagSection が使う。700 は見出しと行の並びの間に使い、base CSS の `--spacing-title` と同じ値である。PostSection の timeline と、ArchiveTimelinesByYear の年の見出しと一覧の間が使う）。
 - 600 以降の隣接段は比が 1.2〜1.33 倍で知覚差が小さい。段は役割（title / page / section など。base CSS の `--spacing-*`）ごとに 1 つ割り当て、画面幅で同じ役割を広げる切り替えは隣接段でよい（page 700→800）。title は幅で広げない（48）。最も大きな区切りの section は段飛ばし（800→1000）にする。
 - スケールにない寸法を calc() の合成で作らない。オフセットや反転（`* -1` など）の算術は許容する。
 
 ## 参照
 
 - デザイン原則: [principles.md](./principles.md)
+- 余白の決め方: [spacing.md](./spacing.md)
 - Panda CSS 規則: [styling.md](../conventions/styling.md)
 - UI 命名: [terminology.md](./terminology.md)

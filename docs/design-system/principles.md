@@ -60,6 +60,7 @@ Spectrum の Inclusive design の前提は、本サイトでは次の形で扱�
 ## 参照
 
 - トークンの運用: [tokens.md](./tokens.md)
+- 余白の決め方: [spacing.md](./spacing.md)
 - Panda CSS 規則: [styling.md](../conventions/styling.md)
 - UI 命名: [terminology.md](./terminology.md)
 - コンポーネントの責務: [layers.md](../architecture/layers.md)
