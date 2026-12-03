@@ -8,7 +8,7 @@ TypeScript + React 19 + Panda CSS を使用する Next.js 16 ブログ。SSG、�
 
 ## 全作業に共通する規則
 
-- `npm run build` と `npm run dev` の前に `npm run prebuild` を実行する（`dist/*.json` への静的 import に依存する）。`npm run dev` は https://localhost:8080 で、HTTP では動かない。
+- `npm run dev` の前に `npm run prebuild` を実行する（`dist/*.json` への静的 import に依存する）。`npm run build` は npm の pre スクリプトで `prebuild` を自動で実行するので、手で重ねて実行する必要はない。`npm run dev` は https://localhost:8080 で、HTTP では動かない。
 - 規則を足すときは強制手段（型・lint・テスト）を併記する。「文書のみ」の規則は破っても何も落ちない。同じ誤りが 2 回起きたら、型・lint・テストへ上げる。
 - 詳細な規則は [`docs/`](docs/README.md) にある。`.claude/rules/` は、触れたファイルに合う文書を案内する。案内された文書を `Read` で読んでから作業する。
 - 特定の作業の手順は `.claude/skills/` の Skill にある: `update-dependencies`、`update-docs`、`change-components`、`fix-build-pipeline`、`oxlint-check`。

@@ -29,7 +29,7 @@ description: build パイプラインを直す。build/ 配下の生成スクリ
 9. `npm test` を実行する。
 10. 編集した `*.ts` に oxlint-check スキルを実行し、続けて `npm run lint` を実行する。
 11. `SKIP_OGP=true npm run prebuild` を実行する。`build/ogp/` 配下、OGP の URL、OGP 画像の生成条件を変えたときは `npm run prebuild` を実行する。実行後に `git status` へ `_article` が出るのは submodule の更新で、戻さない。
-12. dist の JSON の形、`DistFiles` のキー、`src/lib/source/` 配下を変えたときは `npm run build` を実行する。
+12. dist の JSON の形、`DistFiles` のキー、`src/lib/source/` 配下を変えたときは、手順 11 と同じ `SKIP_OGP` の付け方で `npm run build` を実行する（`npm run build` は `prebuild` を自動で実行する）。
 13. `build/prebuild.sh` の段を変えたら、update-docs スキルで `docs/architecture/content-pipeline.md` と `README.md` の prebuild の記述を合わせる。
 
 ## Checklist block
