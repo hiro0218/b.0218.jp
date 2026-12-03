@@ -76,4 +76,4 @@ description: Run oxlint and oxfmt checks on modified TypeScript and JavaScript f
 | `nano-staged` (pre-commit)              | `git commit` 直前       | staged な `**/*.{ts,tsx,js,mjs}`                   |
 | `npm run lint` (CI / pr-validation.yml) | PR open / sync          | oxlint・oxfmt のどちらも `src build scripts tests` |
 
-本 Skill は CI / pre-commit のすり抜け (特に `tests/` 配下) を AI セッション中に防ぐのが目的。
+本 Skill は、pre-commit と CI より前に、AI セッション中に違反を直すのが目的。
