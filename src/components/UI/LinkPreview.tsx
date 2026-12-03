@@ -82,7 +82,6 @@ const Body = styled.span`
   flex: 1 1;
   width: calc(100% - var(--thumbnail-size));
   padding: 0 var(--spacing-300);
-  padding-left: var(--spacing-300);
 `;
 
 const BodyTitle = styled.span`
