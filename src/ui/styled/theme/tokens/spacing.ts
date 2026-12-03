@@ -1,4 +1,5 @@
-import spacingTokens from '@adobe/spectrum-tokens/dist/json/variables.json' with { type: 'json' };
+// import 属性（with { type: 'json' }）を付けない。Storybook の Vitest 実行で SWC が assert に書き換え、Chromium が読めない
+import spacingTokens from '@adobe/spectrum-tokens/dist/json/variables.json';
 
 import { pxToRem } from '../../../lib/fonts';
 import type { TokenValues } from './types';
