@@ -2,7 +2,7 @@
 
 UI コンポーネントの余白（Zero Margin Principle）、layout primitive の設計方針（Every Layout 原則）、レスポンシブの規則を定める。適用範囲と層の定義は [layers.md](../architecture/layers.md) に従う。
 
-## 🔴 Zero Margin Principle (CRITICAL)
+## Zero Margin Principle
 
 UI コンポーネントのルート要素は外部マージンを持たない。
 ここでの「ルート要素」は、export されるコンポーネント関数の `return` 直下の単一 JSX 要素を指す。Fragment（`<>...</>`）や配列を返す場合は、その内部のトップレベル要素すべてをルート扱いする。
@@ -21,7 +21,7 @@ UI コンポーネントのルート要素は外部マージンを持たない�
 
 既存コードに root margin が残っている箇所がある。新規コードでは踏襲せず、外側余白は親の `gap`、layout primitive、またはページ固有の配置要素へ移す。
 
-## 🟡 Every Layout 原則 (IMPORTANT)
+## Every Layout 原則
 
 layout primitive（子要素の配置責務だけを持つ UI コンポーネント）の設計方針。用語と禁止語（`Wrapper` など）の正規定義は [terminology.md](../design-system/terminology.md) を参照。
 

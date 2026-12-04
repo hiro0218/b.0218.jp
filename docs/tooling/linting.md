@@ -4,7 +4,7 @@ lint は oxlint、整形は oxfmt で行う。設定は、リポジトリ直下�
 
 ## 設定方針
 
-`plugins` で使う規則群を選び、`categories` の `correctness`（明らかな誤りや無駄なコードを検出する規則の分類）を error にする。基本設定に無い規則の追加、重大度の変更、例外だけを `rules` と `overrides` に書く。`categories` で有効にしているため、`correctness` の規則は、設定に個別に書かなくても有効になる（`oxlint --print-config` は 200 規則を出す）。oxlint のアップデートで `correctness` に規則が加わったとき、設定を変えずに有効になるかは、新しい版で試していない（1.93.0 と 1.94.0 では、この設定で有効になる規則は同じである）。`options.reportUnusedDisableDirectives` を `warn` にしてあり、不要になった抑制コメントは警告になる。`options.typeAware` で型情報を使う規則を有効にし、`options.typeCheck` で型エラーも oxlint の診断として出す。型情報は `tsrs` から得る。
+`plugins` で使う規則群を選び、`categories` の `correctness`（明らかな誤りや無駄なコードを検出する規則の分類）を error にする。基本設定に無い規則の追加、重大度の変更、例外だけを `rules` と `overrides` に書く。`categories` で有効にしているため、`correctness` の規則は、設定に個別に書かなくても有効になる。oxlint の更新で `correctness` に規則が加わったとき、設定を変えずに有効になるかは未確認である。`options.reportUnusedDisableDirectives` を `warn` にしてあり、不要になった抑制コメントは警告になる。`options.typeAware` で型情報を使う規則を有効にし、`options.typeCheck` で型エラーも oxlint の診断として出す。型情報は `tsrs` から得る。
 
 | plugin       | 役割                                                          |
 | ------------ | ------------------------------------------------------------- |
@@ -57,6 +57,7 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 ## npm scripts / AI 実行
 
 - `npm run lint`: `oxlint src build scripts tests && oxfmt --check src build scripts tests`。CI の `lint` ジョブ（`.github/workflows/pr-validation.yml`）が実行する。型検査が `styled-system/` と `dist/*.json` の import を解決するため、このジョブは先に `panda codegen` と `npm run dist:empty` を実行する。`oxfmt --check` は整形の差分を確かめるだけで、ファイルを書き換えない。
+- `npm run lint:css`: `stylelint "src/**/*.{css,ts,tsx}"`。CI の `lint` ジョブが `npm run lint` の後に実行する。コミット時は `nano-staged` が staged な `.css`・`.ts`・`.tsx` に `stylelint --fix` を実行する。
 - `npm run lint:write`: `oxlint --fix --fix-suggestions src build scripts tests && oxfmt src build scripts tests`。
 - コミット時は、`nano-staged` が staged な `**/*.{ts,tsx,js,mjs}` に `oxlint --fix`、`oxfmt`、`tsrs --noEmit --skipLibCheck` を順に実行する。`tsrs` は、TypeScript 7 の型検査器の Rust 実装（`package.json` の `tsrs`）で、`tsc` と同じ引数を受け取る。`oxlint` と `oxfmt` に `--no-error-on-unmatched-pattern` を付けるのは、`ignorePatterns` で除外されるファイルだけを渡すと、oxlint は `No files found to lint.` で終了コード 1、oxfmt は `Expected at least one target file.` で終了コード 2 になるためである。
 - 編集ファイルだけを確認する場合は、`./node_modules/.bin/oxlint <files...>` と `./node_modules/.bin/oxfmt --check <files...>` を直接実行する（`npx` はこの作業環境で失敗することがある。詳細は [CLAUDE.md](../../CLAUDE.md) の npx 既知問題を参照）。
@@ -80,16 +81,16 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 
 次の規則は、現在のコードに該当箇所があるため、off にしている。有効にしたい場合は、該当箇所の修正とセットで行う。
 
-| ルール                                            | 検出する内容                                    | 有効にしたときの件数 |
-| ------------------------------------------------- | ----------------------------------------------- | -------------------- |
-| `jsx-a11y/prefer-tag-over-role`                   | `role` 属性ではなく、対応する HTML のタグを使う | 10                   |
-| `jsx-a11y/no-noninteractive-element-interactions` | 操作できない要素にイベントハンドラーを付けない  | 1                    |
-| `jsx-a11y/control-has-associated-label`           | 操作する要素にテキストのラベルを付ける          | 1                    |
-| `react/set-state-in-effect`                       | effect の中で `setState` を同期的に呼ばない     | 1                    |
-| `unicorn/no-useless-spread`                       | 不要なスプレッドで新しい配列を作らない          | 1                    |
-| `nextjs/no-assign-module-variable`                | `module` 変数へ代入しない                       | 1                    |
+| ルール                                            | 検出する内容                                    |
+| ------------------------------------------------- | ----------------------------------------------- |
+| `jsx-a11y/prefer-tag-over-role`                   | `role` 属性ではなく、対応する HTML のタグを使う |
+| `jsx-a11y/no-noninteractive-element-interactions` | 操作できない要素にイベントハンドラーを付けない  |
+| `jsx-a11y/control-has-associated-label`           | 操作する要素にテキストのラベルを付ける          |
+| `react/set-state-in-effect`                       | effect の中で `setState` を同期的に呼ばない     |
+| `unicorn/no-useless-spread`                       | 不要なスプレッドで新しい配列を作らない          |
+| `nextjs/no-assign-module-variable`                | `module` 変数へ代入しない                       |
 
-件数は、2026-11-22 時点のコードで、表の規則だけを有効にして oxlint で数えた。対象は `src/` と `next.config.mjs` である。`nextjs/no-assign-module-variable` の 1 件だけが `next.config.mjs` の `const module = ...` で、ほかは `src/` にある。`next.config.mjs` は `npm run lint` の対象ではないが、コミット時の oxlint は対象にする。
+`next.config.mjs` は `npm run lint` の対象ではないが、コミット時の oxlint は対象にする。
 
 ### 厳格化・追加（`correctness` 以外を有効にしたもの）
 
@@ -122,15 +123,15 @@ oxlint の組み込みプラグインに Playwright 用のものは無い。`tes
 
 ## レイヤー依存 / import
 
-層ごとの import の向きと、oxlint・dependency-cruiser のどちらが検出するかは、[layers.md](../architecture/layers.md#-レイヤー依存関係-critical) の表にまとめている。
+層ごとの import の向きと、oxlint・dependency-cruiser のどちらが検出するかは、[layers.md](../architecture/layers.md#レイヤー依存関係) の表にまとめている。
 
 `src/` では `**/index` の import（barrel 経由の import）を禁止し、`oxc/no-barrel-file` で `export * from` 形式の barrel ファイルも作らせない。全レイヤーで `~/styled-system/*` の直接 import も禁止し、`@/ui/styled` 経由に統一する。
 
 禁止は、`overrides` の `no-restricted-imports` に層ごとに書く。同じ規則の options は、後ろの override が前の override の options を置き換え、併合しない。そのため、各 override に barrel（`**/index`）の `patterns` を重ねて書く。`src/` の override には、`~/build/**` の `patterns` も重ねる（[build と src の import](#build-と-src-の-import)）。`message` は、oxlint の既定の出力では `help:` の行に出る（`--format=unix` には出ない）。
 
-`src/app/**/page.tsx` と `src/app/**/_lib/*Page.tsx` では、`@/ui/styled` の `css`・`styled` の import も禁止する（[app-router.md](../architecture/app-router.md#-pagetsx-にスタイルを定義しない-critical)）。名前空間 import（`import * as x from '@/ui/styled'`）も検出する。この override は、`src/**/*.{ts,tsx}` の override より後ろに置く。前に置くと、後ろの override が options を置き換えて、`css`・`styled` の禁止が効かなくなる。
+`src/app/**/page.tsx` と `src/app/**/_lib/*Page.tsx` では、`@/ui/styled` の `css`・`styled` の import も禁止する（[app-router.md](../architecture/app-router.md#pagetsx-にスタイルを定義しない)）。名前空間 import（`import * as x from '@/ui/styled'`）も検出する。この override は、`src/**/*.{ts,tsx}` の override より後ろに置く。前に置くと、後ろの override が options を置き換えて、`css`・`styled` の禁止が効かなくなる。
 
-`src/app/**/*.{ts,tsx}` の override にある `@/lib/distLoader/*` の禁止は、後ろの `src/**/*.{ts,tsx}` の override が options を置き換えるため、`page.tsx` と `*Page.tsx` 以外の `src/app/` のファイルでは効かない。`src/lib/` の外で `lib/distLoader` を import するファイルは、2026-11-22 時点の `src/` に無い（`rg` で確かめた）。
+`src/app/**/*.{ts,tsx}` の override にある `@/lib/distLoader/*` の禁止は、後ろの `src/**/*.{ts,tsx}` の override が options を置き換えるため、`page.tsx` と `*Page.tsx` 以外の `src/app/` のファイルでは効かない。
 
 ### build と src の import
 
@@ -171,30 +172,22 @@ oxlint の組み込みプラグインに Playwright 用のものは無い。`tes
 
 次の規則は、lint でも整形でも強制していない。再び強制する場合は、「同等の規則」を手がかりにする。
 
-| 規則の目的                                                                | 強制しない理由                                                                                                                                                                                                                                                                                                                                                                                                                                       | 同等の規則                                                     |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 識別子の命名規則（PascalCase・camelCase）の強制                           | oxlint に同等の規則が無い。現在のコードには、camelCase でない名前を意図して使う箇所がある。UPPER_CASE の定数とキー（`src/constants.ts` の `LAYOUT`、`build/shared/paths.ts` の `BUILD_PATHS`）、外部 API のスネークケース（`build/popular/ga.ts` の `client_email`）、環境変数名（`build/ogp/worker-pool.ts` の `WORKER_SCRIPT`）、テストの React コンポーネントのモックのキー（`src/components/Page/_shared/HTMLParser.test.tsx` の `Alert`）である | typescript-eslint の `naming-convention`。oxlint には無い      |
-| 正規表現リテラルを関数の外（モジュールの先頭）に置く                      | oxlint に同等の規則が無い。関数の中の正規表現リテラルは、現在のコードに 13 か所ある                                                                                                                                                                                                                                                                                                                                                                  | oxlint に無い。他の道具の同等の規則は調べていない              |
-| `delete` 演算子の禁止                                                     | oxlint に同等の規則が無い。現在の `delete` は、動的なキーの `delete obj[key]` の 4 か所だけである。oxlint の `typescript/no-dynamic-delete` は動的なキーの `delete` が対象で、この 4 か所をすべて検出するため使っていない                                                                                                                                                                                                                            | oxlint に無い（`typescript/no-dynamic-delete` は対象が異なる） |
-| JSX の `cond && <X />` で、`cond` が数値のとき `0` が描画される誤りの検出 | oxlint に同等の規則が無い。左辺が数値の `&&` は、現在のコードに無い。左辺が `string` の 2 か所（`src/components/Page/_shared/PostSection.tsx`・`TagSection.tsx` の `href`）は、空文字でも画面に文字が出ない                                                                                                                                                                                                                                          | eslint-plugin-react の `jsx-no-leaked-render`。oxlint には無い |
-| 配列型の書き方（`T[]`）の統一                                             | `typescript/array-type` は oxlint にあるが、現在のコードの 7 か所（`array`）または 9 か所（`array-simple`）を検出するため有効にしていない                                                                                                                                                                                                                                                                                                            | oxlint の `typescript/array-type`                              |
-| 型だけを export する宣言に `export type` を求める                         | 型情報を使う規則で、型情報用の追加依存（`oxlint-tsgolint`）が要る。`--type-aware` を付けないと何も検出しない                                                                                                                                                                                                                                                                                                                                         | oxlint の `typescript/consistent-type-exports`                 |
-| JSX 属性の並べ替え                                                        | oxlint・oxfmt のどちらにも無い                                                                                                                                                                                                                                                                                                                                                                                                                       | eslint-plugin-react の `jsx-sort-props`。oxlint には無い       |
-| `export { a } from './a'` 形式の re-export を集めた barrel ファイルの禁止 | `oxc/no-barrel-file` は `export * from` と `export * as ns from` だけを検出し、`export { a } from './a'` は検出しない。現在の `src/` に barrel ファイルは無い（`index.ts(x)` も `export ... from` も 0 件）                                                                                                                                                                                                                                          | oxlint の `oxc/no-barrel-file`（`export *` 形式だけ）          |
-
-件数と有無は、2026-11-22 時点のコードで数えた。
-
-- 関数の中の正規表現リテラル（13 か所）と `delete`（4 か所）は、git が追跡する `src`・`build`・`scripts`・`tests`・`next.config.mjs` のファイルを、TypeScript の AST で数えた。関数の中とは、関数宣言・関数式・アロー関数・メソッドの本体の中である。
-- 左辺の型は、`tsconfig.json` の対象のファイルで、JSX の式コンテナにある `左辺 && <JSX />`（14 か所）を、TypeScript の型検査で調べた。
-- `typescript/array-type` の件数は、`src scripts tests` を対象に、規則を有効にして oxlint で数えた。
-- barrel ファイルは、`src` の `index.ts`・`index.tsx` を `find` で、`export ... from` を `rg` で数えた。
+| 規則の目的                                                                | 強制しない理由                                                                                                                                  | 同等の規則                                                     |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 識別子の命名規則（PascalCase・camelCase）の強制                           | oxlint に同等の規則が無い。camelCase でない名前を意図して使う箇所（定数、外部 API のスネークケース、環境変数名など）もある                      | typescript-eslint の `naming-convention`。oxlint には無い      |
+| 正規表現リテラルを関数の外（モジュールの先頭）に置く                      | oxlint に同等の規則が無い                                                                                                                       | oxlint に無い。他の道具の同等の規則は調べていない              |
+| `delete` 演算子の禁止                                                     | oxlint に同等の規則が無い。`typescript/no-dynamic-delete` は、このコードで意図して使う動的なキーの `delete obj[key]` を検出するため使っていない | oxlint に無い（`typescript/no-dynamic-delete` は対象が異なる） |
+| JSX の `cond && <X />` で、`cond` が数値のとき `0` が描画される誤りの検出 | oxlint に同等の規則が無い                                                                                                                       | eslint-plugin-react の `jsx-no-leaked-render`。oxlint には無い |
+| 配列型の書き方（`T[]`）の統一                                             | `typescript/array-type` は oxlint にあるが、既存のコードに違反があるため有効にしていない                                                        | oxlint の `typescript/array-type`                              |
+| 型だけを export する宣言に `export type` を求める                         | 型情報を使う規則で、型情報用の追加依存（`oxlint-tsgolint`）が要る。`--type-aware` を付けないと何も検出しない                                    | oxlint の `typescript/consistent-type-exports`                 |
+| JSX 属性の並べ替え                                                        | oxlint・oxfmt のどちらにも無い                                                                                                                  | eslint-plugin-react の `jsx-sort-props`。oxlint には無い       |
+| `export { a } from './a'` 形式の re-export を集めた barrel ファイルの禁止 | `oxc/no-barrel-file` は `export * from` と `export * as ns from` だけを検出し、`export { a } from './a'` は検出しない                           | oxlint の `oxc/no-barrel-file`（`export *` 形式だけ）          |
 
 ## 参照
 
-- レイヤー依存: [layers.md](../architecture/layers.md#-レイヤー依存関係-critical)
+- レイヤー依存: [layers.md](../architecture/layers.md#レイヤー依存関係)
 - TypeScript 規約: [typescript.md](../conventions/typescript.md)
 - スタイリング: [styling.md](../conventions/styling.md)
-- 設定ファイル: [config-files.md](./config-files.md)
 - E2E/VRT: [testing.md](../conventions/testing.md)
 - oxlint: [oxlint の使い方](https://oxc.rs/docs/guide/usage/linter)、[JS plugins](https://oxc.rs/docs/guide/usage/linter/js-plugins.html)
 - oxfmt: [oxfmt の使い方](https://oxc.rs/docs/guide/usage/formatter)

@@ -66,6 +66,8 @@
   width: 1px;
   height: 1px;
   padding: 0;
+  /* margin を 0 や --spacing-* にしない。-1px は余白の段ではなく、幅と高さ 1px の箱を打ち消す値のため */
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list */
   margin: -1px;
   overflow: hidden;
   white-space: nowrap;

@@ -58,6 +58,12 @@ const headerTitleStyle = css`
   overflow-wrap: break-word;
 `;
 
+// 高さを中身に合わせない。押せる範囲が 44px の要素を置くと行が見出しの文字より高くなり、見出しと内容の距離が役割の値より広がるため。
+// 幅を縮ませない。長い見出しの横で中身が折り返すと、高さの無い箱から上下の内容へ重なるため
 const sideStyle = css`
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  block-size: 0;
   color: var(--colors-gray-600);
 `;

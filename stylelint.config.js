@@ -12,6 +12,8 @@ module.exports = {
         ignoreAtRules: ['extend', 'mixin', 'define-mixin'],
       },
     ],
+    // @mixin の引数（line-clamp 2）は postcss-mixins の書き方で、標準の at-rule の文法に無い
+    'at-rule-prelude-no-invalid': [true, { ignoreAtRules: ['mixin'] }],
     'media-feature-name-disallowed-list': [
       ['any-hover'],
       { message: ':hover を直接書いてください。PostCSS が自動で any-hover ラップします' },
@@ -35,18 +37,24 @@ module.exports = {
     // shorthand プロパティが longhand を暗黙的に initial 値へ上書きする事故を防ぐ
     // - background: url/gradient を含む値 (画像・グラデーション) は shorthand を許容
     // - font: CSS-wide keywords (inherit/initial/unset/revert) のみ許容
+    // 余白の直接値の検査は 0px を違反にしない。min() と max() の引数では、0 にも単位が要るため
     'declaration-property-value-disallowed-list': [
       {
         background: ['/^(?!.*(url\\(|gradient)).+$/'],
         font: ['/^(?!(inherit|initial|unset|revert)$).+$/'],
+        '/^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/': [
+          /(?<![\w-])-?(?!0px)\d*\.?\d+(px|rem)\b/,
+        ],
       },
       {
-        message: (name) => {
+        message: (name, value) => {
           const longhands = {
             background: 'background-color / background-image など',
             font: 'font-size / font-family / font-weight / line-height など',
           };
-          return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
+          return name in longhands
+            ? `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`
+            : `"${name}: ${value}" は px・rem の直接値です。var(--spacing-*) を使ってください（docs/design-system/spacing.md）`;
         },
       },
     ],

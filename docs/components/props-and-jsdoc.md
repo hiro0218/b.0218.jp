@@ -2,7 +2,7 @@
 
 コンポーネントの公開契約である Props の設計と、公開入口に付ける JSDoc・Storybook 説明の書き方を定める。適用範囲と層の定義は [layers.md](../architecture/layers.md) に従う。
 
-## 🟡 Props 設計 (IMPORTANT)
+## Props 設計
 
 Props はコンポーネントの公開契約である。呼び出し側がレイアウト責務、HTML semantics、状態責務を読める名前にする。
 

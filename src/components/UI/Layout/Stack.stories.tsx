@@ -112,7 +112,7 @@ export const AlignCenter: Story = {
       <>
         <DemoBox>小</DemoBox>
         <DemoBox color="var(--colors-green-200)">
-          <div style={{ paddingBlock: '2rem' }}>大きい要素</div>
+          <div style={{ paddingBlock: 'var(--spacing-500)' }}>大きい要素</div>
         </DemoBox>
         <DemoBox color="var(--colors-red-200)">中</DemoBox>
       </>

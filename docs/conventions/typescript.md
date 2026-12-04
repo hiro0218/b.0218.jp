@@ -1,6 +1,6 @@
 # TypeScript コーディング規約
 
-## 🔴 必須
+## 必須
 
 - `any` を使用しない
 - 型のみの import は `import type`
@@ -9,7 +9,7 @@
   - `build/`、`tests/`、テスト（`*.test.*`）、ストーリー（`*.stories.*`）のファイル
   - `panda.config.mts` から import で辿れる `src/ui/styled/theme/**` と `src/ui/lib/fonts.ts`。どちらも相対 import で、設定の読み込みで `@/` が解決されるかは未確認である
 
-## 🟡 推奨
+## 推奨
 
 - import の並びは oxfmt の `sortImports` に任せ、手で並べない（コミット時の `oxfmt` が並べ替える。[linting.md](../tooling/linting.md)）
 - 命名: コンポーネントは PascalCase、ユーティリティは camelCase
@@ -21,6 +21,6 @@ UI コンポーネントの公開入口の export 関数には JSDoc + `@summary
 
 ## 参照
 
-- Props 設計: [props-and-jsdoc.md](../components/props-and-jsdoc.md#-props-設計-important)
+- Props 設計: [props-and-jsdoc.md](../components/props-and-jsdoc.md#props-設計)
 - JSDoc: [props-and-jsdoc.md](../components/props-and-jsdoc.md#jsdoc--storybook-説明)
 - Storybook 規約: [storybook.md](../components/storybook.md)

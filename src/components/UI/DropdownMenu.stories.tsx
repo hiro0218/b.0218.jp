@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import type { MouseEvent } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { DropdownMenu } from '@/components/UI/DropdownMenu';
@@ -18,11 +19,20 @@ const menuTitle = <GitHubLogo height={ICON_SIZE_SM} width={ICON_SIZE_SM} />;
 
 const MENU_TRIGGER_NAME = /Feedback/;
 
+// リンクの遷移は止める。Vitest のブラウザ実行では、リンクをクリックするとテストのページとの接続が切れる
+const preventNavigation = (event: MouseEvent) => event.preventDefault();
+
 const interactionMenuItems = (
   <>
-    <a href="#barrel-file">[TypeScript] Barrel ファイルを廃止する</a>
-    <a href="#refresh-token">[Codex] refresh token already used</a>
-    <a href="#sdd">仕様駆動開発（SDD）とフロントエンドの相性</a>
+    <a href="#barrel-file" onClick={preventNavigation}>
+      [TypeScript] Barrel ファイルを廃止する
+    </a>
+    <a href="#refresh-token" onClick={preventNavigation}>
+      [Codex] refresh token already used
+    </a>
+    <a href="#sdd" onClick={preventNavigation}>
+      仕様駆動開発（SDD）とフロントエンドの相性
+    </a>
   </>
 );
 

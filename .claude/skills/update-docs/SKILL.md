@@ -15,7 +15,7 @@ description: 文書を更新する。docs/ と .claude/rules/ と CLAUDE.md を�
 ## Steps
 
 1. 直す範囲を、依頼された箇所と、その変更で内容が合わなくなる要約・一覧・リンクに限る。範囲の外で気づいた食い違いは直さず、依頼者に伝える。
-2. `CLAUDE.md` と `AGENTS.md` は編集しない。実体の `.github/copilot-instructions.md` を編集する。`<!-- BEGIN:nextjs-agent-rules -->` から `<!-- END:nextjs-agent-rules -->` までは変えない。
+2. `CLAUDE.md` と `AGENTS.md` は編集しない。実体の `.github/copilot-instructions.md` を編集する。`next dev` が書き込む `<!-- BEGIN:nextjs-agent-rules -->` から `<!-- END:nextjs-agent-rules -->` まで、`<!-- BEGIN:nextjs-agent-upgrade -->` から `<!-- END:nextjs-agent-upgrade -->` までは変えない。
 3. 書くパス・識別子・コマンドを確かめる。パスは `ls`、識別子は `rg --hidden --glob '!.git' --glob '!_article' '<語>' .`、コマンドは `package.json` の `scripts` で確かめる。確かめられない点は「未確認」と書く。
 4. 規則の本文は `docs/` の、内容に合うディレクトリの文書に書く。`.claude/rules/` には本文を書かず、`paths` と文書へのリンクだけを置く。
 5. `docs/` に文書を足したら、その文書を読む作業の `.claude/rules/` のファイルにリンクを足す。

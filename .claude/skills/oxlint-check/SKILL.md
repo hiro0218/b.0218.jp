@@ -7,12 +7,6 @@ description: Run oxlint and oxfmt checks on modified TypeScript and JavaScript f
 
 プロジェクト規約 (`oxlint.config.mts` + `oxfmt.config.mts` + `docs/tooling/linting.md`) に従って lint / format 違反を検出・修正する。
 
-## When to use
-
-- コード編集を伴うタスクの完了報告前
-- `git commit` を提案する前
-- ユーザーが `/oxlint-check` を実行したとき
-
 ## Skip when
 
 - 編集が非コードファイル (`.md`, `.json`, `.yml`, `.toml`, `.css`) のみ。ただし `oxlint.config.mts` を編集した場合は `./node_modules/.bin/oxlint src`、`oxfmt.config.mts` を編集した場合は `./node_modules/.bin/oxfmt --check src` を実行して、設定を読み込めることを確かめる
@@ -67,13 +61,3 @@ description: Run oxlint and oxfmt checks on modified TypeScript and JavaScript f
 
 厳格化ルールの一覧と理由は `docs/tooling/linting.md` を参照する。
 命名規則や関数内の正規表現リテラルなど、強制していない規則は、同じ文書の「強制していない規則」にある。これらは oxlint・oxfmt の違反として報告されない。
-
-## 周辺ツールとの関係
-
-| 仕組み                                  | 検出タイミング          | スコープ                                           |
-| --------------------------------------- | ----------------------- | -------------------------------------------------- |
-| 本 Skill                                | コード編集後、commit 前 | 編集対象ファイル全て                               |
-| `nano-staged` (pre-commit)              | `git commit` 直前       | staged な `**/*.{ts,tsx,js,mjs}`                   |
-| `npm run lint` (CI / pr-validation.yml) | PR open / sync          | oxlint・oxfmt のどちらも `src build scripts tests` |
-
-本 Skill は CI / pre-commit のすり抜け (特に `tests/` 配下) を AI セッション中に防ぐのが目的。

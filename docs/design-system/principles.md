@@ -3,8 +3,6 @@
 デザイントークン・視覚表現を追加・変更するときの判断基準を定義する。
 Panda CSS の機械的な規則は [styling.md](../conventions/styling.md)、UI 命名は [terminology.md](./terminology.md)、トークンの運用は [tokens.md](./tokens.md)、コンポーネントの責務は [layers.md](../architecture/layers.md)、共通化の基準は [file-placement.md の昇格条件](../architecture/file-placement.md#配置型-b-の昇格条件) を正とし、本ファイルはそれらの上位にある設計判断を扱う。
 
-出典: 姉妹リポジトリ Harp（Marp スライドのデザインシステム）の DESIGN.md から、ブログに適用可能な概念を抽出・翻案した。
-
 ## デザインコンセプト
 
 本サイトは、読み手が本文と根拠を追うための画面である。
@@ -28,7 +26,7 @@ Spectrum の Inclusive design の前提は、本サイトでは次の形で扱�
 
 - 影と枠線は使わない。線はフォーカス枠とリンクの下線に限る。
 - 面（`grayA-75` の fill、フッターの `gray-75` など）は背景から情報単位を分けるために使い、選択状態（current）は面で示す（太字にしない）。
-- 階層を作るときは、余白と面で分ける。既存コードに残る枠線・影（ArticleCard の枠線、base CSS の pre・table の罫線、Alert・DropdownMenu・CopyButton・LinkPreview・PostMokuji の枠線と影、記事本文の CSS の枠線と罫線など）は未移行であり、新規・変更コードでは踏襲しない。
+- 階層を作るときは、余白と面で分ける。既存コードに残る枠線・影は未移行であり、新規・変更コードでは踏襲しない。
 - カードの中に装飾カードを重ねて階層を作らない。
 
 ## デザイン品質
@@ -36,6 +34,7 @@ Spectrum の Inclusive design の前提は、本サイトでは次の形で扱�
 - ライブラリ（Panda CSS、React Aria など）のデフォルト値をそのまま出荷しない。デザイントークン経由で上書きする。
 - インタラクティブ要素は hover / focus / active を設計する。
 - スケール・余白でヒエラルキーを表現する。
+- 動きは設計要素として使う。点滅、長く続く動き、注意を奪う動きは避ける。
 
 ## 拡張判断
 
@@ -47,19 +46,10 @@ Spectrum の Inclusive design の前提は、本サイトでは次の形で扱�
 - 色だけに依存せず、形、線、位置、ラベルでも意味が伝わるか。
 - 読み順、代替情報、コントラスト、文字量に問題がないか。
 
-## 適用しない Harp 概念
-
-出典の Harp は Marp スライド（固定キャンバス・発表資料）であり、前提が違う次の規則は本リポジトリに適用しない。
-
-| Harp の規則                    | 適用しない理由                                                                               |
-| ------------------------------ | -------------------------------------------------------------------------------------------- |
-| BEM 命名                       | class は Panda CSS の生成物である。命名は [terminology.md](./terminology.md) を正とする      |
-| アニメーションの原則禁止       | 本サイトは動きを設計要素として使う。点滅・長く続く動き・注意を奪う動きを避ける方針は共有する |
-| 固定キャンバス前提の文字量削減 | Web はスクロールとリフローを前提にする。行長制限と階層設計で読みやすさを担保する             |
-
 ## 参照
 
 - トークンの運用: [tokens.md](./tokens.md)
+- 余白の決め方: [spacing.md](./spacing.md)
 - Panda CSS 規則: [styling.md](../conventions/styling.md)
 - UI 命名: [terminology.md](./terminology.md)
 - コンポーネントの責務: [layers.md](../architecture/layers.md)

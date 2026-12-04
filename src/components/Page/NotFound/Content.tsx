@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { pageSections } from '@/components/Page/_shared/pageSections';
 import { PostSection } from '@/components/Page/_shared/PostSection';
 import { Stack } from '@/components/UI/Layout/Stack';
 import type { PostSummary } from '@/types/source';
-import { css } from '@/ui/styled';
+import { css, cx } from '@/ui/styled';
 
 type Props = {
   posts: PostSummary[];
@@ -10,7 +11,7 @@ type Props = {
 
 export function NotFoundContent({ posts }: Props) {
   return (
-    <Stack align="center" className={ContainerStyle} direction="vertical" gap={800} justify="center">
+    <div className={cx(pageSections, ContainerStyle)}>
       <Stack gap={400}>
         <Stack as="header" className={HeaderStyle}>
           <h1>404</h1>
@@ -28,11 +29,12 @@ export function NotFoundContent({ posts }: Props) {
       <Stack className={LatestPostContainerStyle} gap={300}>
         <PostSection posts={posts.slice(0, 4)} />
       </Stack>
-    </Stack>
+    </div>
   );
 }
 
 const ContainerStyle = css`
+  align-items: center;
   width: 100%;
   padding-inline: var(--spacing-600);
 `;

@@ -212,8 +212,7 @@ npm run lint:markup
 To execute the Next.js build for production:
 
 ```bash
-npm run prebuild  # Required: process articles and generate assets
-npm run build     # Build the application
+npm run build  # Runs prebuild automatically, then builds the application
 ```
 
 ### Bundle analysis

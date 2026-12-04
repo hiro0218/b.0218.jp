@@ -16,5 +16,5 @@
 - BLD-14: `SKIP_OGP=true npm run prebuild` か `npm run prebuild` の終了コードが 0 である
 - BLD-15: `build/ogp/` 配下、OGP の URL、OGP 画像の生成条件を変えた場合、`SKIP_OGP` を付けない `npm run prebuild` の終了コードが 0 である(変えていなければ ○)
 - BLD-16: dist の JSON の形、`DistFiles` のキー、`src/lib/source/` 配下を変えた場合、`npm run build` の終了コードが 0 である(変えていなければ ○)
-- BLD-17: `build/prebuild.sh` の段を変えた場合、`docs/architecture/content-pipeline.md` と `README.md` の prebuild の記述が `build/prebuild.sh` と一致している(変えていなければ ○)
+- BLD-17: `build/prebuild.sh` の段を変えた場合、`README.md` の prebuild の記述が `build/prebuild.sh` と一致している(変えていなければ ○)
 - BLD-18: 調査用に足したログ・環境変数・実験コードが `git diff` に残っていない

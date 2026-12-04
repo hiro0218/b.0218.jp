@@ -146,7 +146,7 @@ export function StorySpecimenHeader({ componentTitle, storyName, layout, storyId
     <div
       style={{
         display: 'grid',
-        gap: '6px',
+        gap: 'var(--spacing-100)',
         paddingBlockEnd: 'var(--spacing-300)',
         marginBlockEnd: 'var(--spacing-400)',
         borderBlockEnd: '1px solid var(--colors-gray-300)',
@@ -236,7 +236,7 @@ export function StoryFrame({ label, title, caption, inlineSize, children }: Stor
         borderInlineStart: '2px solid var(--colors-gray-300)',
       }}
     >
-      <div style={{ display: 'grid', gap: '4px' }}>
+      <div style={{ display: 'grid', gap: 'var(--spacing-75)' }}>
         <div className={specimenMetaClass} style={storyFrameMetaRowStyle}>
           {label ? <span>{label}</span> : null}
           {inlineSize ? (

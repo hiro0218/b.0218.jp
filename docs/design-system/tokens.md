@@ -2,7 +2,7 @@
 
 デザイン値（トークン・色・余白）を追加・変更するときの運用規則を定める。判断の前提になる原則は [principles.md](./principles.md) にある。
 
-## 🟡 トークン階層 (IMPORTANT)
+## トークン階層
 
 デザイン値は次の 3 層で扱う。
 
@@ -17,10 +17,12 @@ semantic token は増やしすぎない。次のいずれかを満たす値だ�
 - 複数箇所を同じ判断で動かす値である（例: 反転面の背景を一括で変える）。
 - サイト全体の役割を表す値である（例: ページ背景、フォーカスリング）。
 
+トークンを足す・変える前に、panda MCP の `get_tokens` / `get_semantic_tokens` で既存のトークンとの重複を確かめる。
+
 一度しか使わない値は共通トークンにせず、利用箇所でパレットを直接参照するか、component-local な CSS custom property に閉じる。
 semantic token の定義には、名前だけで利用箇所が読み取れない場合に限り、1 行コメントで役割を補足する（実際の利用箇所を確認できるものだけに付ける）。
 
-## 🔴 色の運用 (CRITICAL)
+## 色の運用
 
 色は、色相の多さではなく意味の差で使い分ける。
 
@@ -60,17 +62,18 @@ hover / active の色は、色相を変えず濃度で差を付ける。
 
 同じ意図の色参照が複数箇所に散り始めたら、semantic token への昇格を検討する。閾値の考え方は [file-placement.md](../architecture/file-placement.md#配置型-b-の昇格条件) の昇格条件に合わせる。
 
-## 🟡 余白の運用 (IMPORTANT)
+## 余白の運用
 
-余白は Spectrum spacing スケール（`--spacing-50`〜`--spacing-1000`、2〜96px の 12 段）を唯一の尺度とする。
+余白は Spectrum spacing スケール（`--spacing-50`〜`--spacing-1000`、2〜96px の 12 段）を唯一の尺度とする。値の選び方と距離の測り方は [spacing.md](./spacing.md) にある。
 値は `@adobe/spectrum-tokens` から抽出し、期待 px 値と照合してから公開する（[tokens/spacing.ts](../../src/ui/styled/theme/tokens/spacing.ts)。パッケージ更新による暗黙のスケール変動を codegen 時に検知するため）。primitive 12 段は長期固定の契約として扱う。
 
-- layout primitive の gap API（`SpaceGap`）は、サイトのリズムを構成する subset（75 / 100 / 300 / 400 / 500 / 600 / 700 / 800 / 1000）に制限する。段を増やす場合は実際の利用箇所を提示する（500 は格子・タグの一覧で見出しと内容の間に使い、PostSection の card と TagSection が使う。700 は見出しと行の並びの間に使い、base CSS の `--spacing-title` と同じ値である。PostSection の timeline と ArchiveTimelinesByYear の年ごとの区切りが使う）。
+- layout primitive の gap API（型 `SpaceGap`）は、サイトのリズムを構成する段に制限する。段を増やす場合は、実際の利用箇所を提示する。
 - 600 以降の隣接段は比が 1.2〜1.33 倍で知覚差が小さい。段は役割（title / page / section など。base CSS の `--spacing-*`）ごとに 1 つ割り当て、画面幅で同じ役割を広げる切り替えは隣接段でよい（page 700→800）。title は幅で広げない（48）。最も大きな区切りの section は段飛ばし（800→1000）にする。
 - スケールにない寸法を calc() の合成で作らない。オフセットや反転（`* -1` など）の算術は許容する。
 
 ## 参照
 
 - デザイン原則: [principles.md](./principles.md)
+- 余白の決め方: [spacing.md](./spacing.md)
 - Panda CSS 規則: [styling.md](../conventions/styling.md)
 - UI 命名: [terminology.md](./terminology.md)

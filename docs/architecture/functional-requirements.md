@@ -23,12 +23,12 @@
 
 次の制約は、どの要件の実現手段を選ぶときにも守る。特定の層だけに効く規則（ゼロマージン、Server First など）は、ここには書かず、[layers.md](./layers.md) などに置く。
 
-| 制約                                                                                                      | 根拠                                                                    |
-| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 記事の source of truth は外部リポジトリである。このリポジトリから記事を編集しない                         | [content-pipeline.md](./content-pipeline.md)（`_article` は submodule） |
-| サイトの言語は日本語だけである                                                                            | `docs/components/headless-ui-component-design.md`                       |
-| アクセシビリティの下限は WCAG 2.2 AA である                                                               | `docs/conventions/testing.md`                                           |
-| 対応ブラウザは chrome 143、edge 142、firefox 145、safari 26.2 である。新しい CSS を使うために最新版に絞る | `package.json` の `browserslist`                                        |
+| 制約                                                                              | 根拠                                                                    |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 記事の source of truth は外部リポジトリである。このリポジトリから記事を編集しない | [content-pipeline.md](./content-pipeline.md)（`_article` は submodule） |
+| サイトの言語は日本語だけである                                                    | `.github/copilot-instructions.md` の「プロジェクト」                    |
+| アクセシビリティの下限は WCAG 2.2 AA である                                       | `docs/conventions/testing.md`                                           |
+| 対応ブラウザは `browserslist` のとおりである。新しい CSS を使うために最新版に絞る | `package.json` の `browserslist`                                        |
 
 ## 制約ではないもの
 
@@ -36,11 +36,11 @@
 
 - 配信とビルドを Vercel で行う（`vercel.json`）のは、要件を実現する手段である。変えうるものとして扱う。OGP の生成にヘッドレス Chromium が要るので、ビルド環境にそのライブラリを入れている（`installCommand`）
 - 重い処理（形態素解析、外部 API の取得、OGP 画像の生成）をビルド時に終え、実行時は静的ファイルの配信だけにする方針は、要件を実現する手段である。変えうるものとして扱う
-- バンドルサイズの予算（358400 バイト、増加が 20% を超えると赤。`package.json` の `nextBundleAnalysis`）は目標である。超えたら見直すが、機能の追加で超えてもよい。強制する CI は未確認である
+- バンドルサイズの予算（`package.json` の `nextBundleAnalysis`）は目標である。超えたら見直すが、機能の追加で超えてもよい。強制する CI は未確認である
 
 上の予算のほかに、次の目標を置く。
 
-- Core Web Vitals は、web.dev の「良好」の基準を目標にする。LCP は 2.5 秒以内、CLS は 0.1 以下、INP は 200 ミリ秒以内である
+- Core Web Vitals は、web.dev の「良好」の基準を目標にする（値は [performance.md](../conventions/performance.md#web-パフォーマンス)）
 
 ## 著者が書いた記事がサイトに反映される
 
@@ -80,8 +80,8 @@
 記事の反映、探すためのデータと外へ届ける出力、表示の順に依存する。表示は、前の 2 つの出力をすべて使う。
 
 - 記事のデータを作る `build:article` が先に走り、検索・関連記事・人気記事・タグ分類が並列で続き、OGP 画像が最後に走る。順序は `build/prebuild.sh` が決める
-- `src` から `build` は import しない。`build` が `src` から import するのは、型（`@/types/source`）、定数（`@/constants`）、ビルド時と実行時で同じ結果が要る関数である。関数は、`@/lib/tag/key` の `tagKey`、`@/lib/search` の `normalizeSearchToken`、`@/lib/domain/embeddedContent` の直列化の関数である（2026-11-28 に `build/` の import を `rg` で数えた）
-- `App/` と `Page/` の間は、どちらの向きの import も禁止する。oxlint が検出する（[layers.md](./layers.md#-レイヤー依存関係-critical)）
+- `src` から `build` は import しない。`build` が `src` から import してよいものは、[linting.md](../tooling/linting.md#build-と-src-の-import) にある
+- `App/` と `Page/` の間は、どちらの向きの import も禁止する。oxlint が検出する（[layers.md](./layers.md#レイヤー依存関係)）
 
 ## 要件を足すとき
 

@@ -2,9 +2,10 @@
 
 React Compiler を前提にした最適化の規則と、Web パフォーマンスの目標値・実装規則を定める。
 
-## 🔴 重要ルール (CRITICAL)
+## 重要ルール
 
 - 最適化提案前に必ず `next.config.mjs` の `reactCompiler` を確認
+- バンドラーは Turbopack である。`next.config.mjs` に `webpack()` を書かない（Turbopack は認識しない）
 
 `reactCompiler` の有効状態は memoization 方針の前提である。コンポーネント render の単純な安定化は compiler に任せ、対象外の境界だけ手動最適化を検討する。
 
@@ -12,7 +13,7 @@ React Compiler を前提にした最適化の規則と、Web パフォーマン�
 
 - **コンポーネントのレンダリング内**と **custom hook（名前が `use` で始まる関数）の中**は自動最適化される（`reactCompiler: true` の既定の `compilationMode: 'infer'` が両方を対象にする）
 - コンパイラの検証に通らない関数（render 中に `ref.current` を読み書きするなど）は、最適化されずにそのまま出力される（既定の `panicThreshold: 'none'`）。その関数の中の手動の memoization は効いている
-- 自動最適化は**コンポーネントインスタンス内の再レンダー**に対するもの。SSG のページ生成は毎回新規レンダーのため、render 内の定数生成コスト（`` css`...` `` のテンプレートパース等）は消えない。モジュールスコープへの hoist 規則は [styling.md](./styling.md#-css-テンプレートの呼び出し位置-important) を参照
+- 自動最適化は**コンポーネントインスタンス内の再レンダー**に対するもの。SSG のページ生成は毎回新規レンダーのため、render 内の定数生成コスト（`` css`...` `` のテンプレートパース等）は消えない。モジュールスコープへの hoist 規則は [styling.md](./styling.md#css-テンプレートの呼び出し位置) を参照
 
 ## 禁止/推奨
 
