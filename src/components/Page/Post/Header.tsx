@@ -54,8 +54,8 @@ const Heading = styled.h1`
   font-kerning: normal;
   /* 行の高さを xs（1.25）にしない。2〜3 行に折り返す記事タイトルで、行どうしが詰まるため */
   line-height: var(--grid-line-height-sm);
-  word-break: auto-phrase;
-  text-wrap: balance;
+  /* 長い英単語を折らずに残さない。ブラウザの文字サイズの設定を大きくすると、320px 幅で題名が画面の外へはみ出すため */
+  overflow-wrap: anywhere;
 `;
 
 const Meta = styled.div`

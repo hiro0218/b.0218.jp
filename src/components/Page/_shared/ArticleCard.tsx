@@ -118,7 +118,6 @@ const titleStyle = css`
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-1000);
   letter-spacing: var(--letter-spacings-sm);
-  word-break: auto-phrase;
   overflow-wrap: anywhere;
   transition: color var(--transition-slow);
 `;

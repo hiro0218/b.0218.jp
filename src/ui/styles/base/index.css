@@ -204,6 +204,8 @@ h6 {
   font-weight: var(--font-weights-normal);
   font-feature-settings: 'palt';
   color: var(--colors-gray-1000);
+  word-break: auto-phrase;
+  /* balance を @supports (word-break: auto-phrase) の中に入れない。auto-phrase の無いブラウザでも、行を増やさずに、語の途中の改行と 2 字以下の最終行が減るため */
   text-wrap: balance;
 }
 
@@ -237,6 +239,12 @@ strong {
   font-weight: var(--font-weights-bold);
 }
 
+/* 和文の強調を斜体のままにしない。font-synthesis: none の下では斜体が合成されず、通常の文字と区別できないため */
+em:lang(ja) {
+  font-style: unset;
+  font-weight: var(--font-weights-bold);
+}
+
 mark {
   padding: 0 var(--spacing-50);
   background-color: var(--colors-gray-a-100);
@@ -247,6 +255,16 @@ mark {
 pre,
 code {
   font-family: var(--fonts-family-monospace);
+}
+
+/* body の和欧間のアキを継承させない。コードの等幅の桁がずれ、入力した文字の間にも見えないアキが入るため。
+   ボタンの input には指定しない。表示する文字で、入力する文字ではないため。未対応のブラウザは、もとからアキを入れない */
+pre,
+textarea,
+input:not([type='button'], [type='submit'], [type='reset']),
+[contenteditable] {
+  /* stylelint-disable-next-line plugin/browser-compat */
+  text-autospace: no-autospace;
 }
 
 code {
@@ -265,6 +283,9 @@ pre {
   overflow: auto;
   font-size: var(--font-sizes-sm);
   overflow-wrap: break-word;
+  /* body の trim-start を継承させない。行頭の全角の括弧が詰まり、等幅の桁がずれるため。未対応のブラウザは、もとから詰めない */
+  /* stylelint-disable-next-line plugin/browser-compat */
+  text-spacing-trim: space-all;
   /* stylelint-disable */
   resize: horizontal;
   /* stylelint-enable */

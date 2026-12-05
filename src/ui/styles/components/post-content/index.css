@@ -2,6 +2,9 @@
   font-size: var(--font-sizes-post-content);
   line-height: var(--line-heights-article);
   color: var(--colors-gray-700);
+  /* 段落だけにしない。リストと引用の長い英数字の列も、横にはみ出すため。
+     break-word にしない。min-content の幅に折り返しが反映されず、flex や grid の中の長い文字列が箱を押し広げるため */
+  overflow-wrap: anywhere;
 
   /* .post-content 自身に付けない。行の高さは長さとして子へ継承され、pre（14px）や表の行間が広がるため。 */
   & > :is(p, ul, ol, blockquote) {
@@ -70,8 +73,6 @@
     font-kerning: normal;
     line-height: var(--grid-line-height-sm);
     letter-spacing: var(--letter-spacings-md);
-    word-break: auto-phrase;
-    text-wrap: balance;
     /* 着地した見出しの上の余白を 1em にしない。見出しの大きさ次第で 18〜30px となり、ヘッダーに重なるため */
     scroll-margin-top: calc(var(--sizes-header) + var(--spacing-300));
 
@@ -131,13 +132,15 @@
     margin-top: var(--spacing-600);
   }
 
+  /* h6 のトークン（16px）にしない。画面が広いと本文（18px）より小さくなるため。h5 と同じ大きさになるので、色で分ける */
+  h6 {
+    font-size: var(--font-sizes-h5);
+    color: var(--colors-gray-700);
+  }
+
   > :where(p) {
     letter-spacing: var(--letter-spacings-md);
-    /* stylelint-disable */
-    word-break: break-word;
-    /* stylelint-enable */
     text-wrap: pretty;
-    overflow-wrap: break-word;
     /* progressive enhancement: Safari で句読点の行末ぶら下げを有効化。未対応ブラウザは none にフォールバック */
     /* stylelint-disable-next-line plugin/browser-compat */
     hanging-punctuation: allow-end;
