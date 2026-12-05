@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -30,6 +30,8 @@ export default defineConfig({
           globals: true,
           environment: 'jsdom',
           include: ['**/*.test.{js,ts,jsx,tsx}'],
+          // .claude/worktrees は別ブランチの作業ツリーで、自分の node_modules を持つため、拾うと React が二重になって落ちる
+          exclude: [...configDefaults.exclude, '.claude/**'],
         },
       },
       {
