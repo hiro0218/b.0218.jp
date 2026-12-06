@@ -8,13 +8,12 @@ describe('initializeSmoothScroll', () => {
     document.body.innerHTML = '';
     // jsdom は scrollIntoView と matchMedia を提供しないためスタブを追加する
     Element.prototype.scrollIntoView = vi.fn();
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false } as MediaQueryList);
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
   });
 
   afterEach(() => {
     cleanup?.();
     cleanup = undefined;
-    vi.restoreAllMocks();
   });
 
   const dispatchClickOn = (selector: string) => {
@@ -113,7 +112,7 @@ describe('initializeSmoothScroll', () => {
 
     cleanup = initializeSmoothScroll(runImmediately);
     dispatchClickOn('#link');
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true } as MediaQueryList);
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true } as MediaQueryList));
     dispatchClickOn('#link');
 
     expect(scrollSpy.mock.calls).toEqual([[{ behavior: 'smooth' }], [{ behavior: 'instant' }]]);

@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PostContent } from './Content';
 
@@ -15,7 +15,7 @@ vi.mock('next/script', async () => {
   };
 });
 
-beforeAll(() => {
+beforeEach(() => {
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -23,18 +23,11 @@ beforeAll(() => {
       disconnect() {}
     },
   );
-});
-
-beforeEach(() => {
+  vi.stubGlobal('adsbygoogle', []);
   route.pathname = '/a.html';
-  window.adsbygoogle = [];
 });
 
-afterEach(() => {
-  cleanup();
-  Reflect.deleteProperty(window, 'adsbygoogle');
-  Reflect.deleteProperty(window, 'twttr');
-});
+afterEach(cleanup);
 
 const TWO_HEADINGS = '<h2>見出し1</h2><p>本文1</p><h2>見出し2</h2><p>本文2</p>';
 
@@ -88,7 +81,7 @@ it('twitter-tweet を含まない本文の場合、widgets.js を読み込まな
 
 it('twttr が読み込み済みの場合、本文の要素を渡して widgets.load を呼び、パスが変わるたびに呼び直す', () => {
   const load = vi.fn();
-  window.twttr = { widgets: { load } } as unknown as Window['twttr'];
+  vi.stubGlobal('twttr', { widgets: { load } });
 
   const { container, rerender } = render(<PostContent content="<p>本文</p>" />);
   expect(load).toHaveBeenCalledTimes(1);

@@ -10,13 +10,10 @@ vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 
 beforeEach(() => {
   route.pathname = '/a.html';
-  window.adsbygoogle = [];
+  vi.stubGlobal('adsbygoogle', []);
 });
 
-afterEach(() => {
-  cleanup();
-  Reflect.deleteProperty(window, 'adsbygoogle');
-});
+afterEach(cleanup);
 
 it('広告の枠にスポンサーリンクという名前を付け、AdSense の ins を置く', () => {
   render(<ArticleAd />);

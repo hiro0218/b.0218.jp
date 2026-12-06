@@ -13,13 +13,6 @@ vi.hoisted(() => {
   Object.defineProperty(globalThis, 'AnimationEvent', { configurable: true, value: AnimationEventStub });
 });
 
-// Navigation を vi.mock で置き換えない。内部ファイルのパスに結びつくため。jsdom に無い window.matchMedia だけを置く
-window.matchMedia = vi.fn().mockReturnValue({
-  matches: false,
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
-} as unknown as MediaQueryList);
-
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
@@ -51,14 +44,6 @@ beforeAll(() => {
   });
   Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: vi.fn() });
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
 });
 
 // 検索ダイアログは、最初のテストの中で初めて読み込ませない。全体の並列実行では、初回の読み込みが findBy の既定の待ち時間（1 秒）を超え、最初のテストが落ちるため
@@ -67,6 +52,23 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  // Navigation を vi.mock で置き換えない。内部ファイルのパスに結びつくため。jsdom に無い window.matchMedia だけを置く
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList),
+  );
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   router.push.mockClear();
   localStorage.clear();
   sessionStorage.clear();

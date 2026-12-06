@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { StrictMode, useRef } from 'react';
-import { afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { HEADER_HEIGHT_PX } from '@/ui/styled/constant';
 import { PostMokuji } from './Mokuji';
@@ -9,7 +9,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/test' }));
 
 const observerOptions: Array<IntersectionObserverInit | undefined> = [];
 
-beforeAll(() => {
+beforeEach(() => {
   vi.stubGlobal(
     'IntersectionObserver',
     class {

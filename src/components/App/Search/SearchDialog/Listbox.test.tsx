@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { createRef } from 'react';
-import { afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { SearchOption } from '../types';
 import { Listbox } from './Listbox';
 
@@ -20,7 +20,7 @@ const resultOption: SearchOption = {
 };
 
 // ResizeObserver の置き換えを省かない。Listbox が一覧の高さを追うために使うが、jsdom には無い
-beforeAll(() => {
+beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {

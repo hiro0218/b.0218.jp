@@ -59,6 +59,9 @@ beforeAll(() => {
   Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value: closeDialog });
   Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo });
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
+});
+
+beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -67,9 +70,6 @@ beforeAll(() => {
       disconnect() {}
     },
   );
-});
-
-beforeEach(() => {
   loader.engine = engine;
   loader.loadSearchEngine.mockReset();
   loader.loadSearchEngine.mockResolvedValue(engine);
@@ -82,7 +82,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  vi.restoreAllMocks();
 });
 
 function renderDialog(props: Partial<ComponentProps<typeof SearchDialog>> = {}) {

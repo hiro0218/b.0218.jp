@@ -29,6 +29,9 @@ export default defineConfig({
           name: 'unit',
           globals: true,
           environment: 'jsdom',
+          // vi.spyOn と vi.stubGlobal を各テストの前に戻すので、置き換えは beforeEach かテストの中で行う(トップレベルと beforeAll の置き換えは、最初のテストの前に消える)
+          restoreMocks: true,
+          unstubGlobals: true,
           include: ['**/*.test.{js,ts,jsx,tsx}'],
           // .claude/worktrees は別ブランチの作業ツリーで、自分の node_modules を持つため、拾うと React が二重になって落ちる
           exclude: [...configDefaults.exclude, '.claude/**'],
