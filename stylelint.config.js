@@ -1,5 +1,8 @@
 module.exports = {
   extends: ['stylelint-config-recommended', 'stylelint-config-recess-order'],
+  // 抑制には規則名と `-- 理由` を書かせ、何も抑えていない抑制は残さない
+  reportDescriptionlessDisables: true,
+  reportNeedlessDisables: true,
   plugins: [
     'stylelint-plugin-isolate-on-stack',
     'stylelint-declaration-block-no-ignored-properties',

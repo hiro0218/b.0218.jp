@@ -18,7 +18,7 @@
     padding-left: var(--spacing-75);
     counter-increment: steps;
 
-    /* stylelint-disable-next-line */
+    /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは指定を無視し、既定の番号のまま表示する */
     &::marker {
       letter-spacing: 1px;
       content: '[' counter(steps) ']';

@@ -1,10 +1,9 @@
-/* stylelint-disable nesting-selector-no-missing-scoping-root */
+/* stylelint-disable nesting-selector-no-missing-scoping-root -- mixin の本体は使う側の規則の中へ展開されるので、& の基準はそこで決まる */
 
 @define-mixin line-clamp $lines {
   display: -webkit-box;
   overflow-y: hidden;
   -webkit-line-clamp: $lines;
-  /* stylelint-disable-next-line property-no-deprecated */
   -webkit-box-orient: vertical;
 }
 
@@ -66,8 +65,7 @@
   width: 1px;
   height: 1px;
   padding: 0;
-  /* margin を 0 や --spacing-* にしない。-1px は余白の段ではなく、幅と高さ 1px の箱を打ち消す値のため */
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list */
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- margin を 0 や --spacing-* にしない。-1px は余白の段ではなく、幅と高さ 1px の箱を打ち消す値のため */
   margin: -1px;
   overflow: hidden;
   white-space: nowrap;

@@ -114,7 +114,7 @@ const SearchInput = styled.input`
     color: var(--colors-gray-700);
   }
 
-  /* stylelint-disable-next-line plugin/browser-compat */
+  /* stylelint-disable-next-line plugin/browser-compat -- 検索欄の既定の消去ボタンを消す。この擬似要素が無いブラウザは指定を無視する */
   &::-webkit-search-cancel-button {
     -webkit-appearance: none;
     appearance: none;

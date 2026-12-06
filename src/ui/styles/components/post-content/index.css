@@ -31,7 +31,7 @@
   }
 
   /* リストの点（::marker）は、本文の行の高さ（長さ）を継承せず 1 にする。継承した場合、Firefox は点の書体の基準線がずれる。li が 0.5〜1px 伸びて格子から外れるため */
-  /* stylelint-disable-next-line plugin/browser-compat */
+  /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは指定を無視し、点の行の高さは継承のまま */
   li::marker {
     line-height: 1;
   }
@@ -142,7 +142,7 @@
     letter-spacing: var(--letter-spacings-md);
     text-wrap: pretty;
     /* progressive enhancement: Safari で句読点の行末ぶら下げを有効化。未対応ブラウザは none にフォールバック */
-    /* stylelint-disable-next-line plugin/browser-compat */
+    /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは none のままで、句読点をぶら下げないだけ */
     hanging-punctuation: allow-end;
   }
 

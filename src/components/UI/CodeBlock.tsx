@@ -38,13 +38,13 @@ const Root = styled.div`
   /* 横にスクロールできることを、端の影・フェードで示さない。DESIGN.md が使わないため。
      Chrome・Safari では、macOS 既定のオーバーレイのスクロールバーにしない。動かすまで隠れるため、::-webkit-scrollbar で細いバーを常に出す（Firefox は OS の既定のまま）。
      scrollbar-width・scrollbar-color を併記しない。Chrome は併記すると ::-webkit-scrollbar を無視し、隠れるバーに戻るため */
-  /* stylelint-disable-next-line plugin/browser-compat */
+  /* stylelint-disable-next-line plugin/browser-compat -- Firefox には無い擬似要素で、Firefox は OS の既定のバーのまま */
   & > pre::-webkit-scrollbar {
     height: var(--spacing-100);
     background-color: var(--colors-gray-a-50);
   }
 
-  /* stylelint-disable-next-line plugin/browser-compat */
+  /* stylelint-disable-next-line plugin/browser-compat -- Firefox には無い擬似要素で、Firefox は OS の既定のバーのまま */
   & > pre::-webkit-scrollbar-thumb {
     background-color: var(--colors-gray-a-500);
     border-radius: var(--radii-sm);

@@ -83,7 +83,6 @@ const containerStyle = css`
   border-radius: var(--radii-md);
   box-shadow: inset 0 0 0 var(--border-widths-thin) var(--alert-border);
 
-  /* stylelint-disable-next-line */
   ::selection {
     background-color: hwb(from var(--alert-color) h w b / 0.1);
   }
