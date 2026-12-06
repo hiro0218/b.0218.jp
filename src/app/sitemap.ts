@@ -17,7 +17,7 @@ const pages = [
   { path: 'popular', priority: 0.8, usesLatestPostDate: true, changeFrequency: 'daily' as const },
   { path: 'archive', priority: 0.8, usesLatestPostDate: true, changeFrequency: 'daily' as const },
   { path: 'tags', priority: 0.5, usesLatestPostDate: true, changeFrequency: 'weekly' as const },
-  // @todo generate from pages.json
+  // @todo pages.json から生成する
   { path: 'about', priority: 0.5, usesLatestPostDate: false, changeFrequency: 'yearly' as const },
   { path: 'privacy', priority: 0.5, usesLatestPostDate: false, changeFrequency: 'yearly' as const },
 ] as const;

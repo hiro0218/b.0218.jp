@@ -24,9 +24,9 @@ export type LinkPreviewCache = Record<string, CacheEntry>;
 
 const CACHE_FILE = join(BUILD_PATHS.cache, 'link-preview.json');
 
-/** 30 days in milliseconds */
+/** 30 日（ミリ秒） */
 const SUCCESS_TTL = 30 * 24 * 60 * 60 * 1000;
-/** 1 day in milliseconds */
+/** 1 日（ミリ秒） */
 const ERROR_TTL = 24 * 60 * 60 * 1000;
 
 const OGP_CARDS = new Set<string>(['summary', 'summary_large_image', 'app', 'player']);

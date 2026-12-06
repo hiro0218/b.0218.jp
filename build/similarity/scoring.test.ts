@@ -46,7 +46,7 @@ describe('calculateBm25Idf', () => {
   });
 
   it('BM25 IDF の計算式が正しいこと', () => {
-    // N=10, df=3 → log((10 - 3 + 0.5) / (3 + 0.5) + 1) = log(7.5/3.5 + 1) = log(3.1429)
+    // N=10、df=3 のとき log((10 - 3 + 0.5) / (3 + 0.5) + 1) = log(7.5/3.5 + 1) = log(3.1429)
     const result = calculateBm25Idf(10, { term: 3 });
     const expected = Math.log((10 - 3 + 0.5) / (3 + 0.5) + 1);
     expect(result.term).toBeCloseTo(expected, 5);
@@ -147,7 +147,7 @@ describe('calculateIdfWeightedJaccard', () => {
     const tagIdf = { react: 2.0 };
     // 'unknown' は tagIdf に存在しないので IDF=0、無視される
     const result = calculateIdfWeightedJaccard(['react', 'unknown'], ['react'], tagIdf);
-    // numerator=2.0, denominator=2.0 → 1.0
+    // 分子 2.0、分母 2.0 なので 1.0
     expect(result).toBeCloseTo(1.0, 5);
   });
 });

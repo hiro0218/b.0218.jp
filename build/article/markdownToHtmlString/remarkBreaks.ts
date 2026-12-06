@@ -9,7 +9,7 @@ const BREAK_PATTERN = /\r?\n|\r/g;
 const replace: ReplaceFunction = () => ({ type: 'break' });
 
 /**
- * Plugin to transform newlines into breaks.
+ * 改行を break に置き換える remark のプラグイン。
  * @type {import('unified').Plugin<[Options?]|void[], Root>}
  */
 export default function newlineToBreak() {

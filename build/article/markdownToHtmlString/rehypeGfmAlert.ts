@@ -11,6 +11,7 @@ import { isElementNode, isTextNode } from './hastUtils';
 const ALERT_KIND_BY_LABEL = new Map<string, AlertKind>(ALERT_KINDS.map((kind) => [`[!${kind.toUpperCase()}]`, kind]));
 
 /**
+ * GFM の alert の blockquote を、次の JSON を持つ script 要素に置き換える。
  *
  * @example
  * ```html

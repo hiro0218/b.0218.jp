@@ -10,7 +10,7 @@ type TweetLoaderProps = {
 export function TweetLoader({ contentRef }: TweetLoaderProps) {
   const pathname = usePathname();
 
-  // This effect should re-run when the pathname changes to load Twitter widgets for the new page.
+  // 新しいページの Twitter ウィジェットを読み込むため、pathname が変わるたびにこの effect を再実行する
   useEffect(() => {
     if (!contentRef.current) {
       return;

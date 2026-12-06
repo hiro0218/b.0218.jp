@@ -69,7 +69,7 @@ export const getPopularArticles = async (): Promise<Record<string, number>> => {
         name: 'screenPageViews',
       },
     ],
-    // Exclude top page (/)
+    // トップページ（/）を除く
     dimensionFilter: {
       filter: {
         fieldName: 'pagePath',

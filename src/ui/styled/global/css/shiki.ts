@@ -1,20 +1,20 @@
 import { defineGlobalStyles } from '@pandacss/dev';
 
 /**
- * Shiki syntax highlighting styles
+ * Shiki のシンタックスハイライトのスタイル
  *
- * Shiki uses CSS variables for theming:
- * - --shiki-light: light theme token color
- * - --shiki-dark: dark theme token color
- * - --shiki-light-bg: light theme background color
- * - --shiki-dark-bg: dark theme background color
+ * Shiki は、テーマの色を次の CSS 変数で渡す。
+ * - --shiki-light: ライトテーマのトークンの色
+ * - --shiki-dark: ダークテーマのトークンの色
+ * - --shiki-light-bg: ライトテーマの背景色
+ * - --shiki-dark-bg: ダークテーマの背景色
  */
 export const shikiCss = defineGlobalStyles({
   '.shiki': {
     overflow: 'auto',
   },
 
-  // Language label
+  // 言語名のラベル
   'pre > code[data-language]::before': {
     content: 'attr(data-language)',
     marginBottom: 'var(--spacing-75)',
@@ -24,17 +24,17 @@ export const shikiCss = defineGlobalStyles({
     pointerEvents: 'none',
   },
 
-  // Light mode
+  // ライトモード
   'html:not(.dark) .shiki, html:not(.dark) .shiki span': {
     color: 'var(--shiki-light)',
   },
 
-  // Dark mode
+  // ダークモード
   '.dark .shiki, .dark .shiki span': {
     color: 'var(--shiki-dark)',
   },
 
-  // Diff highlighting
+  // 差分の強調
   '.shiki .line[data-diff="add"]': {
     backgroundColor: '#e6ffec',
   },

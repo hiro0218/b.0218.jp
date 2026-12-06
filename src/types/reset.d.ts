@@ -1,2 +1,2 @@
-// Do not add any other lines of code to this file!
+// このファイルには、ほかのコードを書き足さない
 import '@total-typescript/ts-reset';

@@ -25,7 +25,7 @@ const META_DESCRIPTORS = new Map<string, NormalizedMetaDescriptor>([
 
 const virtualConsole = new VirtualConsole();
 virtualConsole.on('error', () => {
-  /* skip console errors */
+  /* jsdom の console のエラーは出力しない */
 });
 const { DOMParser } = new JSDOM(`<!DOCTYPE html><body></body>`, { virtualConsole }).window;
 
