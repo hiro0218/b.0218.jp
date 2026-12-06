@@ -60,6 +60,12 @@ const Root = styled.nav`
       background-color var(--transition-fast),
       transform var(--transition-fast);
 
+    @media (prefers-reduced-motion: reduce) {
+      transition:
+        color var(--transition-fast),
+        background-color var(--transition-fast);
+    }
+
     &:hover {
       background-color: var(--colors-gray-a-75);
     }

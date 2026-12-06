@@ -111,6 +111,12 @@ const AnchorStyle = css`
     background-color var(--transition-normal),
     transform var(--transition-normal);
 
+  @media (prefers-reduced-motion: reduce) {
+    transition:
+      color var(--transition-normal),
+      background-color var(--transition-normal);
+  }
+
   &::before {
     position: absolute;
     inset: 0 auto 0 0;

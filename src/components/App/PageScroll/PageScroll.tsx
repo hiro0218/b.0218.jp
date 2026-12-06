@@ -77,6 +77,10 @@ const Button = styled.button`
     background-color var(--transition-slow),
     transform var(--transition-fast);
 
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color var(--transition-slow);
+  }
+
   svg {
     --desktop-size: calc(var(--sizes-icon-md) * 0.5);
     --mobile-size: calc(var(--sizes-icon-lg) * 0.5);

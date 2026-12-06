@@ -13,6 +13,8 @@ const WITHOUT_SUBJECT = new Set([
   // src・build の全ファイルのコメントと、全テストの題・全 story の name を検査する
   'build/shared/japaneseText.test.ts',
   'build/shared/publicEntries.test.ts',
+  // src の全 CSS と CSS テンプレートの transition・animation を検査する
+  'build/shared/reducedMotion.test.ts',
   'build/shared/relativeImports.test.ts',
   'build/shared/storyCoverage.test.ts',
   'build/shared/suppressions.test.ts',

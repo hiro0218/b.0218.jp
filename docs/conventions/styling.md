@@ -82,6 +82,14 @@ shorthand プロパティは省略された sub-property を **initial 値で暗
 - 上記以外の shorthand (`border`, `border-radius`, `transition`, `animation`, `padding`, `margin`, `inset` 等) は禁止対象外。慣用的な使用を許容
 - JSX inline style (`style={{ background: ..., font: ... }}`) は Stylelint 対象外。`backgroundColor` / `fontSize` 等の longhand を使うこと
 
+## 動きを減らす設定
+
+- 要素の位置・大きさ・形を変える transition と animation（`transform`・`height`・`top` などを変えるもの）は、`@media (prefers-reduced-motion: reduce)` の中で止めるか、色と不透明度だけの transition に減らす。動きを `@media (prefers-reduced-motion: no-preference)` の中にだけ書いてもよい
+- 色（`color`・`background-color` など）と `opacity` だけを変える transition と animation は、止めなくてよい。WCAG 2.3.3 の motion animation は、色と不透明度の変化を含まない。ぼかし（`filter: blur()`）は含む
+- 止める指定は、動きを書いた selector と同じ selector の中に書く（`UI/Toast.tsx`）。別の selector から `!important` で止める形は、検査が対を結べない
+- 強制: `build/shared/reducedMotion.test.ts` が、src の CSS と `css`・`styled` のテンプレートを調べ、対の無い動きをファイルと行で示して失敗する。animation は、keyframes（`src/ui/styled/theme/keyframes.ts` と CSS の `@keyframes`）が変える property で判定する。止めるかを決めていない動き（スクロールで進む進捗バー、box-shadow の枠の変化など）は、同じファイルの `UNDECIDED` に理由と並べてある
+- 検査しないもの: JSX の `style`、JS からの動き（`src/lib/browser/smoothScroll.ts` は、自分で `prefers-reduced-motion` を読む）
+
 ## 参照
 
 - Zero Margin: [layout.md](../components/layout.md#zero-margin-principle)
