@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
  * @summary 補足情報（最弱）
  */
 export const Note: Story = {
-  name: 'Note',
+  name: '補足（Note）',
   args: { type: 'note' },
 };
 
@@ -29,7 +29,7 @@ export const Note: Story = {
  * @summary ベストプラクティスの分離
  */
 export const Tip: Story = {
-  name: 'Tip',
+  name: 'ヒント（Tip）',
   args: { type: 'tip' },
 };
 
@@ -39,7 +39,7 @@ export const Tip: Story = {
  * @summary 前提として読ませたい情報
  */
 export const Important: Story = {
-  name: 'Important',
+  name: '重要（Important）',
   args: { type: 'important' },
 };
 
@@ -49,7 +49,7 @@ export const Important: Story = {
  * @summary 副作用付き操作の手前で
  */
 export const Warning: Story = {
-  name: 'Warning',
+  name: '警告（Warning）',
   args: { type: 'warning' },
 };
 
@@ -59,7 +59,7 @@ export const Warning: Story = {
  * @summary 強調レベル最大
  */
 export const Caution: Story = {
-  name: 'Caution',
+  name: '注意（Caution）',
   args: { type: 'caution' },
 };
 

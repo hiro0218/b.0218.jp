@@ -84,7 +84,7 @@ const TRANSPARENT_COLORS = [
  * @summary Solid スケール
  */
 export const Solid: Story = {
-  name: 'Solid',
+  name: '不透明色（Solid）',
   render: () => (
     <Stack gap={400}>
       {SOLID_COLORS.map((color) => (
@@ -100,7 +100,7 @@ export const Solid: Story = {
  * @summary Alias（意味エイリアス）
  */
 export const Alias: Story = {
-  name: 'Alias',
+  name: '意味エイリアス（Alias）',
   render: () => (
     <Stack gap={400}>
       {ALIAS_COLORS.map(({ key, title }) => (
@@ -116,7 +116,7 @@ export const Alias: Story = {
  * @summary Transparent スケール
  */
 export const Transparent: Story = {
-  name: 'Transparent',
+  name: '透明度（Transparent）',
   render: () => (
     <Stack gap={400}>
       {TRANSPARENT_COLORS.map(({ key, title }) => (
@@ -132,7 +132,7 @@ export const Transparent: Story = {
  * @summary Base（white / black）
  */
 export const Base: Story = {
-  name: 'Base',
+  name: '素の白黒（Base）',
   render: () => (
     <Stack direction="horizontal" gap={400}>
       <ColorSwatch name="white" variable="--colors-white" />

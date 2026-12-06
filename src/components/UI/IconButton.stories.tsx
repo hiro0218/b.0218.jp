@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
  * @summary 基本のボタン
  */
 export const Button: Story = {
-  name: 'button',
+  name: '基本（button）',
   args: {
     'aria-label': '検索を開く',
     children: <MagnifyingGlassIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />,
@@ -46,7 +46,7 @@ export const WithTooltip: Story = {
  * @summary disabled
  */
 export const Disabled: Story = {
-  name: 'disabled',
+  name: '無効（disabled）',
   args: {
     'aria-label': 'この環境ではコピーできない',
     children: <TrayArrowDownIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />,

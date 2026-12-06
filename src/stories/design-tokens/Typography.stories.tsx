@@ -61,7 +61,7 @@ const FontWeightSample = ({ name, variable, value }: { name: string; variable: s
  * @summary Font sizes スケール
  */
 export const FontSizes: Story = {
-  name: 'Font sizes',
+  name: 'フォントサイズ（Font sizes）',
   render: () => (
     <Stack gap={300}>
       {FONT_SIZES.map((fs) => (
@@ -77,7 +77,7 @@ export const FontSizes: Story = {
  * @summary Font weights スケール
  */
 export const FontWeights: Story = {
-  name: 'Font weights',
+  name: 'フォントの太さ（Font weights）',
   render: () => (
     <Stack gap={300}>
       {FONT_WEIGHTS.map((fw) => (
