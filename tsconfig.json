@@ -9,7 +9,7 @@
     ],
     "allowJs": true,
     "skipLibCheck": true,
-    "strict": false,
+    "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "esModuleInterop": true,
@@ -50,7 +50,6 @@
         }
       }
     ],
-    "strictNullChecks": true,
     "types": [
       "node",
       "vitest/globals"

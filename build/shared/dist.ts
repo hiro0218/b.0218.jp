@@ -61,7 +61,7 @@ export async function readDist<K extends DistName>(name: K): Promise<DistFiles[K
   try {
     return parseUnverifiedJson<DistFiles[K]>(await readFile(file, 'utf8'));
   } catch (e) {
-    throw new Error(`Failed to read JSON file: ${file}: ${e.message}`);
+    throw new Error(`Failed to read JSON file: ${file}: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
