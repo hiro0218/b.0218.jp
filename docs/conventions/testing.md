@@ -33,7 +33,7 @@ src/components/Page/_shared/ArticleCard.test.tsx
 - カバレッジ目標は 80%以上。
 - ファイル名は `src/lib/tag/routing.ts` -> `src/lib/tag/routing.test.ts`。
 - AAA パターンを守る。
-- テスト名は日本語で「〜の場合、〜を返す」形式にする。
+- テスト名は日本語で「〜の場合、〜を返す」形式にする。`build/shared/japaneseText.test.ts` が、和文を含まない `test`・`it`・`describe` の題を検出する（和文を含むかだけを見て、形式は見ない。`describe` は関数名だけを題にしてよい）。
 - 外部 API、ファイルシステム、時刻依存はモックする。
 - 時刻依存は `vi.useFakeTimers` + `vi.setSystemTime` を使う。`new Date()` か `Date.now()` を書いたテストファイルに `vi.setSystemTime(` が無いと、`build/shared/testPlacement.test.ts` が落ちる（ファイル単位の文字列の検査で、呼び出しがどのテストにあるかは見ない）。
 
@@ -77,7 +77,7 @@ src/components/Page/_shared/ArticleCard.test.tsx
 ## E2E
 
 - Playwright（chromium のみ）を使用する。
-- テスト名は日本語で、「〜の場合、〜する」の形にする（Unit Test Style と同じ）。
+- テスト名は日本語で、「〜の場合、〜する」の形にする（Unit Test Style と同じ。`build/shared/japaneseText.test.ts` が `tests/` の題も検出する）。
 - 手動 dev server は HTTPS 必須: `https://localhost:8080`。
 - Playwright E2E は `playwright.e2e.config.ts` の `webServer` と `baseURL` に従う。
 - タイムアウトベースのアサーションを避け、deterministic な待機を使用する。

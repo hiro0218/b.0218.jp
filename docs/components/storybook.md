@@ -76,7 +76,7 @@ parameters: {
 ## ストーリー命名
 
 - `export const` 名: PascalCase の英語（`Default`, `WithIcon`, `Disabled`）
-- `name` プロパティ: 日本語（Sidebar 表示用）
+- `name` プロパティ: 日本語（Sidebar 表示用）。`build/shared/japaneseText.test.ts` が、和文を含まない `name` を検出する
 - 名前は **1 概念の変更点** を表現する（`Primary` ◯ / `SizesAndVariants` ✗）
 
 ## 参照
