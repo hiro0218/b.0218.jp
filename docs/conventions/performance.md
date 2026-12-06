@@ -17,10 +17,10 @@ React Compiler を前提にした最適化の規則と、Web パフォーマン�
 
 ## 禁止/推奨
 
-- ✅ 最適化されない関数（上記）の中の `useMemo` / `useCallback` は、原因を取り除くまで削除しない
-- ❌ コンポーネント内・custom hook 内に単純な `useMemo` / `useCallback` を追加しない（React Compiler が処理）
+- ❌ `useMemo` / `useCallback` を手で書かない（React Compiler が処理）。`src/` で `react` の `useMemo`・`useCallback` を import すると、oxlint の `no-restricted-imports` が error にする（[linting.md](../tooling/linting.md#採らない-api)）
+- ✅ 最適化されない関数（上記）の中で要るときだけ、import の行を `// oxlint-disable-next-line no-restricted-imports -- <理由>` で抑制する。理由には、その関数が最適化されない原因を書く。原因を取り除いたら、memo 化と抑制を消す
 
-「単純」とは、props / state から派生値を作るだけ、または JSX に渡す callback を安定化するだけのケースを指す。React Compiler の対象外である module scope、server-only data function、`React.cache` / `cache()` の memoization と、上記の最適化されない関数の中の memoization は、この禁止に含めない。
+React Compiler の対象外である module scope、server-only data function、`React.cache` / `cache()` の memoization は、この禁止に含めない。
 
 ## Web パフォーマンス
 

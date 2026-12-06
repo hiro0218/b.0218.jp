@@ -83,7 +83,7 @@ src/components/Page/_shared/ArticleCard.test.tsx
 - タイムアウトベースのアサーションを避け、deterministic な待機を使用する。
 - `waitForTimeout`, `waitUntil: 'networkidle'`, `waitForNavigation`, `{ force: true }`, `page.pause()` は禁止（oxlint error）。
 - `waitForSelector`, ElementHandle, `$eval` も禁止し、locator / web-first assertion を使う（oxlint error）。
-- Next の `window.__NEXT_HYDRATED` は、Next のテストモードだけで立つ。アプリには、`src/components/App/Header/Layout.tsx` が effect のあとに立てる `data-is-mounted` がある。
+- Next の `window.__NEXT_HYDRATED` は、Next のテストモードだけで立つ。アプリには、`src/components/App/Header/Layout.tsx` がハイドレーションのあとに `useSyncExternalStore` で立てる `data-is-mounted` がある。
 - 検索の `/` キーは、listener を effect で登録する。`load` の直後に押すと開かない。操作の前に `header[data-is-mounted="true"]` を待つ（`tests/e2e/helpers/searchDialog.ts`）。
 - 操作を `expect(...).toPass()` でやり直さない。hydration の直後の 1 回目が効かない退行を、2 回目で通して隠すため。
 

@@ -42,7 +42,7 @@ Feature Module 構造は `Page/` 配下のドメインにも適用できる。�
 | `Page/_shared/` | 個別のページ（`Archive/`・`Home/`・`NotFound/`・`Post/`・`Single/`） | oxlint                     |
 | `App/`          | `Page/`                                                              | oxlint・dependency-cruiser |
 
-barrel 経由の import と `~/styled-system/*` の直接 import の禁止、oxlint の設定の書き方は、[linting.md](../tooling/linting.md#レイヤー依存--import) にある。
+`UI/` は、表の層に加えて、ドメインの値（`@/lib/source/*`・`@/lib/post/*`・`@/lib/tag/*`・`@/constants`）と URL の状態（`next/navigation` の `useSearchParams`・`usePathname`・`useRouter`）も import しない。入力を props で受けるためで、oxlint が検出する。barrel 経由の import と `~/styled-system/*` の直接 import の禁止、oxlint の設定の書き方は、[linting.md](../tooling/linting.md#レイヤー依存--import) にある。
 
 ## 参照
 
