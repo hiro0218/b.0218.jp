@@ -2,6 +2,7 @@ import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
 import type { Post, TagSimilarityScores } from '@/types/source';
+import * as Log from '~/build/shared/logger';
 import { getTokenizer } from '../shared/morphology';
 import {
   calculateBm25Idf,
@@ -107,7 +108,7 @@ async function preprocessPosts(posts: Post[]): Promise<string[][]> {
     for (const chunk of resultChunks) {
       for (const result of chunk) {
         if (result.error) {
-          console.warn(`[getRelatedPosts] エラー (${posts[result.index]?.slug ?? result.index}):`, result.error);
+          Log.warn(`[getRelatedPosts] エラー (${posts[result.index]?.slug ?? result.index}):`, result.error);
         }
         processedContents[result.index] = result.tokens;
       }
@@ -115,7 +116,7 @@ async function preprocessPosts(posts: Post[]): Promise<string[][]> {
 
     return processedContents;
   } catch (error) {
-    console.warn('[getRelatedPosts] workerでのテキスト前処理に失敗したため同期処理へフォールバックします:', error);
+    Log.warn('[getRelatedPosts] workerでのテキスト前処理に失敗したため同期処理へフォールバックします:', error);
     const tokenizer = await getTokenizer();
     return jobs.map((job) => preprocessText(job.text, tokenizer));
   }
@@ -288,7 +289,7 @@ export async function getRelatedPosts(
 ): Promise<Record<string, Record<string, number>>> {
   // 入力検証
   if (!Array.isArray(posts) || posts.length === 0 || typeof sortedTags !== 'object' || sortedTags === null) {
-    console.warn('getRelatedPosts: Invalid input provided (posts or sortedTags). Returning empty object.');
+    Log.warn('getRelatedPosts: Invalid input provided (posts or sortedTags). Returning empty object.');
     return {};
   }
 
@@ -314,7 +315,7 @@ export async function getRelatedPosts(
       tfIdfNorms[post.slug] = norm;
       tfIdfSizes[post.slug] = size;
     } catch (error) {
-      console.warn(`[getRelatedPosts] TF-IDF計算エラー (${post.slug}):`, error);
+      Log.warn(`[getRelatedPosts] TF-IDF計算エラー (${post.slug}):`, error);
       continue;
     }
   }
@@ -450,7 +451,7 @@ export async function getRelatedPosts(
           relatedPostsData.push({ slug: candidatePost.slug, similarityScore });
         }
       } catch (error) {
-        console.warn(`類似度計算中にエラー (${candidatePost.slug} - ${targetPost.slug}):`, error);
+        Log.warn(`類似度計算中にエラー (${candidatePost.slug} - ${targetPost.slug}):`, error);
       }
     }
 

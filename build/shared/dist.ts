@@ -20,10 +20,10 @@ import { BUILD_PATHS } from './paths';
 
 /** キー(dist/<キー>.json のファイル名)だけを変えない。src が `~/dist/<キー>.json` をリテラルで import するため。キーを足したら EMPTY_DIST にも足す(型検査が落ちる) */
 type DistFiles = {
-  'posts-list': Array<PostSummary>;
-  pages: Array<Page>;
+  'posts-list': PostSummary[];
+  pages: Page[];
   tags: TagIndex;
-  'tags-with-count': Array<TagCounts>;
+  'tags-with-count': TagCounts[];
   activities: Activities;
   search: SearchDataPayload;
   'tags-similarity': TagSimilarityScores;
@@ -70,7 +70,7 @@ export async function writeDist<K extends DistName>(name: K, data: DistFiles[K])
 }
 
 /** date の降順で返す。unlisted の記事は返さない(similarity の入力に混ざり、関連記事として一覧の外から辿れてしまうため) */
-export function readDistPosts(): Array<Post> {
+export function readDistPosts(): Post[] {
   const files = readdirSync(BUILD_PATHS.distPosts).filter((file) => file.endsWith('.json'));
 
   return files
@@ -84,7 +84,7 @@ export function readDistPosts(): Array<Post> {
 }
 
 /** posts に無い JSON を残さない。消した記事が dist/posts に残ると、記事ページが生成され続けるため */
-export async function writeDistPosts(posts: ReadonlyArray<Post>): Promise<void> {
+export async function writeDistPosts(posts: readonly Post[]): Promise<void> {
   await mkdir(BUILD_PATHS.distPosts, { recursive: true });
   await Promise.all(
     posts.map((post) => writeFile(path.join(BUILD_PATHS.distPosts, `${post.slug}.json`), JSON.stringify(post))),

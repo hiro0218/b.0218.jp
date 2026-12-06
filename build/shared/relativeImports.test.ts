@@ -11,7 +11,7 @@ const PANDA_CONFIG_FILES = /^src\/ui\/(styled\/theme\/|lib\/fonts\.ts)/;
 const TEST_OR_STORY = /\.(test|stories)\.[jt]sx?$/;
 const RELATIVE_SPECIFIER = /(?:from|import\()\s*'(\.{1,2}\/[^']*)'/g;
 
-function listSources(): Array<string> {
+function listSources(): string[] {
   return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src/*.ts', 'src/*.tsx'], {
     cwd: ROOT,
     encoding: 'utf8',
@@ -39,7 +39,7 @@ function isInsideModule(file: string, target: string): boolean {
 }
 
 test('本番の相対 import は、配置型 B の入口と内部実装の間だけにする(それ以外は @/ の絶対パス)', () => {
-  const violations: Array<string> = [];
+  const violations: string[] = [];
 
   for (const file of listSources()) {
     const text = readFileSync(path.join(ROOT, file), 'utf8');

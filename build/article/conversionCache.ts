@@ -48,7 +48,7 @@ function stableStringify(value: unknown): string {
 }
 
 /** 変換の出力を決めるファイルを、convert.ts と markdownToHtmlString.ts から import を辿って集める(リポジトリ直下からの相対パス)。一覧を手で持たない */
-export function listPipelineSources(): Array<string> {
+export function listPipelineSources(): string[] {
   const { metafile } = buildSync({
     entryPoints: [path.join(__dirname, 'convert.ts'), path.join(__dirname, 'markdownToHtmlString.ts')],
     absWorkingDir: REPO_ROOT,

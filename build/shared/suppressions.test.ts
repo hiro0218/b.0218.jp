@@ -15,7 +15,7 @@ const EXPECTED = [
   { name: 'as unknown as', pattern: /\bas\s+unknown\s+as\b/g, count: 13 },
 ];
 
-function listSources(): Array<string> {
+function listSources(): string[] {
   return execFileSync(
     'git',
     ['ls-files', '--cached', '--others', '--exclude-standard', 'src', 'build', 'scripts', 'tests', '.storybook'],

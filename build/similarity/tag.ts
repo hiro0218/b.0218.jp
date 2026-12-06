@@ -1,4 +1,5 @@
 import type { Post, TagIndex, TagSimilarityScores } from '@/types/source';
+import * as Log from '~/build/shared/logger';
 
 type CoOccurrenceMatrix = Map<string, Map<string, number>>;
 type TagDocFrequency = Map<string, number>;
@@ -77,7 +78,7 @@ function buildFrequencyAndCoOccurrence(
     }
     return { tagDocFrequency, coOccurrenceMatrix };
   } catch (error) {
-    console.error('[build/similarity/tag] 共起行列の構築に失敗:', error);
+    Log.error('[build/similarity/tag] 共起行列の構築に失敗:', error);
     throw error;
   }
 }
@@ -146,7 +147,7 @@ function calculateTagRelationsNPMI(
     }
     return tagRelations;
   } catch (error) {
-    console.error('[build/similarity/tag] タグ関連度の計算に失敗:', error);
+    Log.error('[build/similarity/tag] タグ関連度の計算に失敗:', error);
     throw error;
   }
 }
@@ -178,7 +179,7 @@ function sortTagRelations(tagRelationsMap: TagRelationsMap): TagSimilarityScores
 
     return sortedTags;
   } catch (error) {
-    console.error('[build/similarity/tag] タグ関連度のソートに失敗:', error);
+    Log.error('[build/similarity/tag] タグ関連度のソートに失敗:', error);
     throw error;
   }
 }
@@ -192,12 +193,12 @@ function sortTagRelations(tagRelationsMap: TagRelationsMap): TagSimilarityScores
  */
 export function getRelatedTags(posts: Post[] | null, tagsList: TagIndex | null): TagSimilarityScores {
   if (!Array.isArray(posts) || posts.length === 0) {
-    console.warn('getRelatedTags: Invalid posts array. Returning empty object.');
+    Log.warn('getRelatedTags: Invalid posts array. Returning empty object.');
     return {};
   }
 
   if (typeof tagsList !== 'object' || tagsList === null) {
-    console.warn('getRelatedTags: Invalid tagsList. Returning empty object.');
+    Log.warn('getRelatedTags: Invalid tagsList. Returning empty object.');
     return {};
   }
 

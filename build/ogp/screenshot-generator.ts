@@ -55,7 +55,7 @@ export class ScreenshotGenerator {
       if (error instanceof Error) {
         Log.error('OGP Generation', `Failed: ${error.message}`);
         if (OGP_CONFIG.debug && error.stack) {
-          console.error('Stack trace:', error.stack);
+          Log.error('Stack trace:', error.stack);
         }
       } else {
         Log.error('OGP Generation', `Failed: ${String(error)}`);

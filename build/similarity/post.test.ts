@@ -3,7 +3,7 @@ import type { Post, TagSimilarityScores } from '@/types/source';
 import { getRelatedPosts } from './post';
 
 // 記事を 16 件以上にしない。post.ts の MIN_POSTS_FOR_WORKER_TOKENIZATION 以上だと worker threads で形態素解析し、実行環境の CPU 数で経路が変わるため
-function createPost(slug: string, tags: Array<string>, content: string): Post {
+function createPost(slug: string, tags: string[], content: string): Post {
   return { title: '', slug, date: '2024-01-01T00:00:00.000Z', content, tags };
 }
 

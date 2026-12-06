@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { Post, TagIndex } from '@/types/source';
 import { getRelatedTags } from './tag';
 
-function createPosts(...tagSets: Array<Array<string>>): Array<Post> {
+function createPosts(...tagSets: string[][]): Post[] {
   return tagSets.map((tags, index) => ({
     title: `記事${index}`,
     slug: `post-${index}`,
@@ -12,7 +12,7 @@ function createPosts(...tagSets: Array<Array<string>>): Array<Post> {
   }));
 }
 
-function createTagIndex(posts: Array<Post>): TagIndex {
+function createTagIndex(posts: Post[]): TagIndex {
   const tagIndex: TagIndex = {};
 
   for (const { slug, tags } of posts) {

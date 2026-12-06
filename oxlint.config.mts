@@ -149,6 +149,10 @@ export default defineConfig({
     'jsx-a11y/no-noninteractive-element-interactions': 'off',
     'jsx-a11y/control-has-associated-label': 'off',
     'unicorn/no-useless-spread': 'off',
+    'typescript/array-type': ['error', { default: 'array' }],
+    'typescript/consistent-type-exports': 'error',
+    // console.error・console.warn は残す。src にはブラウザでの失敗を知らせる手段がほかに無い
+    'no-console': ['error', { allow: ['error', 'warn'] }],
     // browserslist の下限が対応していない属性（docs/components/dynamic-element.md）
     'react/forbid-dom-props': [
       'error',
@@ -329,6 +333,19 @@ export default defineConfig({
             ],
           },
         ],
+      },
+    },
+    // build は console を直接呼ばず、logger を通す。出力の書式を 1 か所で決めるため
+    {
+      files: ['build/**/*.{ts,tsx}'],
+      rules: {
+        'no-console': 'error',
+      },
+    },
+    {
+      files: ['build/shared/logger.ts'],
+      rules: {
+        'no-console': 'off',
       },
     },
     // JSON・外部 API・HTML の解析結果を型アサーションで決めつけない。unknown で受けて型ガードを通す

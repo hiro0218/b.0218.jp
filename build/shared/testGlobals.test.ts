@@ -11,7 +11,7 @@ const GLOBAL_OBJECTS = new Set(['window', 'globalThis', 'global', 'self']);
 // vitest.config.mts の restoreMocks・unstubGlobals が各テストの前に戻すもの
 const RESTORED_EACH_TEST = new Set(['stubGlobal', 'spyOn']);
 
-function listTests(): Array<string> {
+function listTests(): string[] {
   return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.test.ts', '*.test.tsx'], {
     cwd: ROOT,
     encoding: 'utf8',
@@ -42,10 +42,10 @@ function placement(node: ts.Node): 'top-level' | 'beforeAll' | 'ok' {
   return 'top-level';
 }
 
-function findViolations(file: string): Array<string> {
+function findViolations(file: string): string[] {
   const text = readFileSync(path.join(ROOT, file), 'utf8');
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const violations: Array<string> = [];
+  const violations: string[] = [];
   const at = (node: ts.Node) => `${file}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
 
   const visit = (node: ts.Node) => {

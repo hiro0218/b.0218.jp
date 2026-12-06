@@ -22,7 +22,7 @@ type Props = {
 };
 
 function splitByMatches(title: string, pattern: RegExp | null) {
-  const segments: Array<{ text: string; marked: boolean; start: number }> = [];
+  const segments: { text: string; marked: boolean; start: number }[] = [];
   let start = 0;
 
   for (const [i, text] of (pattern ? title.split(pattern) : [title]).entries()) {

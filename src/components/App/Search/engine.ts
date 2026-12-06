@@ -143,7 +143,7 @@ export function createSearchEngine({ searchIndex, searchData }: SearchDataPayloa
   }
 
   function searchByTitleFallback(queryLower: string, excludeIds: Set<number>): SearchResult[] {
-    const results: Array<SearchResult & { score: number }> = [];
+    const results: (SearchResult & { score: number })[] = [];
 
     for (const [itemId, data] of normalizedSearchData.entries()) {
       if (excludeIds.has(itemId)) continue;

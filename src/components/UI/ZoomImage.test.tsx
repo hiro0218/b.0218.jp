@@ -112,12 +112,12 @@ function readTransitionNames(): TransitionNames {
 
 // 更新の callback を同期に呼ばない。実ブラウザの callback は非同期で呼ばれるので、呼び出しとの間に重なる操作を再現できなくなる
 function mockViewTransition() {
-  const calls: Array<{
+  const calls: {
     before: TransitionNames;
     after: TransitionNames | undefined;
     finish: () => Promise<void>;
     skip: () => Promise<void>;
-  }> = [];
+  }[] = [];
 
   document.startViewTransition = vi.fn((update: () => void) => {
     const finished = Promise.withResolvers<void>();

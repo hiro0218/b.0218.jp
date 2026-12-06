@@ -15,7 +15,7 @@ interface WorkerInfo {
 export class WorkerPool {
   private workers: WorkerInfo[] = [];
   private totalPosts: number = 0;
-  private failedPosts: Array<{ slug: string; error: string }> = [];
+  private failedPosts: { slug: string; error: string }[] = [];
 
   async start(posts: Post[]): Promise<void> {
     this.totalPosts = posts.length;

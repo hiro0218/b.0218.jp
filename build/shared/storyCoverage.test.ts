@@ -42,7 +42,7 @@ function parse(file: string): ts.SourceFile {
 }
 
 /** 配置型 B の内部実装(入口 `Name.tsx` と並ぶ `Name/` の中)を除いた、UI の .tsx */
-function listUiEntries(): Array<string> {
+function listUiEntries(): string[] {
   return files.filter((file) => {
     if (!file.startsWith(UI_DIR) || !file.endsWith('.tsx') || /\.(test|stories)\.tsx$/.test(file)) return false;
     return !fileSet.has(`${path.dirname(file)}.tsx`);
@@ -82,7 +82,7 @@ function unwrap(expression: ts.Expression | undefined): ts.ObjectLiteralExpressi
 
 type StoryFile = {
   meta?: ts.ObjectLiteralExpression;
-  stories: Array<{ name: string; object: ts.ObjectLiteralExpression }>;
+  stories: { name: string; object: ts.ObjectLiteralExpression }[];
 };
 
 function readStoryFile(file: string): StoryFile {
@@ -145,7 +145,7 @@ test('UI の公開入口が export する部品は、@summary 付きの JSDoc �
       )
         return [];
       // 部品は function 宣言と、アロー関数を入れた const の両方で書かれている
-      const components: Array<{ name: string; node: ts.Node }> = [];
+      const components: { name: string; node: ts.Node }[] = [];
       if (ts.isFunctionDeclaration(statement) && statement.name)
         components.push({ name: statement.name.text, node: statement });
       if (ts.isVariableStatement(statement)) {

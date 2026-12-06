@@ -12,7 +12,7 @@ const isIgnored = (file: string) => spawnSync('git', ['check-ignore', '-q', file
 const REPO_PATH = /`((?:src|build|docs|scripts|tests|\.github|\.claude)\/[^`\s]*)`/g;
 const MD_LINK = /\]\(([^)\s]+)\)/g;
 
-function listDocs(): Array<string> {
+function listDocs(): string[] {
   const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.md'], {
     cwd: ROOT,
     encoding: 'utf8',
@@ -21,12 +21,12 @@ function listDocs(): Array<string> {
 }
 
 /** 実在しないリポジトリ内のパスを `文書: パス` の形で返す */
-function findMissingPaths(): Array<string> {
-  const missing: Array<string> = [];
+function findMissingPaths(): string[] {
+  const missing: string[] = [];
 
   for (const doc of listDocs()) {
     const text = readFileSync(path.join(ROOT, doc), 'utf8');
-    const candidates: Array<string> = [];
+    const candidates: string[] = [];
 
     // CLAUDE.md と AGENTS.md は実体へのシンボリックリンクなので、実体の中のリンクはリポジトリの根から読まれる
     const baseDir = doc === '.github/copilot-instructions.md' ? '' : path.dirname(doc);

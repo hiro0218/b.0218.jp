@@ -26,7 +26,7 @@ function parse(file: string): ts.SourceFile {
   return ts.createSourceFile(file, readFileSync(path.join(ROOT, file), 'utf8'), ts.ScriptTarget.Latest, true);
 }
 
-function moduleSpecifiers(source: ts.SourceFile): Array<string> {
+function moduleSpecifiers(source: ts.SourceFile): string[] {
   return source.statements.flatMap((statement) =>
     (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
     statement.moduleSpecifier &&

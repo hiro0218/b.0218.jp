@@ -7,7 +7,7 @@ import { PostMokuji } from './Mokuji';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/test' }));
 
-const observerOptions: Array<IntersectionObserverInit | undefined> = [];
+const observerOptions: (IntersectionObserverInit | undefined)[] = [];
 
 beforeEach(() => {
   vi.stubGlobal(

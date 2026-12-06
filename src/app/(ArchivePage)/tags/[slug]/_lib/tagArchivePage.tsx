@@ -42,13 +42,13 @@ const LIMIT_SIMILAR_TAGS = 10;
 const routableTagCounts = new Map(getRoutableTags().map((tag) => [tag.name, tag.count]));
 const similarTagsIndex = getSimilarTag();
 
-function getSimilarTags(tag: string): Array<{ name: string; count: number; isNavigable: boolean }> {
+function getSimilarTags(tag: string): { name: string; count: number; isNavigable: boolean }[] {
   const similarTags = similarTagsIndex[tag];
   if (!similarTags) {
     return [];
   }
 
-  const validTags: Array<{ name: string; count: number; isNavigable: boolean }> = [];
+  const validTags: { name: string; count: number; isNavigable: boolean }[] = [];
 
   for (const name of Object.keys(similarTags)) {
     const count = routableTagCounts.get(name);

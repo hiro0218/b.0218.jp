@@ -80,7 +80,7 @@ test('展開中にナビの外を操作した場合、閉じる', () => {
 });
 
 test('展開中にデスクトップ幅になった場合、閉じる', () => {
-  const changeListeners: Array<(event: MediaQueryListEvent) => void> = [];
+  const changeListeners: ((event: MediaQueryListEvent) => void)[] = [];
   vi.mocked(window.matchMedia).mockReturnValueOnce({
     matches: false,
     addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => changeListeners.push(listener),

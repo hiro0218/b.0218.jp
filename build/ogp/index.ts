@@ -31,7 +31,7 @@ async function main(): Promise<void> {
     if (error instanceof Error) {
       Log.error('OGP Generation', `Failed: ${error.message}`);
       if (OGP_CONFIG.debug && error.stack) {
-        console.error('Stack trace:', error.stack);
+        Log.error('Stack trace:', error.stack);
       }
     } else {
       Log.error('OGP Generation', `Failed: ${String(error)}`);
@@ -43,6 +43,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-  console.error(error);
+  Log.error(error);
   process.exit(1);
 });

@@ -1,4 +1,4 @@
-function throttle<A extends Array<unknown>>(callback: (...args: A) => void): (...args: A) => void {
+function throttle<A extends unknown[]>(callback: (...args: A) => void): (...args: A) => void {
   let isScheduled = false;
 
   return (...args) => {

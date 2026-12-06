@@ -21,7 +21,7 @@ const WITHOUT_SUBJECT = new Set([
   'src/stories/storybook-interactions.test.tsx',
 ]);
 
-function listFiles(): Array<string> {
+function listFiles(): string[] {
   return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
     cwd: ROOT,
     encoding: 'utf8',
