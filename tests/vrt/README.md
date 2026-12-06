@@ -10,13 +10,9 @@ Playwright で Storybook の各ストーリーをスクリーンショット比�
 
 ## ローカル実行
 
-### 1. ストーリーをビルドする
+### 1. ストーリーのビルド
 
-```bash
-npm run vrt:build
-```
-
-`storybook build` を実行し、`storybook-static/` に `index.json` と各ストーリーの `iframe.html` を生成する。
+`npm run vrt`・`npm run vrt:update`・`npm run vrt:ui` は、手元では先に `npm run vrt:build` を自動で実行する（`package.json` の `prevrt`）。`npm run vrt:build` は `storybook build` を実行し、`storybook-static/` に `index.json` と各ストーリーの `iframe.html` を生成する。環境変数 `CI` が空でなければ、`prevrt` はビルドしない。CI（`.github/workflows/vrt.yml`）は、`npm run vrt:build` を別の段で実行する。
 
 ### 2. ベースラインを取得する
 
@@ -65,7 +61,7 @@ Playwright UI でストーリーごとの撮影・比較を対話的に確認で
 `tests/vrt/` の `*.interaction.spec.ts` は、スクリーンショットを撮らず、ストーリーを実ブラウザで操作して確かめる。
 
 - 現在は 2 つある。`zoomImage.interaction.spec.ts` は ZoomImage の開閉・焦点・キー操作・背面のスクロール止め・動きを減らす設定を、`tooltip.interaction.spec.ts` はツールチップへポインタを載せても開いたままであることを確かめる
-- `npm run vrt` が、撮影の spec と同じ設定（`playwright.vrt.config.ts`）で実行する。ストーリーのビルド（`npm run vrt:build`）が前提である
+- `npm run vrt` が、撮影の spec と同じ設定（`playwright.vrt.config.ts`）で、ストーリーのビルドの後に実行する
 - 失敗しても、CI のコメントは「差分あり」と表示する。画像の差分ではなく操作の失敗なので、`playwright-report` で失敗した spec を確かめる
 
 ## CI 挙動
@@ -88,5 +84,5 @@ Playwright UI でストーリーごとの撮影・比較を対話的に確認で
 ## トラブルシューティング
 
 - フォント差で失敗する: `maxDiffPixelRatio: 0.01` で吸収しているが、OS 依存のレンダリング差でローカルと CI が一致しない場合は CI を正とする
-- `storybook-static/index.json` が見つからない: `npm run vrt:build` を先に実行する
+- `storybook-static/index.json` が見つからない: 環境変数 `CI` を設定している場合と、`playwright test` を直接実行した場合は、ビルドが走らない。`npm run vrt:build` を先に実行する
 - port 6006 が塞がっている: 既に `storybook dev` が起動していれば `webServer.reuseExistingServer` により再利用される
