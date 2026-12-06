@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -50,6 +51,19 @@ it('view-timeline に対応するブラウザの場合、スクロールを購�
 
   expect(addEventListener).not.toHaveBeenCalledWith('scroll', expect.anything(), expect.anything());
   expect(container.querySelector<HTMLElement>('[aria-hidden="true"]')?.style.transform).toBe('');
+});
+
+// 共有の定数にせず、ファイルの文字列から読む。css のテンプレートに ${} を埋め込むと、その規則がクラスから落ちるため。
+// new URL の第 1 引数に文字列リテラルを直接書かない。Vite がアセットの URL に書き換え、file: でなくなるため
+it('CSS に任せるかの判定は、進捗バーの @supports と同じ条件で行う', () => {
+  const file = './PostArticle.tsx';
+  const condition = readFileSync(new URL(file, import.meta.url), 'utf8').match(/@supports (\([^{]+?) \{/)?.[1];
+  stubViewTimelineSupport(true);
+
+  render(<PostArticle>本文</PostArticle>);
+
+  expect(condition).toBeDefined();
+  expect(CSS.supports).toHaveBeenCalledWith(condition);
 });
 
 it('view-timeline に非対応のブラウザの場合、記事を読み進めた割合をバーの scaleX に反映する', () => {

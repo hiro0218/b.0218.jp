@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LinkPreview } from './LinkPreview';
@@ -54,5 +55,16 @@ describe('LinkPreview', () => {
     expect(anchor).not.toBeNull();
     expect(anchor?.querySelector('.p-link-preview-body')).not.toBeNull();
     expect(anchor?.querySelector('.p-link-preview-thumbnail')).not.toBeNull();
+  });
+
+  it('本文 CSS がカードの前後の余白と外部リンクの印の除外に使う属性を、a 要素に付ける', () => {
+    // new URL の第 1 引数に文字列リテラルを直接書かない。Vite がアセットの URL に書き換え、file: でなくなるため
+    const file = '../../ui/styles/components/post-content/index.css';
+    const postContentCss = readFileSync(new URL(file, import.meta.url), 'utf8');
+    render(<LinkPreview {...props} />);
+
+    expect(postContentCss).toContain('a[data-card]');
+    expect(postContentCss).toContain(':not([data-card]');
+    expect(screen.getByRole('link').hasAttribute('data-card')).toBe(true);
   });
 });
