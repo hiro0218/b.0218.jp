@@ -75,7 +75,7 @@ src/components/Page/_shared/ArticleCard.test.tsx
 - 検査の下限は WCAG 2.2 AA（タグ `wcag2a`・`wcag2aa`・`wcag21a`・`wcag21aa`・`wcag22aa`）である。best-practice のルールは含めない
 - 直せていない違反は、そのルール ID だけを `disabledRules` で無効にし、理由を書く。ページ全体を除外しない
 - キーボード操作は、Playwright の実入力で確かめる（`tests/e2e/specs/searchDialog.spec.ts`）
-- `prefers-reduced-motion` は、`playwright.e2e.config.ts` が `reduce` を既定にする。`no-preference` の経路は `page.emulateMedia({ reducedMotion: 'no-preference' })` で別に確かめる
+- `prefers-reduced-motion` は、`playwright.e2e.config.ts` が `reduce` を既定にする。`no-preference` の経路は `page.emulateMedia({ reducedMotion: 'no-preference' })` で別に確かめる。CSS が動きを作る宣言に、`reduce` で止める対があるかは `build/shared/reducedMotion.test.ts` が検査する（基準と例外は [styling.md](./styling.md#動きを減らす設定)）
 
 ## E2E
 
