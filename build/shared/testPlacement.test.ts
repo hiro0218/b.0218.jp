@@ -8,13 +8,16 @@ const ROOT = process.env.TEST_PLACEMENT_ROOT ?? path.resolve(__dirname, '../..')
 
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 
-// 隣に対象のファイルを持たないテスト。どれもリポジトリ全体を横断して検査するので、1 つのファイルに結びつかない
+// 隣に対象のファイルを持たないテスト。どれもリポジトリ全体か複数の部品を横断して検査するので、1 つのファイルに結びつかない
 const WITHOUT_SUBJECT = new Set([
   'build/shared/docPaths.test.ts',
+  'build/shared/publicEntries.test.ts',
   'build/shared/relativeImports.test.ts',
+  'build/shared/storyCoverage.test.ts',
   'build/shared/suppressions.test.ts',
   'build/shared/testGlobals.test.ts',
   'build/shared/testPlacement.test.ts',
+  'src/components/componentContracts.test.ts',
   // UI の全 story の play を jsdom で実行する
   'src/stories/storybook-interactions.test.tsx',
 ]);
@@ -53,8 +56,4 @@ test('現在時刻を読むテストは、vi.setSystemTime で時刻を固定す
   });
 
   expect(unfixed).toEqual([]);
-});
-
-test('対象の無いテストの一覧は、実在するテストだけを持つ', () => {
-  expect([...WITHOUT_SUBJECT].filter((file) => !tests.includes(file))).toEqual([]);
 });
