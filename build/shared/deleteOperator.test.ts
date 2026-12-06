@@ -1,6 +1,6 @@
 // @vitest-environment node
 import ts from 'typescript';
-import { lineOf, listFiles, parseSource, TEST_OR_STORY } from './repoFiles';
+import { lineOf, listFiles, parseSource, readRepoFile, TEST_OR_STORY } from './repoFiles';
 
 // oxlint の typescript/no-dynamic-delete にしない。`delete obj[key]` しか検出せず、`delete obj.key` と `delete obj['key']` を通すため
 const files = listFiles(['src', 'build', 'scripts']).filter(
@@ -8,6 +8,8 @@ const files = listFiles(['src', 'build', 'scripts']).filter(
 );
 
 function deleteExpressions(file: string): string[] {
+  // \u を含むファイルは外さない。TypeScript のパーサーは、Unicode エスケープで書いた delete も delete 式にする
+  if (!/\bdelete\b|\\u/.test(readRepoFile(file))) return [];
   const source = parseSource(file);
   const found: string[] = [];
   const visit = (node: ts.Node): void => {
