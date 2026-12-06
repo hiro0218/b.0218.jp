@@ -68,17 +68,19 @@ Playwright UI でストーリーごとの撮影・比較を対話的に確認で
 
 `.github/workflows/vrt.yml` で実行する。
 
-| イベント                   | 挙動                                                                                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `push` to `master`         | ストーリーを撮影し、成功時に `vrt-baseline` artifact を上書き（retention 90 日）                                                    |
-| `pull_request` to `master` | master の `vrt-baseline` artifact を取得し比較。差分・HTML レポートを `vrt-diff-<PR番号>` artifact に upload、sticky comment で通知 |
-| `workflow_dispatch`        | `master` を対象に手動実行した場合、ストーリーを撮影し `vrt-baseline` artifact を上書き                                              |
+| イベント                              | 挙動                                                                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `push` to `master`                    | ストーリーを撮影し、成功時に `vrt-baseline` artifact を上書き（retention 90 日）                                                    |
+| `pull_request` to `master`・`develop` | master の `vrt-baseline` artifact を取得し比較。差分・HTML レポートを `vrt-diff-<PR番号>` artifact に upload、sticky comment で通知 |
+| `workflow_dispatch`                   | `master` を対象に手動実行した場合、ストーリーを撮影し `vrt-baseline` artifact を上書き                                              |
 
 初回は master に `vrt-baseline` artifact が存在しないため PR 側は warning で続行する。master に merge 後の push で初ベースラインが生成される。
 
 ## 既存テストとの関係
 
-- `npm run test:storybook`（Vitest + `composeStories`）はインタラクションテストを担当し、本 VRT とは独立に実行される
+- `npm run test:stories`（Vitest の `storybook` プロジェクト）は、`.storybook/main.ts` の stories を Chromium で描画して `play` を実行し、axe の違反でも失敗する。CI では `.github/workflows/pr-validation.yml` の `stories` ジョブが実行する
+- `npm run test:storybook` は、`src/components/UI/` の story の `play` を `composeStories` で jsdom に描画して実行する unit テスト（`src/stories/storybook-interactions.test.tsx`）で、`npm test` でも実行される
+- どちらも本 VRT とは独立に実行される
 - 本 VRT は `storybook-static/` を静的サーブする方式のため、Storybook の dev server（port 6006）を並行起動する必要はない
 
 ## トラブルシューティング
