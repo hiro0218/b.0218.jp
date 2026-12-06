@@ -26,7 +26,6 @@ export default defineConfig({
     'jsx-a11y/prefer-tag-over-role': 'off',
     'jsx-a11y/no-noninteractive-element-interactions': 'off',
     'jsx-a11y/control-has-associated-label': 'off',
-    'react/set-state-in-effect': 'off',
     'unicorn/no-useless-spread': 'off',
   },
   // 各 override の no-restricted-imports から barrel（**/index）の patterns を省かない。src の override は ~/build/** の patterns も省かない。
