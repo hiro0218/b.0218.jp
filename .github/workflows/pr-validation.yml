@@ -70,6 +70,9 @@ jobs:
       - name: Lint secrets
         run: npm run lint:secrets
 
+      - name: Find unused code
+        run: npm run knip
+
   test:
     name: Unit Tests
     runs-on: ubuntu-latest
