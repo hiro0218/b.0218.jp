@@ -23,6 +23,7 @@
     "lint:css": "stylelint \"src/**/*.{css,ts,tsx}\"",
     "lint:deps": "depcruise -X \"^node_modules\" -T err src build",
     "lint:markup": "markuplint \"src/**/*.{jsx,tsx}\"",
+    "lint:secrets": "git ls-files -z | xargs -0 secretlint --no-glob",
     "lint:write": "oxlint --fix --fix-suggestions src build scripts tests && oxfmt src build scripts tests",
     "prepare": "husky && playwright install chromium-headless-shell && panda codegen",
     "start": "next start",

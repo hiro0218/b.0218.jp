@@ -67,6 +67,9 @@ jobs:
       - name: Lint dependencies
         run: npm run lint:deps
 
+      - name: Lint secrets
+        run: npm run lint:secrets
+
   test:
     name: Unit Tests
     runs-on: ubuntu-latest
