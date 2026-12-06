@@ -1,3 +1,17 @@
+const NOT_ADOPTED = '採らない指定です（docs/design-system/typography-adoption.md の「採らない指定」）';
+
+const TYPOGRAPHY_TOKENS = {
+  'font-family': ['/^var\\(--fonts-/', 'inherit'],
+  'font-size': ['/^var\\(--font-sizes-/', '1em', 'inherit'],
+  'letter-spacing': ['/^var\\(--letter-spacings-/', 'normal', 'inherit'],
+  'border-radius': ['/^var\\(--radii-(sm|md|full)\\)$/', '0', 'inherit'],
+};
+
+const TYPOGRAPHY_TOKENS_OPTIONS = {
+  message: (name, value) =>
+    `"${name}: ${value}" は使えない値です。文字はトークン（docs/design-system/typography.md）、角丸は sm・md・full（DESIGN.md）から選んでください`,
+};
+
 module.exports = {
   extends: ['stylelint-config-recommended', 'stylelint-config-recess-order'],
   // 抑制には規則名と `-- 理由` を書かせ、何も抑えていない抑制は残さない
@@ -48,6 +62,10 @@ module.exports = {
         '/^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/': [
           /(?<![\w-])-?(?!0px)\d*\.?\d+(px|rem)\b/,
         ],
+        'hanging-punctuation': ['/\\blast\\b/'],
+        'text-autospace': ['/ideograph-alpha/'],
+        'text-indent': ['/\\bhanging\\b/'],
+        'text-transform': ['/\\b(uppercase|capitalize)\\b/'],
       },
       {
         message: (name, value) => {
@@ -55,12 +73,31 @@ module.exports = {
             background: 'background-color / background-image など',
             font: 'font-size / font-family / font-weight / line-height など',
           };
-          return name in longhands
-            ? `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`
-            : `"${name}: ${value}" は px・rem の直接値です。var(--spacing-*) を使ってください（docs/design-system/spacing.md）`;
+          if (name in longhands) {
+            return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
+          }
+          if (/^(hanging-punctuation|text-autospace|text-indent|text-transform)$/.test(name)) {
+            return `"${name}: ${value}" は${NOT_ADOPTED}`;
+          }
+          return `"${name}: ${value}" は px・rem の直接値です。var(--spacing-*) を使ってください（docs/design-system/spacing.md）`;
         },
       },
     ],
+    'property-disallowed-list': [
+      ['text-fit', 'hyphens', '/text-stroke/', 'font-size-adjust'],
+      { message: (property) => `"${property}" は${NOT_ADOPTED}` },
+    ],
+    'at-rule-disallowed-list': [
+      ['font-face'],
+      {
+        message: () => 'Web フォントは読み込みません（docs/design-system/typography.md の「書体はトークンから選ぶ」）',
+      },
+    ],
+    'selector-disallowed-list': [
+      ['/\\.-w?br\\b/'],
+      { message: (selector) => `"${selector}" の手動の改行指定は${NOT_ADOPTED}` },
+    ],
+    'declaration-property-value-allowed-list': [TYPOGRAPHY_TOKENS, TYPOGRAPHY_TOKENS_OPTIONS],
   },
   overrides: [
     {
@@ -75,6 +112,16 @@ module.exports = {
         'no-invalid-double-slash-comments': null,
         'no-invalid-position-declaration': null,
         'nesting-selector-no-missing-scoping-root': null,
+      },
+    },
+    // 注釈の番号の字間 1px は typography.md が認める例外。抑制コメントでなくこのファイルに限って許す
+    {
+      files: ['src/ui/styles/components/data-footnotes.css'],
+      rules: {
+        'declaration-property-value-allowed-list': [
+          { ...TYPOGRAPHY_TOKENS, 'letter-spacing': [...TYPOGRAPHY_TOKENS['letter-spacing'], '1px'] },
+          TYPOGRAPHY_TOKENS_OPTIONS,
+        ],
       },
     },
   ],
