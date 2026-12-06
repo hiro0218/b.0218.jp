@@ -20,7 +20,8 @@ module.exports = {
       severity: 'warn',
       comment:
         'この依存関係は循環関係になっています。解決策を再評価することが推奨されます（例えば、依存関係の反転を使用する、モジュールが一つの責任だけを持つようにする等）。',
-      from: {},
+      // Panda CSS が生成する styled-system の型どうしの循環は、直せないので数えない
+      from: { pathNot: '^styled-system/' },
       to: {
         circular: true,
       },
@@ -175,6 +176,8 @@ module.exports = {
       from: {},
       to: {
         dependencyTypes: ['npm-no-pkg', 'npm-unknown'],
+        // @next/env を package.json に足さない。next が同じ版で同梱するので、足すと next と版を 2 か所でそろえ続けることになるため
+        pathNot: ['^node_modules/@next/env/'],
       },
     },
     {

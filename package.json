@@ -21,6 +21,7 @@
     "knip:report": "knip --reporter json > knip-report.json",
     "lint": "oxlint src build scripts tests && oxfmt --check src build scripts tests",
     "lint:css": "stylelint \"src/**/*.{css,ts,tsx}\"",
+    "lint:deps": "depcruise -X \"^node_modules\" -T err src build",
     "lint:markup": "markuplint \"src/**/*.{jsx,tsx}\"",
     "lint:write": "oxlint --fix --fix-suggestions src build scripts tests && oxfmt src build scripts tests",
     "prepare": "husky && playwright install chromium-headless-shell && panda codegen",

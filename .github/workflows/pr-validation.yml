@@ -64,6 +64,9 @@ jobs:
       - name: Lint markup
         run: npm run lint:markup
 
+      - name: Lint dependencies
+        run: npm run lint:deps
+
   test:
     name: Unit Tests
     runs-on: ubuntu-latest
