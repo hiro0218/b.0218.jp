@@ -15,6 +15,7 @@ lint は oxlint、整形は oxfmt で行う。設定は、リポジトリ直下�
 | `react`      | React の規則（hooks の依存配列、`key`）                       |
 | `jsx-a11y`   | JSX のアクセシビリティ                                        |
 | `nextjs`     | Next.js の規則（`<img>` の使用など）                          |
+| `vitest`     | テストの書き方。`**/*.test.{ts,tsx}` の override だけで使う   |
 
 ### 整形
 
@@ -94,13 +95,21 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 
 ### 厳格化・追加（`correctness` 以外を有効にしたもの）
 
-| ルール                               | 設定  | 理由                                                                                                                                                                                                                  |
-| ------------------------------------ | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `typescript/no-explicit-any`         | error | TypeScript `any` 禁止を機械的に強制                                                                                                                                                                                   |
-| `typescript/consistent-type-imports` | warn  | 型のみの import を `import type` にそろえる。段階的な移行のため error にしない。`disallowTypeAnnotations: false` で、テストの `importOriginal<typeof import('...')>()` の型注釈を許す                                 |
-| `react/no-array-index-key`           | error | `key` に配列の添字を使わない（データに固有の値を使う）                                                                                                                                                                |
-| `oxc/no-barrel-file`                 | error | パフォーマンス。re-export を集めた barrel ファイルを作らない。`threshold: 0` で、再 export する module が 1 つでもあれば検出する。検出するのは `export *` 形式だけである（[強制していない規則](#強制していない規則)） |
-| `import/no-default-export`           | error | `src/components/` の default export を禁止する。stories（`*.stories.{ts,tsx}`）は、Storybook が default export を要するため対象外                                                                                     |
+| ルール                                | 設定  | 理由                                                                                                                                                                                                                  |
+| ------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typescript/no-explicit-any`          | error | TypeScript `any` 禁止を機械的に強制                                                                                                                                                                                   |
+| `typescript/consistent-type-imports`  | warn  | 型のみの import を `import type` にそろえる。段階的な移行のため error にしない。`disallowTypeAnnotations: false` で、テストの `importOriginal<typeof import('...')>()` の型注釈を許す                                 |
+| `react/no-array-index-key`            | error | `key` に配列の添字を使わない（データに固有の値を使う）                                                                                                                                                                |
+| `oxc/no-barrel-file`                  | error | パフォーマンス。re-export を集めた barrel ファイルを作らない。`threshold: 0` で、再 export する module が 1 つでもあれば検出する。検出するのは `export *` 形式だけである（[強制していない規則](#強制していない規則)） |
+| `import/no-default-export`            | error | `src/components/` の default export を禁止する。stories（`*.stories.{ts,tsx}`）は、Storybook が default export を要するため対象外                                                                                     |
+| `no-else-return`                      | error | `return` のあとの不要な `else` を禁止する                                                                                                                                                                             |
+| `no-useless-return`                   | error | 何も変えない `return` を禁止する                                                                                                                                                                                      |
+| `no-warning-comments`                 | error | `TODO`・`FIXME`・`XXX` で始まるコメントを禁止する。直すか、Issue に起こす                                                                                                                                             |
+| `react/no-unstable-nested-components` | error | 部品の中で部品を定義しない。描画のたびに作り直され、状態が失われる                                                                                                                                                    |
+| `vitest/no-disabled-tests`            | error | テストを `skip` で飛ばして通さない。直せていない欠陥は `test.fails` で残す（[testing.md](../conventions/testing.md#既知の欠陥の残し方)）                                                                              |
+| `vitest/no-focused-tests`             | error | `only` で一部のテストに絞ったまま残さない                                                                                                                                                                             |
+| `vitest/expect-expect`                | error | 何も検証しないテストを残さない                                                                                                                                                                                        |
+| `vitest/no-conditional-expect`        | error | 条件次第で検証が飛ぶテストを書かない                                                                                                                                                                                  |
 
 ### Playwright
 
@@ -149,6 +158,8 @@ oxlint の組み込みプラグインに Playwright 用のものは無い。`tes
 
 1. ルールの意図には合致するが、この箇所では別の制約により例外が妥当な場合。
 2. SDK / 外部ライブラリの慣用パターンで逸脱が避けられない場合。
+
+抑制コメント（`oxlint-disable`・`eslint-disable`・`stylelint-disable`・`@ts-ignore`・`@ts-nocheck`・`@ts-expect-error`）と `as unknown as` の数は、`build/shared/suppressions.test.ts` が固定する。対象は `src`・`build`・`scripts`・`tests`・`.storybook` で、数が増えても減ってもテストが落ちる。増える場合は原因を直し、避けられないときだけ理由を書いたうえでテストの数を上げる。減らした場合はテストの数を下げる。
 
 例外がプロジェクト全体に及ぶなら `warn` / `off`、特定箇所に閉じるなら抑制コメントを使う。
 抑制コメントは局所的に診断を消す技術的負債である。コメントには rule id、外部制約、lint 準拠案が不適切な理由、維持すべき不変条件を含める。

@@ -9,7 +9,7 @@
 
 ## 変更とテスト
 
-- 振る舞いを変えたら、同じ作業の中でテストも直す。テストの削除・skip・期待値の緩和で通さない
+- 振る舞いを変えたら、同じ作業の中でテストも直す。テストの削除・skip・期待値の緩和で通さない。`*.test.{ts,tsx}` の `skip`・`only`・検証の無いテスト・条件の中の `expect` は、oxlint が error にする（[linting.md](../tooling/linting.md)）。削除と期待値の緩和は機械では検出しない
 - Claude Code は、`npm test` と同じ unit テストが落ちると作業を終えられない（Stop hook の `.claude/hooks/stop-test.sh`。設定は `.claude/settings.json`）。作業ツリーの状態が前回の成功から変わっていなければ、実行を省く。同じ状態で止めるのは 1 回だけで、2 回目は失敗が残っていることを表示して終える
 - CI は `.github/workflows/pr-validation.yml` の「Vitest」で同じテストを実行する
 

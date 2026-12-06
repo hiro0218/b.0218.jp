@@ -16,6 +16,10 @@ export default defineConfig({
     'typescript/consistent-type-imports': ['warn', { disallowTypeAnnotations: false }],
     'react/exhaustive-deps': 'warn',
     'react/no-array-index-key': 'error',
+    'react/no-unstable-nested-components': 'error',
+    'no-else-return': 'error',
+    'no-useless-return': 'error',
+    'no-warning-comments': 'error',
     'jsx-a11y/no-noninteractive-tabindex': 'warn',
     'nextjs/no-img-element': 'off',
     'nextjs/no-assign-module-variable': 'off',
@@ -30,6 +34,17 @@ export default defineConfig({
   // 各 override の no-restricted-imports から barrel（**/index）の patterns を省かない。src の override は ~/build/** の patterns も省かない。
   // 同じ rule の options は後ろの override が丸ごと置き換えるため、省いた層では barrel import や build の import が通る
   overrides: [
+    // plugins を ['vitest'] だけにしない。vitest の correctness の規則まで有効になり、既存のテストが落ちるため(oxlint 1.95.0)
+    {
+      files: ['**/*.test.{ts,tsx}'],
+      plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'jsx-a11y', 'nextjs', 'vitest'],
+      rules: {
+        'vitest/expect-expect': 'error',
+        'vitest/no-conditional-expect': 'error',
+        'vitest/no-disabled-tests': 'error',
+        'vitest/no-focused-tests': 'error',
+      },
+    },
     {
       files: ['src/app/**/*.{ts,tsx}'],
       rules: {
