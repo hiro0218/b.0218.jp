@@ -55,37 +55,61 @@ function layer(
   return { group: [`@/components/${to}/*`, `@/components/${to}/**`], message };
 }
 
-const APP_PATTERNS = [DIST_LOADER, layer('App', 'Page'), STYLED_SYSTEM];
+// Layout と Avatar は並列 primitive 群（配置型 C）で、ディレクトリの中のファイルが公開入口になる。配置型 C を足したら、ここにも足す
+const UI_INTERNAL = {
+  group: ['@/components/UI/*/*', '@/components/UI/*/**', '!@/components/UI/Layout/*', '!@/components/UI/Avatar/*'],
+  message: 'UI module の内部ファイルを直接 import しないでください。公開入口を経由してください',
+};
+
+const APP_PATTERNS = [layer('App', 'Page')];
+// UI は props で入力を受け、data loading・URL 状態・ドメインの値を自分で読まない（docs/architecture/layers.md）
 const UI_PATTERNS = [
-  {
-    group: ['@/components/UI/*/*', '@/components/UI/*/**', '!@/components/UI/Layout/*'],
-    message: 'UI module の内部ファイルを直接 import しないでください。公開入口を経由してください',
-  },
-  DIST_LOADER,
   layer('UI', 'App'),
   layer('UI', 'Page'),
   layer('UI', 'Functional'),
-  STYLED_SYSTEM,
+  {
+    group: [
+      '@/lib/source/*',
+      '@/lib/source/**',
+      '@/lib/post/*',
+      '@/lib/post/**',
+      '@/lib/tag/*',
+      '@/lib/tag/**',
+      '@/constants',
+    ],
+    message: 'UI でドメインの値を読まないでください。読み込み済みの値を props で受けてください',
+  },
+];
+const UI_PATHS: Array<RestrictedPath> = [
+  {
+    name: 'next/navigation',
+    importNames: ['useSearchParams', 'usePathname', 'useRouter'],
+    message: 'UI で URL の状態を読まないでください。値を props で受けてください',
+  },
 ];
 
-// src の no-restricted-imports はこの関数で組み立て、BARREL と BUILD を個別の override に書かない。
-// 同じ rule の options は後ろの override が丸ごと置き換えるため、書き忘れた層では barrel import や build の import が通る
+const SRC_PATHS = [...REJECTED_APIS, ...LEGACY_DIALOG_APIS];
+const SRC_PATTERNS = [BARREL, NEXT_FONT, DIST_LOADER, STYLED_SYSTEM, UI_INTERNAL];
+
+// src の no-restricted-imports はこの関数で組み立て、共通の禁止を個別の override に書かない。
+// 同じ rule の options は後ろの override が丸ごと置き換えるため、書き忘れた層では禁止が抜ける。外すときは omit に書く
 function srcRestrictedImports({
   paths = [],
-  patterns,
+  patterns = [],
   build = BUILD,
-  allowLegacyDialog = false,
+  omit = [],
 }: {
   paths?: Array<RestrictedPath>;
-  patterns: Array<RestrictedPattern>;
+  patterns?: Array<RestrictedPattern>;
   build?: RestrictedPattern;
-  allowLegacyDialog?: boolean;
+  omit?: Array<RestrictedPath | RestrictedPattern>;
 }) {
+  const kept = <T,>(rule: T) => !omit.includes(rule as RestrictedPath | RestrictedPattern);
   return [
     'error',
     {
-      paths: [...REJECTED_APIS, ...(allowLegacyDialog ? [] : LEGACY_DIALOG_APIS), ...paths],
-      patterns: [BARREL, NEXT_FONT, ...patterns, build],
+      paths: [...SRC_PATHS.filter(kept), ...paths],
+      patterns: [...SRC_PATTERNS.filter(kept), ...patterns, build],
     },
   ] as const;
 }
@@ -142,12 +166,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['src/app/**/*.{ts,tsx}'],
-      rules: {
-        'no-restricted-imports': srcRestrictedImports({ patterns: [DIST_LOADER] }),
-      },
-    },
-    {
       files: ['src/components/**/*.{ts,tsx}'],
       excludeFiles: ['src/components/**/*.stories.{ts,tsx}'],
       rules: {
@@ -157,7 +175,14 @@ export default defineConfig({
     {
       files: ['src/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({ patterns: [] }),
+        'no-restricted-imports': srcRestrictedImports({}),
+      },
+    },
+    // styled-system を直接 import してよいのは、@/ui/styled の経由点だけ
+    {
+      files: ['src/ui/styled.ts'],
+      rules: {
+        'no-restricted-imports': srcRestrictedImports({ omit: [STYLED_SYSTEM] }),
       },
     },
     // この override を src/**/*.{ts,tsx} の override より前へ動かさない。後ろが options を置き換え、css・styled の禁止が効かなくなる
@@ -173,7 +198,6 @@ export default defineConfig({
                 'page.tsx にスタイルを定義しないでください。src/components/Page/ の対応する場所に定義して import してください',
             },
           ],
-          patterns: [DIST_LOADER],
         }),
       },
     },
@@ -186,33 +210,47 @@ export default defineConfig({
     {
       files: ['src/components/UI/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({ patterns: UI_PATTERNS }),
+        'no-restricted-imports': srcRestrictedImports({ paths: UI_PATHS, patterns: UI_PATTERNS }),
+      },
+    },
+    // layout primitive は配置だけを受け持ち、ドメインの型と処理を持たない（docs/components/layout.md）
+    {
+      files: ['src/components/UI/Layout/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': srcRestrictedImports({
+          paths: UI_PATHS,
+          patterns: [
+            ...UI_PATTERNS,
+            {
+              group: ['@/lib/**', '@/types/**'],
+              message: 'layout primitive にドメインの型と処理を持たせないでください',
+            },
+          ],
+        }),
       },
     },
     // 既存のモーダル 2 つだけ useDialog と FocusScope を許す。ネイティブの <dialog> だけへ移したら、この 2 つの override を消す
     {
       files: ['src/components/App/Search/SearchDialog.tsx'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({ patterns: APP_PATTERNS, allowLegacyDialog: true }),
+        'no-restricted-imports': srcRestrictedImports({ patterns: APP_PATTERNS, omit: LEGACY_DIALOG_APIS }),
       },
     },
     {
       files: ['src/components/UI/ZoomImage/Dialog.tsx'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({ patterns: UI_PATTERNS, allowLegacyDialog: true }),
+        'no-restricted-imports': srcRestrictedImports({
+          paths: UI_PATHS,
+          patterns: UI_PATTERNS,
+          omit: LEGACY_DIALOG_APIS,
+        }),
       },
     },
     {
       files: ['src/components/Functional/**/*.{ts,tsx}'],
       rules: {
         'no-restricted-imports': srcRestrictedImports({
-          patterns: [
-            DIST_LOADER,
-            layer('Functional', 'App'),
-            layer('Functional', 'Page'),
-            layer('Functional', 'UI'),
-            STYLED_SYSTEM,
-          ],
+          patterns: [layer('Functional', 'App'), layer('Functional', 'Page'), layer('Functional', 'UI')],
         }),
       },
     },
@@ -222,12 +260,10 @@ export default defineConfig({
       rules: {
         'no-restricted-imports': srcRestrictedImports({
           patterns: [
-            DIST_LOADER,
             layer('Page/_shared', 'App'),
             ...['Archive', 'Home', 'NotFound', 'Post', 'Single'].map((page) =>
               layer('Page/_shared', `Page/${page}`, 'Page/_shared層から個別Page層への依存は禁止されています'),
             ),
-            STYLED_SYSTEM,
           ],
           build: {
             ...BUILD,
@@ -246,15 +282,15 @@ export default defineConfig({
       ],
       rules: {
         'no-restricted-imports': srcRestrictedImports({
-          patterns: [DIST_LOADER, layer('Page', 'App'), STYLED_SYSTEM],
+          patterns: [layer('Page', 'App')],
         }),
       },
     },
+    // distLoader を使ってよいのは src/lib（Source と派生データ）だけ
     {
       files: ['src/lib/**/*.{ts,tsx}'],
-      excludeFiles: ['src/lib/source/**'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({ patterns: [] }),
+        'no-restricted-imports': srcRestrictedImports({ omit: [DIST_LOADER] }),
       },
     },
     // build が import してよい src を、個別の禁止の一覧にしない。@/** をすべて禁止し、共有の契約だけを除く。個別の禁止では、src に足したモジュールを build が import しても落ちない
