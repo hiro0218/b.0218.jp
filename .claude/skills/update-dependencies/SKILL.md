@@ -22,7 +22,7 @@ description: 依存を更新する。npm パッケージの版を上げ、lockfi
 5. lockfile を作り直す。workflow に `lockfile_npm` があれば、その値で `npx --yes <lockfile_npm の値> install --package-lock-only --ignore-scripts --no-audit --no-fund` を実行する。`package-lock.json` を手で編集しない。
 6. lockfile を検証する: `npm ci --ignore-scripts --dry-run --no-audit --no-fund`。
 7. `node_modules` を lockfile に合わせる: `npm ci --ignore-scripts`。続けて `./node_modules/.bin/panda codegen` を実行する。
-8. `dist/` が無ければ `npm run prebuild` を実行する。手元で `npm run dist:empty` を実行しない（本物の `dist/` を上書きする）。
+8. `dist/` が無ければ `npm run prebuild` を実行する。手元で `npm run dist:empty` を実行しない（環境変数 `CI` が空のときは何も書かずに失敗する。`build/shared/emptyDist.ts`）。
 9. 検査を順に実行する: `npm run lint`、`npm run lint:css`、`npm run lint:markup`、`npm run lint:deps`、`npm run lint:secrets`、`npm test`、`./node_modules/.bin/tsrs --noEmit --skipLibCheck`。続けて `npm run knip 2>&1 | wc -l` を実行し、手順 1 の行数と比べる。
 10. `dependencies` を変えたときは `npm run build` も実行する。
 11. 検査が落ちたら、原因の版と変更履歴を調べてコードか設定を直す。検査の無効化や `continue-on-error` で通さない。lint の違反は Skill `oxlint-check` の手順で直す。

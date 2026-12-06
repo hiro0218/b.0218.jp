@@ -23,7 +23,7 @@ description: build パイプラインを直す。build/ 配下の生成スクリ
    - `src` の `~/dist/<キー>.json` の静的 import（`rg -n "~/dist/" src` で全件を出す）
    - `docs/architecture/content-pipeline.md` の「出力先」に食い違いが出る記述
 5. `.github/workflows/pr-validation.yml` の「Create dist fixtures」は `npm run dist:empty` のままにする。fixture のファイル名を workflow に手書きしない。
-6. `npm run dist:empty` を手元で実行しない。本物の `dist/` を空の内容で上書きする。
+6. `npm run dist:empty` を手元で実行しない。環境変数 `CI` が空のときは何も書かずに失敗する（`build/shared/emptyDist.ts`）。手元の `dist/` は `npm run prebuild` で作る。
 7. 変えた関数のテストを、対象と同じディレクトリの `*.test.ts` に足すか直す。
 8. `./node_modules/.bin/tsrs --noEmit --skipLibCheck` を実行する。
 9. `npm test` を実行する。
