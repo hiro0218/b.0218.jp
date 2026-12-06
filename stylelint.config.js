@@ -1,12 +1,16 @@
 const NOT_ADOPTED = '採らない指定です（docs/design-system/typography-adoption.md の「採らない指定」）';
 const COLOR_TOKEN = "色は var(--colors-*) のトークンから選んでください（DESIGN.md の Do's and Don'ts）";
 
-const ALLOWED_VALUES = {
+const TOKEN_VALUES = {
   'font-family': ['/^var\\(--fonts-/', 'inherit'],
   'font-size': ['/^var\\(--font-sizes-/', '1em', 'inherit'],
   'letter-spacing': ['/^var\\(--letter-spacings-/', 'normal', 'inherit'],
   'line-height': ['/^var\\(--(line-heights|grid-line-height)-/', '/^\\d*\\.?\\d+$/', 'inherit'],
   'border-radius': ['/^var\\(--radii-(sm|md|full)\\)$/', '0', 'inherit'],
+};
+
+const ALLOWED_VALUES = {
+  ...TOKEN_VALUES,
   '/^border(?!-radius|-collapse|-spacing)/': ['none', '0'],
   // box-shadow を none だけにしない。outline が箱に切られる所では、フォーカス枠を box-shadow で描くため
   'box-shadow': [
@@ -18,7 +22,7 @@ const ALLOWED_VALUES = {
 
 const ALLOWED_VALUES_OPTIONS = {
   message: (name, value) => {
-    if (/^(border|box-shadow)/.test(name) && name !== 'border-radius') {
+    if (!Object.hasOwn(TOKEN_VALUES, name)) {
       return `"${name}: ${value}" は影か枠線です。線はフォーカス枠とリンクの下線に限り、面と余白で分けてください（docs/design-system/principles.md の「線と面」）`;
     }
     if (name === 'line-height') {
@@ -28,17 +32,24 @@ const ALLOWED_VALUES_OPTIONS = {
   },
 };
 
-// 色相は Alert のような状態色の部品に限る。部品は VALUE_EXCEPTIONS で外す
+// 色相は Alert のような状態色の部品に限る
 const HUE = /--colors-(accent|blue|grass|green|orange|pink|purple|red|sky|yellow)-/;
 const GRAY_1000 = /--colors-gray-1000\)/;
 const LIGHT_GRAY = /--colors-gray-(25|50|75|100|200|300|400|500|600)\)/;
-// 900 は Display だけに使う。Display の部品は VALUE_EXCEPTIONS で外す
+// 900 は Display だけに使う
 const DISPLAY_WEIGHT = /--font-weights-bolder\)/;
-// 2px と 12px は部品の内側だけに使う。その部品は VALUE_EXCEPTIONS で外す
+// 2px と 12px は部品の内側だけに使う
 const INNER_SPACING = /--spacing-(50|200)\)/;
-const OFF_RHYTHM_SPACING = /--spacing-(50|200|900)\)/;
+const OFF_RHYTHM_SPACING = [INNER_SPACING, /--spacing-900\)/];
 // 同じ色を 2 つ並べた linear-gradient は、状態の層を background-image で重ねる単色の面で、色は移り変わらない
 const GRADIENT = /(?<![\w-])(?:repeating-)?(?:linear|radial|conic)-gradient\((?!\s*(var\(--[\w-]+\))\s*,\s*\1\s*\))/;
+
+const NOT_ADOPTED_VALUES = {
+  'hanging-punctuation': ['/\\blast\\b/'],
+  'text-autospace': ['/ideograph-alpha/'],
+  'text-indent': ['/\\bhanging\\b/'],
+  'text-transform': ['/\\b(uppercase|capitalize)\\b/'],
+};
 
 // shorthand プロパティが longhand を暗黙的に initial 値へ上書きする事故を防ぐ
 // - background: url/gradient を含む値 (画像・グラデーション) は shorthand を許容
@@ -49,13 +60,9 @@ const DISALLOWED_VALUES = {
   font: ['/^(?!(inherit|initial|unset|revert)$).+$/'],
   '/^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/': [
     /(?<![\w-])-?(?!0px)\d*\.?\d+(px|rem)\b/,
-    INNER_SPACING,
-    '/--spacing-900\\)/',
+    ...OFF_RHYTHM_SPACING,
   ],
-  'hanging-punctuation': ['/\\blast\\b/'],
-  'text-autospace': ['/ideograph-alpha/'],
-  'text-indent': ['/\\bhanging\\b/'],
-  'text-transform': ['/\\b(uppercase|capitalize)\\b/'],
+  ...NOT_ADOPTED_VALUES,
   '/.*/': [HUE],
   color: [GRAY_1000, LIGHT_GRAY],
   // mask のフェードは、グラデーションの規則の例外か未判定のため検査しない
@@ -81,7 +88,7 @@ const DISALLOWED_VALUES_OPTIONS = {
     if (name === 'font-weight') {
       return `"${name}: ${value}" は使いません。太さは 400・700 の 2 段で、900 は Display（ページ見出し・記事タイトル・Home のプロフィール名）だけです（DESIGN.md の Overview）`;
     }
-    if (OFF_RHYTHM_SPACING.test(value)) {
+    if (OFF_RHYTHM_SPACING.some((pattern) => pattern.test(value))) {
       return `"${name}: ${value}" は、ブロックどうしの距離に使う 9 段にありません。2px と 12px は部品の内側だけに使います（DESIGN.md の Layout）`;
     }
     if (GRADIENT.test(value)) {
@@ -90,7 +97,7 @@ const DISALLOWED_VALUES_OPTIONS = {
     if (name in longhands) {
       return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
     }
-    if (/^(hanging-punctuation|text-autospace|text-indent|text-transform)$/.test(name)) {
+    if (Object.hasOwn(NOT_ADOPTED_VALUES, name)) {
       return `"${name}: ${value}" は${NOT_ADOPTED}`;
     }
     return `"${name}: ${value}" は px・rem の直接値です。var(--spacing-*) を使ってください（docs/design-system/spacing.md）`;
