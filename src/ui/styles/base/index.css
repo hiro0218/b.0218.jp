@@ -136,18 +136,6 @@ a {
     box-shadow var(--transition-slow),
     text-decoration-color var(--transition-slow);
 
-  &[target='_blank'] {
-    /* img,svg が含まれていない a 要素には外部リンクアイコンを付与 */
-    &:not(:has(:is(img, svg))) {
-      &::after {
-        display: inline-block;
-        margin-left: 0.15em;
-        vertical-align: middle;
-        content: '↗';
-      }
-    }
-  }
-
   &:focus-visible {
     outline: var(--border-widths-medium) solid transparent;
     outline-offset: var(--border-widths-medium);

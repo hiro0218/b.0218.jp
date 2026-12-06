@@ -5,6 +5,7 @@ import { SectionInner } from '@/components/UI/Layout/SectionInner';
 import { Stack } from '@/components/UI/Layout/Stack';
 import { AUTHOR_NAME, SITE_FEED_PATH } from '@/constants';
 import { css, cx, styled } from '@/ui/styled';
+import { externalLinkMark } from '@/ui/styled/components/externalLinkMark';
 import { postLayoutFooter } from '@/ui/styled/components/postLayout';
 import { stateLayerControl } from '@/ui/styled/components/stateLayerControl';
 
@@ -26,7 +27,7 @@ export function Footer() {
         <Stack align="center" direction="horizontal" gap={300} justify="space-between">
           <small className={copyrightStyle}>{`© ${AUTHOR_NAME}`}</small>
           <a
-            className={cx(stateLayerControl, rssStyle)}
+            className={cx(stateLayerControl, externalLinkMark, rssStyle)}
             href={SITE_FEED_PATH}
             rel="noopener alternate"
             target="_blank"
@@ -80,10 +81,11 @@ const copyrightStyle = css`
   color: var(--colors-gray-700);
 `;
 
-// 外部リンクの矢印（ベース CSS が target="_blank" の a の後ろへ付ける ↗）は、既定の間（0.15em）と文字 1 つ分の幅のままにしない。
-// RSS の文字が右へ約 13px ずれるため、間 8・幅 16 の箱に入れる。
-// ベース CSS は編集しない。共有なので、このリンクの ::after だけ上書きする
+// 外部リンクの矢印（externalLinkMark の ↗）は、既定の間（0.15em）と文字 1 つ分の幅のままにしない。
+// RSS の文字が右へ約 13px ずれるため、間 8・幅 16 の箱に入れる
 const rssStyle = css`
+  --external-link-mark-gap: var(--spacing-100);
+
   padding-inline: var(--control-padding-inline);
   margin-right: calc(var(--control-padding-inline) * -1);
   font-family: var(--fonts-family-monospace);
@@ -91,7 +93,6 @@ const rssStyle = css`
 
   &::after {
     width: var(--sizes-icon-xs);
-    margin-left: var(--spacing-100);
     text-align: center;
   }
 `;

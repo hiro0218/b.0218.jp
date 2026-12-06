@@ -1,7 +1,8 @@
 import { DropdownMenu } from '@/components/UI/DropdownMenu';
 import { GitHubLogo } from '@/ui/icons/GitHubLogo';
 import { ICON_SIZE_SM } from '@/ui/iconSizes';
-import { css } from '@/ui/styled';
+import { css, cx } from '@/ui/styled';
+import { externalLinkMark } from '@/ui/styled/components/externalLinkMark';
 
 type Props = {
   slug: string;
@@ -18,10 +19,10 @@ export function PostEdit({ slug }: Props) {
     <aside>
       <div className={insetStyle}>
         <DropdownMenu title={<GitHubLogo height={ICON_SIZE_SM} width={ICON_SIZE_SM} />} triggerLabel="Feedback">
-          <a className={anchorStyle} href={editUrl} rel="noreferrer" target="_blank">
+          <a className={cx(externalLinkMark, anchorStyle)} href={editUrl} rel="noreferrer" target="_blank">
             Edit on GitHub
           </a>
-          <a className={anchorStyle} href={rawUrl} rel="noreferrer" target="_blank">
+          <a className={cx(externalLinkMark, anchorStyle)} href={rawUrl} rel="noreferrer" target="_blank">
             View raw file on GitHub
           </a>
         </DropdownMenu>

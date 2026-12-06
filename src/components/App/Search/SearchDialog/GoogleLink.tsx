@@ -1,5 +1,6 @@
 import { DOMAIN } from '@/constants';
 import { css, cx } from '@/ui/styled';
+import { externalLinkMark } from '@/ui/styled/components/externalLinkMark';
 import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 import { truncateQuery } from './truncateQuery';
 
@@ -19,7 +20,7 @@ export function GoogleLink({ searchQuery }: GoogleLinkProps) {
 
   return (
     <a
-      className={cx(stateLayer, linkStyle)}
+      className={cx(stateLayer, externalLinkMark, linkStyle)}
       href={`https://www.google.com/search?q=${encodeURIComponent(query)}`}
       rel="noreferrer"
       target="_blank"
@@ -30,9 +31,11 @@ export function GoogleLink({ searchQuery }: GoogleLinkProps) {
   );
 }
 
-// 外部リンクの矢印（ベース CSS が付ける ↗）に行の高さを持たせない。
-// ベース CSS の inline-block だと、1 行ごとに 1.73px 高くなり、4px の格子から外れる
+// 外部リンクの矢印（externalLinkMark の ↗）に行の高さを持たせない。
+// inline-block のままだと、1 行ごとに 1.73px 高くなり、4px の格子から外れる
 const linkStyle = css`
+  --external-link-mark-gap: var(--spacing-75);
+
   display: inline-block;
   align-content: center;
   min-height: var(--tap-target);
@@ -45,7 +48,6 @@ const linkStyle = css`
   border-radius: var(--radii-sm);
 
   &::after {
-    margin-left: var(--spacing-75);
     line-height: 0;
   }
 `;

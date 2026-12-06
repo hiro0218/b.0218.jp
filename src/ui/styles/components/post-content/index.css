@@ -155,10 +155,14 @@
     }
   }
 
-  /* 外部リンクの矢印（ベース CSS）に行の高さを持たせない。inline-block が行の高さの分だけ箱を持つ。
-     リンクを含む行だけ 3px ほど高くなり、縦グリッド（4px）から外れるため */
-  a[target='_blank']::after {
+  /* 部品のリンクには付けない。部品は externalLinkMark（src/ui/styled/components/externalLinkMark.ts）で付けるため、data-card の LinkPreview と画像のリンクを除く。
+     行の高さを持たせない。inline-block が行の高さの分だけ箱を持ち、リンクを含む行だけ 3px ほど高くなって縦グリッド（4px）から外れるため */
+  a[target='_blank']:not([data-card], :has(:is(img, svg)))::after {
+    display: inline-block;
+    margin-left: 0.15em;
     line-height: 0;
+    vertical-align: middle;
+    content: '↗';
   }
 
   /* 引用の中の段落を、流れの margin（上下 8）のままにしない。段落の間だけが詰まり、面の内側の余白と釣り合わないため。 */

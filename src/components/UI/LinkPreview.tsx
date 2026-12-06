@@ -57,10 +57,6 @@ const Anchor = styled.a`
     background-color: var(--colors-gray-100);
   }
 
-  &[target='_blank']::after {
-    content: none;
-  }
-
   &[data-card='summary_large_image'] {
     @container (min-width: 500px) {
       .p-link-preview-body {
