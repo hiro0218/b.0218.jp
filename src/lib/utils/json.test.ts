@@ -2,7 +2,7 @@ import type { MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { safeJsonParse, safeJsonStringify } from './json';
 
-describe('json utilities', () => {
+describe('JSON の関数', () => {
   let consoleSpy: MockInstance;
 
   beforeEach(() => {

@@ -23,7 +23,7 @@ const STORY_PATH_PATTERN = /UI\/(.+)\.stories\.tsx$/;
 
 afterEach(cleanup);
 
-describe('storybook interactions', () => {
+describe('story の play を jsdom で実行する', () => {
   for (const [filePath, storyModule] of Object.entries(storyModules)) {
     const match = filePath.match(STORY_PATH_PATTERN);
     if (!match?.[1]) {

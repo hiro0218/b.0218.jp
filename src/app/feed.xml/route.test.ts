@@ -41,7 +41,7 @@ function mockPostSource() {
   }));
 }
 
-describe('feed route', () => {
+describe('全体の RSS の route', () => {
   afterEach(() => {
     vi.resetModules();
     vi.doUnmock('@/lib/source/post');

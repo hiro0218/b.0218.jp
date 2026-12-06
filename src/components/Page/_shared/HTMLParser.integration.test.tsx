@@ -28,7 +28,7 @@ import { parser } from './HTMLParser';
 
 const renderToHtml = (html: string) => renderToStaticMarkup(<div>{parser(html)}</div>);
 
-describe('HTMLParser integration', () => {
+describe('変換した HTML を HTMLParser で復元する結合テスト', () => {
   it('rehypeGfmAlert が実際に変換した HTML から Alert を復元する', async () => {
     const markdown = ['> [!NOTE]', '> これはラウンドトリップテスト用のノートです。'].join('\n');
     const html = await createMarkdownToPostHtmlString({ sharedCache: {} })(markdown);
