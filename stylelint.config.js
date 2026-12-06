@@ -29,6 +29,9 @@ const GRAY_1000 = /--colors-gray-1000\)/;
 const LIGHT_GRAY = /--colors-gray-(25|50|75|100|200|300|400|500|600)\)/;
 // 900 は Display だけに使う。Display の部品は VALUE_EXCEPTIONS で外す
 const DISPLAY_WEIGHT = /--font-weights-bolder\)/;
+// 2px と 12px は部品の内側だけに使う。その部品は VALUE_EXCEPTIONS で外す
+const INNER_SPACING = /--spacing-(50|200)\)/;
+const OFF_RHYTHM_SPACING = /--spacing-(50|200|900)\)/;
 
 // shorthand プロパティが longhand を暗黙的に initial 値へ上書きする事故を防ぐ
 // - background: url/gradient を含む値 (画像・グラデーション) は shorthand を許容
@@ -39,6 +42,8 @@ const DISALLOWED_VALUES = {
   font: ['/^(?!(inherit|initial|unset|revert)$).+$/'],
   '/^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/': [
     /(?<![\w-])-?(?!0px)\d*\.?\d+(px|rem)\b/,
+    INNER_SPACING,
+    '/--spacing-900\\)/',
   ],
   'hanging-punctuation': ['/\\blast\\b/'],
   'text-autospace': ['/ideograph-alpha/'],
@@ -67,6 +72,9 @@ const DISALLOWED_VALUES_OPTIONS = {
     if (name === 'font-weight') {
       return `"${name}: ${value}" は使いません。太さは 400・700 の 2 段で、900 は Display（ページ見出し・記事タイトル・Home のプロフィール名）だけです（DESIGN.md の Overview）`;
     }
+    if (OFF_RHYTHM_SPACING.test(value)) {
+      return `"${name}: ${value}" は、ブロックどうしの距離に使う 9 段にありません。2px と 12px は部品の内側だけに使います（DESIGN.md の Layout）`;
+    }
     if (name in longhands) {
       return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
     }
@@ -80,9 +88,13 @@ const DISALLOWED_VALUES_OPTIONS = {
 // 行ごとの抑制にせず、ファイル単位で外す。docs が部品ごとに例外と定める所は、その部品に足す行も同じ判断で許すため
 const VALUE_EXCEPTIONS = {
   // 注意枠は種類ごとの色相を使う（DESIGN.md の Colors）
-  'src/components/UI/Alert.tsx': [HUE],
-  // Display の 900（DESIGN.md の Overview）。base CSS は、ページ見出しだけに使う h1 に指定する
-  'src/ui/styles/base/index.css': [DISPLAY_WEIGHT],
+  // 部品の内側の 2px と 12px は、DESIGN.md の Layout の「部品の内側の微調整」に挙げた所に限る
+  'src/components/UI/Alert.tsx': [HUE, INNER_SPACING],
+  'src/components/Page/_shared/Tag.tsx': [INNER_SPACING],
+  'src/components/App/Search/SearchDialog/options.styles.ts': [INNER_SPACING],
+  'src/components/Page/Archive/Chart.tsx': [INNER_SPACING],
+  // Display の 900（DESIGN.md の Overview）。base CSS は、ページ見出しだけに使う h1 に指定する。mark の左右 2px も部品の内側の例外
+  'src/ui/styles/base/index.css': [DISPLAY_WEIGHT, INNER_SPACING],
   'src/components/Page/Home/Hero.tsx': [DISPLAY_WEIGHT],
   'src/components/Page/Post/Header.tsx': [DISPLAY_WEIGHT],
 };
