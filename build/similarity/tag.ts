@@ -100,11 +100,11 @@ function calculateTagRelationsNPMI(
         validTagsArray.push(tag);
         validTagsSet.add(tag);
         tagProbabilities.set(tag, frequency * invTotalPosts);
+        tagRelations.set(tag, new Map());
       }
     }
 
     for (const tag1 of validTagsArray) {
-      tagRelations.set(tag1, new Map());
       const pTag1 = tagProbabilities.get(tag1)!;
       const coOccurrences = coOccurrenceMatrix.get(tag1);
 
@@ -138,13 +138,7 @@ function calculateTagRelationsNPMI(
               const roundedNpmi = Math.round(clippedNpmi * 10000) / 10000;
 
               tagRelations.get(tag1)!.set(tag2, roundedNpmi);
-
-              let tag2Map = tagRelations.get(tag2);
-              if (!tag2Map) {
-                tag2Map = new Map();
-                tagRelations.set(tag2, tag2Map);
-              }
-              tag2Map.set(tag1, roundedNpmi);
+              tagRelations.get(tag2)!.set(tag1, roundedNpmi);
             }
           }
         }

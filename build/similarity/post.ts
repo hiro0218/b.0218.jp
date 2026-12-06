@@ -25,10 +25,6 @@ const TAG_SIMILARITY_BASE_THRESHOLD = 0.5; // タグ類似度閾値
 const TAG_SIMILARITY_JACCARD_WEIGHT = 0.4; // ジャッカード係数重み
 const TAG_SIMILARITY_RELATED_WEIGHT = 0.6; // 関連度スコア重み
 
-// similarityCache を消さない。sortedTags に一方向にしか入らないタグの組があり、同じ 2 記事でも向きで類似度が変わる。先に計算した向きの値を両方向に使うので、消すと関連記事の出力が変わる
-// 一方向になるのは、build/similarity/tag.ts の calculateTagRelationsNPMI が外側のループで tagRelations.set(tag1, new Map()) を作り直し、先に書いた逆向きの値を消すため。tag.test.ts の test.fails がその記録である
-const similarityCache = new Map<string, number>();
-
 const MAX_TOKENIZE_WORKERS = 4;
 const MIN_POSTS_FOR_WORKER_TOKENIZATION = 16;
 
@@ -237,8 +233,6 @@ function calculateRecencyBonus(ts1: number | null, ts2: number | null): number {
 }
 
 function calculatePostSimilarity(
-  postSlug: string,
-  targetSlug: string,
   postTfIdf: TfIdfVector,
   targetPostTfIdf: TfIdfVector,
   postTfIdfNorm: number,
@@ -252,13 +246,6 @@ function calculatePostSimilarity(
   postTimestamp: number | null,
   targetTimestamp: number | null,
 ): number {
-  // キャッシュをチェック（配列生成 + sort を回避）
-  const cacheKey = postSlug < targetSlug ? `${postSlug}_${targetSlug}` : `${targetSlug}_${postSlug}`;
-  const cachedScore = similarityCache.get(cacheKey);
-  if (cachedScore !== undefined) {
-    return cachedScore;
-  }
-
   // タグ類似度を計算（事前検証済みタグを使用）
   const tagSimilarityScore = calculateTagSimilarity(postValidTags, targetValidTags, sortedTags, tagIdf);
 
@@ -266,7 +253,6 @@ function calculatePostSimilarity(
   // 早期リターンでパフォーマンスを改善
   const maxPossibleScore = TAG_WEIGHT * tagSimilarityScore + CONTENT_WEIGHT * 1.0; // 最大値を仮定
   if (maxPossibleScore < MIN_SIMILARITY_SCORE) {
-    similarityCache.set(cacheKey, 0);
     return 0;
   }
 
@@ -286,11 +272,7 @@ function calculatePostSimilarity(
   // 最終スコアの計算
   const weightedScore = Math.max(0, TAG_WEIGHT * tagSimilarityScore + CONTENT_WEIGHT * contentSimilarityScore);
   const finalScore = weightedScore * (1 + recencyBonus);
-  const roundedScore = Math.round(Math.max(0, finalScore) * 10000) / 10000;
-
-  // 計算結果をキャッシュに保存
-  similarityCache.set(cacheKey, roundedScore);
-  return roundedScore;
+  return Math.round(Math.max(0, finalScore) * 10000) / 10000;
 }
 
 /**
@@ -432,7 +414,7 @@ export async function getRelatedPosts(
       continue;
     }
 
-    // 絞り込んだ候補に対して類似度を計算（同期ループ、similarityCache で重複排除済み）
+    // 絞り込んだ候補に対して類似度を計算（同期ループ）
     const relatedPostsData: { slug: string; similarityScore: number }[] = [];
 
     for (const postIndex of sortedCandidates) {
@@ -449,8 +431,6 @@ export async function getRelatedPosts(
 
       try {
         const similarityScore = calculatePostSimilarity(
-          candidatePost.slug,
-          targetPost.slug,
           postTfIdf,
           targetPostTfIdf,
           postNorm,
@@ -489,9 +469,6 @@ export async function getRelatedPosts(
 
     results[targetPost.slug] = scoredArticles;
   }
-
-  // キャッシュクリア（モジュールグローバルなキャッシュの肥大化を防止）
-  similarityCache.clear();
 
   return results;
 }

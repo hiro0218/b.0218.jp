@@ -36,8 +36,7 @@ test('タグ対が共起する場合、NPMI の降順に並べた関連タグを
   ]);
 });
 
-// calculateTagRelationsNPMI が外側のループのたびに tag1 の関連度を空で作り直すため、辞書順で小さいタグが tagsList で先に並ぶと、大きいタグ側の逆向きの関連度が消える
-test.fails('タグ対が共起する場合、双方向の関連タグを返す', () => {
+test('タグ対が共起する場合、双方向の関連タグを返す', () => {
   const posts = createPosts(['a', 'b', 'c'], ['a', 'b', 'c'], ['a', 'c'], ['b'], ['c']);
 
   const result = getRelatedTags(posts, createTagIndex(posts));
