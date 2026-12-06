@@ -21,9 +21,7 @@ export function useTimeout(): UseTimeoutReturn {
   };
 
   const schedule = (callback: () => void, delay: number) => {
-    if (timeoutIdRef.current !== null) {
-      window.clearTimeout(timeoutIdRef.current);
-    }
+    cancel();
     timeoutIdRef.current = window.setTimeout(() => {
       timeoutIdRef.current = null;
       callback();
