@@ -55,7 +55,7 @@ const pruneExpiredEntries = (cache: LinkPreviewCache): void => {
 
 /**
  * キャッシュファイルを読み込む
- * ファイルが存在しない、またはJSONが壊れている場合は空オブジェクトを返す
+ * ファイルが存在しない、またはJSONが壊れている場合は空の Map を返す
  */
 export const loadCache = (): LinkPreviewCache => {
   try {
@@ -135,8 +135,8 @@ export const hasCachedError = (cache: LinkPreviewCache, url: string): boolean =>
 };
 
 /**
- * キャッシュオブジェクトにエントリを追加する
- * ビルド時のデータ構造のため、オブジェクトを直接変更する
+ * キャッシュにエントリを追加する
+ * ビルド時のデータ構造のため、Map を直接変更する
  */
 export const setCacheEntry = (cache: LinkPreviewCache, url: string, ogp: OpgProps | null, isError = false): void => {
   const key = normalizeURL(url);
