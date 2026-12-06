@@ -85,7 +85,8 @@ export const getPopularArticles = async (): Promise<Record<string, number>> => {
   const result: Record<string, number> = {};
 
   response.rows?.forEach((row) => {
-    const slug = row.dimensionValues?.[0].value.replace('/', '').replace('.html', '');
+    const slug = row.dimensionValues?.[0].value?.replace('/', '').replace('.html', '');
+    if (!slug) return;
     const views = Number(row.metricValues?.[0].value);
     result[slug] = views;
   });

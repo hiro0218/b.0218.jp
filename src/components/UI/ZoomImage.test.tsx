@@ -44,7 +44,7 @@ let unmountHydrated: (() => Promise<void>) | undefined;
 
 beforeEach(() => {
   failDialogLoad = false;
-  document.startViewTransition = undefined;
+  Object.assign(document, { startViewTransition: undefined });
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
     configurable: true,
     value() {
@@ -62,7 +62,7 @@ beforeEach(() => {
 afterEach(async () => {
   await unmountHydrated?.();
   unmountHydrated = undefined;
-  document.startViewTransition = undefined;
+  Object.assign(document, { startViewTransition: undefined });
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', originalShowModal);
   Object.defineProperty(HTMLDialogElement.prototype, 'close', originalClose);
   vi.restoreAllMocks();

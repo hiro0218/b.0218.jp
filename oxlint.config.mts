@@ -28,8 +28,6 @@ export default defineConfig({
     'jsx-a11y/control-has-associated-label': 'off',
     'react/set-state-in-effect': 'off',
     'unicorn/no-useless-spread': 'off',
-    // tsconfig.json の strict が false で strictNullChecks が無いため、有効にしない。有効にすると、検査したすべてのファイルで設定エラーになる
-    'typescript/no-useless-default-assignment': 'off',
   },
   // 各 override の no-restricted-imports から barrel（**/index）の patterns を省かない。src の override は ~/build/** の patterns も省かない。
   // 同じ rule の options は後ろの override が丸ごと置き換えるため、省いた層では barrel import や build の import が通る

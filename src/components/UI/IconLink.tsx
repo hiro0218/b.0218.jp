@@ -3,7 +3,7 @@
 // Server Component にしない。Server Component が作った要素は lazy の node で届くことがあり、Tooltip が cloneElement すると type が undefined になる（Element type is invalid）ため
 
 import Link from 'next/link';
-import type { AnchorHTMLAttributes, ReactNode, Ref } from 'react';
+import type { AnchorHTMLAttributes, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
 
 import { Tooltip } from '@/components/UI/Tooltip';
 import { cx } from '@/ui/styled';
@@ -53,7 +53,7 @@ export function IconLink({ tooltip, className, size, ...element }: IconLinkProps
     'data-size': size === 'touch' ? size : undefined,
   };
 
-  let inner: ReactNode;
+  let inner: ReactElement<HTMLAttributes<HTMLElement>>;
   if (element.as === 'link') {
     const { as, ...rest } = element;
     inner = <Link {...shared} {...rest} />;

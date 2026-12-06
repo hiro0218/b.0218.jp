@@ -54,10 +54,12 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
   // 開いていれば開き直さない。開発時の StrictMode は、この effect を続けて 2 回実行するため
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
+    const input = inputRef.current;
+    if (!dialog || !input) return;
     if (!dialog.open) dialog.showModal();
-    inputRef.current.focus({ preventScroll: true });
+    input.focus({ preventScroll: true });
     // 復元した語を、末尾にカーソルを置いただけにしない。新しい語を打つと前回の語に続いて入り、先に消さないと検索し直せないため
-    inputRef.current.select();
+    input.select();
   }, []);
 
   const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {

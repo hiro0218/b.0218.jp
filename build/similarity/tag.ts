@@ -190,7 +190,7 @@ function sortTagRelations(tagRelationsMap: TagRelationsMap): TagSimilarityScores
  * @param tagsList - タグごとの記事リスト
  * @returns 計算・ソート済みのタグ関連度情報
  */
-export function getRelatedTags(posts: Post[], tagsList: TagIndex): TagSimilarityScores {
+export function getRelatedTags(posts: Post[] | null, tagsList: TagIndex | null): TagSimilarityScores {
   if (!Array.isArray(posts) || posts.length === 0) {
     console.warn('getRelatedTags: Invalid posts array. Returning empty object.');
     return {};

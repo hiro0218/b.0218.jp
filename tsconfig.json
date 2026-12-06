@@ -50,7 +50,7 @@
         }
       }
     ],
-    "strictNullChecks": false,
+    "strictNullChecks": true,
     "types": [
       "node",
       "vitest/globals"

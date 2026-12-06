@@ -23,7 +23,7 @@ class AbortError extends Error {
   }
 }
 
-export function handleError(error: unknown, message?: string): void {
+export function handleError(error: unknown, message: string): void {
   let errorMessage: string;
   let errorType: string;
 

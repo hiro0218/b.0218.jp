@@ -8,12 +8,14 @@ import { isProduction } from '@/lib/config/environment';
  * @summary 外部サービスのスクリプトと、その接続先への preconnect を 1 か所で読み込む。計測と広告は本番だけ。
  */
 export function ThirdPartyScripts() {
+  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+
   return (
     <>
       {isProduction ? (
         <>
           <link crossOrigin="anonymous" href="https://www.googletagmanager.com" rel="preconnect" />
-          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
+          {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
           {/*
             次の 2 ホストは、接続の有無を測らずに外さない。どちらも読み込むスクリプトの URL にはない。
             gtag.js の本文には、2 ホストとも通信先として載っている。adsbygoogle.js の本文にも、googleads.g.doubleclick.net が載っている。

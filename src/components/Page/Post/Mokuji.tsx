@@ -11,7 +11,7 @@ import { styled } from '@/ui/styled';
 import { useMokuji } from './Mokuji/useMokuji';
 
 type Props = {
-  refContent: RefObject<HTMLDivElement>;
+  refContent: RefObject<HTMLDivElement | null>;
   className?: string;
 };
 

@@ -18,15 +18,15 @@ const MOKUJI_OPTIONS: MokujiOption = {
 } as const;
 
 type Props = {
-  refContent: RefObject<HTMLDivElement>;
+  refContent: RefObject<HTMLDivElement | null>;
   /** 値は使わない。変わったとき（別の記事へ遷移したとき）に目次を作り直す合図 */
   pathname: string;
 };
 
 type ReturnProps = {
-  mokujiContainerRef: RefObject<HTMLDivElement>;
-  mokujiDetailsRef: RefObject<HTMLDetailsElement>;
-  mokujiListContainerRef: RefObject<HTMLDivElement>;
+  mokujiContainerRef: RefObject<HTMLDivElement | null>;
+  mokujiDetailsRef: RefObject<HTMLDetailsElement | null>;
+  mokujiListContainerRef: RefObject<HTMLDivElement | null>;
 };
 
 export const useMokuji = ({ refContent, pathname }: Props): ReturnProps => {

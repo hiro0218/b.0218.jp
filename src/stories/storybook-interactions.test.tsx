@@ -34,12 +34,13 @@ describe('storybook interactions', () => {
 
     for (const [storyName, StoryFn] of Object.entries(composed)) {
       const Story = StoryFn as PlayableStory;
-      if (typeof Story.play !== 'function') continue;
+      const { play } = Story;
+      if (typeof play !== 'function') continue;
 
       // oxlint-disable-next-line vitest/expect-expect -- 検証は story の play の中にある。play を持つ story だけをテストにしている
       it(`${label}/${storyName}`, async () => {
         const { container } = render(<Story />);
-        await Story.play({ canvasElement: container });
+        await play({ canvasElement: container });
       });
     }
   }

@@ -283,8 +283,8 @@ function calculatePostSimilarity(
  * @returns 記事スラッグをキーとし、関連記事スラッグとスコアのマップを値とする配列
  */
 export async function getRelatedPosts(
-  posts: Post[],
-  sortedTags: TagSimilarityScores,
+  posts: Post[] | null,
+  sortedTags: TagSimilarityScores | null,
 ): Promise<Record<string, Record<string, number>>> {
   // 入力検証
   if (!Array.isArray(posts) || posts.length === 0 || typeof sortedTags !== 'object' || sortedTags === null) {
