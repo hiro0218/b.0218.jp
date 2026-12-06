@@ -1,5 +1,47 @@
 import { defineConfig } from 'oxlint';
 
+type RestrictedPattern = { group: Array<string>; message: string };
+type RestrictedPath = { name: string; importNames?: Array<string>; message: string };
+
+const BARREL = {
+  group: ['**/index', '**/index.*'],
+  message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
+};
+const BUILD = {
+  group: ['~/build/**'],
+  message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
+};
+const DIST_LOADER = {
+  group: ['@/lib/distLoader/*', '@/lib/distLoader/**'],
+  message: 'distLoader は src/lib/ 内からのみ import 可能です。Source または派生データの公開関数を経由してください',
+};
+const STYLED_SYSTEM = {
+  group: ['~/styled-system/*', '~/styled-system/**'],
+  message: '@/ui/styled 経由で import してください',
+};
+
+function layer(
+  from: string,
+  to: string,
+  message = `${from}層から${to}層への依存は禁止されています`,
+): RestrictedPattern {
+  return { group: [`@/components/${to}/*`, `@/components/${to}/**`], message };
+}
+
+// src の no-restricted-imports はこの関数で組み立て、BARREL と BUILD を個別の override に書かない。
+// 同じ rule の options は後ろの override が丸ごと置き換えるため、書き忘れた層では barrel import や build の import が通る
+function srcRestrictedImports({
+  paths = [],
+  patterns,
+  build = BUILD,
+}: {
+  paths?: Array<RestrictedPath>;
+  patterns: Array<RestrictedPattern>;
+  build?: RestrictedPattern;
+}) {
+  return ['error', { ...(paths.length > 0 && { paths }), patterns: [BARREL, ...patterns, build] }] as const;
+}
+
 export default defineConfig({
   plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'jsx-a11y', 'nextjs'],
   categories: { correctness: 'error' },
@@ -29,8 +71,6 @@ export default defineConfig({
     'jsx-a11y/control-has-associated-label': 'off',
     'unicorn/no-useless-spread': 'off',
   },
-  // 各 override の no-restricted-imports から barrel（**/index）の patterns を省かない。src の override は ~/build/** の patterns も省かない。
-  // 同じ rule の options は後ろの override が丸ごと置き換えるため、省いた層では barrel import や build の import が通る
   overrides: [
     // plugins を ['vitest'] だけにしない。vitest の correctness の規則まで有効になり、既存のテストが落ちるため(oxlint 1.95.0)
     {
@@ -46,26 +86,7 @@ export default defineConfig({
     {
       files: ['src/app/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['@/lib/distLoader/*', '@/lib/distLoader/**'],
-                message:
-                  'distLoader は src/lib/ 内からのみ import 可能です。Source または派生データの公開関数を経由してください',
-              },
-              {
-                group: ['~/build/**'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': srcRestrictedImports({ patterns: [DIST_LOADER] }),
       },
     },
     {
@@ -78,216 +99,84 @@ export default defineConfig({
     {
       files: ['src/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['~/build/**'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': srcRestrictedImports({ patterns: [] }),
       },
     },
     // この override を src/**/*.{ts,tsx} の override より前へ動かさない。後ろが options を置き換え、css・styled の禁止が効かなくなる
     {
       files: ['src/app/**/page.tsx', 'src/app/**/_lib/*Page.tsx'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            paths: [
-              {
-                name: '@/ui/styled',
-                importNames: ['css', 'styled'],
-                message:
-                  'page.tsx にスタイルを定義しないでください。src/components/Page/ の対応する場所に定義して import してください',
-              },
-            ],
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['@/lib/distLoader/*', '@/lib/distLoader/**'],
-                message:
-                  'distLoader は src/lib/ 内からのみ import 可能です。Source または派生データの公開関数を経由してください',
-              },
-              {
-                group: ['~/build/**'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': srcRestrictedImports({
+          paths: [
+            {
+              name: '@/ui/styled',
+              importNames: ['css', 'styled'],
+              message:
+                'page.tsx にスタイルを定義しないでください。src/components/Page/ の対応する場所に定義して import してください',
+            },
+          ],
+          patterns: [DIST_LOADER],
+        }),
       },
     },
     {
       files: ['src/components/App/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['@/lib/distLoader/*', '@/lib/distLoader/**'],
-                message:
-                  'distLoader は src/lib/ 内からのみ import 可能です。Source または派生データの公開関数を経由してください',
-              },
-              {
-                group: ['@/components/Page/*', '@/components/Page/**'],
-                message: 'App層からPage層への依存は禁止されています',
-              },
-              { group: ['~/styled-system/*', '~/styled-system/**'], message: '@/ui/styled 経由で import してください' },
-              {
-                group: ['~/build/**'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': srcRestrictedImports({
+          patterns: [DIST_LOADER, layer('App', 'Page'), STYLED_SYSTEM],
+        }),
       },
     },
     {
       files: ['src/components/UI/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['@/components/UI/*/*', '@/components/UI/*/**', '!@/components/UI/Layout/*'],
-                message: 'UI module の内部ファイルを直接 import しないでください。公開入口を経由してください',
-              },
-              {
-                group: ['@/lib/distLoader/*', '@/lib/distLoader/**'],
-                message:
-                  'distLoader は src/lib/ 内からのみ import 可能です。Source または派生データの公開関数を経由してください',
-              },
-              {
-                group: ['@/components/App/*', '@/components/App/**'],
-                message: 'UI層からApp層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/Page/*', '@/components/Page/**'],
-                message: 'UI層からPage層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/Functional/*', '@/components/Functional/**'],
-                message: 'UI層からFunctional層への依存は禁止されています',
-              },
-              { group: ['~/styled-system/*', '~/styled-system/**'], message: '@/ui/styled 経由で import してください' },
-              {
-                group: ['~/build/**'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': srcRestrictedImports({
+          patterns: [
+            {
+              group: ['@/components/UI/*/*', '@/components/UI/*/**', '!@/components/UI/Layout/*'],
+              message: 'UI module の内部ファイルを直接 import しないでください。公開入口を経由してください',
+            },
+            DIST_LOADER,
+            layer('UI', 'App'),
+            layer('UI', 'Page'),
+            layer('UI', 'Functional'),
+            STYLED_SYSTEM,
+          ],
+        }),
       },
     },
     {
       files: ['src/components/Functional/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['@/lib/distLoader/*', '@/lib/distLoader/**'],
-                message:
-                  'distLoader は src/lib/ 内からのみ import 可能です。Source または派生データの公開関数を経由してください',
-              },
-              {
-                group: ['@/components/App/*', '@/components/App/**'],
-                message: 'Functional層からApp層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/Page/*', '@/components/Page/**'],
-                message: 'Functional層からPage層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/UI/*', '@/components/UI/**'],
-                message: 'Functional層からUI層への依存は禁止されています',
-              },
-              { group: ['~/styled-system/*', '~/styled-system/**'], message: '@/ui/styled 経由で import してください' },
-              {
-                group: ['~/build/**'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': srcRestrictedImports({
+          patterns: [
+            DIST_LOADER,
+            layer('Functional', 'App'),
+            layer('Functional', 'Page'),
+            layer('Functional', 'UI'),
+            STYLED_SYSTEM,
+          ],
+        }),
       },
     },
     // ~/build をすべては禁止しない。HTMLParser.integration.test.tsx が、変換器とそのキャッシュ（build の公開ファイル 2 つ）を import するため。内部の markdownToHtmlString/ の下は禁止のままにする
     {
       files: ['src/components/Page/_shared/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['@/lib/distLoader/*', '@/lib/distLoader/**'],
-                message:
-                  'distLoader は src/lib/ 内からのみ import 可能です。Source または派生データの公開関数を経由してください',
-              },
-              {
-                group: ['@/components/App/*', '@/components/App/**'],
-                message: 'Page/_shared層からApp層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/Page/Archive/*', '@/components/Page/Archive/**'],
-                message: 'Page/_shared層から個別Page層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/Page/Home/*', '@/components/Page/Home/**'],
-                message: 'Page/_shared層から個別Page層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/Page/NotFound/*', '@/components/Page/NotFound/**'],
-                message: 'Page/_shared層から個別Page層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/Page/Post/*', '@/components/Page/Post/**'],
-                message: 'Page/_shared層から個別Page層への依存は禁止されています',
-              },
-              {
-                group: ['@/components/Page/Single/*', '@/components/Page/Single/**'],
-                message: 'Page/_shared層から個別Page層への依存は禁止されています',
-              },
-              { group: ['~/styled-system/*', '~/styled-system/**'], message: '@/ui/styled 経由で import してください' },
-              {
-                group: ['~/build/**', '!~/build/article/markdownToHtmlString', '!~/build/article/linkPreviewCache'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
+        'no-restricted-imports': srcRestrictedImports({
+          patterns: [
+            DIST_LOADER,
+            layer('Page/_shared', 'App'),
+            ...['Archive', 'Home', 'NotFound', 'Post', 'Single'].map((page) =>
+              layer('Page/_shared', `Page/${page}`, 'Page/_shared層から個別Page層への依存は禁止されています'),
+            ),
+            STYLED_SYSTEM,
+          ],
+          build: {
+            ...BUILD,
+            group: ['~/build/**', '!~/build/article/markdownToHtmlString', '!~/build/article/linkPreviewCache'],
           },
-        ],
+        }),
       },
     },
     {
@@ -299,52 +188,16 @@ export default defineConfig({
         'src/components/Page/Single/**/*.{ts,tsx}',
       ],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['@/lib/distLoader/*', '@/lib/distLoader/**'],
-                message:
-                  'distLoader は src/lib/ 内からのみ import 可能です。Source または派生データの公開関数を経由してください',
-              },
-              {
-                group: ['@/components/App/*', '@/components/App/**'],
-                message: 'Page層からApp層への依存は禁止されています',
-              },
-              { group: ['~/styled-system/*', '~/styled-system/**'], message: '@/ui/styled 経由で import してください' },
-              {
-                group: ['~/build/**'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': srcRestrictedImports({
+          patterns: [DIST_LOADER, layer('Page', 'App'), STYLED_SYSTEM],
+        }),
       },
     },
     {
       files: ['src/lib/**/*.{ts,tsx}'],
       excludeFiles: ['src/lib/source/**'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
-              {
-                group: ['~/build/**'],
-                message: 'src から build を import しないでください。build はビルド時だけに動くコードです',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': srcRestrictedImports({ patterns: [] }),
       },
     },
     // build が import してよい src を、個別の禁止の一覧にしない。@/** をすべて禁止し、共有の契約だけを除く。個別の禁止では、src に足したモジュールを build が import しても落ちない
@@ -355,10 +208,7 @@ export default defineConfig({
           'error',
           {
             patterns: [
-              {
-                group: ['**/index', '**/index.*'],
-                message: 'index/barrel import は禁止です。公開ファイルを直接 import してください',
-              },
+              BARREL,
               {
                 group: [
                   '@/**',
