@@ -4,6 +4,7 @@ const ALLOWED_VALUES = {
   'font-family': ['/^var\\(--fonts-/', 'inherit'],
   'font-size': ['/^var\\(--font-sizes-/', '1em', 'inherit'],
   'letter-spacing': ['/^var\\(--letter-spacings-/', 'normal', 'inherit'],
+  'line-height': ['/^var\\(--(line-heights|grid-line-height)-/', '/^\\d*\\.?\\d+$/', 'inherit'],
   'border-radius': ['/^var\\(--radii-(sm|md|full)\\)$/', '0', 'inherit'],
   '/^border(?!-radius|-collapse|-spacing)/': ['none', '0'],
   // box-shadow を none だけにしない。outline が箱に切られる所では、フォーカス枠を box-shadow で描くため
@@ -18,6 +19,9 @@ const ALLOWED_VALUES_OPTIONS = {
   message: (name, value) => {
     if (/^(border|box-shadow)/.test(name) && name !== 'border-radius') {
       return `"${name}: ${value}" は影か枠線です。線はフォーカス枠とリンクの下線に限り、面と余白で分けてください（docs/design-system/principles.md の「線と面」）`;
+    }
+    if (name === 'line-height') {
+      return `"${name}: ${value}" は使えない値です。行の高さは --line-heights-*・--grid-line-height-* か、単位のない値にしてください（docs/design-system/typography.md の「行の高さは格子にそろえる」）`;
     }
     return `"${name}: ${value}" は使えない値です。文字はトークン（docs/design-system/typography.md）、角丸は sm・md・full（DESIGN.md）から選んでください`;
   },
