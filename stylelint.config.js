@@ -26,6 +26,7 @@ const ALLOWED_VALUES_OPTIONS = {
 // 色相は Alert のような状態色の部品に限る。部品は VALUE_EXCEPTIONS で外す
 const HUE = /--colors-(accent|blue|grass|green|orange|pink|purple|red|sky|yellow)-/;
 const GRAY_1000 = /--colors-gray-1000\)/;
+const LIGHT_GRAY = /--colors-gray-(25|50|75|100|200|300|400|500|600)\)/;
 
 // shorthand プロパティが longhand を暗黙的に initial 値へ上書きする事故を防ぐ
 // - background: url/gradient を含む値 (画像・グラデーション) は shorthand を許容
@@ -42,7 +43,7 @@ const DISALLOWED_VALUES = {
   'text-indent': ['/\\bhanging\\b/'],
   'text-transform': ['/\\b(uppercase|capitalize)\\b/'],
   '/.*/': [HUE],
-  color: [GRAY_1000],
+  color: [GRAY_1000, LIGHT_GRAY],
 };
 
 const DISALLOWED_VALUES_OPTIONS = {
@@ -56,6 +57,9 @@ const DISALLOWED_VALUES_OPTIONS = {
     }
     if (name === 'color' && GRAY_1000.test(value)) {
       return `"${name}: ${value}" は使いません。主の文字は gray-900 にしてください（docs/design-system/tokens.md の「色の運用」）`;
+    }
+    if (name === 'color' && LIGHT_GRAY.test(value)) {
+      return `"${name}: ${value}" は、載る面で 4.5:1 に届かないことがあります。副の文字は gray-700 にし、比を確かめた所だけ理由を書いて抑制してください（docs/design-system/tokens.md の「色の運用」）`;
     }
     if (name in longhands) {
       return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;

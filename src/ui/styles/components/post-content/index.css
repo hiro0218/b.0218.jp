@@ -168,6 +168,7 @@
   /* 引用の中の段落を、流れの margin（上下 8）のままにしない。段落の間だけが詰まり、面の内側の余白と釣り合わないため。 */
   blockquote {
     padding: var(--spacing-400);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
     color: var(--colors-gray-600);
     letter-spacing: var(--letter-spacings-md);
     /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
@@ -185,6 +186,7 @@
       display: block;
       font-size: var(--font-sizes-xs);
       line-height: var(--grid-line-height-sm);
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
       color: var(--colors-gray-600);
     }
   }
@@ -295,6 +297,7 @@
   figcaption {
     margin-top: var(--spacing-75);
     font-size: var(--font-sizes-sm);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
     color: var(--colors-gray-600);
   }
 
@@ -308,6 +311,7 @@
       display: block;
       width: 100%;
       height: var(--spacing-100);
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 文字でなく、currentColor で描く区切りの模様の色 */
       color: var(--colors-gray-400);
       content: '';
       background-image: repeating-linear-gradient(

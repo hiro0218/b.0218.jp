@@ -48,6 +48,7 @@ const updatedStyle = css`
 `;
 
 const modifiedStyle = css`
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
   color: var(--colors-gray-600);
   text-decoration: line-through;
 `;

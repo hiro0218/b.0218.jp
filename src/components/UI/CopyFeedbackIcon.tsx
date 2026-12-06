@@ -54,6 +54,7 @@ const Root = styled.span`
   }
 
   &[data-state='unsupported'] {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 文字でなく、コピーできない状態を示すアイコンの色 */
     color: var(--colors-gray-500);
   }
 `;

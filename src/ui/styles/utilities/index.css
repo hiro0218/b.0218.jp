@@ -38,6 +38,7 @@
     z-index: var(--z-index-overlay);
     padding: var(--spacing-300) var(--spacing-600);
     font-weight: var(--font-weights-bold);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-1000 の面の上の文字で、比は 17.3:1 */
     color: var(--colors-gray-100);
     background-color: var(--colors-gray-1000);
   }

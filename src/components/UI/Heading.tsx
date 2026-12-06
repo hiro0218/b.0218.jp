@@ -66,5 +66,6 @@ const sideStyle = css`
   flex-shrink: 0;
   align-items: center;
   block-size: 0;
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
   color: var(--colors-gray-600);
 `;

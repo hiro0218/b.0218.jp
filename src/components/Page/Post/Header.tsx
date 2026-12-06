@@ -39,6 +39,7 @@ const headerSeparatorStyle = css`
     display: block;
     width: 100%;
     height: var(--spacing-75);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 文字でなく、currentColor で描く区切りの模様の色 */
     color: var(--colors-gray-400);
     content: '';
     background-image: repeating-linear-gradient(-45deg, currentColor, currentColor 1px, transparent 0, transparent 50%);

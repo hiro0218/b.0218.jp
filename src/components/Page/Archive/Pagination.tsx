@@ -214,6 +214,7 @@ const paginationControlStyle = css`
 
   /* current */
   &[aria-current='page'] {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-800 の面の上の文字で、比は 11.13:1 */
     color: var(--colors-gray-200);
     pointer-events: none;
     cursor: not-allowed;
