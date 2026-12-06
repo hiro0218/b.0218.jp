@@ -1,14 +1,5 @@
 import { useRouter } from 'next/navigation';
-import {
-  type KeyboardEvent,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type KeyboardEvent, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { SearchResult } from '@/components/App/Search/engine';
 import { getLoadedSearchEngine, loadSearchEngine } from '@/components/App/Search/engineLoader';
 import { isImeComposing } from '@/components/App/Search/keyboard';
@@ -238,13 +229,13 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     close();
   };
 
-  const setRowRef = useCallback((index: number, element: HTMLElement | null) => {
+  const setRowRef = (index: number, element: HTMLElement | null) => {
     if (element) {
       rowRefs.current.set(index, element);
     } else {
       rowRefs.current.delete(index);
     }
-  }, []);
+  };
 
   // キー操作を入力欄だけに付けない。クリックで焦点が行へ移ることがあり、そのときにキー操作を受けられなくなる
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {

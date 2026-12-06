@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ImageDimensions } from './types';
 
 interface UseImageZoomOptions {
@@ -28,6 +28,10 @@ function runWhenTransitionSettles(transition: ViewTransition, callback: () => vo
   void transition.finished.then(callback, callback);
 }
 
+function naturalSizeOf(img: HTMLImageElement): ImageDimensions {
+  return { height: img.naturalHeight, width: img.naturalWidth };
+}
+
 function clearViewTransitionNames(...elements: HTMLElement[]): void {
   for (const element of elements) {
     element.style.viewTransitionName = '';
@@ -48,25 +52,21 @@ export function useImageZoom({ imgRef, minImageSize }: UseImageZoomOptions): Use
   const canZoom =
     loadedImageSize !== null && (loadedImageSize.width >= minImageSize || loadedImageSize.height >= minImageSize);
 
-  const handleImageLoad = useCallback(() => {
+  const handleImageLoad = () => {
     const img = imgRef.current;
-    if (!img) return;
+    if (img) setLoadedImageSize(naturalSizeOf(img));
+  };
 
-    setLoadedImageSize({
-      height: img.naturalHeight,
-      width: img.naturalWidth,
-    });
-  }, [imgRef]);
-
-  // load だけを待たない。hydration より前に読み込みが終わった画像は load が来ないため、取り付けの時点でも読む
+  // load だけを待たない。hydration より前に読み込みが終わった画像は load が来ないため、取り付けの時点でも読む。
+  // handleImageLoad を依存に入れない。コンパイラの掛からない環境では描画ごとに作り直され、setState と描画を繰り返すため
   useLayoutEffect(() => {
     const img = imgRef.current;
-    if (img?.complete && img.naturalWidth) handleImageLoad();
-  }, [imgRef, handleImageLoad]);
+    if (img?.complete && img.naturalWidth) setLoadedImageSize(naturalSizeOf(img));
+  }, [imgRef]);
 
   // 開閉を示す ref を別に持たない。isOpen と dialog.open に続く 3 つ目の写しになり、書き込みの漏れで食い違う
   // canZoom を確かめない。トリガーと Dialog は canZoom のときだけ描画され、Dialog が無ければ下の ref の確認で止まる
-  const open = useCallback(() => {
+  const open = () => {
     if (isTransitioning.current) return;
     if (!imgRef.current || !dialogRef.current || !dialogImgRef.current) return;
 
@@ -97,9 +97,9 @@ export function useImageZoom({ imgRef, minImageSize }: UseImageZoomOptions): Use
       clearViewTransitionNames(sourceImg, dialogImg);
       if (!dialog.open) setIsOpen(false);
     });
-  }, [imgRef]);
+  };
 
-  const close = useCallback(() => {
+  const close = () => {
     if (isTransitioning.current) return;
 
     const dialog = dialogRef.current;
@@ -138,7 +138,7 @@ export function useImageZoom({ imgRef, minImageSize }: UseImageZoomOptions): Use
       clearViewTransitionNames(sourceImg, dialogImg);
       if (!dialog.open) setIsOpen(false);
     });
-  }, [imgRef]);
+  };
 
   return {
     dialogRef,

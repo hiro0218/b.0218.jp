@@ -1,7 +1,7 @@
 'use client';
 
 import type { ImgHTMLAttributes, SyntheticEvent } from 'react';
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Dialog } from './Dialog';
 import { TriggerButton } from './TriggerButton';
@@ -34,13 +34,10 @@ export function Controller({
     minImageSize,
   });
 
-  const handleDialogCancel = useCallback(
-    (event: SyntheticEvent<HTMLDialogElement>) => {
-      event.preventDefault();
-      close();
-    },
-    [close],
-  );
+  const handleDialogCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+    close();
+  };
 
   // Dialog は react-aria の FocusScope などを含み、記事ページの初期 JS の約 15 KB を占める。
   // ズームは操作してから必要になるため、トリガーへの hover / focus を合図に読み込み、読み込み後に描画する。

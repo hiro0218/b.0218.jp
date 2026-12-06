@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface UseTimeoutReturn {
   schedule: (callback: () => void, delay: number) => void;
@@ -13,14 +13,14 @@ interface UseTimeoutReturn {
 export function useTimeout(): UseTimeoutReturn {
   const timeoutIdRef = useRef<number | null>(null);
 
-  const cancel = useCallback(() => {
+  const cancel = () => {
     if (timeoutIdRef.current !== null) {
       window.clearTimeout(timeoutIdRef.current);
       timeoutIdRef.current = null;
     }
-  }, []);
+  };
 
-  const schedule = useCallback((callback: () => void, delay: number) => {
+  const schedule = (callback: () => void, delay: number) => {
     if (timeoutIdRef.current !== null) {
       window.clearTimeout(timeoutIdRef.current);
     }
@@ -28,9 +28,15 @@ export function useTimeout(): UseTimeoutReturn {
       timeoutIdRef.current = null;
       callback();
     }, delay);
-  }, []);
+  };
 
-  useEffect(() => cancel, [cancel]);
+  // cleanup に cancel を渡して依存に入れない。cancel は描画ごとに作り直されうるため、描画のたびに待機中のタイマーを消す
+  useEffect(
+    () => () => {
+      if (timeoutIdRef.current !== null) window.clearTimeout(timeoutIdRef.current);
+    },
+    [],
+  );
 
   return { schedule, cancel };
 }

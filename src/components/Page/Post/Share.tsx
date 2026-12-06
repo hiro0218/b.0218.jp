@@ -1,9 +1,8 @@
 'use client';
-'use no memo';
 
 import { LinkIcon, ShareNetworkIcon, XLogoIcon } from '@phosphor-icons/react';
 
-import { useCallback, useId, useSyncExternalStore } from 'react';
+import { useId, useSyncExternalStore } from 'react';
 import { CopyFeedbackIcon } from '@/components/UI/CopyFeedbackIcon';
 import { IconButton } from '@/components/UI/IconButton';
 import { IconLink } from '@/components/UI/IconLink';
@@ -51,7 +50,7 @@ export function PostShare({ title, url }: Props) {
     showToast(result.label);
   };
 
-  const onClickShare = useCallback(() => {
+  const onClickShare = () => {
     if (!isShareSupported) return;
 
     navigator
@@ -65,7 +64,7 @@ export function PostShare({ title, url }: Props) {
           console.error('Error sharing:', error);
         }
       });
-  }, [isShareSupported, title, url]);
+  };
 
   return (
     <aside aria-labelledby={labelledbyId}>

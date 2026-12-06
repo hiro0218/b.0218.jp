@@ -88,7 +88,14 @@ const UI_PATHS: Array<RestrictedPath> = [
   },
 ];
 
-const SRC_PATHS = [...REJECTED_APIS, ...LEGACY_DIALOG_APIS];
+// React Compiler が memo 化する。コンパイラが最適化しない関数の中で要るときだけ、理由を書いて抑制する（docs/conventions/performance.md）
+const MANUAL_MEMO: RestrictedPath = {
+  name: 'react',
+  importNames: ['useCallback', 'useMemo'],
+  message: 'useCallback・useMemo を手で書かないでください。React Compiler が memo 化します',
+};
+
+const SRC_PATHS = [...REJECTED_APIS, ...LEGACY_DIALOG_APIS, MANUAL_MEMO];
 const SRC_PATTERNS = [BARREL, NEXT_FONT, DIST_LOADER, STYLED_SYSTEM, UI_INTERNAL];
 
 // src の no-restricted-imports はこの関数で組み立て、共通の禁止を個別の override に書かない。
