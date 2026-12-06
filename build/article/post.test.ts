@@ -19,14 +19,14 @@ afterEach(() => {
 });
 vi.mock('./markdownToHtmlString', () => ({
   // 何も足さない fake にしない。実行中にリンクプレビューが増える場合にだけ、保存した版が次回の版と食い違う
-  createMarkdownToPostHtmlString: (options: { sharedCache: Record<string, unknown> }) => async (markdown: string) => {
-    options.sharedCache['https://example.com/'] = {
+  createMarkdownToPostHtmlString: (options: { sharedCache: Map<string, unknown> }) => async (markdown: string) => {
+    options.sharedCache.set('https://example.com/', {
       title: 'Example',
       description: null,
       image: null,
       card: null,
       fetchedAt: Date.now(),
-    };
+    });
     return convert(markdown);
   },
   createMarkdownToNoteHtmlString: () => async (markdown: string) => markdown,

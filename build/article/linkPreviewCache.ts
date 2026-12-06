@@ -20,7 +20,7 @@ interface CacheEntry {
   error?: boolean;
 }
 
-export type LinkPreviewCache = Record<string, CacheEntry>;
+export type LinkPreviewCache = Map<string, CacheEntry>;
 
 const CACHE_FILE = join(BUILD_PATHS.cache, 'link-preview.json');
 
@@ -46,9 +46,9 @@ const isExpiredEntry = (entry: CacheEntry): boolean => {
 };
 
 const pruneExpiredEntries = (cache: LinkPreviewCache): void => {
-  for (const [key, entry] of Object.entries(cache)) {
+  for (const [key, entry] of cache) {
     if (isExpiredEntry(entry)) {
-      delete cache[key];
+      cache.delete(key);
     }
   }
 };
@@ -62,19 +62,19 @@ export const loadCache = (): LinkPreviewCache => {
     const raw = readFileSync(CACHE_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as unknown;
 
-    if (!isObject(parsed)) return {};
+    if (!isObject(parsed)) return new Map();
 
-    const cache: LinkPreviewCache = {};
+    const cache: LinkPreviewCache = new Map();
     for (const [key, value] of Object.entries(parsed)) {
       if (isCacheEntry(value)) {
-        cache[key] = value;
+        cache.set(key, value);
       }
     }
 
     pruneExpiredEntries(cache);
     return cache;
   } catch {
-    return {};
+    return new Map();
   }
 };
 
@@ -85,7 +85,7 @@ export const loadCache = (): LinkPreviewCache => {
 export const saveCache = (cache: LinkPreviewCache): void => {
   pruneExpiredEntries(cache);
   mkdirSync(BUILD_PATHS.cache, { recursive: true });
-  writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2), 'utf-8');
+  writeFileSync(CACHE_FILE, JSON.stringify(Object.fromEntries(cache), null, 2), 'utf-8');
 };
 
 /**
@@ -94,11 +94,11 @@ export const saveCache = (cache: LinkPreviewCache): void => {
  */
 const getValidEntry = (cache: LinkPreviewCache, url: string): CacheEntry | null => {
   const key = normalizeURL(url);
-  const entry = cache[key];
+  const entry = cache.get(key);
 
   if (!entry) return null;
   if (isExpiredEntry(entry)) {
-    delete cache[key];
+    cache.delete(key);
     return null;
   }
 
@@ -141,18 +141,16 @@ export const hasCachedError = (cache: LinkPreviewCache, url: string): boolean =>
 export const setCacheEntry = (cache: LinkPreviewCache, url: string, ogp: OpgProps | null, isError = false): void => {
   const key = normalizeURL(url);
 
-  cache[key] = {
+  cache.set(key, {
     title: ogp?.title ?? null,
     description: ogp?.description ?? null,
     image: ogp?.image ?? null,
     card: ogp?.card ?? null,
     fetchedAt: Date.now(),
     ...(isError && { error: true }),
-  };
+  });
 };
 
 /** 変換キャッシュの版の入力。fetchedAt を含めない。取得し直すたびに変わり、描画が同じでも版がずれて全記事を再変換するため。残りの項目を名前で列挙しない。CacheEntry に項目が増えたとき、版の入力から黙って落ちて古い変換結果を使い続けるため */
 export const renderingFields = (cache: LinkPreviewCache): unknown =>
-  Object.entries(cache)
-    .sort(([keyA], [keyB]) => keyA.localeCompare(keyB))
-    .map(([key, { fetchedAt, ...rest }]) => [key, rest]);
+  [...cache].sort(([keyA], [keyB]) => keyA.localeCompare(keyB)).map(([key, { fetchedAt, ...rest }]) => [key, rest]);
