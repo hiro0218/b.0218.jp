@@ -36,6 +36,6 @@ React Compiler の対象外である module scope、server-only data function、
 - ヒーロー画像のみ `loading="eager"` + `fetchpriority="high"` を使う。例外は、先読みで閉じたまま描画する dialog の画像（`UI/ZoomImage/Dialog.tsx`）で、`loading="eager"` だけを使う。
 - Below-the-fold は `loading="lazy"` を使う。
 - AVIF / WebP を優先する。
-- フォントは `font-display: swap`、プリロードは最も使用頻度の高いウェイトのみにする。
+- Web フォントを読み込まない。`@font-face` は Stylelint の `at-rule-disallowed-list`（`stylelint.config.js`）が、`next/font` の import は oxlint の `no-restricted-imports` が error にする（[linting.md](../tooling/linting.md#採らない-api)）。
 - 動的コンテンツによるレイアウトシフトを避ける。
 - サードパーティスクリプトは async/defer を使う。
