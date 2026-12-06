@@ -8,11 +8,11 @@
 - BLD-06: `DistFiles` のキーの集合と `EMPTY_DIST` のキーの集合が一致している(`./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0)
 - BLD-07: `rg -n "~/dist/" src` が出す `<キー>` は、すべて `DistFiles` のキーにある
 - BLD-08: `DistFiles` のキーを変えた場合、`docs/architecture/content-pipeline.md` の「出力先」に旧キーが残っていない(変えていなければ ○)
-- BLD-09: `.github/workflows/pr-validation.yml` の `lint` ジョブと `test` ジョブの「Create dist fixtures」の `run` が `npm run dist:empty` である
+- BLD-09: `.github/workflows/pr-validation.yml` の `lint`・`test`・`stories` の各ジョブの「Create dist fixtures」の `run` が `npm run dist:empty` である
 - BLD-10: `npm run dist:empty` を手元で実行していない
 - BLD-11: 変えた関数ごとに、同じディレクトリの `*.test.ts` に、変更後の振る舞いを確かめるテストがある
 - BLD-12: `npm test` の終了コードが 0 である
-- BLD-13: `npm run lint` の終了コードが 0 である
+- BLD-13: `npm run lint`・`npm run lint:deps`・`npm run knip` の終了コードが 0 である
 - BLD-14: `SKIP_OGP=true npm run prebuild` か `npm run prebuild` の終了コードが 0 である
 - BLD-15: `build/ogp/` 配下、OGP の URL、OGP 画像の生成条件を変えた場合、`SKIP_OGP` を付けない `npm run prebuild` の終了コードが 0 である(変えていなければ ○)
 - BLD-16: dist の JSON の形、`DistFiles` のキー、`src/lib/source/` 配下を変えた場合、`npm run build` の終了コードが 0 である(変えていなければ ○)

@@ -25,12 +25,13 @@ description: build パイプラインを直す。build/ 配下の生成スクリ
 5. `.github/workflows/pr-validation.yml` の「Create dist fixtures」は `npm run dist:empty` のままにする。fixture のファイル名を workflow に手書きしない。
 6. `npm run dist:empty` を手元で実行しない。環境変数 `CI` が空のときは何も書かずに失敗する（`build/shared/emptyDist.ts`）。手元の `dist/` は `npm run prebuild` で作る。
 7. 変えた関数のテストを、対象と同じディレクトリの `*.test.ts` に足すか直す。
-8. `./node_modules/.bin/tsrs --noEmit --skipLibCheck` を実行する。
-9. `npm test` を実行する。
-10. 編集した `*.ts` に oxlint-check スキルを実行し、続けて `npm run lint` を実行する。
-11. `SKIP_OGP=true npm run prebuild` を実行する。`build/ogp/` 配下、OGP の URL、OGP 画像の生成条件を変えたときは `npm run prebuild` を実行する。実行後に `git status` へ `_article` が出るのは submodule の更新で、戻さない。
-12. dist の JSON の形、`DistFiles` のキー、`src/lib/source/` 配下を変えたときは、手順 11 と同じ `SKIP_OGP` の付け方で `npm run build` を実行する（`npm run build` は `prebuild` を自動で実行する）。
-13. `build/prebuild.sh` の段を変えたら、update-docs スキルで `README.md` の prebuild の記述を合わせる。
+8. 調査のために足したログ・環境変数・実験コードを消す。`git diff` を読み、残っていないことを確かめる。
+9. `./node_modules/.bin/tsrs --noEmit --skipLibCheck` を実行する。
+10. `npm test` を実行する。
+11. 編集した `*.ts` に Skill `oxlint-check` を実行し、続けて `npm run lint`、`npm run lint:deps`、`npm run knip` を実行する。
+12. `SKIP_OGP=true npm run prebuild` を実行する。`build/ogp/` 配下、OGP の URL、OGP 画像の生成条件を変えたときは `npm run prebuild` を実行する。実行後に `git status` へ `_article` が出るのは submodule の更新で、戻さない。
+13. dist の JSON の形、`DistFiles` のキー、`src/lib/source/` 配下を変えたときは、手順 12 と同じ `SKIP_OGP` の付け方で `npm run build` を実行する（`npm run build` は `prebuild` を自動で実行する）。
+14. `build/prebuild.sh` の段を変えたら、update-docs スキルで `README.md` の prebuild の記述を合わせる。
 
 ## Checklist block
 
@@ -45,8 +46,8 @@ BLD-02: × <理由>
 
 - `./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0 である。
 - `npm test` の終了コードが 0 である。
-- `npm run lint` の終了コードが 0 である。
-- 手順 11 の prebuild の終了コードが 0 である。
-- 手順 12 に当たる場合、`npm run build` の終了コードが 0 である。
+- `npm run lint`・`npm run lint:deps`・`npm run knip` の終了コードが 0 である。
+- 手順 12 の prebuild の終了コードが 0 である。
+- 手順 13 に当たる場合、`npm run build` の終了コードが 0 である。
 - `git -C _article status --porcelain` の出力が 0 行である。
 - checklist の全 ID に ○ か × が付いている。
