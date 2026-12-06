@@ -4,6 +4,7 @@
 
 - フレームワークは Vitest、DOM 操作は jsdom。
 - モックは `vi.mock()` / `vi.fn()` を使う。
+- グローバル（`window`・`globalThis`・`global`・`self` のプロパティ）は、代入で置き換えず `vi.stubGlobal` で置き換える。`vi.stubGlobal` と `vi.spyOn` は、`beforeEach` かテストの中で呼ぶ。`vitest.config.mts` の `unit` プロジェクトの `restoreMocks`・`unstubGlobals` が、各テストの前に置き換えを戻すためである。トップレベル、`beforeAll`、`describe` の本体、`vi.hoisted`・`vi.mock` の工場で置き換えると、最初のテストの前に消える。代入と、これらの場所での呼び出しは、`build/shared/testGlobals.test.ts` が検出する。
 - `export` された関数・クラス・メソッド、公開 API として利用される機能を対象にする。
 - 配置型 B の内部実装は、親から相対 import するために export していても、公開入口テストで振る舞いを十分に覆えるなら個別テスト必須ではない。分岐・状態・アクセシビリティ責務が内部実装に閉じる場合は内部実装を直接テストする。
 
@@ -12,6 +13,7 @@
 - 振る舞いを変えたら、同じ作業の中でテストも直す。テストの削除・skip・期待値の緩和で通さない。`*.test.{ts,tsx}` の `skip`・`only`・検証の無いテスト・条件の中の `expect` は、oxlint が error にする（[linting.md](../tooling/linting.md)）。削除と期待値の緩和は機械では検出しない
 - Claude Code は、`npm test` と同じ unit テストが落ちると作業を終えられない（Stop hook の `.claude/hooks/stop-test.sh`。設定は `.claude/settings.json`）。作業ツリーの状態が前回の成功から変わっていなければ、実行を省く。同じ状態で止めるのは 1 回だけで、2 回目は失敗が残っていることを表示して終える
 - CI は `.github/workflows/pr-validation.yml` の「Vitest」で同じテストを実行する
+- story は、同じ workflow の `stories` ジョブの「Vitest stories」が `npm run test:stories` で実行する。Vitest の `storybook` プロジェクト（`vitest.config.mts`）が、`.storybook/main.ts` の stories を Chromium で描画し、`play` の操作を実行する。axe の違反でも失敗する（[storybook.md](../components/storybook.md#検査)）
 
 ## 配置ルール
 
@@ -24,6 +26,8 @@ src/components/Page/_shared/ArticleCard.test.tsx
 
 統合テスト、E2E、VRT は `tests/` に配置可能である。
 
+ファイル名は、対象のファイル名に `.test` を足したものにする。複数のモジュールを通す結合テストは `.integration.test` にする（`src/components/Page/_shared/HTMLParser.integration.test.tsx`）。対象と同じディレクトリに同名のファイル（または同名のディレクトリの `index`）が無い `*.test.*` と、`__tests__`・`__test__` の下のテストは、`build/shared/testPlacement.test.ts` が検出する。リポジトリ全体を検査するテストのように対象のファイルを持たないものは、同じファイルの `WITHOUT_SUBJECT` に足す。検査の対象は、Git の追跡ファイルと、無視されていない未追跡ファイル（どちらも `.claude/` を除く）の `*.test.*` で、Playwright の `*.spec.ts` は対象外である。
+
 ## Unit Test Style
 
 - カバレッジ目標は 80%以上。
@@ -31,7 +35,7 @@ src/components/Page/_shared/ArticleCard.test.tsx
 - AAA パターンを守る。
 - テスト名は日本語で「〜の場合、〜を返す」形式にする。
 - 外部 API、ファイルシステム、時刻依存はモックする。
-- 時刻依存は `vi.useFakeTimers` + `vi.setSystemTime` を使う。
+- 時刻依存は `vi.useFakeTimers` + `vi.setSystemTime` を使う。`new Date()` か `Date.now()` を書いたテストファイルに `vi.setSystemTime(` が無いと、`build/shared/testPlacement.test.ts` が落ちる（ファイル単位の文字列の検査で、呼び出しがどのテストにあるかは見ない）。
 
 ## 対話する部品のテスト
 
@@ -78,13 +82,12 @@ src/components/Page/_shared/ArticleCard.test.tsx
 - Playwright E2E は `playwright.e2e.config.ts` の `webServer` と `baseURL` に従う。
 - タイムアウトベースのアサーションを避け、deterministic な待機を使用する。
 - `waitForTimeout`, `waitUntil: 'networkidle'`, `waitForNavigation`, `{ force: true }`, `page.pause()` は禁止（oxlint error）。
-- `waitForSelector`, ElementHandle, `$eval` は locator / web-first assertion へ寄せる（oxlint warn）。
+- `waitForSelector`, ElementHandle, `$eval` も禁止し、locator / web-first assertion を使う（oxlint error）。
 - Next の `window.__NEXT_HYDRATED` は、Next のテストモードだけで立つ。アプリには、`src/components/App/Header/Layout.tsx` が effect のあとに立てる `data-is-mounted` がある。
 - 検索の `/` キーは、listener を effect で登録する。`load` の直後に押すと開かない。操作の前に `header[data-is-mounted="true"]` を待つ（`tests/e2e/helpers/searchDialog.ts`）。
 - 操作を `expect(...).toPass()` でやり直さない。hydration の直後の 1 回目が効かない退行を、2 回目で通して隠すため。
 
 待機は時間や通信の静止ではなく、ユーザーから見える完了状態、URL、イベントを待つ。失敗時にアプリの未完了状態を検出でき、flake を隠さないためである。
-oxlint の warn は既存移行の猶予であり、新規コードでの推奨ではない。
 
 | 避ける API                       | 置換先                                                                      |
 | -------------------------------- | --------------------------------------------------------------------------- |
