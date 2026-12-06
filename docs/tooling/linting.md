@@ -67,7 +67,7 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 - `npm run lint:write`: `oxlint --fix --fix-suggestions src build scripts tests && oxfmt src build scripts tests`。
 - コミット時は、`nano-staged` が staged な `**/*.{ts,tsx,js,mjs}` に `oxlint --fix`、`oxfmt`、`tsrs --noEmit --skipLibCheck` を順に実行する。`tsrs` は、TypeScript 7 の型検査器の Rust 実装（`package.json` の `tsrs`）で、`tsc` と同じ引数を受け取る。`oxlint` と `oxfmt` に `--no-error-on-unmatched-pattern` を付けるのは、`ignorePatterns` で除外されるファイルだけを渡すと、oxlint は `No files found to lint.` で終了コード 1、oxfmt は `Expected at least one target file.` で終了コード 2 になるためである。
 - 編集ファイルだけを確認する場合は、`./node_modules/.bin/oxlint <files...>` と `./node_modules/.bin/oxfmt --check <files...>` を直接実行する（`npx` はこの作業環境で失敗することがある。詳細は [CLAUDE.md](../../CLAUDE.md) の npx 既知問題を参照）。
-- AI セッション中の自動修正では [oxlint-check Skill](../../.claude/skills/oxlint-check/SKILL.md) を優先し、`--fix` までにとどめる。`--fix-suggestions` は、プログラムの挙動を変えうる修正も適用するため使わない。
+- AI セッション中の自動修正では [oxlint-check Skill](../../.claude/skills/oxlint-check/SKILL.md) を優先し、`--fix` までにとどめる。`--fix-suggestions` は、プログラムの挙動を変えうる修正も適用するため使わない。Claude Code では、`.claude/settings.json` の `permissions.deny` が、`--fix-suggestions` を含むコマンドと `npm run lint:write` を拒否する。
 - 設定ファイルを編集した場合は、設定ファイルだけの変更でも読み込めることを確かめる。`oxlint.config.mts` は `./node_modules/.bin/oxlint src`、`oxfmt.config.mts` は `./node_modules/.bin/oxfmt --check src` を実行する。oxlint は、読み込みに失敗すると `Failed to parse oxlint configuration file.` を出して終了コード 1 になる（規則名の誤りも同じ）。oxfmt は、構文の誤りで `Failed to load configuration file.`、値の型の誤りで `Failed to parse configuration.` を出して終了コード 1 になる。存在しない設定名は、エラーにならずに無視されるため、`node_modules/oxfmt/configuration_schema.json` の設定名と見比べる。
 - VS Code は、保存時に `source.fixAll.oxc` を実行する（`.vscode/settings.json`）。Oxc 拡張でこの設定が実際に動くかは未確認である。
 

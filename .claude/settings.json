@@ -5,7 +5,9 @@
       "Edit(_article/**)",
       "Edit(dist/**)",
       "Edit(public/images/ogp/**)",
-      "Bash(npm run dist:empty:*)"
+      "Bash(npm run dist:empty:*)",
+      "Bash(*--fix-suggestions*)",
+      "Bash(npm run lint:write:*)"
     ]
   },
   "hooks": {
