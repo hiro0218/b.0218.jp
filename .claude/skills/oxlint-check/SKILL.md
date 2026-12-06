@@ -47,10 +47,12 @@ description: Run oxlint and oxfmt checks on modified TypeScript and JavaScript f
   - `--fix-suggestions` は使わない (未使用の import の削除など、挙動が変わる可能性のある修正も適用する)
   - 整形の違反は `./node_modules/.bin/oxfmt <files>` で直す (import の並べ替えを含む)
   - rule 抑制 (`oxlint-disable-next-line`) を検討する場合は `docs/tooling/linting.md` の「抑制コメントの使用基準」を参照する。原則は「局所的な正当化」または「SDK 慣用パターン」のみ
+    - 抑制コメントの数は `build/shared/suppressions.test.ts` が固定していて、増えても減ってもテストが落ちる。増やすのは避けられないときだけで、理由を書いたうえでテストの数を上げる。減らしたらテストの数を下げる
+    - 何も抑えていない抑制コメントは、`reportUnusedDisableDirectives` により lint の error になる
 
 ### 4. 再 check
 
-`./node_modules/.bin/oxlint <files...>` と `./node_modules/.bin/oxfmt --check <files...>` を再実行し、oxlint の 0 errors と、oxfmt の整形済みを確認。warnings は `docs/tooling/linting.md` の方針に従う (新規・変更コードは rule の意図に沿って直し、既存コードは変更箇所と近傍を寄せる)。
+`./node_modules/.bin/oxlint <files...>` と `./node_modules/.bin/oxfmt --check <files...>` を再実行し、oxlint の 0 errors と、oxfmt の整形済みを確認する。warnings が残るときは、その件数と規則名を報告する。
 
 ### 5. 報告
 
