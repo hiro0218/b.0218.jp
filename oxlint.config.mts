@@ -87,6 +87,9 @@ const UI_PATHS: Array<RestrictedPath> = [
     message: 'UI で URL の状態を読まないでください。値を props で受けてください',
   },
 ];
+const UI_IMPORTS = { paths: UI_PATHS, patterns: UI_PATTERNS };
+
+const PAGES = ['Archive', 'Home', 'NotFound', 'Post', 'Single'];
 
 // React Compiler が memo 化する。コンパイラが最適化しない関数の中で要るときだけ、理由を書いて抑制する（docs/conventions/performance.md）
 const MANUAL_MEMO: RestrictedPath = {
@@ -111,7 +114,7 @@ function srcRestrictedImports({
   build?: RestrictedPattern;
   omit?: Array<RestrictedPath | RestrictedPattern>;
 }) {
-  const kept = <T,>(rule: T) => !omit.includes(rule as RestrictedPath | RestrictedPattern);
+  const kept = (rule: RestrictedPath | RestrictedPattern) => !omit.includes(rule);
   return [
     'error',
     {
@@ -221,7 +224,7 @@ export default defineConfig({
     {
       files: ['src/components/UI/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({ paths: UI_PATHS, patterns: UI_PATTERNS }),
+        'no-restricted-imports': srcRestrictedImports(UI_IMPORTS),
       },
     },
     // layout primitive は配置だけを受け持ち、ドメインの型と処理を持たない（docs/components/layout.md）
@@ -250,11 +253,7 @@ export default defineConfig({
     {
       files: ['src/components/UI/ZoomImage/Dialog.tsx'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({
-          paths: UI_PATHS,
-          patterns: UI_PATTERNS,
-          omit: LEGACY_DIALOG_APIS,
-        }),
+        'no-restricted-imports': srcRestrictedImports({ ...UI_IMPORTS, omit: LEGACY_DIALOG_APIS }),
       },
     },
     {
@@ -272,7 +271,7 @@ export default defineConfig({
         'no-restricted-imports': srcRestrictedImports({
           patterns: [
             layer('Page/_shared', 'App'),
-            ...['Archive', 'Home', 'NotFound', 'Post', 'Single'].map((page) =>
+            ...PAGES.map((page) =>
               layer('Page/_shared', `Page/${page}`, 'Page/_shared層から個別Page層への依存は禁止されています'),
             ),
           ],
@@ -284,13 +283,7 @@ export default defineConfig({
       },
     },
     {
-      files: [
-        'src/components/Page/Archive/**/*.{ts,tsx}',
-        'src/components/Page/Home/**/*.{ts,tsx}',
-        'src/components/Page/NotFound/**/*.{ts,tsx}',
-        'src/components/Page/Post/**/*.{ts,tsx}',
-        'src/components/Page/Single/**/*.{ts,tsx}',
-      ],
+      files: PAGES.map((page) => `src/components/Page/${page}/**/*.{ts,tsx}`),
       rules: {
         'no-restricted-imports': srcRestrictedImports({
           patterns: [layer('Page', 'App')],
