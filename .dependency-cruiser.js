@@ -199,6 +199,10 @@ module.exports = {
           // 弾かれるため、量指定子を含まない2パターンに分けている。
           '^~/styled-system$',
           '^~/styled-system/',
+          // build/lint/plugin.test.ts は、実体が plugin.mts の oxlint plugin を './plugin.mjs' で
+          // import する(tsc は .mts を .mjs の指定で読む)。dependency-cruiser の
+          // enhancedResolveOptions は extensionAlias を受け付けず、.mjs を .mts へ読み替えられない。
+          '^\\./plugin\\.mjs$',
         ],
       },
     },
