@@ -17,7 +17,7 @@
 
 ## Prebuild
 
-- `npm run dev` の前に `npm run prebuild` を実行する（`src/` が `dist/*.json` を静的 import するため）。`npm run build` は npm の pre スクリプトで `prebuild` を自動で実行するので、手で重ねて実行する必要はない
+- `src/` が `dist/*.json` を静的 import するため、`dist/` に JSON が揃っていないと `npm run dev` は動かない。揃っていないときは、`npm run dev` の前に `npm run prebuild` を実行する（揃っているかは、次の項目の `predev` が確かめる）。`npm run build` は npm の pre スクリプトで `prebuild` を自動で実行するので、手で重ねて実行する必要はない
 - `npm run dev` は、pre スクリプトの `predev`（`build/shared/checkDist.ts`）で、`EMPTY_DIST` のキーごとの `dist/<キー>.json` があるかを確かめる。1 つでも無ければ、無いファイルの名前を出して失敗し、`next dev` は起動しない。`predev` は有無を確かめるだけで、prebuild は実行しない。prebuild は `_article` を進めるため、dev のたびには実行しない
 - 実体は `bash build/prebuild.sh`
 - 実行すると `git submodule update --remote` で `_article` を追跡ブランチの最新コミットへ進める。この副作用で `git status` に `_article` の変更が現れることがある(記事内容の書き換えではない)
