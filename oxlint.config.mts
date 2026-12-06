@@ -317,9 +317,10 @@ export default defineConfig({
                   '!@/lib/domain/embeddedContent',
                   '!@/lib/tag/key',
                   '!@/lib/search',
+                  '!@/lib/utils/isObject',
                 ],
                 message:
-                  'build が import してよい src は、build と runtime が共有する契約(constants・types・embeddedContent・tag/key・search)だけです。Source は dist を静的に import し、config は import した時点で環境変数を読む(build が loadEnvConfig を呼ぶより先に値が決まる)ため',
+                  'build が import してよい src は、build と runtime が共有する契約(constants・types・embeddedContent・tag/key・search・isObject)だけです。Source は dist を静的に import し、config は import した時点で環境変数を読む(build が loadEnvConfig を呼ぶより先に値が決まる)ため',
               },
               {
                 group: ['~/dist/**'],
@@ -328,6 +329,19 @@ export default defineConfig({
             ],
           },
         ],
+      },
+    },
+    // JSON・外部 API・HTML の解析結果を型アサーションで決めつけない。unknown で受けて型ガードを通す
+    {
+      files: [
+        'build/**/*.{ts,tsx}',
+        'src/lib/**/*.{ts,tsx}',
+        'src/components/Page/_shared/HTMLParser.tsx',
+        'src/components/Page/_shared/HTMLParser/**/*.{ts,tsx}',
+      ],
+      excludeFiles: ['**/*.test.{ts,tsx}'],
+      rules: {
+        'typescript/no-unsafe-type-assertion': 'error',
       },
     },
     // oxlint の組み込みプラグインに Playwright 用のものが無いため、ESLint 用の eslint-plugin-playwright を jsPlugins（alpha）で読む

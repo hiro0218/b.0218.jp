@@ -1,9 +1,11 @@
 import { EMPTY_DIST, writeDist } from './dist';
 import * as Log from './logger';
 
+const isDistName = (name: string): name is keyof typeof EMPTY_DIST => Object.hasOwn(EMPTY_DIST, name);
+
 async function main() {
-  for (const [name, data] of Object.entries(EMPTY_DIST)) {
-    await writeDist(name as keyof typeof EMPTY_DIST, data as never);
+  for (const name of Object.keys(EMPTY_DIST).filter(isDistName)) {
+    await writeDist(name, EMPTY_DIST[name]);
   }
 }
 

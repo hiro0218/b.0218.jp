@@ -1,4 +1,5 @@
 import spectrumTokens from '@adobe/spectrum-tokens/dist/json/variables.json' with { type: 'json' };
+import { isObject } from '@/lib/utils/isObject';
 
 export type OgpTheme = {
   background: string;
@@ -10,18 +11,15 @@ export type OgpTheme = {
   decorationStartOpacity: string;
 };
 
-type SpectrumColorToken = {
-  sets?: { light?: { value?: string } };
-  value?: string | number;
-};
-
 const CONAN_TAG = '名探偵コナン';
-const spectrumColorTokens = spectrumTokens as unknown as Record<string, SpectrumColorToken>;
+const spectrumColorTokens: Record<string, unknown> = spectrumTokens;
 
 const getLightColor = (tokenName: string): string => {
-  const value = spectrumColorTokens[tokenName]?.sets?.light?.value;
+  const token = spectrumColorTokens[tokenName];
+  const value =
+    isObject(token) && isObject(token.sets) && isObject(token.sets.light) ? token.sets.light.value : undefined;
 
-  if (!value) {
+  if (typeof value !== 'string' || !value) {
     throw new Error(`Spectrum light color token not found: ${tokenName}`);
   }
 
@@ -29,7 +27,8 @@ const getLightColor = (tokenName: string): string => {
 };
 
 const getColorValue = (tokenName: string): string => {
-  const value = spectrumColorTokens[tokenName]?.value;
+  const token = spectrumColorTokens[tokenName];
+  const value = isObject(token) ? token.value : undefined;
 
   if (typeof value !== 'string') {
     throw new Error(`Spectrum color token not found: ${tokenName}`);

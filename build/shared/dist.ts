@@ -54,6 +54,7 @@ export async function readDist<K extends DistName>(name: K): Promise<DistFiles[K
   const file = path.join(BUILD_PATHS.dist, `${name}.json`);
 
   try {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- dist の shape は src の Source が SSG で検証する。build で同じ検証を二重に持たない
     return JSON.parse(await readFile(file, 'utf8')) as DistFiles[K];
   } catch (e) {
     throw new Error(`Failed to read JSON file: ${file}: ${e.message}`);
@@ -73,7 +74,11 @@ export function readDistPosts(): Array<Post> {
   const files = readdirSync(BUILD_PATHS.distPosts).filter((file) => file.endsWith('.json'));
 
   return files
-    .map((file) => JSON.parse(readFileSync(path.join(BUILD_PATHS.distPosts, file), 'utf-8')) as Post)
+    .map(
+      (file) =>
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- dist の shape は src の Source が SSG で検証する。build で同じ検証を二重に持たない
+        JSON.parse(readFileSync(path.join(BUILD_PATHS.distPosts, file), 'utf-8')) as Post,
+    )
     .filter((post) => !post.unlisted)
     .sort((a, b) => b.date.localeCompare(a.date));
 }

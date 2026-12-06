@@ -1,4 +1,4 @@
-import type { Element, ElementContent } from 'hast';
+import type { Element, ElementContent, Root, RootContent, Text } from 'hast';
 import { LINK_PREVIEW_CLASS_NAME, serializeLinkPreviewData } from '@/lib/domain/embeddedContent';
 import type { LinkPreviewCache } from '../linkPreviewCache';
 import { getCachedOgp, hasCachedError, setCacheEntry } from '../linkPreviewCache';
@@ -13,11 +13,12 @@ type OpgProps = {
 };
 type OgpKey = keyof OpgProps;
 
-const setPreviewLinkNodes = (node: Element, domain: string, ogp: OpgProps) => {
+const OGP_KEY_BY_PROPERTY: Record<string, OgpKey> = { 'og:title': 'title', 'og:image': 'image' };
+const OGP_KEY_BY_NAME: Record<string, OgpKey> = { description: 'description', 'twitter:card': 'card' };
+
+const setPreviewLinkNodes = (node: Element, href: string, domain: string, ogp: OpgProps) => {
   if (Object.keys(ogp).length === 0) return;
   if (!ogp.title) return;
-
-  const href = node.properties.href as string;
 
   try {
     node.properties = {
@@ -26,7 +27,7 @@ const setPreviewLinkNodes = (node: Element, domain: string, ogp: OpgProps) => {
     node.tagName = 'script';
     node.properties.type = 'application/json';
 
-    const data = {
+    const data: Text = {
       type: 'text',
       value: serializeLinkPreviewData({
         card: ogp?.card || 'summary',
@@ -38,13 +39,13 @@ const setPreviewLinkNodes = (node: Element, domain: string, ogp: OpgProps) => {
       }),
     };
 
-    node.children = [data] as ElementContent[];
+    node.children = [data];
   } catch (error) {
     handleError(error, href);
   }
 };
 
-const canTransformLinkPreview = (node: Element, index: number, parent: Element) => {
+const canTransformLinkPreview = (node: Element, index: number, parent: Root | Element) => {
   // a要素ではない
   if (node.type !== 'element' && node.tagName !== 'a') {
     return false;
@@ -61,7 +62,7 @@ const canTransformLinkPreview = (node: Element, index: number, parent: Element) 
   }
 
   // 親がp要素ではない
-  if (parent.tagName !== 'p' && parent.children[0].type === 'element') {
+  if ((parent.type !== 'element' || parent.tagName !== 'p') && parent.children[0].type === 'element') {
     return false;
   }
 
@@ -78,7 +79,7 @@ const canTransformLinkPreview = (node: Element, index: number, parent: Element) 
   return !checkBreakNode(prevNode) && !checkBreakNode(nextNode);
 };
 
-const checkBreakNode = (node: boolean | ElementContent) => {
+const checkBreakNode = (node: boolean | ElementContent | RootContent) => {
   if (typeof node === 'boolean') {
     return node;
   }
@@ -91,17 +92,11 @@ const checkBreakNode = (node: boolean | ElementContent) => {
 };
 
 const getOgpContent = (element: HTMLMetaElement): [OgpKey, string] | null => {
-  const property = element.getAttribute('property');
-  const name = element.getAttribute('name');
+  const key =
+    OGP_KEY_BY_PROPERTY[element.getAttribute('property') ?? ''] ?? OGP_KEY_BY_NAME[element.getAttribute('name') ?? ''];
+  if (!key) return null;
 
-  if (property === 'og:title' || property === 'og:image' || name === 'description' || name === 'twitter:card') {
-    const key = property?.replace('og:', '') || name?.replace('twitter:', '');
-    const content = element.getAttribute('content');
-
-    return [key as OgpKey, content ?? ''];
-  }
-
-  return null;
+  return [key, element.getAttribute('content') ?? ''];
 };
 
 const getOgpProps = (meta: HTMLMetaElement[]): OpgProps => {
@@ -109,13 +104,13 @@ const getOgpProps = (meta: HTMLMetaElement[]): OpgProps => {
   return Object.fromEntries(ogpEntries);
 };
 
-const transformLinkPreview = async (node: Element, index: number, parent: Element, cache: LinkPreviewCache) => {
+const transformLinkPreview = async (node: Element, index: number, parent: Root | Element, cache: LinkPreviewCache) => {
   if (!canTransformLinkPreview(node, index, parent)) return;
 
-  const href = node.properties?.href as string;
+  const href = node.properties?.href;
 
   // URLが有効かつHTTPで始まる外部リンクのみを処理
-  if (!href || !href.startsWith('http')) return;
+  if (typeof href !== 'string' || !href.startsWith('http')) return;
 
   try {
     const domain = new URL(href).hostname;
@@ -128,7 +123,7 @@ const transformLinkPreview = async (node: Element, index: number, parent: Elemen
     // キャッシュヒット時はフェッチをスキップ
     const cachedOgp = getCachedOgp(cache, href);
     if (cachedOgp) {
-      setPreviewLinkNodes(node, domain, cachedOgp);
+      setPreviewLinkNodes(node, href, domain, cachedOgp);
       return;
     }
 
@@ -146,7 +141,7 @@ const transformLinkPreview = async (node: Element, index: number, parent: Elemen
 
     const ogp = getOgpProps(Array.from(meta));
     setCacheEntry(cache, href, ogp);
-    setPreviewLinkNodes(node, domain, ogp);
+    setPreviewLinkNodes(node, href, domain, ogp);
   } catch (error) {
     handleError(error, `Failed to transform link preview for: ${href}`);
     setCacheEntry(cache, href, null, true);

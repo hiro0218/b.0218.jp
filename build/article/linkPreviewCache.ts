@@ -29,6 +29,9 @@ const SUCCESS_TTL = 30 * 24 * 60 * 60 * 1000;
 /** 1 day in milliseconds */
 const ERROR_TTL = 24 * 60 * 60 * 1000;
 
+const OGP_CARDS = new Set<string>(['summary', 'summary_large_image', 'app', 'player']);
+const isOgpCard = (value: string): value is NonNullable<OpgProps['card']> => OGP_CARDS.has(value);
+
 const isObject = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null;
 };
@@ -115,7 +118,7 @@ export const getCachedOgp = (cache: LinkPreviewCache, url: string): OpgProps | n
     ...(entry.title != null && { title: entry.title }),
     ...(entry.description != null && { description: entry.description }),
     ...(entry.image != null && { image: entry.image }),
-    ...(entry.card != null && { card: entry.card as OpgProps['card'] }),
+    ...(entry.card != null && isOgpCard(entry.card) && { card: entry.card }),
   };
 
   if (Object.keys(ogp).length === 0) return null;

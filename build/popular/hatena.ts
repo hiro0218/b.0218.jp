@@ -1,4 +1,5 @@
 import { SITE_URL } from '@/constants';
+import { isObject } from '@/lib/utils/isObject';
 import { readDist } from '~/build/shared/dist';
 import * as Log from '~/build/shared/logger';
 
@@ -34,13 +35,16 @@ export const getBookmarkArticles = async () => {
   const chunkedUrls = chunkUrls(urls, MAX_URLS);
   const hatenaApiUrls = createHatenaApiUrls(chunkedUrls);
 
-  let hatenaApiResult: HatenaResult = {};
+  const hatenaApiResult: HatenaResult = {};
 
   await Promise.all(
     hatenaApiUrls.map(async (url) => {
       const res = await fetch(url);
-      const json = (await res.json()) as Record<string, number>;
-      hatenaApiResult = Object.assign(hatenaApiResult, json);
+      const json: unknown = await res.json();
+      if (!isObject(json)) return;
+      for (const [entryUrl, count] of Object.entries(json)) {
+        if (typeof count === 'number') hatenaApiResult[entryUrl] = count;
+      }
     }),
   );
 

@@ -1,6 +1,7 @@
-import { type DOMNode, domToReact } from 'html-react-parser';
+import { domToReact } from 'html-react-parser';
 import { Alert } from '@/components/UI/Alert';
 import { GFM_ALERT_CLASS_NAME, parseAlertData } from '@/lib/domain/embeddedContent';
+import { childNodesOf } from './childNodes';
 import type { Replacer } from './types';
 
 /**
@@ -11,7 +12,8 @@ export const handleAlert: Replacer = (domNode) => {
     return undefined;
   }
 
-  const alertData = parseAlertData(domToReact(domNode.children as DOMNode[]) as string);
+  const json = domToReact(childNodesOf(domNode));
+  const alertData = typeof json === 'string' ? parseAlertData(json) : null;
 
   if (!alertData) {
     // 不正な placeholder を DOM に残さず空に置換する

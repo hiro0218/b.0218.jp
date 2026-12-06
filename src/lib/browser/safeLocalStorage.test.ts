@@ -38,7 +38,7 @@ afterEach(() => {
 test('保存した値を取得する場合、パースした値を返す', () => {
   mockStorage['test-key'] = '["a","b"]';
 
-  expect(getLocalStorage<string[]>('test-key')).toEqual(['a', 'b']);
+  expect(getLocalStorage('test-key')).toEqual(['a', 'b']);
 });
 
 test('キーが存在しない場合、null を返す', () => {

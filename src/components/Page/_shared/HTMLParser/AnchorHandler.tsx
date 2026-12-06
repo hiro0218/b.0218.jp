@@ -1,6 +1,7 @@
-import { type DOMNode, domToReact } from 'html-react-parser';
+import { domToReact } from 'html-react-parser';
 import Link from 'next/link';
 import { toSafeProps } from './attribs';
+import { childNodesOf } from './childNodes';
 import type { Replacer } from './types';
 
 export const handleAnchor: Replacer = (domNode, options) => {
@@ -12,7 +13,7 @@ export const handleAnchor: Replacer = (domNode, options) => {
 
   return (
     <Link {...toSafeProps(domNode)} href={href}>
-      {domToReact(domNode.children as DOMNode[], options)}
+      {domToReact(childNodesOf(domNode), options)}
     </Link>
   );
 };

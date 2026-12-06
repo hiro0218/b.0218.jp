@@ -21,7 +21,7 @@ const RECENT_SEARCHES_KEY = 'recent-searches';
 const MAX_RECENT_SEARCHES = 5;
 
 function readSavedQuery(): string {
-  const saved = getSessionStorage<unknown>(SEARCH_STATE_KEY);
+  const saved = getSessionStorage(SEARCH_STATE_KEY);
   if (saved === null) return '';
 
   if (
@@ -40,7 +40,7 @@ function readSavedQuery(): string {
 }
 
 function readRecentQueries(): string[] {
-  const stored = getLocalStorage<unknown>(RECENT_SEARCHES_KEY);
+  const stored = getLocalStorage(RECENT_SEARCHES_KEY);
   return isStringArray(stored) ? stored.slice(0, MAX_RECENT_SEARCHES) : [];
 }
 

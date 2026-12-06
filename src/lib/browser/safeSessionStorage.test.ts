@@ -52,7 +52,7 @@ describe('safeSessionStorage', () => {
     test('ストレージから値を取得してパースする', () => {
       mockStorage['test-key'] = '{"name":"test","value":123}';
 
-      const result = getSessionStorage<{ name: string; value: number }>('test-key');
+      const result = getSessionStorage('test-key');
       expect(result).toEqual({ name: 'test', value: 123 });
       expect(getItem).toHaveBeenCalledWith('test-key');
     });

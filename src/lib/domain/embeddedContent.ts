@@ -49,7 +49,7 @@ export function isLinkPreviewData(value: unknown): value is LinkPreviewData {
 }
 
 export function parseLinkPreviewData(json: string): LinkPreviewData | null {
-  const value = safeJsonParse<unknown>(json);
+  const value = safeJsonParse(json);
 
   return isLinkPreviewData(value) ? value : null;
 }
@@ -99,7 +99,7 @@ export function isAlertData(value: unknown): value is AlertData {
 }
 
 export function parseAlertData(json: string): AlertData | null {
-  const value = safeJsonParse<unknown>(json);
+  const value = safeJsonParse(json);
 
   return isAlertData(value) ? value : null;
 }

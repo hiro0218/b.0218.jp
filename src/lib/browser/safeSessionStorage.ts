@@ -16,7 +16,7 @@ import { safeJsonParse, safeJsonStringify } from '@/lib/utils/json';
  *   return defaultData;
  * }
  */
-export const getSessionStorage = <T>(key: string): T | null => {
+export const getSessionStorage = (key: string): unknown => {
   if (isSSR) {
     return null;
   }
@@ -29,7 +29,7 @@ export const getSessionStorage = <T>(key: string): T | null => {
     return null;
   }
 
-  return safeJsonParse<T>(stored);
+  return safeJsonParse(stored);
 };
 
 /**

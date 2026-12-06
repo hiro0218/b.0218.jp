@@ -32,7 +32,7 @@ const transformImage = (node: Element, counter: number) => {
   }
 };
 
-const removeEmptyParagraph = (node: Element, index: number, parent: Element) => {
+const removeEmptyParagraph = (node: Element, index: number, parent: Root | Element) => {
   if (node.children.length === 0) {
     parent.children.splice(index, 1);
   }
@@ -40,11 +40,11 @@ const removeEmptyParagraph = (node: Element, index: number, parent: Element) => 
 
 const rehype0218 = (options: Rehype0218Options) => {
   return async (tree: Root) => {
-    const nodes = new Set<{ node: Element; index: number; parent: Element }>();
+    const nodes = new Set<{ node: Element; index: number; parent: Root | Element }>();
     let imageCounter = 0;
 
-    visit(tree, 'element', (node: Element, index, giveParent: Root | Element | null) => {
-      const parent = giveParent as Element;
+    visit(tree, 'element', (node: Element, index, parent: Root | Element | null) => {
+      if (!parent) return;
 
       if (node.tagName === 'a' && node.children.length > 0) {
         // 同サイトのリンクは絶対パスに変換する

@@ -8,16 +8,16 @@
  * @param value パースする JSON 文字列
  * @returns パースした値、失敗時は null
  * @example
- * const data = safeJsonParse<MyType>('{"key": "value"}');
+ * const data = safeJsonParse('{"key": "value"}');
  * if (data === null) {
  *   // パース失敗時の処理
  * }
  */
-export const safeJsonParse = <T>(value: string | null): T | null => {
+export const safeJsonParse = (value: string | null): unknown => {
   if (!value) return null;
 
   try {
-    return JSON.parse(value) as T;
+    return JSON.parse(value);
   } catch (error) {
     console.error('Failed to parse JSON:', error);
     return null;

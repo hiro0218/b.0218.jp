@@ -15,7 +15,7 @@ describe('json utilities', () => {
 
   describe('safeJsonParse', () => {
     test('有効な JSON をパースする', () => {
-      const result = safeJsonParse<{ name: string }>(JSON.stringify({ name: 'test' }));
+      const result = safeJsonParse(JSON.stringify({ name: 'test' }));
       expect(result).toEqual({ name: 'test' });
     });
 
@@ -36,7 +36,7 @@ describe('json utilities', () => {
     });
 
     test('null 値をパースする', () => {
-      const result = safeJsonParse<null>('null');
+      const result = safeJsonParse('null');
       expect(result).toBeNull();
     });
   });

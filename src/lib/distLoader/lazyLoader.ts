@@ -23,9 +23,9 @@ export function createLazyLoader<T>(config: LazyLoaderConfig<T>): LazyLoader<T> 
 
   return {
     load(filename) {
-      if (cache.has(filename)) {
-        return cache.get(filename) as T | null;
-      }
+      // 未読み込みを undefined、不在のファイルを null で区別する。JSON の値は undefined にならない
+      const cached = cache.get(filename);
+      if (cached !== undefined) return cached;
 
       const fullPath = path.resolve(baseResolved, filename);
       const relative = path.relative(baseResolved, fullPath);

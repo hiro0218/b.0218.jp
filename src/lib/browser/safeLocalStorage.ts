@@ -6,7 +6,7 @@ import { safeJsonParse, safeJsonStringify } from '@/lib/utils/json';
 /**
  * @returns 失敗時・サーバーサイド・ストレージアクセス拒否時は null
  */
-export const getLocalStorage = <T>(key: string): T | null => {
+export const getLocalStorage = (key: string): unknown => {
   if (isSSR) {
     return null;
   }
@@ -19,7 +19,7 @@ export const getLocalStorage = <T>(key: string): T | null => {
     return null;
   }
 
-  return safeJsonParse<T>(stored);
+  return safeJsonParse(stored);
 };
 
 /**

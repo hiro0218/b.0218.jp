@@ -21,8 +21,8 @@ const replacers: Replacer[] = [
 // rehypeGfmAlert は blockquote を <script type="application/json" class="gfm-alert"> に変換するため、
 // htmlparser2 の type が 'script' / 'style' になる要素もハンドラ対象に含める。
 const isReplaceableElement = (domNode: unknown): domNode is Element => {
-  if (typeof domNode !== 'object' || domNode === null) return false;
-  const type = (domNode as Element).type;
+  if (typeof domNode !== 'object' || domNode === null || !('type' in domNode)) return false;
+  const { type } = domNode;
   return type === 'tag' || type === 'script' || type === 'style';
 };
 

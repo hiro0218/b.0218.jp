@@ -1,6 +1,7 @@
-import { type DOMNode, domToReact } from 'html-react-parser';
+import { domToReact } from 'html-react-parser';
 import { LinkPreview } from '@/components/UI/LinkPreview';
 import { LINK_PREVIEW_CLASS_NAME, parseLinkPreviewData } from '@/lib/domain/embeddedContent';
+import { childNodesOf } from './childNodes';
 import type { Replacer } from './types';
 
 /**
@@ -11,7 +12,8 @@ export const handleLinkPreview: Replacer = (domNode) => {
     return undefined;
   }
 
-  const linkPreviewData = parseLinkPreviewData(domToReact(domNode.children as DOMNode[]) as string);
+  const json = domToReact(childNodesOf(domNode));
+  const linkPreviewData = typeof json === 'string' ? parseLinkPreviewData(json) : null;
 
   if (!linkPreviewData) {
     // 不正な placeholder を DOM に残さず空に置換する

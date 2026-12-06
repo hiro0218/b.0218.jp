@@ -1,6 +1,7 @@
-import { type DOMNode, domToReact } from 'html-react-parser';
+import { domToReact } from 'html-react-parser';
 import { CodeBlock } from '@/components/UI/CodeBlock';
 import { toSafeProps } from './attribs';
+import { childNodesOf } from './childNodes';
 import type { Replacer } from './types';
 
 /**
@@ -12,7 +13,7 @@ export const handleCodeBlock: Replacer = (domNode, options) => {
   }
 
   const preProps = toSafeProps(domNode);
-  const children = domToReact(domNode.children as DOMNode[], options);
+  const children = domToReact(childNodesOf(domNode), options);
 
   return <CodeBlock preProps={preProps}>{children}</CodeBlock>;
 };

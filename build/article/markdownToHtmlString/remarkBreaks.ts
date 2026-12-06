@@ -6,16 +6,14 @@ type Nodes = Parameters<typeof findAndReplace>[0];
 // module scope での共有は安全（node_modules/mdast-util-find-and-replace/lib/index.js の handler 実装で確認済み）。
 const BREAK_PATTERN = /\r?\n|\r/g;
 
+const replace: ReplaceFunction = () => ({ type: 'break' });
+
 /**
  * Plugin to transform newlines into breaks.
  * @type {import('unified').Plugin<[Options?]|void[], Root>}
  */
 export default function newlineToBreak() {
   return (tree: Nodes) => {
-    findAndReplace(tree, [BREAK_PATTERN, replace as ReplaceFunction]);
+    findAndReplace(tree, [BREAK_PATTERN, replace]);
   };
-}
-
-function replace() {
-  return { type: 'break' };
 }
