@@ -13,6 +13,8 @@ const WITHOUT_SUBJECT = new Set([
   // 文書と、package.json・oxlint.config.mts・Skill の記述との対応を検査する
   'build/shared/docConfigSync.test.ts',
   'build/shared/docPaths.test.ts',
+  // src・build の全ファイルのコメントと、全テストの題・全 story の name を検査する
+  'build/shared/japaneseText.test.ts',
   'build/shared/publicEntries.test.ts',
   'build/shared/relativeImports.test.ts',
   'build/shared/storyCoverage.test.ts',
