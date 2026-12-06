@@ -162,6 +162,7 @@ figure {
       display: block;
       margin-right: auto;
       margin-left: auto;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
       border: var(--border-widths-thin) solid var(--colors-gray-a-200);
     }
   }
@@ -272,6 +273,7 @@ pre {
   /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは、もとから詰めない */
   text-spacing-trim: space-all;
   resize: horizontal;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border: var(--border-widths-thin) solid var(--colors-gray-a-200);
   border-radius: var(--radii-sm);
   -webkit-overflow-scrolling: touch;
@@ -313,6 +315,7 @@ td {
   padding: var(--spacing-100) var(--spacing-300);
   vertical-align: top;
   white-space: nowrap;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border-top: var(--border-widths-thin) solid var(--colors-gray-400);
 }
 
@@ -335,16 +338,19 @@ thead {
     vertical-align: bottom;
     white-space: nowrap;
     border-top: none;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     border-bottom: var(--border-widths-medium) solid var(--colors-gray-400);
   }
 }
 
 tbody {
   & + tbody {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     border-top: var(--border-widths-medium) solid var(--colors-gray-400);
   }
 
   &:last-child {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     border-bottom: var(--border-widths-thin) solid var(--colors-gray-400);
   }
 

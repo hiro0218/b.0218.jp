@@ -67,16 +67,19 @@ const containerStyle = css`
   content-visibility: auto;
   background-color: var(--colors-white);
   border-radius: var(--radii-sm);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   box-shadow: 0 0 0 var(--border-widths-thin) var(--colors-gray-200);
   transition: box-shadow var(--transition-slow);
 
   &:hover,
   &:focus,
   &:focus-within {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     box-shadow: 0 0 0 var(--border-widths-thin) var(--hover-color);
   }
 
   &:active {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     box-shadow: 0 0 0 var(--border-widths-medium) var(--hover-color);
   }
 

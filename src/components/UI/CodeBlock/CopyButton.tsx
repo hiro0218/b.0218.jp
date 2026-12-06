@@ -61,6 +61,7 @@ const Button = styled.button`
   color: var(--colors-gray-700);
   cursor: pointer;
   background-color: var(--colors-white);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border: var(--border-widths-thin) solid var(--colors-gray-a-300);
   border-radius: var(--radii-sm);
   opacity: 0;

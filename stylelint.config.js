@@ -1,15 +1,26 @@
 const NOT_ADOPTED = '採らない指定です（docs/design-system/typography-adoption.md の「採らない指定」）';
 
-const TYPOGRAPHY_TOKENS = {
+const ALLOWED_VALUES = {
   'font-family': ['/^var\\(--fonts-/', 'inherit'],
   'font-size': ['/^var\\(--font-sizes-/', '1em', 'inherit'],
   'letter-spacing': ['/^var\\(--letter-spacings-/', 'normal', 'inherit'],
   'border-radius': ['/^var\\(--radii-(sm|md|full)\\)$/', '0', 'inherit'],
+  '/^border(?!-radius|-collapse|-spacing)/': ['none', '0'],
+  // box-shadow を none だけにしない。outline が箱に切られる所では、フォーカス枠を box-shadow で描くため
+  'box-shadow': [
+    'none',
+    'var(--focus-ring-shadow)',
+    '/^(inset )?0 0 0 var\\(--border-widths-medium\\) var\\(--colors-focus-ring\\)$/',
+  ],
 };
 
-const TYPOGRAPHY_TOKENS_OPTIONS = {
-  message: (name, value) =>
-    `"${name}: ${value}" は使えない値です。文字はトークン（docs/design-system/typography.md）、角丸は sm・md・full（DESIGN.md）から選んでください`,
+const ALLOWED_VALUES_OPTIONS = {
+  message: (name, value) => {
+    if (/^(border|box-shadow)/.test(name) && name !== 'border-radius') {
+      return `"${name}: ${value}" は影か枠線です。線はフォーカス枠とリンクの下線に限り、面と余白で分けてください（docs/design-system/principles.md の「線と面」）`;
+    }
+    return `"${name}: ${value}" は使えない値です。文字はトークン（docs/design-system/typography.md）、角丸は sm・md・full（DESIGN.md）から選んでください`;
+  },
 };
 
 module.exports = {
@@ -97,7 +108,7 @@ module.exports = {
       ['/\\.-w?br\\b/'],
       { message: (selector) => `"${selector}" の手動の改行指定は${NOT_ADOPTED}` },
     ],
-    'declaration-property-value-allowed-list': [TYPOGRAPHY_TOKENS, TYPOGRAPHY_TOKENS_OPTIONS],
+    'declaration-property-value-allowed-list': [ALLOWED_VALUES, ALLOWED_VALUES_OPTIONS],
   },
   overrides: [
     {
@@ -119,8 +130,8 @@ module.exports = {
       files: ['src/ui/styles/components/data-footnotes.css'],
       rules: {
         'declaration-property-value-allowed-list': [
-          { ...TYPOGRAPHY_TOKENS, 'letter-spacing': [...TYPOGRAPHY_TOKENS['letter-spacing'], '1px'] },
-          TYPOGRAPHY_TOKENS_OPTIONS,
+          { ...ALLOWED_VALUES, 'letter-spacing': [...ALLOWED_VALUES['letter-spacing'], '1px'] },
+          ALLOWED_VALUES_OPTIONS,
         ],
       },
     },

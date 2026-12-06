@@ -95,6 +95,7 @@ const Root = styled.nav`
 `;
 
 const Details = styled.details`
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border: 1px solid var(--colors-gray-a-100);
   border-radius: var(--radii-md);
   transition: background-color var(--transition-slow);

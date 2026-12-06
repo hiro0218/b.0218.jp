@@ -170,6 +170,7 @@
     padding: var(--spacing-400);
     color: var(--colors-gray-600);
     letter-spacing: var(--letter-spacings-md);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     border-left: var(--spacing-75) solid var(--colors-gray-400);
 
     & > :is(p, div) {
@@ -231,6 +232,7 @@
 
     &[srcdoc] {
       display: block;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
       border: var(--border-widths-thin) solid var(--colors-gray-a-200);
       border-radius: var(--radii-sm);
     }
@@ -246,6 +248,7 @@
       font-size: var(--font-sizes-sm);
       font-weight: var(--font-weights-bold);
       background-color: var(--colors-white);
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
       border: var(--border-widths-thin) solid var(--colors-gray-a-300);
       border-radius: var(--radii-sm);
       transition: background-color var(--transition-slow);
@@ -263,6 +266,7 @@
     &[open] {
       overflow: clip;
       background-color: var(--colors-white);
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
       border: var(--border-widths-thin) solid var(--colors-gray-a-400);
       border-radius: var(--radii-sm);
 

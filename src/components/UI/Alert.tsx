@@ -81,6 +81,7 @@ const containerStyle = css`
   color: var(--alert-color);
   background-color: var(--alert-background);
   border-radius: var(--radii-md);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   box-shadow: inset 0 0 0 var(--border-widths-thin) var(--alert-border);
 
   ::selection {
