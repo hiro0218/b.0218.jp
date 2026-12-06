@@ -16,6 +16,6 @@
 - DOC-14: 変えた用語・表記について、変える範囲での旧表記の `rg` が 0 件である(していなければ ○)
 - DOC-15: `git diff` の削除行を読み、例外・前提・適用範囲・未確認事項を落としていない
 - DOC-16: `.github/copilot-instructions.md`、`.claude/rules/always.md`、その取り込み先の `wc -l` の合計が 200 以下である(どれも変えていなければ ○)
-- DOC-17: `./node_modules/.bin/vitest --run build/shared/docPaths.test.ts` の終了コードが 0 である
+- DOC-17: `./node_modules/.bin/vitest --run --project unit build/shared/docPaths.test.ts build/shared/docConfigSync.test.ts` の終了コードが 0 である
 - DOC-18: `npm test` の終了コードが 0 である
 - DOC-19: 範囲の外で気づいた食い違いを、直さずに完了報告へ書いた(無ければ ○)
