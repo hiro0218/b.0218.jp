@@ -1,5 +1,5 @@
 import type { MockInstance } from 'vitest';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { safeJsonParse, safeJsonStringify } from './json';
 
 describe('JSON の関数', () => {
@@ -7,10 +7,6 @@ describe('JSON の関数', () => {
 
   beforeEach(() => {
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('safeJsonParse', () => {

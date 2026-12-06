@@ -79,6 +79,4 @@ test('記事が空・記事が null・タグ一覧が null の場合、警告を
   expect(getRelatedTags(null, tagIndex)).toEqual({});
   expect(getRelatedTags(posts, null)).toEqual({});
   expect(warn).toHaveBeenCalledTimes(3);
-
-  warn.mockRestore();
 });

@@ -1,5 +1,5 @@
 import type { Mock, MockInstance } from 'vitest';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { getLocalStorage, setLocalStorage } from './safeLocalStorage';
 
 let mockIsSSR = false;
@@ -29,10 +29,6 @@ beforeEach(() => {
     writable: true,
     configurable: true,
   });
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
 });
 
 test('保存した値を取得する場合、パースした値を返す', () => {

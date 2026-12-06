@@ -107,8 +107,6 @@ describe('parseLinkPreviewData', () => {
 
     expect(parseLinkPreviewData('not-json')).toBeNull();
     expect(errorSpy).toHaveBeenCalledWith('Failed to parse JSON:', expect.any(SyntaxError));
-
-    errorSpy.mockRestore();
   });
 
   it('空文字の場合、null を返す', () => {
@@ -134,8 +132,6 @@ describe('parseAlertData', () => {
 
     expect(parseAlertData('not-json')).toBeNull();
     expect(errorSpy).toHaveBeenCalledWith('Failed to parse JSON:', expect.any(SyntaxError));
-
-    errorSpy.mockRestore();
   });
 
   it('空文字の場合、null を返す', () => {

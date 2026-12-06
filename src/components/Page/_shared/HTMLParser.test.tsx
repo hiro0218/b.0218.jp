@@ -29,7 +29,6 @@ const renderParser = (html: string) => render(<div>{parser(html)}</div>);
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 describe('parser', () => {

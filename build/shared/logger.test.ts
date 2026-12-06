@@ -7,7 +7,6 @@ describe('ログを出力する関数', () => {
     const message = 'This is an error message';
     error(message);
     expect(consoleErrorSpy).toHaveBeenCalledWith(`${styleText('red', 'error')} -`, message);
-    consoleErrorSpy.mockRestore();
   });
 
   it('warn の場合、warn の接頭辞を付けて console.warn に出力する', () => {
@@ -15,7 +14,6 @@ describe('ログを出力する関数', () => {
     const message = 'This is a warning message';
     warn(message);
     expect(consoleWarnSpy).toHaveBeenCalledWith(`${styleText('yellow', 'warn')}  -`, message);
-    consoleWarnSpy.mockRestore();
   });
 
   it('info の場合、info の接頭辞を付けて console.log に出力する', () => {
@@ -23,6 +21,5 @@ describe('ログを出力する関数', () => {
     const message = 'This is an info message';
     info(message);
     expect(consoleLogSpy).toHaveBeenCalledWith(`${styleText('cyan', 'info')}  -`, message);
-    consoleLogSpy.mockRestore();
   });
 });

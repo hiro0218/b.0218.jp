@@ -86,7 +86,6 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 test('ボタンを押した場合、読み込みが終わってから、閉じる途中でない検索ダイアログに候補の記事を渡して描画する', async () => {

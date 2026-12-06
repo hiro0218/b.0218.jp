@@ -34,7 +34,7 @@ vi.mock('./markdownToHtmlString', () => ({
 
 test('実行中にリンクプレビューが増えた場合、次の実行は全記事をキャッシュから返す', async () => {
   const root = mkdtempSync(join(tmpdir(), 'post-conversion-cache-'));
-  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+  vi.spyOn(process, 'cwd').mockReturnValue(root);
 
   try {
     mkdirSync(join(root, '_article', '_posts'), { recursive: true });
@@ -55,14 +55,13 @@ test('実行中にリンクプレビューが増えた場合、次の実行は�
     expect(convert).not.toHaveBeenCalled();
     expect(second).toEqual(first);
   } finally {
-    cwd.mockRestore();
     rmSync(root, { recursive: true, force: true });
   }
 });
 
 test('公開日が未来の記事は、記事ページの元になる JSON を書くが、一覧と類似度の入力には載せない', async () => {
   const root = mkdtempSync(join(tmpdir(), 'post-unlisted-'));
-  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+  vi.spyOn(process, 'cwd').mockReturnValue(root);
 
   try {
     mkdirSync(join(root, '_article', '_posts'), { recursive: true });
@@ -86,7 +85,6 @@ test('公開日が未来の記事は、記事ページの元になる JSON を�
     expect(readDistPosts().map((post) => post.slug)).toEqual(['past']);
   } finally {
     vi.unstubAllEnvs();
-    cwd.mockRestore();
     rmSync(root, { recursive: true, force: true });
   }
 });

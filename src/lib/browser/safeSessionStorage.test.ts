@@ -44,10 +44,6 @@ describe('safeSessionStorage', () => {
     });
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   describe('getSessionStorage', () => {
     test('ストレージから値を取得してパースする', () => {
       mockStorage['test-key'] = '{"name":"test","value":123}';
@@ -143,10 +139,6 @@ describe('safeSessionStorage', () => {
         },
         configurable: true,
       });
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
     });
 
     test('getSessionStorage がアクセス拒否時にnullを返す', () => {

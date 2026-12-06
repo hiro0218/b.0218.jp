@@ -90,6 +90,4 @@ test('記事が空・記事が null・タグ類似度が null の場合、警告
   expect(await getRelatedPosts(null, {})).toEqual({});
   expect(await getRelatedPosts(posts, null)).toEqual({});
   expect(warn).toHaveBeenCalledTimes(3);
-
-  warn.mockRestore();
 });

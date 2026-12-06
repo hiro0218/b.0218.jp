@@ -24,8 +24,6 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
 });
 
 it('className と中身を article に描画し、進捗バーは読み上げの対象にしない', () => {
