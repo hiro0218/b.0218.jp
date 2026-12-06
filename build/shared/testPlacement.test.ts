@@ -10,6 +10,8 @@ const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 
 // 隣に対象のファイルを持たないテスト。どれもリポジトリ全体か複数の部品を横断して検査するので、1 つのファイルに結びつかない
 const WITHOUT_SUBJECT = new Set([
+  // 文書と、package.json・oxlint.config.mts・Skill の記述との対応を検査する
+  'build/shared/docConfigSync.test.ts',
   'build/shared/docPaths.test.ts',
   'build/shared/publicEntries.test.ts',
   'build/shared/relativeImports.test.ts',
