@@ -155,6 +155,7 @@ const AnchorStyle = css`
   &:active {
     --fill: var(--colors-gray-300);
 
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
     color: var(--colors-gray-1000);
     background-color: var(--colors-gray-a-100);
     transform: scale(0.98);
@@ -163,6 +164,7 @@ const AnchorStyle = css`
   &:focus-visible {
     --fill: var(--colors-gray-300);
 
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
     color: var(--colors-gray-1000);
     background-color: var(--colors-gray-a-100);
     transition: none;

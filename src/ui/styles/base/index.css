@@ -1,6 +1,7 @@
 /* global */
 
 ::selection {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   background-color: var(--colors-selection-background);
 }
@@ -83,6 +84,7 @@ body {
   font-kerning: normal;
   font-synthesis: none;
   line-height: var(--line-heights-body);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   /* progressive enhancement: 和欧間の自動アキを明示。未対応ブラウザは従来表示にフォールバック */
   text-autospace: normal;
@@ -122,6 +124,7 @@ body {
 }
 
 a {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   overflow-wrap: break-word;
   text-decoration: none;
@@ -190,6 +193,7 @@ h5,
 h6 {
   font-weight: var(--font-weights-normal);
   font-feature-settings: 'palt';
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   word-break: auto-phrase;
   /* balance を @supports (word-break: auto-phrase) の中に入れない。auto-phrase の無いブラウザでも、行を増やさずに、語の途中の改行と 2 字以下の最終行が減るため */
@@ -320,6 +324,7 @@ td {
 }
 
 th {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   text-align: left;
   background-color: var(--colors-gray-a-300);
