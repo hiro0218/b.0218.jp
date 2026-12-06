@@ -9,10 +9,10 @@
 - DEP-07: `npm ci --ignore-scripts --dry-run --no-audit --no-fund` の終了コードが 0 である
 - DEP-08: lockfile を作り直した後に `npm ci --ignore-scripts` と `./node_modules/.bin/panda codegen` を実行し、どちらも終了コードが 0 である
 - DEP-09: `npm run lint`・`npm run lint:css`・`npm run lint:markup`・`npm run lint:deps`・`npm run lint:secrets` の終了コードが 0 である
-- DEP-10: `npm test` の終了コードが 0 である
+- DEP-10: `npm test` と `npm run test:stories` の終了コードが 0 である
 - DEP-11: `./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0 である
 - DEP-12: 更新の前後で、`npm run knip` が終了コード 0 で終わる(更新前の結果を報告に書いた)
-- DEP-13: `dependencies` を変えた場合、`npm run build` の終了コードが 0 である
+- DEP-13: `devDependencies` だけを変えた場合も含め、`npm run build` の終了コードが 0 である
 - DEP-14: 手元で `npm run dist:empty` を実行していない
 - DEP-15: 検査を通すために、テストの削除・skip、lint の抑制コメント、`continue-on-error` を足していない（`git diff` に該当の追加行が 0 件）
 - DEP-16: `next` を上げた場合、`node_modules/next/dist/docs/` の該当ガイドを Read した

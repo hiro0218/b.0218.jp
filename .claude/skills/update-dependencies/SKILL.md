@@ -8,7 +8,7 @@ description: 依存を更新する。npm パッケージの版を上げ、lockfi
 - `package.json`（`scripts`、`dependencies`、`devDependencies`、`overrides`）
 - `.node-version`
 - `.github/workflows/scheduled-npm-dependencies-update.yml`（`lockfile_npm` の値と、その理由のコメント）
-- `.github/workflows/pr-validation.yml`（CI が回す検査）
+- `.github/workflows/pr-validation.yml` と `.github/workflows/ci.yml`（CI が回す検査と build）
 - `.github/dependabot.yml` と `.github/workflows/deps-dependabot-auto-merge.yml`（Dependabot の PR を取り込むとき）
 - `docs/conventions/performance.md`（`react`、`next`、`babel-plugin-react-compiler` を上げるとき）
 - `node_modules/next/dist/docs/` の該当ガイド（`next` を上げるとき。インストール後に読む）
@@ -23,8 +23,8 @@ description: 依存を更新する。npm パッケージの版を上げ、lockfi
 6. lockfile を検証する: `npm ci --ignore-scripts --dry-run --no-audit --no-fund`。
 7. `node_modules` を lockfile に合わせる: `npm ci --ignore-scripts`。続けて `./node_modules/.bin/panda codegen` を実行する。
 8. `dist/` が無ければ `npm run prebuild` を実行する。手元で `npm run dist:empty` を実行しない（環境変数 `CI` が空のときは何も書かずに失敗する。`build/shared/emptyDist.ts`）。
-9. 検査を順に実行する: `npm run lint`、`npm run lint:css`、`npm run lint:markup`、`npm run lint:deps`、`npm run lint:secrets`、`npm run knip`、`npm test`、`./node_modules/.bin/tsrs --noEmit --skipLibCheck`。
-10. `dependencies` を変えたときは `npm run build` も実行する。
+9. 検査を順に実行する: `npm run lint`、`npm run lint:css`、`npm run lint:markup`、`npm run lint:deps`、`npm run lint:secrets`、`npm run knip`、`npm test`、`npm run test:stories`、`./node_modules/.bin/tsrs --noEmit --skipLibCheck`。
+10. `npm run build` を実行する。`devDependencies` だけを変えたときも省かない。CI の `build` ジョブ（`.github/workflows/ci.yml`）が PR ごとに実行し、`e2e` ジョブがその成果物を使い、どちらにも `continue-on-error` が無い。`next build` は `devDependencies` の PostCSS プラグイン（`postcss.config.cjs`）と `next-build-id`（`next.config.mjs`）を読み、`prebuild` は `build/` の変換で `unified` などを読む。
 11. 検査が落ちたら、原因の版と変更履歴を調べてコードか設定を直す。検査の無効化や `continue-on-error` で通さない。lint の違反は Skill `oxlint-check` の手順で直す。
 12. `next dev` が Next 管理ブロックを書き換えたら、その差分を同じコミットに入れる。
 13. Dependabot か `automated-npm-update` の PR を取り込むときは、その PR のブランチで手順 6 から 11 を行う。major と、minor 以上の本番依存は自動マージされないので、変更履歴を読んでから取り込む。
@@ -37,10 +37,10 @@ description: 依存を更新する。npm パッケージの版を上げ、lockfi
 
 - `npm ci --ignore-scripts --dry-run --no-audit --no-fund` の終了コードが 0 である。
 - `npm run lint`・`npm run lint:css`・`npm run lint:markup`・`npm run lint:deps`・`npm run lint:secrets` の終了コードが 0 である。
-- `npm test` の終了コードが 0 である。
+- `npm test` と `npm run test:stories` の終了コードが 0 である。
 - `./node_modules/.bin/tsrs --noEmit --skipLibCheck` の終了コードが 0 である。
 - `npm run knip` が終了コード 0 で終わる。
-- `dependencies` を変えた場合、`npm run build` の終了コードが 0 である。
+- `npm run build` の終了コードが 0 である。
 - `package.json` の `dependencies` と `devDependencies` に `^` か `~` で始まる版が 0 件である。
 - `git diff --cached --name-only -- _article` の出力が 0 行である。
 - checklist の全 ID が ○ である。
