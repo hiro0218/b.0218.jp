@@ -4,7 +4,7 @@ export default defineConfig({
   plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'jsx-a11y', 'nextjs'],
   categories: { correctness: 'error' },
   options: {
-    reportUnusedDisableDirectives: 'warn',
+    reportUnusedDisableDirectives: 'error',
     typeAware: true, // type-aware linting の型情報は tsrs から得る
     typeCheck: true, // 型エラーも oxlint の結果として出す
   },
@@ -13,6 +13,7 @@ export default defineConfig({
     'no-unused-vars': ['error', { ignoreRestSiblings: true }],
     'oxc/no-barrel-file': ['error', { threshold: 0 }],
     'typescript/no-explicit-any': 'error',
+    'typescript/ban-ts-comment': 'error',
     'typescript/consistent-type-imports': ['error', { disallowTypeAnnotations: false }],
     'react/exhaustive-deps': 'error',
     'react/no-array-index-key': 'error',

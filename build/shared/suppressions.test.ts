@@ -10,7 +10,7 @@ const SELF = 'build/shared/suppressions.test.ts';
 const EXPECTED = [
   { name: 'oxlint-disable・eslint-disable', pattern: /\b(?:oxlint|eslint)-disable\b/g, count: 9 },
   { name: 'stylelint-disable', pattern: /\bstylelint-disable\b/g, count: 19 },
-  { name: '@ts-ignore・@ts-nocheck', pattern: /@ts-(?:ignore|nocheck)\b/g, count: 1 },
+  { name: '@ts-ignore・@ts-nocheck', pattern: /@ts-(?:ignore|nocheck)\b/g, count: 0 },
   { name: '@ts-expect-error', pattern: /@ts-expect-error\b/g, count: 2 },
   { name: 'as unknown as', pattern: /\bas\s+unknown\s+as\b/g, count: 15 },
 ];

@@ -29,7 +29,8 @@ const rehypeGfmAlert: Plugin = () => {
   return (tree) => {
     visit(tree, (node) => {
       // blockquoteだけをパースする
-      if (!isElement(node, 'blockquote')) return;
+      // isElement(node, 'blockquote') で絞らない。tagName が 'blockquote' 型に固定され、下で script へ書き換えられないため
+      if (!isElement(node) || node.tagName !== 'blockquote') return;
 
       // 不要なノードを削除する
       node.children = node.children.filter((child) => !(isTextNode(child) && child.value === '\n'));
@@ -61,7 +62,6 @@ const rehypeGfmAlert: Plugin = () => {
         'data-alert-type': alertKind,
       };
 
-      // @ts-ignore blockquoteを<script type="application/json">に変更する
       node.tagName = 'script';
       node.properties.type = 'application/json';
 

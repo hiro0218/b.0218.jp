@@ -125,7 +125,7 @@ describe('parseAlertData', () => {
   });
 
   it('未知の種別の JSON の場合、null を返す', () => {
-    // @ts-expect-error
+    // @ts-expect-error 型に無い種別で書く。未知の種別が runtime で弾かれることを確かめるため
     expect(parseAlertData(serializeAlertData({ type: 'danger', text: 'body' }))).toBeNull();
   });
 
