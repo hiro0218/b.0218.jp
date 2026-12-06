@@ -62,6 +62,16 @@ parameters: {
 - props の JSDoc と型情報は、`react-docgen-typescript` で AI manifest に渡す
 - autodocs は、`preview.tsx` の `tags: ['autodocs']` で全ストーリーに効く
 - ストーリーの `parameters.layout` は、`centered`・`padded`・`fullscreen` から表示に合うものを選ぶ
+- `preview.tsx` の `parameters.a11y.test` を `'error'` にしてある。Vitest の `storybook` プロジェクト（`npm run test:stories`）で story を描画したとき、axe の違反があるとテストが失敗する。CI では `.github/workflows/pr-validation.yml` の `stories` ジョブが実行する
+
+## 検査
+
+`build/shared/storyCoverage.test.ts`（`npm test` の unit テスト）が、次を検査する。
+
+- `src/components/UI/` の公開入口（配置型 B の内部実装と、テスト・story を除く `.tsx`）は、同じディレクトリに同名の `*.stories.tsx` を持つ。story を持たない公開入口は、理由を添えて同じファイルの `WITHOUT_STORY` に足す
+- `src/components/` の story の `title` は、ファイルのパスから求めた値と一致する。値は、`src/components/` と `.stories.tsx` を除いたパスから `_shared` を除き、末尾の 2 つが同じ名前（`Avatar/Avatar`）なら 1 つにしたものである（`src/components/UI/Alert.stories.tsx` なら `UI/Alert`、`src/components/UI/Avatar/Avatar.stories.tsx` なら `UI/Avatar`）。いま一致しない story は `TITLE_MISMATCHES` に並べてある。`title` を変えると story の ID が変わり、VRT の基準画像を撮り直すことになるため、基準画像の更新と同時に直す
+- `play` を持つ story と、`src/stories/design-tokens/` の story は、`!manifest` のタグを持つ（meta の `tags` に書けば、ファイルの全 story に効く）。[manifest curation](#manifest-curation) のうち、複合ストーリーとアンチパターンのデモは検査しない
+- `src/components/UI/` の公開入口が export する部品（大文字で始まる名前の、関数宣言と、関数を入れた変数）は、`@summary` 付きの JSDoc を持つ（[typescript.md](../conventions/typescript.md#jsdoc)）
 
 ## ストーリー命名
 
