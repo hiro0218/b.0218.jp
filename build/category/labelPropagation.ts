@@ -94,8 +94,9 @@ export function labelPropagation(nodes: string[], adjMap: Map<string, Map<string
   // ラベル → クラスタに変換
   const clusterMap = new Map<number, string[]>();
   for (const [node, labelId] of label) {
-    if (!clusterMap.has(labelId)) clusterMap.set(labelId, []);
-    clusterMap.get(labelId)!.push(node);
+    const cluster = clusterMap.get(labelId);
+    if (cluster) cluster.push(node);
+    else clusterMap.set(labelId, [node]);
   }
 
   return [...clusterMap.values()].sort((a, b) => b.length - a.length);

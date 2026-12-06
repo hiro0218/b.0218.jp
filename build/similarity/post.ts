@@ -331,11 +331,12 @@ export async function getRelatedPosts(
     const uniqueTags = new Set(post.tags);
 
     for (const tag of uniqueTags) {
-      if (!tagToPostIndices.has(tag)) {
+      const postIndices = tagToPostIndices.get(tag);
+      if (!postIndices) {
         tagToPostIndices.set(tag, new Set([index]));
         taggedPostsCount.set(tag, 1);
       } else {
-        tagToPostIndices.get(tag)!.add(index);
+        postIndices.add(index);
         taggedPostsCount.set(tag, (taggedPostsCount.get(tag) || 0) + 1);
       }
     }
