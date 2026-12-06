@@ -2,12 +2,21 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Post } from '@/types/source';
 
 const convert = vi.hoisted(() => vi.fn(async (markdown: string) => `<p>${markdown}</p>`));
 
 vi.mock('~/build/shared/logger');
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime('2026-01-01T00:00:00Z');
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 vi.mock('./markdownToHtmlString', () => ({
   // 何も足さない fake にしない。実行中にリンクプレビューが増える場合にだけ、保存した版が次回の版と食い違う
   createMarkdownToPostHtmlString: (options: { sharedCache: Record<string, unknown> }) => async (markdown: string) => {

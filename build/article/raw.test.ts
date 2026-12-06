@@ -22,7 +22,7 @@ describe('isValidFrontmatter', () => {
   });
 
   it('Date 型の date を受け付ける', () => {
-    expect(isValidFrontmatter({ title: 'x', date: new Date() })).toBe(true);
+    expect(isValidFrontmatter({ title: 'x', date: new Date('2025-01-01T00:00:00Z') })).toBe(true);
   });
 
   it('title が空白のみの場合 false を返す', () => {
