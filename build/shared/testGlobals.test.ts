@@ -1,23 +1,13 @@
 // @vitest-environment node
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 import ts from 'typescript';
-
-// TEST_GLOBALS_ROOT は、過去のコミットを展開した木に検査を当てて、検出力を確かめるときだけ使う
-const ROOT = process.env.TEST_GLOBALS_ROOT ?? path.resolve(__dirname, '../..');
+import { lineOf, listFiles, parseSource } from './repoFiles';
 
 const GLOBAL_OBJECTS = new Set(['window', 'globalThis', 'global', 'self']);
 // vitest.config.mts の restoreMocks・unstubGlobals が各テストの前に戻すもの
 const RESTORED_EACH_TEST = new Set(['stubGlobal', 'spyOn']);
 
 function listTests(): string[] {
-  return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.test.ts', '*.test.tsx'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  })
-    .split('\n')
-    .filter((file) => file && !file.startsWith('.claude/') && existsSync(path.join(ROOT, file)));
+  return listFiles(['*.test.ts', '*.test.tsx']).filter((file) => !file.startsWith('.claude/'));
 }
 
 function calleeName(node: ts.CallExpression): string | undefined {
@@ -43,10 +33,9 @@ function placement(node: ts.Node): 'top-level' | 'beforeAll' | 'ok' {
 }
 
 function findViolations(file: string): string[] {
-  const text = readFileSync(path.join(ROOT, file), 'utf8');
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const source = parseSource(file, ts.ScriptKind.TSX);
   const violations: string[] = [];
-  const at = (node: ts.Node) => `${file}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
+  const at = (node: ts.Node) => `${file}:${lineOf(source, node.getStart())}`;
 
   const visit = (node: ts.Node) => {
     if (

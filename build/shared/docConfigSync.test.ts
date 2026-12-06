@@ -1,26 +1,16 @@
 // @vitest-environment node
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { isObject } from '@/lib/utils/isObject';
+import { listFiles, readRepoFile as read, ROOT } from './repoFiles';
 
-// DOC_CONFIG_SYNC_ROOT は、違反を入れた複製の木に検査を当てて、検出力を確かめるときだけ使う
-const ROOT = process.env.DOC_CONFIG_SYNC_ROOT ?? path.resolve(__dirname, '../..');
 const RULES_DIR = '.claude/rules';
 const ALWAYS = `${RULES_DIR}/always.md`;
 const INSTRUCTIONS = '.github/copilot-instructions.md';
 const DEPENDENCIES_SKILL = '.claude/skills/update-dependencies/SKILL.md';
 const MD_LINK = /\]\(([^)\s]+)\)/g;
-
-const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
-
-function gitFiles(args: string[]): string[] {
-  return execFileSync('git', ['ls-files', ...args], { cwd: ROOT, encoding: 'utf8' })
-    .split('\n')
-    .filter((file) => file && !file.startsWith('_article') && existsSync(path.join(ROOT, file)));
-}
 
 const pkg: unknown = JSON.parse(read('package.json'));
 
@@ -32,7 +22,7 @@ function packageField(name: string): Record<string, string> {
   );
 }
 
-const docs = gitFiles(['--cached', '--others', '--exclude-standard', '*.md']);
+const docs = listFiles(['*.md']).filter((file) => !file.startsWith('_article'));
 const rules = docs.filter((file) => path.dirname(file) === RULES_DIR);
 
 function splitFrontmatter(text: string): { frontmatter: string; body: string } {
@@ -148,7 +138,7 @@ describe('.claude/rules と docs の対応', () => {
         return targets.map((target) => path.relative(ROOT, path.resolve(ROOT, RULES_DIR, target)));
       }),
     );
-    const unlinked = gitFiles(['--cached', 'docs/*.md', 'docs/**/*.md']).filter(
+    const unlinked = listFiles(['docs/*.md', 'docs/**/*.md'], { untracked: false }).filter(
       (file) => file !== 'docs/README.md' && !linked.has(file),
     );
 
@@ -248,16 +238,9 @@ describe('oxlint.config.mts の override', () => {
 });
 
 test('lint の抑制コメントは、-- のあとに理由を書く', () => {
-  const sources = gitFiles([
-    '--cached',
-    '--others',
-    '--exclude-standard',
-    'src',
-    'build',
-    'scripts',
-    'tests',
-    '.storybook',
-  ]).filter((file) => /\.[cm]?[jt]sx?$/.test(file));
+  const sources = listFiles(['src', 'build', 'scripts', 'tests', '.storybook']).filter((file) =>
+    /\.[cm]?[jt]sx?$/.test(file),
+  );
   const unexplained = sources.flatMap((file) =>
     read(file)
       .split('\n')

@@ -1,30 +1,14 @@
 // @vitest-environment node
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 import ts from 'typescript';
-
-// PUBLIC_ENTRIES_ROOT は、過去のコミットを展開した木に検査を当てて、検出力を確かめるときだけ使う
-const ROOT = process.env.PUBLIC_ENTRIES_ROOT ?? path.resolve(__dirname, '../..');
-
-const TEST_OR_STORY = /\.(test|stories)\.[jt]sx?$/;
+import { hasPublicEntry, listFiles, parseSource, TEST_OR_STORY } from './repoFiles';
 
 // re-export だけのファイルのうち、残すもの
 const ALLOWED_REEXPORTS = new Map([
   ['src/ui/styled.ts', '~/styled-system を直接 import させず、ここを唯一の経由点にする(docs/tooling/linting.md)'],
 ]);
 
-const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src', 'build'], {
-  cwd: ROOT,
-  encoding: 'utf8',
-})
-  .split('\n')
-  .filter((file) => /\.[cm]?[jt]sx?$/.test(file) && !TEST_OR_STORY.test(file) && existsSync(path.join(ROOT, file)));
+const files = listFiles(['src', 'build']).filter((file) => /\.[cm]?[jt]sx?$/.test(file) && !TEST_OR_STORY.test(file));
 const fileSet = new Set(files);
-
-function parse(file: string): ts.SourceFile {
-  return ts.createSourceFile(file, readFileSync(path.join(ROOT, file), 'utf8'), ts.ScriptTarget.Latest, true);
-}
 
 function moduleSpecifiers(source: ts.SourceFile): string[] {
   return source.statements.flatMap((statement) =>
@@ -41,7 +25,7 @@ function internalModuleDir(target: string): string | undefined {
   const segments = target.split('/');
   for (let i = 2; i < segments.length; i++) {
     const dir = segments.slice(0, i).join('/');
-    if (fileSet.has(`${dir}.tsx`) || fileSet.has(`${dir}.ts`)) return dir;
+    if (hasPublicEntry(dir, (file) => fileSet.has(file))) return dir;
   }
   return undefined;
 }
@@ -50,7 +34,7 @@ test('配置型 B の内部実装は、その module の外の本番コードか
   const violations = files
     .filter((file) => file.startsWith('src/'))
     .flatMap((file) =>
-      moduleSpecifiers(parse(file))
+      moduleSpecifiers(parseSource(file))
         .filter((specifier) => specifier.startsWith('@/components/'))
         .flatMap((specifier) => {
           const dir = internalModuleDir(`src/${specifier.slice(2)}`);
@@ -65,7 +49,7 @@ test('配置型 B の内部実装は、その module の外の本番コードか
 test('import と re-export だけのファイル(barrel)を作らない', () => {
   const barrels = files.filter((file) => {
     if (ALLOWED_REEXPORTS.has(file)) return false;
-    const { statements } = parse(file);
+    const { statements } = parseSource(file);
     const imported = new Set(
       statements.flatMap((statement) => {
         const bindings = ts.isImportDeclaration(statement) ? statement.importClause : undefined;

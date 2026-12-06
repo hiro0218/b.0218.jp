@@ -1,30 +1,12 @@
 // @vitest-environment node
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 import ts from 'typescript';
-
-// JAPANESE_TEXT_ROOT は、変異を入れた複製に検査を当てて、検出力を確かめるときだけ使う
-const ROOT = process.env.JAPANESE_TEXT_ROOT ?? path.resolve(__dirname, '../..');
+import { lineOf, listFiles, objectLiteralDeclarations, parseSource } from './repoFiles';
 
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 const TEST_FUNCTIONS = new Set(['test', 'it', 'describe']);
 const IDENTIFIERS = /^[\w$.@/#:<>()[\]-]+( \/ [\w$.@/#:<>()[\]-]+)*$/;
 
-const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src', 'build', 'tests'], {
-  cwd: ROOT,
-  encoding: 'utf8',
-})
-  .split('\n')
-  .filter((file) => /\.(ts|tsx|mts|js|mjs)$/.test(file) && existsSync(path.join(ROOT, file)));
-
-function parse(file: string): ts.SourceFile {
-  return ts.createSourceFile(file, readFileSync(path.join(ROOT, file), 'utf8'), ts.ScriptTarget.Latest, true);
-}
-
-function lineOf(source: ts.SourceFile, position: number): number {
-  return source.getLineAndCharacterOfPosition(position).line + 1;
-}
+const files = listFiles(['src', 'build', 'tests']).filter((file) => /\.(ts|tsx|mts|js|mjs)$/.test(file));
 
 /** 和文でなくてよいコメント: 道具への指示、参照先(URL・@see)、コードの識別子だけのもの、`====` や `---- 識別子 ----` の区切り */
 function isExempt(body: string): boolean {
@@ -49,7 +31,7 @@ function commentBody(raw: string): string {
 }
 
 function findComments(file: string): string[] {
-  const source = parse(file);
+  const source = parseSource(file);
   const text = source.getFullText();
   const ranges = new Map<number, ts.CommentRange>();
   const collect = (found: ts.CommentRange[] | undefined) => {
@@ -98,7 +80,7 @@ function staticText(title: ts.StringLiteral | ts.TemplateLiteral): string {
 }
 
 function findTestTitles(file: string): string[] {
-  const source = parse(file);
+  const source = parseSource(file);
   const violations: string[] = [];
   const visit = (node: ts.Node) => {
     const found = ts.isCallExpression(node) ? testTitle(node) : undefined;
@@ -116,22 +98,16 @@ function findTestTitles(file: string): string[] {
 }
 
 function findStoryNames(file: string): string[] {
-  const source = parse(file);
-  return source.statements.flatMap((statement) => {
-    if (!ts.isVariableStatement(statement)) return [];
-    if (!statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return [];
-    return statement.declarationList.declarations.flatMap((declaration) => {
-      let initializer = declaration.initializer;
-      while (initializer && (ts.isSatisfiesExpression(initializer) || ts.isAsExpression(initializer)))
-        initializer = initializer.expression;
-      if (!initializer || !ts.isObjectLiteralExpression(initializer)) return [];
-      return initializer.properties.flatMap((property) => {
+  const source = parseSource(file);
+  return objectLiteralDeclarations(source)
+    .filter(({ exported }) => exported)
+    .flatMap(({ object }) =>
+      object.properties.flatMap((property) => {
         if (!ts.isPropertyAssignment(property) || property.name.getText(source) !== 'name') return [];
         const value = property.initializer.getText(source);
         return JAPANESE.test(value) ? [] : [`${file}:${lineOf(source, property.getStart(source))}: ${value}`];
-      });
-    });
-  });
+      }),
+    );
 }
 
 test('src・build のコメントは和文で書く', () => {

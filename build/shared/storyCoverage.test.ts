@@ -1,11 +1,7 @@
 // @vitest-environment node
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-
-// STORY_COVERAGE_ROOT は、過去のコミットを展開した木に検査を当てて、検出力を確かめるときだけ使う
-const ROOT = process.env.STORY_COVERAGE_ROOT ?? path.resolve(__dirname, '../..');
+import { hasPublicEntry, listFiles, objectLiteralDeclarations, parseSource, TEST_OR_STORY } from './repoFiles';
 
 const UI_DIR = 'src/components/UI/';
 
@@ -28,24 +24,15 @@ const TITLE_MISMATCHES = new Set([
   'src/components/UI/Avatar/AvatarGroup.stories.tsx',
 ]);
 
-const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src'], {
-  cwd: ROOT,
-  encoding: 'utf8',
-})
-  .split('\n')
-  .filter((file) => file && existsSync(path.join(ROOT, file)));
+const files = listFiles(['src']);
 const fileSet = new Set(files);
 const stories = files.filter((file) => file.endsWith('.stories.tsx'));
-
-function parse(file: string): ts.SourceFile {
-  return ts.createSourceFile(file, readFileSync(path.join(ROOT, file), 'utf8'), ts.ScriptTarget.Latest, true);
-}
 
 /** 配置型 B の内部実装(入口 `Name.tsx` と並ぶ `Name/` の中)を除いた、UI の .tsx */
 function listUiEntries(): string[] {
   return files.filter((file) => {
-    if (!file.startsWith(UI_DIR) || !file.endsWith('.tsx') || /\.(test|stories)\.tsx$/.test(file)) return false;
-    return !fileSet.has(`${path.dirname(file)}.tsx`);
+    if (!file.startsWith(UI_DIR) || !file.endsWith('.tsx') || TEST_OR_STORY.test(file)) return false;
+    return !hasPublicEntry(path.dirname(file), (entry) => fileSet.has(entry), ['.tsx']);
   });
 }
 
@@ -74,29 +61,16 @@ function hasTag(object: ts.ObjectLiteralExpression | undefined, tag: string): bo
   );
 }
 
-function unwrap(expression: ts.Expression | undefined): ts.ObjectLiteralExpression | undefined {
-  let current = expression;
-  while (current && (ts.isSatisfiesExpression(current) || ts.isAsExpression(current))) current = current.expression;
-  return current && ts.isObjectLiteralExpression(current) ? current : undefined;
-}
-
 type StoryFile = {
   meta?: ts.ObjectLiteralExpression;
   stories: { name: string; object: ts.ObjectLiteralExpression }[];
 };
 
 function readStoryFile(file: string): StoryFile {
-  const source = parse(file);
   const result: StoryFile = { stories: [] };
-  for (const statement of source.statements) {
-    if (!ts.isVariableStatement(statement)) continue;
-    const exported = statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
-    for (const declaration of statement.declarationList.declarations) {
-      const object = unwrap(declaration.initializer);
-      if (!object) continue;
-      if (declaration.name.getText() === 'meta') result.meta = object;
-      else if (exported) result.stories.push({ name: declaration.name.getText(), object });
-    }
+  for (const { name, object, exported } of objectLiteralDeclarations(parseSource(file))) {
+    if (name === 'meta') result.meta = object;
+    else if (exported) result.stories.push({ name, object });
   }
   return result;
 }
@@ -137,7 +111,7 @@ test('play を持つ story と Design Tokens の story は、!manifest のタグ
 
 test('UI の公開入口が export する部品は、@summary 付きの JSDoc を持つ', () => {
   const missing = listUiEntries().flatMap((file) => {
-    const source = parse(file);
+    const source = parseSource(file);
     return source.statements.flatMap((statement) => {
       if (
         !ts.canHaveModifiers(statement) ||

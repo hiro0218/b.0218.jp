@@ -1,9 +1,6 @@
 // @vitest-environment node
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import { listFiles, readRepoFile } from './repoFiles';
 
-const ROOT = path.resolve(__dirname, '../..');
 const SELF = 'build/shared/suppressions.test.ts';
 
 // 上限(以下なら通る)にしない。減らした分の枠が残ると、別の抑制を黙って足せる
@@ -15,17 +12,9 @@ const EXPECTED = [
   { name: 'as unknown as', pattern: /\bas\s+unknown\s+as\b/g, count: 13 },
 ];
 
-function listSources(): string[] {
-  return execFileSync(
-    'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard', 'src', 'build', 'scripts', 'tests', '.storybook'],
-    { cwd: ROOT, encoding: 'utf8' },
-  )
-    .split('\n')
-    .filter((file) => file !== SELF && /\.(?:[cm]?[jt]sx?|css)$/.test(file) && existsSync(path.join(ROOT, file)));
-}
-
-const sources = listSources().map((file) => ({ file, text: readFileSync(path.join(ROOT, file), 'utf8') }));
+const sources = listFiles(['src', 'build', 'scripts', 'tests', '.storybook'])
+  .filter((file) => file !== SELF && /\.(?:[cm]?[jt]sx?|css)$/.test(file))
+  .map((file) => ({ file, text: readRepoFile(file) }));
 
 test.each(EXPECTED)('$name の数が増減した場合、失敗する($count 件)', ({ pattern, count }) => {
   const found = sources.flatMap(({ file, text }) => Array.from(text.matchAll(pattern), () => file));

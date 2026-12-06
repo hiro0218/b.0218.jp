@@ -1,10 +1,5 @@
 // @vitest-environment node
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-
-// TEST_PLACEMENT_ROOT は、過去のコミットを展開した木に検査を当てて、検出力を確かめるときだけ使う
-const ROOT = process.env.TEST_PLACEMENT_ROOT ?? path.resolve(__dirname, '../..');
+import { listFiles, readRepoFile } from './repoFiles';
 
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 
@@ -25,16 +20,7 @@ const WITHOUT_SUBJECT = new Set([
   'src/stories/storybook-interactions.test.tsx',
 ]);
 
-function listFiles(): string[] {
-  return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  })
-    .split('\n')
-    .filter((file) => file && !file.startsWith('.claude/') && existsSync(path.join(ROOT, file)));
-}
-
-const files = listFiles();
+const files = listFiles().filter((file) => !file.startsWith('.claude/'));
 const tests = files.filter((file) => TEST_FILE.test(file));
 
 test('テストは対象と同じディレクトリに置き、ファイル名を対象の名前 + .test にする(結合テストは .integration.test)', () => {
@@ -54,7 +40,7 @@ test('テストを __tests__・__test__ ディレクトリに置かない', () =
 
 test('現在時刻を読むテストは、vi.setSystemTime で時刻を固定する', () => {
   const unfixed = tests.filter((file) => {
-    const text = readFileSync(path.join(ROOT, file), 'utf8');
+    const text = readRepoFile(file);
     return /new Date\(\s*\)|Date\.now\(\)/.test(text) && !/vi\.setSystemTime\(/.test(text);
   });
 
