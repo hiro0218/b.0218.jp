@@ -126,7 +126,6 @@ jobs:
       - name: Run Playwright E2E
         id: e2e
         run: npm run e2e
-        continue-on-error: ${{ github.event_name == 'pull_request' }}
 
       - name: Upload E2E report
         id: artifact
