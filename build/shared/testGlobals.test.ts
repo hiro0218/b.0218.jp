@@ -25,7 +25,6 @@ function placement(node: ts.Node): 'top-level' | 'beforeAll' | 'ok' {
     // describe の本体と vi.hoisted・vi.mock の工場は、テストを集める時に走るので、トップレベルと同じに扱う
     const call = current.parent;
     if (call && ts.isCallExpression(call) && ['describe', 'hoisted', 'mock'].includes(calleeName(call) ?? '')) continue;
-    if (ts.isFunctionDeclaration(current)) return 'ok';
     if (call && ts.isCallExpression(call) && calleeName(call) === 'beforeAll') return 'beforeAll';
     return 'ok';
   }
