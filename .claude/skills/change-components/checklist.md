@@ -10,7 +10,7 @@
 - CMP-04: 変更したファイルに対する `./node_modules/.bin/stylelint`(.css・.ts・.tsx)と `./node_modules/.bin/markuplint`(.tsx)の終了コードが 0 だった。
 - CMP-05: 追加した UI の公開入口で、`grep -c "@summary" <ファイル>` が 1 以上だった。
 - CMP-06: 追加した公開入口と同じディレクトリに、同名の `.stories.tsx` がある(`test -f` の終了コードが 0)。
-- CMP-07: 追加・改名したファイル名に対する `ls <置いたディレクトリ> | grep -E "Block|Wrapper|Text|Widget|Module" | grep -vE "CodeBlock|RichText"` が、今回のファイルを 0 件しか出さなかった。
+- CMP-07: 追加・改名したファイル名に対する `ls <置いたディレクトリ> | grep -E "Block|Wrapper|Text|Widget|Module" | grep -v "CodeBlock"` が、今回のファイルを 0 件しか出さなかった。
 - CMP-08: 配置型 B の内部実装で、`ls <親と同名のディレクトリ> | grep -c "^<親の名前>"` が 0 だった。
 - CMP-09: 改名のとき、`grep -rn "<旧名>" src docs tests .claude .storybook` が 0 件だった。
 - CMP-10: 改名・移動のとき、`grep -n "title:" <story のファイル>` の値が、新しい層とパスに一致した。
