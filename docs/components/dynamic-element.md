@@ -35,7 +35,7 @@ React Aria の hook を使う前に、React Aria MCP で props と振る舞い�
 - `apiRef` と `useImperativeHandle` は使わない。外からの操作は、次のどちらかで公開する。
   - 親が hook を持って状態を渡す（`Page/Post/Share.tsx` と `UI/Toast.tsx`）
   - Provider と `use<名前>()` を使う（`App/Search/SearchProvider.tsx` の `useSearchOpener`）
-- `src/hooks/` には、ドメインに依存せず、2 か所以上から使う hook だけを置く。部品専用の hook は、その部品のディレクトリの直下に `use<名前>.ts` として置く。既存の `src/hooks/useIsMounted.ts` は `App/Header/Layout.tsx` だけが使っているので、触るときに寄せる。
+- `src/hooks/` には、ドメインに依存せず、2 か所以上から使う hook だけを置く。部品専用の hook は、その部品のディレクトリの直下に `use<名前>.ts` として置く。
 
 ### 構造を分けるか
 
