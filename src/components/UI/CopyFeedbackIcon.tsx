@@ -39,6 +39,7 @@ export function CopyFeedbackIcon({ state, idleIcon }: CopyFeedbackIconProps) {
 
 // 成功色を semantic token にしない。この部品だけが使い、共有する値ではないため
 const Root = styled.span`
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- コピーの成否を示す状態色。Alert と同じ、意味が定義された部品の例外かは未判定 */
   --copy-success-color: var(--colors-grass-1200);
   display: contents;
   transition: color var(--transition-normal);
@@ -48,6 +49,7 @@ const Root = styled.span`
   }
 
   &[data-state='failed'] {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- コピーの成否を示す状態色。Alert と同じ、意味が定義された部品の例外かは未判定 */
     color: var(--colors-red-1200);
   }
 

@@ -23,6 +23,58 @@ const ALLOWED_VALUES_OPTIONS = {
   },
 };
 
+// 色相は Alert のような状態色の部品に限る。部品は VALUE_EXCEPTIONS で外す
+const HUE = /--colors-(accent|blue|grass|green|orange|pink|purple|red|sky|yellow)-/;
+
+// shorthand プロパティが longhand を暗黙的に initial 値へ上書きする事故を防ぐ
+// - background: url/gradient を含む値 (画像・グラデーション) は shorthand を許容
+// - font: CSS-wide keywords (inherit/initial/unset/revert) のみ許容
+// 余白の直接値の検査は 0px を違反にしない。min() と max() の引数では、0 にも単位が要るため
+const DISALLOWED_VALUES = {
+  background: ['/^(?!.*(url\\(|gradient)).+$/'],
+  font: ['/^(?!(inherit|initial|unset|revert)$).+$/'],
+  '/^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/': [
+    /(?<![\w-])-?(?!0px)\d*\.?\d+(px|rem)\b/,
+  ],
+  'hanging-punctuation': ['/\\blast\\b/'],
+  'text-autospace': ['/ideograph-alpha/'],
+  'text-indent': ['/\\bhanging\\b/'],
+  'text-transform': ['/\\b(uppercase|capitalize)\\b/'],
+  '/.*/': [HUE],
+};
+
+const DISALLOWED_VALUES_OPTIONS = {
+  message: (name, value) => {
+    const longhands = {
+      background: 'background-color / background-image など',
+      font: 'font-size / font-family / font-weight / line-height など',
+    };
+    if (HUE.test(value)) {
+      return `"${name}: ${value}" は色相です。強調はフォーカス表示の focus-ring だけで、状態色は Alert のように意味が定義された部品に限ります（docs/design-system/tokens.md の「色の運用」）`;
+    }
+    if (name in longhands) {
+      return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
+    }
+    if (/^(hanging-punctuation|text-autospace|text-indent|text-transform)$/.test(name)) {
+      return `"${name}: ${value}" は${NOT_ADOPTED}`;
+    }
+    return `"${name}: ${value}" は px・rem の直接値です。var(--spacing-*) を使ってください（docs/design-system/spacing.md）`;
+  },
+};
+
+// 行ごとの抑制にせず、ファイル単位で外す。docs が部品ごとに例外と定める所は、その部品に足す行も同じ判断で許すため
+const VALUE_EXCEPTIONS = {
+  // 注意枠は種類ごとの色相を使う（DESIGN.md の Colors）
+  'src/components/UI/Alert.tsx': [HUE],
+};
+
+function disallowedValuesWithout(exempt) {
+  const entries = Object.entries(DISALLOWED_VALUES)
+    .map(([property, patterns]) => [property, patterns.filter((pattern) => !exempt.includes(pattern))])
+    .filter(([, patterns]) => patterns.length > 0);
+  return [Object.fromEntries(entries), DISALLOWED_VALUES_OPTIONS];
+}
+
 module.exports = {
   extends: ['stylelint-config-recommended', 'stylelint-config-recess-order'],
   // 抑制には規則名と `-- 理由` を書かせ、何も抑えていない抑制は残さない
@@ -62,38 +114,7 @@ module.exports = {
     ],
     'stylelint-plugin-isolate-on-stack/no-redundant-declaration': true,
     'stylelint-plugin-isolate-on-stack/ineffective-on-background-blend': true,
-    // shorthand プロパティが longhand を暗黙的に initial 値へ上書きする事故を防ぐ
-    // - background: url/gradient を含む値 (画像・グラデーション) は shorthand を許容
-    // - font: CSS-wide keywords (inherit/initial/unset/revert) のみ許容
-    // 余白の直接値の検査は 0px を違反にしない。min() と max() の引数では、0 にも単位が要るため
-    'declaration-property-value-disallowed-list': [
-      {
-        background: ['/^(?!.*(url\\(|gradient)).+$/'],
-        font: ['/^(?!(inherit|initial|unset|revert)$).+$/'],
-        '/^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/': [
-          /(?<![\w-])-?(?!0px)\d*\.?\d+(px|rem)\b/,
-        ],
-        'hanging-punctuation': ['/\\blast\\b/'],
-        'text-autospace': ['/ideograph-alpha/'],
-        'text-indent': ['/\\bhanging\\b/'],
-        'text-transform': ['/\\b(uppercase|capitalize)\\b/'],
-      },
-      {
-        message: (name, value) => {
-          const longhands = {
-            background: 'background-color / background-image など',
-            font: 'font-size / font-family / font-weight / line-height など',
-          };
-          if (name in longhands) {
-            return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
-          }
-          if (/^(hanging-punctuation|text-autospace|text-indent|text-transform)$/.test(name)) {
-            return `"${name}: ${value}" は${NOT_ADOPTED}`;
-          }
-          return `"${name}: ${value}" は px・rem の直接値です。var(--spacing-*) を使ってください（docs/design-system/spacing.md）`;
-        },
-      },
-    ],
+    'declaration-property-value-disallowed-list': [DISALLOWED_VALUES, DISALLOWED_VALUES_OPTIONS],
     'property-disallowed-list': [
       ['text-fit', 'hyphens', '/text-stroke/', 'font-size-adjust'],
       { message: (property) => `"${property}" は${NOT_ADOPTED}` },
@@ -135,5 +156,9 @@ module.exports = {
         ],
       },
     },
+    ...Object.entries(VALUE_EXCEPTIONS).map(([file, exempt]) => ({
+      files: [file],
+      rules: { 'declaration-property-value-disallowed-list': disallowedValuesWithout(exempt) },
+    })),
   ],
 };
