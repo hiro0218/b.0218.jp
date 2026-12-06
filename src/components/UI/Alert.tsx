@@ -45,12 +45,13 @@ export function Alert({ type, html, hideLabel = false }: Props) {
   const label = ALERT_LABELS[type];
   const role = ALERT_ROLES[type];
 
+  // aside にしない。aside は role="alert" を許さない（ARIA in HTML）。ロールは role 属性で決まる
   return (
-    <aside aria-label={`${label} alert`} className={containerStyle} data-alert-type={type} role={role}>
+    <div aria-label={`${label} alert`} className={containerStyle} data-alert-type={type} role={role}>
       {icon}
       {!hideLabel && <span className={labelStyle}>{label}</span>}
       <div className={contentStyle} dangerouslySetInnerHTML={{ __html: html }} />
-    </aside>
+    </div>
   );
 }
 
