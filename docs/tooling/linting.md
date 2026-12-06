@@ -4,7 +4,7 @@ lint は oxlint、整形は oxfmt で行う。設定は、リポジトリ直下�
 
 ## 設定方針
 
-`plugins` で使う規則群を選び、`categories` の `correctness`（明らかな誤りや無駄なコードを検出する規則の分類）を error にする。基本設定に無い規則の追加、重大度の変更、例外だけを `rules` と `overrides` に書く。`categories` で有効にしているため、`correctness` の規則は、設定に個別に書かなくても有効になる。oxlint の更新で `correctness` に規則が加わったとき、設定を変えずに有効になるかは未確認である。`options.reportUnusedDisableDirectives` を `error` にしてあり、不要になった抑制コメントは lint の error になる。`options.typeAware` で型情報を使う規則を有効にし、`options.typeCheck` で型エラーも oxlint の診断として出す。型情報は `tsrs` から得る。`correctness` の `typescript/no-useless-default-assignment` は、`tsconfig.json` の `strictNullChecks` が有効であることを前提にする。`strictNullChecks` を外すと、検査したすべてのファイルで設定エラーになる。
+`plugins` で使う規則群を選び、`categories` の `correctness`（明らかな誤りや無駄なコードを検出する規則の分類）を error にする。基本設定に無い規則の追加、重大度の変更、例外だけを `rules` と `overrides` に書く。`categories` で有効にしているため、`correctness` の規則は、設定に個別に書かなくても有効になる。oxlint の更新で `correctness` に規則が加わったとき、設定を変えずに有効になるかは未確認である。`options.reportUnusedDisableDirectives` を `error` にしてあり、不要になった抑制コメントは lint の error になる。`options.typeAware` で型情報を使う規則を有効にし、`options.typeCheck` で型エラーも oxlint の診断として出す。型情報は `tsrs` から得る。`correctness` の `typescript/no-useless-default-assignment` は、`strictNullChecks` が有効であることを前提にする。`tsconfig.json` は `strict: true` で `strictNullChecks` を有効にしている。`strict` を外すか `strictNullChecks: false` を書くと、検査したすべてのファイルで設定エラーになる。
 
 | plugin       | 役割                                                          |
 | ------------ | ------------------------------------------------------------- |
@@ -16,6 +16,8 @@ lint は oxlint、整形は oxfmt で行う。設定は、リポジトリ直下�
 | `jsx-a11y`   | JSX のアクセシビリティ                                        |
 | `nextjs`     | Next.js の規則（`<img>` の使用など）                          |
 | `vitest`     | テストの書き方。`**/*.test.{ts,tsx}` の override だけで使う   |
+
+組み込みの plugin のほかに、JavaScript で書いた plugin を `overrides` の `jsPlugins` で読む。読むのは、[Playwright](#playwright) の `eslint-plugin-playwright` と、[自作の規則](#自作の規則)の `build/lint/plugin.mts` である。`jsPlugins` は alpha で、semver の対象外である。
 
 ### 整形
 
@@ -58,7 +60,7 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 ## npm scripts / AI 実行
 
 - `npm run lint`: `oxlint src build scripts tests && oxfmt --check src build scripts tests`。CI の `lint` ジョブ（`.github/workflows/pr-validation.yml`）が実行する。型検査が `styled-system/` と `dist/*.json` の import を解決するため、このジョブは先に `panda codegen` と `npm run dist:empty` を実行する。`oxfmt --check` は整形の差分を確かめるだけで、ファイルを書き換えない。
-- `npm run lint:css`: `stylelint "src/**/*.{css,ts,tsx}"`。CI の `lint` ジョブが `npm run lint` の後に実行する。コミット時は `nano-staged` が staged な `.css`・`.ts`・`.tsx` に `stylelint --fix` を実行する。
+- `npm run lint:css`: `stylelint "src/**/*.{css,ts,tsx}"`。CI の `lint` ジョブが `npm run lint` の後に実行する。コミット時は `nano-staged` が staged な `.css`・`.ts`・`.tsx` に `stylelint --fix` を実行する。検出する値（トークン以外の値、影と枠線、色相など）と、ファイル単位の例外の `VALUE_EXCEPTIONS` は、[styling.md](../conventions/styling.md#css-variables) にある。
 - CI の `lint` ジョブは、`npm run lint:css` の後に `npm run lint:markup`・`npm run lint:deps`・`npm run lint:secrets`・`npm run knip` を、この順に実行する。どれかが 0 以外で終わると、ジョブが失敗する。
   - `npm run lint:markup`: `markuplint "src/**/*.{jsx,tsx}"`。
   - `npm run lint:deps`: `depcruise -X "^node_modules" -T err src build`。`.dependency-cruiser.js` の規則に当たる import を出力する。`err` の出力では、終了コードが severity `error` の違反の件数になる（`node_modules/dependency-cruiser/src/report/error.mjs` の `exitCode`）。severity が `warn`（`no-circular` など）と `info` の違反は表示だけで、ジョブを落とさない。`.dependency-cruiser.js` は、Panda CSS が生成する `styled-system/` の中の循環を `no-circular` から除き、`next` が同梱する `@next/env` を `no-non-package-json` から除く。
@@ -117,10 +119,11 @@ lint と整形は、除外のパターンが異なる。どちらも、`.gitigno
 | `no-console`                          | error | `console` を残さない。`console.error`・`console.warn` だけは許す。`src/` には、ブラウザでの失敗を知らせる手段がほかに無いためである。`build/**/*.{ts,tsx}` は override で許す分も外し、出力の書式を決める `build/shared/logger.ts` だけを off にする                                                                                                                                                                                                                                |
 | `typescript/no-unsafe-type-assertion` | error | JSON・外部 API・HTML の解析結果を型アサーションで決めつけない。`unknown` で受けて型ガードを通す。対象は `build/**/*.{ts,tsx}`、`src/lib/**/*.{ts,tsx}`、`src/components/Page/_shared/HTMLParser.tsx`、`src/components/Page/_shared/HTMLParser/**/*.{ts,tsx}` で、テスト（`**/*.test.{ts,tsx}`）は除く。理由を書いた抑制コメントは、build が JSON を検証せずに読む `build/shared/dist.ts` の `parseUnverifiedJson` と、`src/components/Page/_shared/HTMLParser/childNodes.ts` にある |
 | `vitest/no-conditional-expect`        | error | 条件次第で検証が飛ぶテストを書かない                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `local/prefer-role-query`             | error | テストの要素を `querySelector`・`*ByTestId` でなく、ロールとアクセシブルな名前で探す。対象は `**/*.test.{ts,tsx}` と `tests/**/*.{ts,tsx}` で、許可は `DOM_QUERY_ALLOWANCES` に書く（[自作の規則](#自作の規則)）                                                                                                                                                                                                                                                                    |
 
 ### Playwright
 
-oxlint の組み込みプラグインに Playwright 用のものは無い。`tests/**/*.{ts,tsx}` に限り、ESLint 用の `eslint-plugin-playwright` を oxlint の `jsPlugins` で読み、次の 10 規則を使う。`jsPlugins` は alpha で、semver の対象外である。`eslint` は `eslint-plugin-playwright` の peer 依存を満たすためだけに入れてあり、lint には使わない。
+oxlint の組み込みプラグインに Playwright 用のものは無い。`tests/**/*.{ts,tsx}` に限り、ESLint 用の `eslint-plugin-playwright` を oxlint の `jsPlugins` で読み、次の 10 規則を使う。`eslint` は `eslint-plugin-playwright` の peer 依存を満たすためだけに入れてあり、lint には使わない。
 
 | ルール                                | 設定  | 理由                                                                  |
 | ------------------------------------- | ----- | --------------------------------------------------------------------- |
@@ -134,6 +137,12 @@ oxlint の組み込みプラグインに Playwright 用のものは無い。`tes
 | `playwright/no-element-handle`        | error | locator API を使う                                                    |
 | `playwright/no-eval`                  | error | locator API を使う                                                    |
 | `playwright/no-useless-await`         | error | 不要な await の検出                                                   |
+
+### 自作の規則
+
+組み込みの規則と `eslint-plugin-playwright` に無い規則は、`build/lint/plugin.mts` に書き、`oxlint.config.mts` の override の `jsPlugins` で読む。plugin の名前は `local` で、規則は `local/<名前>` で指す。規則の検出と許可の効き方は、`build/lint/plugin.test.ts` が oxlint の `RuleTester`（`oxlint/plugins-dev`）で確かめ、`npm test` で動く。
+
+`local/prefer-role-query` は、`**/*.test.{ts,tsx}` と `tests/**/*.{ts,tsx}` の `querySelector`・`querySelectorAll` と、`getByTestId`・`queryAllByTestId`・`findByTestId` などの `*ByTestId` の呼び出しを error にする。ロールと名前で同じ強さに確かめられない呼び出しだけを、`oxlint.config.mts` の `DOM_QUERY_ALLOWANCES` に、ファイル・第 1 引数・理由で許す。理由は、同じファイルの 4 つの定数（`NO_ROLE`・`MARKUP_CONTRACT`・`ARIA_HIDDEN`・`NOT_ANYWHERE`）にまとめてある。許可に当たる呼び出しがファイルから無くなると、同じ規則がその許可を error にする。許可を書く基準は [testing.md](../conventions/testing.md#対話する部品のテスト) にある。`eslint-plugin-testing-library` は、依存が増えるため入れていない。
 
 ## レイヤー依存 / import
 
@@ -221,13 +230,12 @@ oxlint の組み込みプラグインに Playwright 用のものは無い。`tes
 
 次の規則は、lint でも整形でも強制していない。再び強制する場合は、「同等の規則」を手がかりにする。
 
-| 規則の目的                                                                | 強制しない理由                                                                                                                                  | 同等の規則                                                     |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 識別子の命名規則（PascalCase・camelCase）の強制                           | oxlint に同等の規則が無い。camelCase でない名前を意図して使う箇所（定数、外部 API のスネークケース、環境変数名など）もある                      | typescript-eslint の `naming-convention`。oxlint には無い      |
-| 正規表現リテラルを関数の外（モジュールの先頭）に置く                      | oxlint に同等の規則が無い                                                                                                                       | oxlint に無い。他の道具の同等の規則は調べていない              |
-| `delete` 演算子の禁止                                                     | oxlint に同等の規則が無い。`typescript/no-dynamic-delete` は、このコードで意図して使う動的なキーの `delete obj[key]` を検出するため使っていない | oxlint に無い（`typescript/no-dynamic-delete` は対象が異なる） |
-| JSX の `cond && <X />` で、`cond` が数値のとき `0` が描画される誤りの検出 | oxlint に同等の規則が無い                                                                                                                       | eslint-plugin-react の `jsx-no-leaked-render`。oxlint には無い |
-| JSX 属性の並べ替え                                                        | oxlint・oxfmt のどちらにも無い                                                                                                                  | eslint-plugin-react の `jsx-sort-props`。oxlint には無い       |
+| 規則の目的                                                                | 強制しない理由                                                                                                             | 同等の規則                                                     |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 識別子の命名規則（PascalCase・camelCase）の強制                           | oxlint に同等の規則が無い。camelCase でない名前を意図して使う箇所（定数、外部 API のスネークケース、環境変数名など）もある | typescript-eslint の `naming-convention`。oxlint には無い      |
+| 正規表現リテラルを関数の外（モジュールの先頭）に置く                      | oxlint に同等の規則が無い                                                                                                  | oxlint に無い。他の道具の同等の規則は調べていない              |
+| JSX の `cond && <X />` で、`cond` が数値のとき `0` が描画される誤りの検出 | oxlint に同等の規則が無い                                                                                                  | eslint-plugin-react の `jsx-no-leaked-render`。oxlint には無い |
+| JSX 属性の並べ替え                                                        | oxlint・oxfmt のどちらにも無い                                                                                             | eslint-plugin-react の `jsx-sort-props`。oxlint には無い       |
 
 ## 参照
 
