@@ -23,7 +23,7 @@ const Root = styled.div`
   padding-top: var(--spacing-75);
   margin-top: auto;
   overflow: clip;
-  mask-image: linear-gradient(to right, transparent, black 0, black calc(100% - 2em), transparent);
+  mask-image: linear-gradient(to right, transparent, var(--colors-black) 0, var(--colors-black) calc(100% - 2em), transparent);
 
   @container (max-width: 480px) {
     display: none;

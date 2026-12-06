@@ -1,4 +1,5 @@
 const NOT_ADOPTED = '採らない指定です（docs/design-system/typography-adoption.md の「採らない指定」）';
+const COLOR_TOKEN = "色は var(--colors-*) のトークンから選んでください（DESIGN.md の Do's and Don'ts）";
 
 const ALLOWED_VALUES = {
   'font-family': ['/^var\\(--fonts-/', 'inherit'],
@@ -134,6 +135,8 @@ module.exports = {
       { message: ':hover を直接書いてください。PostCSS が自動で any-hover ラップします' },
     ],
     'color-hex-length': 'short',
+    'color-no-hex': [true, { message: (hex) => `${hex} は色の直接値です。${COLOR_TOKEN}` }],
+    'color-named': ['never', { message: (name) => `${name} は色の直接値です。${COLOR_TOKEN}` }],
     'color-no-invalid-hex': true,
     'length-zero-no-unit': true,
     'no-empty-source': null,

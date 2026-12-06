@@ -41,7 +41,12 @@
    * - @keyframes table-scroll-fade でスクロールの進行に応じて --left-fade / --right-fade を変化させ、
    *   最初は右側のみフェード、その後は両端フェード、最後は左側のみフェードといった挙動を実現しています。
    */
-  mask: linear-gradient(to right, transparent, #fff var(--left-fade) calc(100% - var(--right-fade)), transparent);
+  mask: linear-gradient(
+    to right,
+    transparent,
+    var(--colors-white) var(--left-fade) calc(100% - var(--right-fade)),
+    transparent
+  );
   scroll-timeline: --table-scroll-timeline x;
 
   /* CSS の変換で animation-timeline が shorthand にまとめられ、ブラウザが宣言ごと無視するため animation の shorthand にしない。
