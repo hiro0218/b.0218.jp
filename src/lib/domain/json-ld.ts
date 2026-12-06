@@ -147,7 +147,7 @@ export const getWebPageStructured = ({
       ? {
           mainEntity: {
             '@type': 'ItemList',
-            listItem,
+            itemListElement: listItem,
           },
         }
       : {}),
