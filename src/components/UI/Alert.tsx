@@ -43,14 +43,27 @@ const ALERT_ROLES: Record<AlertType, 'note' | 'alert'> = {
 export function Alert({ type, html, hideLabel = false }: Props) {
   const icon = ALERT_ICONS[type];
   const label = ALERT_LABELS[type];
-  const role = ALERT_ROLES[type];
-
-  // aside にしない。aside は role="alert" を許さない（ARIA in HTML）。ロールは role 属性で決まる
-  return (
-    <div aria-label={`${label} alert`} className={containerStyle} data-alert-type={type} role={role}>
+  const name = `${label} alert`;
+  const body = (
+    <>
       {icon}
       {!hideLabel && <span className={labelStyle}>{label}</span>}
       <div className={contentStyle} dangerouslySetInnerHTML={{ __html: html }} />
+    </>
+  );
+
+  // aside にしない。aside は role="alert" を許さない（ARIA in HTML）。
+  // role を式（role={...}）で渡さない。markuplint が式を評価せず generic とみなし、aria-label を禁じるため
+  if (ALERT_ROLES[type] === 'alert') {
+    return (
+      <div aria-label={name} className={containerStyle} data-alert-type={type} role="alert">
+        {body}
+      </div>
+    );
+  }
+  return (
+    <div aria-label={name} className={containerStyle} data-alert-type={type} role="note">
+      {body}
     </div>
   );
 }
