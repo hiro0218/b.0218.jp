@@ -5,7 +5,7 @@ const SELF = 'build/shared/suppressions.test.ts';
 
 // 上限(以下なら通る)にしない。減らした分の枠が残ると、別の抑制を黙って足せる
 const EXPECTED = [
-  { name: 'oxlint-disable・eslint-disable', pattern: /\b(?:oxlint|eslint)-disable\b/g, count: 13 },
+  { name: 'oxlint-disable・eslint-disable', pattern: /\b(?:oxlint|eslint)-disable\b/g, count: 11 },
   { name: 'stylelint-disable', pattern: /\bstylelint-disable\b/g, count: 12 },
   { name: '@ts-ignore・@ts-nocheck', pattern: /@ts-(?:ignore|nocheck)\b/g, count: 0 },
   { name: '@ts-expect-error', pattern: /@ts-expect-error\b/g, count: 2 },

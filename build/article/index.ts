@@ -1,7 +1,7 @@
 import { readFile, unlink } from 'node:fs/promises';
 import { loadEnvConfig } from '@next/env';
 import type { Activities, Post } from '@/types/source';
-import { writeDist } from '~/build/shared/dist';
+import { parseUnverifiedJson, writeDist } from '~/build/shared/dist';
 import * as Log from '~/build/shared/logger';
 import { BUILD_PATHS } from '~/build/shared/paths';
 import { copyDir } from './copyDir';
@@ -21,8 +21,7 @@ async function copyFiles(): Promise<void> {
 }
 
 async function writeActivitiesJson(): Promise<void> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- activities の shape は src の Source(isActivities)が SSG で検証する。build で同じ検証を二重に持たない
-  const activities = JSON.parse(await readFile(BUILD_PATHS.activitiesJson, 'utf8')) as Activities;
+  const activities = parseUnverifiedJson<Activities>(await readFile(BUILD_PATHS.activitiesJson, 'utf8'));
   await writeDist('activities', activities);
 }
 

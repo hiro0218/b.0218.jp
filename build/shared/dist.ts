@@ -49,13 +49,17 @@ export const EMPTY_DIST: { [K in DistName]: DistFiles[K] } = {
   'tag-categories': { CSS: 'development', AI: 'technology', 雑記: 'other' },
 };
 
-/** shape を検証しない。dist の shape は src の Source が SSG で検証するので、ここで二重にしない */
+/** shape を検証せずに `T` とみなす。build が読む JSON(dist・activities)の shape は src の Source が SSG で検証するので、build で二重に検証しない */
+export function parseUnverifiedJson<T>(text: string): T {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- shape の検証は src の Source が SSG で行う
+  return JSON.parse(text) as T;
+}
+
 export async function readDist<K extends DistName>(name: K): Promise<DistFiles[K]> {
   const file = path.join(BUILD_PATHS.dist, `${name}.json`);
 
   try {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- dist の shape は src の Source が SSG で検証する。build で同じ検証を二重に持たない
-    return JSON.parse(await readFile(file, 'utf8')) as DistFiles[K];
+    return parseUnverifiedJson<DistFiles[K]>(await readFile(file, 'utf8'));
   } catch (e) {
     throw new Error(`Failed to read JSON file: ${file}: ${e.message}`);
   }
@@ -74,11 +78,7 @@ export function readDistPosts(): Post[] {
   const files = readdirSync(BUILD_PATHS.distPosts).filter((file) => file.endsWith('.json'));
 
   return files
-    .map(
-      (file) =>
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- dist の shape は src の Source が SSG で検証する。build で同じ検証を二重に持たない
-        JSON.parse(readFileSync(path.join(BUILD_PATHS.distPosts, file), 'utf-8')) as Post,
-    )
+    .map((file) => parseUnverifiedJson<Post>(readFileSync(path.join(BUILD_PATHS.distPosts, file), 'utf-8')))
     .filter((post) => !post.unlisted)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
