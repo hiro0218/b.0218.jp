@@ -22,7 +22,7 @@ function isAllowance(value: unknown): value is DomQueryAllowance {
   );
 }
 
-function allowancesFor(context: Context): DomQueryAllowance[] {
+function allowedSelectors(context: Context): Set<string> {
   const [options] = context.options;
   const allow = typeof options === 'object' && options !== null && 'allow' in options ? options.allow : [];
   if (!Array.isArray(allow) || !allow.every(isAllowance)) {
@@ -30,7 +30,9 @@ function allowancesFor(context: Context): DomQueryAllowance[] {
       'local/prefer-role-query の allow は { file, selectors, reason } の配列で、reason は空にしない',
     );
   }
-  return allow.filter(({ file }) => context.filename.endsWith(`/${file}`));
+  return new Set(
+    allow.filter(({ file }) => context.filename.endsWith(`/${file}`)).flatMap(({ selectors }) => selectors),
+  );
 }
 
 function calleeName({ callee }: CallExpression): string | undefined {
@@ -56,7 +58,7 @@ const preferRoleQuery: Rule = {
     schema: false,
   },
   create(context) {
-    const allowed = new Set(allowancesFor(context).flatMap(({ selectors }) => selectors));
+    const allowed = allowedSelectors(context);
     const used = new Set<string>();
 
     return {
