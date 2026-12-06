@@ -40,7 +40,7 @@ export function Heading({ className, id, as: Tag = 'h1', children, textSide, isB
   }
 
   return (
-    <Stack align="center" as="hgroup" direction="horizontal" gap={100}>
+    <Stack align="center" direction="horizontal" gap={100}>
       <div className={mainStyle}>{title}</div>
       <div className={sideStyle}>{textSide}</div>
     </Stack>

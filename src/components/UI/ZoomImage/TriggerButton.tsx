@@ -79,7 +79,7 @@ export function TriggerButton({ label, isOpen, zoomIn, onPrefetch }: TriggerButt
       onPointerEnter={onPrefetch}
       type="button"
     >
-      <span aria-hidden="true" className={zoomIndicatorStyle}>
+      <span className={zoomIndicatorStyle}>
         <MagnifyingGlassPlusIcon className={zoomIconStyle} />
       </span>
     </button>
