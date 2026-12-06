@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "entry": ["build/*/index.ts", "build/similarity/preprocessWorker.ts", "build/ogp/screenshot-worker.ts"],
+  "project": ["src/**/*.{ts,tsx}", "build/**/*.{ts,tsx}"],
+  "ignoreDependencies": [
+    "@next/env",
+    "shokika.css",
+    "@markuplint/react-spec",
+    "@styled/typescript-styled-plugin",
+    "@types/gtag.js",
+    "@types/twitter-for-web",
+    "@secretlint/secretlint-rule-preset-recommend",
+    // 未使用と報告されても tsrs を外さない。nano-staged が bash -c 'tsrs ...' の文字列の中で呼び、knip はそこを辿れない
+    "tsrs",
+  ],
+  "ignoreExportsUsedInFile": true,
+  "includeEntryExports": true,
+}
