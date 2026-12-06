@@ -20,6 +20,33 @@ const STYLED_SYSTEM = {
   message: '@/ui/styled 経由で import してください',
 };
 
+const NEXT_FONT = {
+  group: ['next/font', 'next/font/*'],
+  message: 'Web フォントは読み込みません（docs/design-system/typography.md）',
+};
+// 採らないと決めた API（docs/components/dynamic-element.md）
+const REJECTED_APIS: Array<RestrictedPath> = [
+  { name: 'react-aria', message: 'React Aria の hook は個別パッケージ @react-aria/* から import してください' },
+  { name: 'react-aria-components', message: 'react-aria-components は採りません。初期 JS の予算があるためです' },
+  {
+    name: 'react',
+    importNames: ['useImperativeHandle'],
+    message: 'useImperativeHandle は使いません。親が hook を持つか、Provider と use<名前>() で公開してください',
+  },
+];
+const LEGACY_DIALOG_APIS: Array<RestrictedPath> = [
+  {
+    name: '@react-aria/dialog',
+    importNames: ['useDialog'],
+    message: '新規のモーダルは <dialog> と showModal() だけで作ってください',
+  },
+  {
+    name: '@react-aria/focus',
+    importNames: ['FocusScope'],
+    message: '新規のモーダルは <dialog> と showModal() だけで作ってください',
+  },
+];
+
 function layer(
   from: string,
   to: string,
@@ -28,18 +55,39 @@ function layer(
   return { group: [`@/components/${to}/*`, `@/components/${to}/**`], message };
 }
 
+const APP_PATTERNS = [DIST_LOADER, layer('App', 'Page'), STYLED_SYSTEM];
+const UI_PATTERNS = [
+  {
+    group: ['@/components/UI/*/*', '@/components/UI/*/**', '!@/components/UI/Layout/*'],
+    message: 'UI module の内部ファイルを直接 import しないでください。公開入口を経由してください',
+  },
+  DIST_LOADER,
+  layer('UI', 'App'),
+  layer('UI', 'Page'),
+  layer('UI', 'Functional'),
+  STYLED_SYSTEM,
+];
+
 // src の no-restricted-imports はこの関数で組み立て、BARREL と BUILD を個別の override に書かない。
 // 同じ rule の options は後ろの override が丸ごと置き換えるため、書き忘れた層では barrel import や build の import が通る
 function srcRestrictedImports({
   paths = [],
   patterns,
   build = BUILD,
+  allowLegacyDialog = false,
 }: {
   paths?: Array<RestrictedPath>;
   patterns: Array<RestrictedPattern>;
   build?: RestrictedPattern;
+  allowLegacyDialog?: boolean;
 }) {
-  return ['error', { ...(paths.length > 0 && { paths }), patterns: [BARREL, ...patterns, build] }] as const;
+  return [
+    'error',
+    {
+      paths: [...REJECTED_APIS, ...(allowLegacyDialog ? [] : LEGACY_DIALOG_APIS), ...paths],
+      patterns: [BARREL, NEXT_FONT, ...patterns, build],
+    },
+  ] as const;
 }
 
 export default defineConfig({
@@ -70,6 +118,16 @@ export default defineConfig({
     'jsx-a11y/no-noninteractive-element-interactions': 'off',
     'jsx-a11y/control-has-associated-label': 'off',
     'unicorn/no-useless-spread': 'off',
+    // browserslist の下限が対応していない属性（docs/components/dynamic-element.md）
+    'react/forbid-dom-props': [
+      'error',
+      {
+        forbid: [
+          { propName: 'closedby', message: '<dialog> の closedby は browserslist の下限が対応するまで使いません' },
+          { propName: 'interestfor', message: 'interestfor は browserslist の下限が対応するまで使いません' },
+        ],
+      },
+    ],
   },
   overrides: [
     // plugins を ['vitest'] だけにしない。vitest の correctness の規則まで有効になり、既存のテストが落ちるため(oxlint 1.95.0)
@@ -122,27 +180,26 @@ export default defineConfig({
     {
       files: ['src/components/App/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({
-          patterns: [DIST_LOADER, layer('App', 'Page'), STYLED_SYSTEM],
-        }),
+        'no-restricted-imports': srcRestrictedImports({ patterns: APP_PATTERNS }),
       },
     },
     {
       files: ['src/components/UI/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({
-          patterns: [
-            {
-              group: ['@/components/UI/*/*', '@/components/UI/*/**', '!@/components/UI/Layout/*'],
-              message: 'UI module の内部ファイルを直接 import しないでください。公開入口を経由してください',
-            },
-            DIST_LOADER,
-            layer('UI', 'App'),
-            layer('UI', 'Page'),
-            layer('UI', 'Functional'),
-            STYLED_SYSTEM,
-          ],
-        }),
+        'no-restricted-imports': srcRestrictedImports({ patterns: UI_PATTERNS }),
+      },
+    },
+    // 既存のモーダル 2 つだけ useDialog と FocusScope を許す。ネイティブの <dialog> だけへ移したら、この 2 つの override を消す
+    {
+      files: ['src/components/App/Search/SearchDialog.tsx'],
+      rules: {
+        'no-restricted-imports': srcRestrictedImports({ patterns: APP_PATTERNS, allowLegacyDialog: true }),
+      },
+    },
+    {
+      files: ['src/components/UI/ZoomImage/Dialog.tsx'],
+      rules: {
+        'no-restricted-imports': srcRestrictedImports({ patterns: UI_PATTERNS, allowLegacyDialog: true }),
       },
     },
     {
