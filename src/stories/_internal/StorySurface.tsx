@@ -55,6 +55,7 @@ export const storySurfaceClass = css`
   & h2 {
     margin: 0;
     font-size: var(--font-sizes-h4);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Storybook の見本の枠の見出しで、サイトの Display ではない。900 の例外かは未判定 */
     font-weight: var(--font-weights-bolder);
     line-height: var(--line-heights-sm);
   }

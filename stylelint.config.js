@@ -27,6 +27,8 @@ const ALLOWED_VALUES_OPTIONS = {
 const HUE = /--colors-(accent|blue|grass|green|orange|pink|purple|red|sky|yellow)-/;
 const GRAY_1000 = /--colors-gray-1000\)/;
 const LIGHT_GRAY = /--colors-gray-(25|50|75|100|200|300|400|500|600)\)/;
+// 900 は Display だけに使う。Display の部品は VALUE_EXCEPTIONS で外す
+const DISPLAY_WEIGHT = /--font-weights-bolder\)/;
 
 // shorthand プロパティが longhand を暗黙的に initial 値へ上書きする事故を防ぐ
 // - background: url/gradient を含む値 (画像・グラデーション) は shorthand を許容
@@ -44,6 +46,7 @@ const DISALLOWED_VALUES = {
   'text-transform': ['/\\b(uppercase|capitalize)\\b/'],
   '/.*/': [HUE],
   color: [GRAY_1000, LIGHT_GRAY],
+  'font-weight': ['/^(500|600|900)$/', DISPLAY_WEIGHT],
 };
 
 const DISALLOWED_VALUES_OPTIONS = {
@@ -61,6 +64,9 @@ const DISALLOWED_VALUES_OPTIONS = {
     if (name === 'color' && LIGHT_GRAY.test(value)) {
       return `"${name}: ${value}" は、載る面で 4.5:1 に届かないことがあります。副の文字は gray-700 にし、比を確かめた所だけ理由を書いて抑制してください（docs/design-system/tokens.md の「色の運用」）`;
     }
+    if (name === 'font-weight') {
+      return `"${name}: ${value}" は使いません。太さは 400・700 の 2 段で、900 は Display（ページ見出し・記事タイトル・Home のプロフィール名）だけです（DESIGN.md の Overview）`;
+    }
     if (name in longhands) {
       return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
     }
@@ -75,6 +81,10 @@ const DISALLOWED_VALUES_OPTIONS = {
 const VALUE_EXCEPTIONS = {
   // 注意枠は種類ごとの色相を使う（DESIGN.md の Colors）
   'src/components/UI/Alert.tsx': [HUE],
+  // Display の 900（DESIGN.md の Overview）。base CSS は、ページ見出しだけに使う h1 に指定する
+  'src/ui/styles/base/index.css': [DISPLAY_WEIGHT],
+  'src/components/Page/Home/Hero.tsx': [DISPLAY_WEIGHT],
+  'src/components/Page/Post/Header.tsx': [DISPLAY_WEIGHT],
 };
 
 function disallowedValuesWithout(exempt) {
