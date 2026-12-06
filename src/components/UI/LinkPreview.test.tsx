@@ -31,15 +31,16 @@ describe('LinkPreview', () => {
   });
 
   it('サムネイルがある場合、その画像を描画する', () => {
-    const { container } = render(<LinkPreview {...props} />);
+    render(<LinkPreview {...props} />);
 
-    expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.com/thumbnail.png');
+    // 画像は alt="" の装飾で、ロールは presentation になる
+    expect(screen.getByRole('presentation').getAttribute('src')).toBe('https://example.com/thumbnail.png');
   });
 
   it('サムネイルが空の場合、画像を描画しない', () => {
-    const { container } = render(<LinkPreview {...props} thumbnail="" />);
+    render(<LinkPreview {...props} thumbnail="" />);
 
-    expect(container.querySelector('img')).toBeNull();
+    expect(screen.queryByRole('presentation')).toBeNull();
   });
 
   it('題名の HTML エンティティ（&lt; &gt; &amp;）の場合、記号に戻して描画する', () => {
@@ -49,12 +50,12 @@ describe('LinkPreview', () => {
   });
 
   it('summary_large_image 用のレイアウト対象クラスを描画する', () => {
-    const { container } = render(<LinkPreview {...props} />);
+    render(<LinkPreview {...props} />);
 
-    const anchor = container.querySelector('a[data-card="summary_large_image"]');
-    expect(anchor).not.toBeNull();
-    expect(anchor?.querySelector('.p-link-preview-body')).not.toBeNull();
-    expect(anchor?.querySelector('.p-link-preview-thumbnail')).not.toBeNull();
+    const anchor = screen.getByRole('link');
+    expect(anchor.getAttribute('data-card')).toBe('summary_large_image');
+    expect(anchor.querySelector('.p-link-preview-body')).not.toBeNull();
+    expect(anchor.querySelector('.p-link-preview-thumbnail')).not.toBeNull();
   });
 
   it('本文 CSS がカードの前後の余白と外部リンクの印の除外に使う属性を、a 要素に付ける', () => {

@@ -60,8 +60,9 @@ it('見出しが 2 つある本文の場合、本文のあいだと末尾に広�
     false,
     true,
   ]);
-  expect(section?.children[1].querySelector('aside')?.getAttribute('aria-label')).toBe('スポンサーリンク');
-  expect(container.querySelectorAll('aside[aria-label="スポンサーリンク"]')).toHaveLength(2);
+  const ads = screen.getAllByRole('complementary', { name: 'スポンサーリンク' });
+  expect(section?.children[1].contains(ads[0])).toBe(true);
+  expect(ads).toHaveLength(2);
   expect(window.adsbygoogle).toHaveLength(2);
 });
 

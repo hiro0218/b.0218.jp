@@ -42,14 +42,18 @@ it('リンクのタグの場合、タグ名を p-category の span で包み、r
 
   const link = screen.getByRole('link', { name: (name) => name.includes('react') });
   expect(link.getAttribute('rel')).toBe('tag');
-  expect(link.querySelector('span.p-category')?.textContent).toBe('react');
+  const label = screen.getByText('react');
+  expect(link.contains(label)).toBe(true);
+  expect(label.tagName).toBe('SPAN');
+  expect(label.classList.contains('p-category')).toBe(true);
 });
 
 it('リンクでないタグの場合、span 自身に p-category を付ける', () => {
-  const { container } = render(
-    <PostHeader {...baseProps} tagsWithCount={[{ name: 'go', count: 1, isNavigable: false }]} />,
-  );
+  render(<PostHeader {...baseProps} tagsWithCount={[{ name: 'go', count: 1, isNavigable: false }]} />);
 
-  expect(container.querySelector('span.p-category')?.textContent).toBe('go');
+  // aria-hidden のタグはロールで探せないので、文字で探す
+  const tag = screen.getByText('go');
+  expect(tag.tagName).toBe('SPAN');
+  expect(tag.classList.contains('p-category')).toBe(true);
   expect(screen.queryByRole('link', { name: (name) => name.includes('go') })).toBeNull();
 });

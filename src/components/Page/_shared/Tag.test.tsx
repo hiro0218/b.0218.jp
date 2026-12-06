@@ -16,7 +16,8 @@ it('リンクのタグの場合、rel="tag" とタグページへの href を付
 it('labelClassName を渡さない場合、リンクはタグ名を span で包まない', () => {
   render(<PostTag size="chip" tags={[{ name: 'react', isNavigable: true }]} />);
 
-  expect(screen.getByRole('link', { name: 'react' }).querySelector('span')).toBeNull();
+  // タグ名を包む要素があれば、getByText はリンクでなくその要素を返す
+  expect(screen.getByText('react')).toBe(screen.getByRole('link', { name: 'react' }));
 });
 
 it('labelClassName を渡した場合、リンクはタグ名を包む span にクラスを付ける', () => {
@@ -24,21 +25,28 @@ it('labelClassName を渡した場合、リンクはタグ名を包む span に�
 
   const link = screen.getByRole('link', { name: 'react' });
   expect(link.classList.contains('p-category')).toBe(false);
-  expect(link.querySelector('span.p-category')?.textContent).toBe('react');
+  const label = screen.getByText('react');
+  expect(link.contains(label)).toBe(true);
+  expect(label.tagName).toBe('SPAN');
+  expect(label.classList.contains('p-category')).toBe(true);
 });
 
 it('labelClassName を渡した場合、リンクでないタグは span 自身にクラスを付ける', () => {
-  const { container } = render(<PostTag labelClassName="p-category" size="chip" tags={[{ name: 'go' }]} />);
+  render(<PostTag labelClassName="p-category" size="chip" tags={[{ name: 'go' }]} />);
 
-  const tag = container.querySelector('span.p-category');
-  expect(tag?.textContent).toBe('go');
-  expect(tag?.getAttribute('aria-hidden')).toBe('true');
+  // aria-hidden のタグはロールで探せないので、文字で探す
+  const tag = screen.getByText('go');
+  expect(tag.tagName).toBe('SPAN');
+  expect(tag.classList.contains('p-category')).toBe(true);
+  expect(tag.getAttribute('aria-hidden')).toBe('true');
 });
 
 it('size が chip と pill で違う場合、タグに付くクラスが変わる', () => {
-  const chip = render(<PostTag size="chip" tags={[{ name: 'go' }]} />).container.querySelector('span')?.className;
+  render(<PostTag size="chip" tags={[{ name: 'go' }]} />);
+  const chip = screen.getByText('go').className;
   cleanup();
-  const pill = render(<PostTag size="pill" tags={[{ name: 'go' }]} />).container.querySelector('span')?.className;
+  render(<PostTag size="pill" tags={[{ name: 'go' }]} />);
+  const pill = screen.getByText('go').className;
 
   expect(chip).toBeTruthy();
   expect(pill).toBeTruthy();

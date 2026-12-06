@@ -23,7 +23,7 @@ type StubProps = {
 
 function StubSearchDialog({ isClosing, popularPosts, onRequestCloseAction, onClosedAction }: StubProps) {
   return (
-    <div data-closing={String(isClosing)} data-popular-count={popularPosts.length} data-testid="search-dialog">
+    <div aria-label="記事検索" data-closing={String(isClosing)} data-popular-count={popularPosts.length} role="dialog">
       <button onClick={onRequestCloseAction} type="button">
         閉じる要求
       </button>
@@ -68,8 +68,8 @@ function renderProvider() {
 }
 
 const getTrigger = () => screen.getByRole('button', { name: '記事検索' });
-const getDialog = () => screen.getByTestId('search-dialog');
-const queryDialog = () => screen.queryByTestId('search-dialog');
+const getDialog = () => screen.getByRole('dialog', { name: '記事検索' });
+const queryDialog = () => screen.queryByRole('dialog', { name: '記事検索' });
 
 async function openDialog() {
   fireEvent.click(getTrigger());

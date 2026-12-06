@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PostArticle } from './PostArticle';
@@ -29,16 +29,16 @@ afterEach(() => {
 it('className と中身を article に描画し、進捗バーは読み上げの対象にしない', () => {
   stubViewTimelineSupport(true);
 
-  const { container } = render(
+  render(
     <PostArticle className="h-entry">
       <p>本文</p>
     </PostArticle>,
   );
 
-  const article = container.querySelector('article');
-  expect(article?.classList.contains('h-entry')).toBe(true);
-  expect(article?.querySelector('p')?.textContent).toBe('本文');
-  expect(article?.querySelector('[aria-hidden="true"]')).not.toBeNull();
+  const article = screen.getByRole('article');
+  expect(article.classList.contains('h-entry')).toBe(true);
+  expect(within(article).getByRole('paragraph').textContent).toBe('本文');
+  expect(article.querySelector('[aria-hidden="true"]')).not.toBeNull();
 });
 
 it('view-timeline に対応するブラウザの場合、スクロールを購読せず CSS に任せる', () => {

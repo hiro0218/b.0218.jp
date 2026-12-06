@@ -102,7 +102,9 @@ type TransitionNames = { source: string; dialog: string };
 
 function readTransitionNames(): TransitionNames {
   const [source] = screen.getAllByAltText(ALT);
-  const dialogImage = document.querySelector<HTMLImageElement>('dialog img');
+  // 閉じた dialog も探すので hidden を付ける
+  const dialog = screen.queryByRole('dialog', { hidden: true });
+  const dialogImage = dialog && within(dialog).getByRole<HTMLImageElement>('img', { hidden: true });
 
   return {
     dialog: dialogImage?.style.viewTransitionName ?? '',
@@ -206,8 +208,8 @@ it.each([
 });
 
 it('alt が無い場合、トリガーと dialog にそれぞれ既定の名前を付ける', async () => {
-  const { container } = render(<ZoomImage src="/test.jpg" />);
-  loadImage(container.querySelector('img') as HTMLElement, LARGE);
+  render(<ZoomImage src="/test.jpg" />);
+  loadImage(screen.getByRole('img'), LARGE);
 
   fireEvent.click(screen.getByRole('button', { name: '画像をズーム' }));
 
@@ -448,7 +450,7 @@ async function hydrateServerRenderedImage(imageSize: { width: number; height: nu
   const container = document.body.appendChild(document.createElement('div'));
   container.innerHTML = renderToString(ui);
 
-  const image = container.querySelector('img') as HTMLImageElement;
+  const image = within(container).getByRole<HTMLImageElement>('img', { name: ALT });
   if (imageSize) {
     Object.defineProperties(image, {
       complete: { configurable: true, value: true },
@@ -476,7 +478,7 @@ it('hydration より前に画像の読み込みが終わっていた場合、loa
 
   expect(hydrated.recoverableErrors).toEqual([]);
   expect(within(hydrated.container).getByRole('button', { name: ALT })).toBeDefined();
-  expect(hydrated.container.querySelector('img')).toBe(hydrated.image);
+  expect(within(hydrated.container).getByRole('img', { name: ALT })).toBe(hydrated.image);
 });
 
 it('hydration の時点で画像が読み込み中の場合、load が来るまでトリガーを出さず、load 後に出す', async () => {

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { StrictMode, useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
@@ -77,7 +77,7 @@ test('StrictMode で effect が 2 回実行されても、目次の一覧は 1 �
 
   const nav = screen.getByRole('navigation', { name: '目次' });
   expect(nav.querySelectorAll('[data-mokuji-list]')).toHaveLength(1);
-  expect(nav.querySelectorAll('li')).toHaveLength(2);
+  expect(within(nav).getAllByRole('listitem')).toHaveLength(2);
 });
 
 // 100px のような具体値で比べない。ヘッダーの高さや余白を調整すると、基準が正しいままでも落ちるため。

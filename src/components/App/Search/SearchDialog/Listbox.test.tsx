@@ -53,7 +53,9 @@ function renderList(props: Partial<ComponentProps<typeof Listbox>> = {}) {
 
 function getMarkedTexts() {
   const [option] = screen.getAllByRole('option');
-  return Array.from(option.querySelectorAll('mark'), (mark) => mark.textContent);
+  return within(option)
+    .queryAllByRole('mark')
+    .map((mark) => mark.textContent);
 }
 
 test('候補の場合、最近の検索と、見出しつきのよく読まれている記事を 1 つの一覧に並べる', () => {

@@ -101,7 +101,8 @@ function renderDialog(props: Partial<ComponentProps<typeof SearchDialog>> = {}) 
   return { onRequestCloseAction, onClosedAction };
 }
 
-const getDialog = () => document.querySelector('dialog') as HTMLDialogElement;
+// 閉じた dialog も探すので hidden を付ける
+const getDialog = () => screen.getByRole<HTMLDialogElement>('dialog', { hidden: true });
 const getInput = () => screen.getByRole<HTMLInputElement>('combobox', { name: '検索キーワード' });
 const getOptions = () => screen.getAllByRole('option');
 const getOptionTexts = () => getOptions().map((option) => option.textContent);

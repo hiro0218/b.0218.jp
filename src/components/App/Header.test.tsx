@@ -109,6 +109,6 @@ test('検索結果の記事を Enter で開いた場合、記事へ移動し、�
 
   fireEvent.animationEnd(dialog, { animationName: 'zoomOut' });
 
-  // queryByRole('dialog') で確かめない。閉じた dialog も role の検索から外れ、外し忘れと区別できないため
-  expect(document.querySelector('dialog')).toBeNull();
+  // hidden を外さない。閉じた dialog も role の検索から外れ、外し忘れと区別できないため
+  expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
 });

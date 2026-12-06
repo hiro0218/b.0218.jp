@@ -1,4 +1,5 @@
 import { defineConfig } from 'oxlint';
+import type { DomQueryAllowance } from './build/lint/plugin.mts';
 
 type RestrictedPattern = { group: Array<string>; message: string };
 type RestrictedPath = { name: string; importNames?: Array<string>; message: string };
@@ -123,6 +124,90 @@ function srcRestrictedImports({
     },
   ] as const;
 }
+
+// テストで querySelector・ByTestId を使ってよい呼び出し。ロールと名前で同じ強さに確かめられないものだけを、理由と一緒に足す（docs/conventions/testing.md）
+const NO_ROLE =
+  'ロールを持たない要素（script・link・pre、名前の無い section・span、article の中の header、aria-current を付けた span）で、ロールと名前で探せない';
+const MARKUP_CONTRACT =
+  'CSS・microformats・外部の script（AdSense、publisher.js、目次の生成）が選ぶ class・属性の約束を照合する。ロールと名前は、この約束を確かめない';
+const ARIA_HIDDEN = 'aria-hidden で支援技術から隠した装飾で、ロールと名前で探せない';
+const NOT_ANYWHERE = '属性を持つ要素が文書のどこにも無いことを確かめる。ロールで探すと、探した要素の外を見ない';
+
+const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
+  { file: 'src/components/Functional/GoogleAdSense.test.tsx', selectors: ['script'], reason: NO_ROLE },
+  {
+    file: 'src/components/Functional/StructuredData.test.tsx',
+    selectors: ['script[type="application/ld+json"]'],
+    reason: NO_ROLE,
+  },
+  {
+    file: 'src/components/Functional/ThirdPartyScripts.test.tsx',
+    selectors: ['link[rel="preconnect"]', 'script'],
+    reason: NO_ROLE,
+  },
+  {
+    file: 'src/components/Page/_shared/HTMLParser.test.tsx',
+    selectors: ['pre', 'section[data-foo="bar"]', 'span'],
+    reason: NO_ROLE,
+  },
+  {
+    file: 'src/components/Page/_shared/HTMLParser.test.tsx',
+    selectors: ['script.gfm-alert', '.gfm-alert', 'script.link-preview', '.link-preview'],
+    reason: MARKUP_CONTRACT,
+  },
+  { file: 'src/components/Page/Archive/Pagination.test.tsx', selectors: ['[aria-current="page"]'], reason: NO_ROLE },
+  {
+    file: 'src/components/Page/Archive/Pagination.test.tsx',
+    selectors: ['li[data-paginate="page"], li[data-paginate="ellipsis"]'],
+    reason: MARKUP_CONTRACT,
+  },
+  { file: 'src/components/Page/Post/Content.test.tsx', selectors: ['script'], reason: NO_ROLE },
+  {
+    file: 'src/components/Page/Post/Content.test.tsx',
+    selectors: ['section.e-content', '.post-content h2'],
+    reason: MARKUP_CONTRACT,
+  },
+  {
+    file: 'src/components/Page/Post/Content/ArticleAd.test.tsx',
+    selectors: ['ins.adsbygoogle'],
+    reason: MARKUP_CONTRACT,
+  },
+  { file: 'src/components/Page/Post/Header.test.tsx', selectors: ['header'], reason: NO_ROLE },
+  { file: 'src/components/Page/Post/Mokuji.test.tsx', selectors: ['[data-mokuji-list]'], reason: MARKUP_CONTRACT },
+  { file: 'src/components/Page/Post/PostArticle.test.tsx', selectors: ['[aria-hidden="true"]'], reason: ARIA_HIDDEN },
+  {
+    file: 'src/components/Page/Post/Share.test.tsx',
+    selectors: ['[google-add-preferred-source-btn]'],
+    reason: MARKUP_CONTRACT,
+  },
+  {
+    file: 'src/components/Page/Single/Template.test.tsx',
+    selectors: ['script[type="application/ld+json"]'],
+    reason: NO_ROLE,
+  },
+  { file: 'src/components/UI/CodeBlock.test.tsx', selectors: ['pre'], reason: NO_ROLE },
+  {
+    file: 'src/components/UI/CopyFeedbackIcon.test.tsx',
+    selectors: ['[data-active-icon]', '[data-icon="primary"] [data-testid="idle-icon"]', '[data-icon="secondary"]'],
+    reason: MARKUP_CONTRACT,
+  },
+  {
+    file: 'src/components/UI/IconSwap.test.tsx',
+    selectors: [
+      '[data-active-icon="primary"]',
+      '[data-active-icon="secondary"]',
+      '[data-icon="primary"]',
+      '[data-icon="secondary"]',
+    ],
+    reason: MARKUP_CONTRACT,
+  },
+  {
+    file: 'src/components/UI/LinkPreview.test.tsx',
+    selectors: ['.p-link-preview-body', '.p-link-preview-thumbnail'],
+    reason: MARKUP_CONTRACT,
+  },
+  { file: 'src/components/UI/Tooltip.test.tsx', selectors: ['[aria-describedby]'], reason: NOT_ANYWHERE },
+];
 
 export default defineConfig({
   plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'jsx-a11y', 'nextjs'],
@@ -352,6 +437,14 @@ export default defineConfig({
       excludeFiles: ['**/*.test.{ts,tsx}'],
       rules: {
         'typescript/no-unsafe-type-assertion': 'error',
+      },
+    },
+    // eslint-plugin-testing-library を jsPlugins で読まない。未導入で、依存が増えるため
+    {
+      files: ['**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
+      jsPlugins: ['./build/lint/plugin.mts'],
+      rules: {
+        'local/prefer-role-query': ['error', { allow: DOM_QUERY_ALLOWANCES }],
       },
     },
     // oxlint の組み込みプラグインに Playwright 用のものが無いため、ESLint 用の eslint-plugin-playwright を jsPlugins（alpha）で読む

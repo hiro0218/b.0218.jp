@@ -47,7 +47,10 @@ src/components/Page/_shared/ArticleCard.test.tsx
   - Storybook のストーリーで描ける UI 部品は、`tests/vrt/` に `*.interaction.spec.ts` として置く（`zoomImage.interaction.spec.ts`）
 - jsdom の `HTMLDialogElement` には `showModal()` と `close()` が無い。スタブで通ったテストは、ブラウザの挙動を保証しない（`ZoomImage.test.tsx` はスタブしている）
 
-- 要素はロールとアクセシブルな名前で探し、利用者と同じ操作で確かめる
+- 要素はロールとアクセシブルな名前で探し、利用者と同じ操作で確かめる。`*.test.{ts,tsx}` と `tests/` の `querySelector`・`querySelectorAll`・`getByTestId` などの `*ByTestId` の呼び出しは、oxlint の `local/prefer-role-query`（`build/lint/plugin.mts`。`oxlint.config.mts` が `jsPlugins` で読む）が error にする
+  - ロールと名前で同じ強さに確かめられない呼び出しだけを、`oxlint.config.mts` の `DOM_QUERY_ALLOWANCES` に、ファイル・第 1 引数（文字列ならその値、ほかは式のソース）・理由で足す。例は、ロールを持たない要素（`script`、`pre`）、CSS・microformats・外部の script が選ぶ class・属性の約束、`aria-hidden` の装飾である
+  - 許可に当たる呼び出しが無くなると、同じ規則が error にする。許可はファイルと引数の組で決まり、行は見ない
+  - `closest`・`getElementById`・Playwright の `locator` は検出しない
 - キーボード操作と ARIA 属性の期待値は、WAI-ARIA Authoring Practices の該当するパターンに合わせる。React Aria の挙動がこれと異なる場合は React Aria の挙動を採り、テストに理由を書く
 - React Aria の内部の実装は、重ねてテストしない
 - ブラウザの API を使う部品は、サーバーでのレンダリングで例外が出ないことも確かめる
