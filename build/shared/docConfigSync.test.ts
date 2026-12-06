@@ -236,18 +236,3 @@ describe('oxlint.config.mts の override', () => {
     );
   });
 });
-
-test('lint の抑制コメントは、-- のあとに理由を書く', () => {
-  const sources = listFiles(['src', 'build', 'scripts', 'tests', '.storybook']).filter((file) =>
-    /\.[cm]?[jt]sx?$/.test(file),
-  );
-  const unexplained = sources.flatMap((file) =>
-    read(file)
-      .split('\n')
-      .flatMap((line, index) =>
-        /(?:\/\/|\/\*)\s*(?:ox|es)lint-disable/.test(line) && !/ -- \S/.test(line) ? [`${file}:${index + 1}`] : [],
-      ),
-  );
-
-  expect(unexplained).toEqual([]);
-});

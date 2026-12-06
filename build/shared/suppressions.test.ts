@@ -13,12 +13,28 @@ const EXPECTED = [
 ];
 
 const sources = listFiles(['src', 'build', 'scripts', 'tests', '.storybook'])
-  .filter((file) => file !== SELF && /\.(?:[cm]?[jt]sx?|css)$/.test(file))
+  .filter((file) => /\.(?:[cm]?[jt]sx?|css)$/.test(file))
   .map((file) => ({ file, text: readRepoFile(file) }));
 
 test.each(EXPECTED)('$name の数が増減した場合、失敗する($count 件)', ({ pattern, count }) => {
-  const found = sources.flatMap(({ file, text }) => Array.from(text.matchAll(pattern), () => file));
+  const found = sources
+    .filter(({ file }) => file !== SELF)
+    .flatMap(({ file, text }) => Array.from(text.matchAll(pattern), () => file));
 
   // 増えた場合は、抑制や型の言い換えを足さずに原因を直す。減った場合は、EXPECTED の数を下げる
   expect(found.length, found.join('\n')).toBe(count);
+});
+
+test('lint の抑制コメントは、-- のあとに理由を書く', () => {
+  const unexplained = sources
+    .filter(({ file }) => /\.[cm]?[jt]sx?$/.test(file))
+    .flatMap(({ file, text }) =>
+      text
+        .split('\n')
+        .flatMap((line, index) =>
+          /(?:\/\/|\/\*)\s*(?:ox|es)lint-disable/.test(line) && !/ -- \S/.test(line) ? [`${file}:${index + 1}`] : [],
+        ),
+    );
+
+  expect(unexplained).toEqual([]);
 });

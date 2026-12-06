@@ -190,12 +190,12 @@ oxlint の組み込みプラグインに Playwright 用のものは無い。`tes
 
 理由と不要な抑制は、次のように検査する。
 
-| 抑制                               | 理由が無い場合                                                                                                                | 何も抑えていない場合                                                              |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `oxlint-disable`・`eslint-disable` | `build/shared/docConfigSync.test.ts` が、`--` のあとに理由の無い行を検出する。oxlint に、抑制コメントの理由を求める規則が無い | `reportUnusedDisableDirectives` で、lint の error                                 |
-| `stylelint-disable`                | `stylelint.config.js` の `reportDescriptionlessDisables` で、`npm run lint:css` の error                                      | `stylelint.config.js` の `reportNeedlessDisables` で、`npm run lint:css` の error |
-| `@ts-expect-error`                 | `typescript/ban-ts-comment` で、lint の error（説明は 3 文字以上）                                                            | 型検査の error（TS2578）                                                          |
-| `@ts-ignore`・`@ts-nocheck`        | 理由を書いても、`typescript/ban-ts-comment` で lint の error。`@ts-expect-error` を使う                                       | 同左                                                                              |
+| 抑制                               | 理由が無い場合                                                                                                               | 何も抑えていない場合                                                              |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `oxlint-disable`・`eslint-disable` | `build/shared/suppressions.test.ts` が、`--` のあとに理由の無い行を検出する。oxlint に、抑制コメントの理由を求める規則が無い | `reportUnusedDisableDirectives` で、lint の error                                 |
+| `stylelint-disable`                | `stylelint.config.js` の `reportDescriptionlessDisables` で、`npm run lint:css` の error                                     | `stylelint.config.js` の `reportNeedlessDisables` で、`npm run lint:css` の error |
+| `@ts-expect-error`                 | `typescript/ban-ts-comment` で、lint の error（説明は 3 文字以上）                                                           | 型検査の error（TS2578）                                                          |
+| `@ts-ignore`・`@ts-nocheck`        | 理由を書いても、`typescript/ban-ts-comment` で lint の error。`@ts-expect-error` を使う                                      | 同左                                                                              |
 
 抑制コメント（`oxlint-disable`・`eslint-disable`・`stylelint-disable`・`@ts-ignore`・`@ts-nocheck`・`@ts-expect-error`）と `as unknown as` の数は、`build/shared/suppressions.test.ts` が固定する。対象は `src`・`build`・`scripts`・`tests`・`.storybook` で、数が増えても減ってもテストが落ちる。増える場合は原因を直し、避けられないときだけ理由を書いたうえでテストの数を上げる。減らした場合はテストの数を下げる。
 
