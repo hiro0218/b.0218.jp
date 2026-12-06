@@ -42,6 +42,7 @@ const headerSeparatorStyle = css`
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 文字でなく、currentColor で描く区切りの模様の色 */
     color: var(--colors-gray-400);
     content: '';
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- currentColor と透明を繰り返して斜線の模様を描き、色は移り変わらない。グラデーションの規則の例外かは未判定 */
     background-image: repeating-linear-gradient(-45deg, currentColor, currentColor 1px, transparent 0, transparent 50%);
     background-size: 6px 6px;
   }

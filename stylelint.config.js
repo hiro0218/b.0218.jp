@@ -37,6 +37,8 @@ const DISPLAY_WEIGHT = /--font-weights-bolder\)/;
 // 2px と 12px は部品の内側だけに使う。その部品は VALUE_EXCEPTIONS で外す
 const INNER_SPACING = /--spacing-(50|200)\)/;
 const OFF_RHYTHM_SPACING = /--spacing-(50|200|900)\)/;
+// 同じ色を 2 つ並べた linear-gradient は、状態の層を background-image で重ねる単色の面で、色は移り変わらない
+const GRADIENT = /(?<![\w-])(?:repeating-)?(?:linear|radial|conic)-gradient\((?!\s*(var\(--[\w-]+\))\s*,\s*\1\s*\))/;
 
 // shorthand プロパティが longhand を暗黙的に initial 値へ上書きする事故を防ぐ
 // - background: url/gradient を含む値 (画像・グラデーション) は shorthand を許容
@@ -56,6 +58,8 @@ const DISALLOWED_VALUES = {
   'text-transform': ['/\\b(uppercase|capitalize)\\b/'],
   '/.*/': [HUE],
   color: [GRAY_1000, LIGHT_GRAY],
+  // mask のフェードは、グラデーションの規則の例外か未判定のため検査しない
+  '/^(?!(-webkit-)?mask)/': [GRADIENT],
   'font-weight': ['/^(500|600|900)$/', DISPLAY_WEIGHT],
 };
 
@@ -79,6 +83,9 @@ const DISALLOWED_VALUES_OPTIONS = {
     }
     if (OFF_RHYTHM_SPACING.test(value)) {
       return `"${name}: ${value}" は、ブロックどうしの距離に使う 9 段にありません。2px と 12px は部品の内側だけに使います（DESIGN.md の Layout）`;
+    }
+    if (GRADIENT.test(value)) {
+      return `"${name}: ${value}" はグラデーションです。面は単色にしてください（DESIGN.md の Do's and Don'ts）`;
     }
     if (name in longhands) {
       return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
