@@ -23,6 +23,7 @@
 - **TagIndex** — Tag の表示名から、その Tag を持つ Post の Slug の配列への対応。`dist/tags.json` に永続化される。
 - **TagCounts** — Tag の表示名 `name` と、その Tag を持つ Post の件数 `count` の組（`{ name, count }`）。件数の多い順に `dist/tags-with-count.json` へ永続化される。
 - **閲覧可能なタグ** — 件数 `count` が `TAG_VIEW_LIMIT`（3。`src/constants.ts`）以上の Tag。タグ一覧（`/tags`）に載り、タグ別ページとタグ別フィードを持つ。コード上は routable（`src/lib/tag/routing.ts`）、navigable（`src/app/(ArchivePage)/tags/page.tsx`）と呼ばれる。
+- **本筋外タグ** — 技術ブログとして前面に出さない話題の Tag。現在は `名探偵コナン` だけで、コード上は ignored（`isIgnoredPostTag()`、`src/lib/post/list.ts`）と呼ばれる。このタグを持つ Post は、最新記事（トップ、記事ページ、404 ページ）、定番記事（トップ、`/popular`）、検索ダイアログの「よく読まれている記事」に出さない。トップのタグの区画には、このタグ自体を出さない。アーカイブ（`/archive`）、タグ一覧、タグ別ページ、関連記事、検索結果、サイトマップ、フィードからは、このタグを理由に除かない。
 
 ## ページ
 

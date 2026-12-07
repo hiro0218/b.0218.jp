@@ -49,15 +49,15 @@
 
 ## 強制手段
 
-| 規則                                               | 手段                                                                               |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| スケールの値を変えない                             | `panda codegen` の実行時に throw する（`src/ui/styled/theme/tokens/spacing.ts`）   |
-| layout primitive の gap は 9 段から選ぶ            | 型 `SpaceGap`（同ファイル）                                                        |
-| margin・padding・gap に px・rem の直接値を書かない | Stylelint の `declaration-property-value-disallowed-list`（`stylelint.config.js`） |
-| JSX の `style` と、オブジェクトで書くスタイルの値  | 文書のみ（Stylelint の対象外）                                                     |
-| 役割の選び方、役割変数の使い所、距離の測り方       | 文書のみ                                                                           |
-| 値を調整するときも、スケールから選ぶ               | 文書のみ                                                                           |
-| 役割変数を足す条件                                 | 文書のみ                                                                           |
-| 2px と 12px を部品の内側に限る                     | 文書のみ                                                                           |
+| 規則                                               | 手段                                                                                                                                                                                                       |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| スケールの値を変えない                             | `panda codegen` の実行時に throw する（`src/ui/styled/theme/tokens/spacing.ts`）                                                                                                                           |
+| layout primitive の gap は 9 段から選ぶ            | 型 `SpaceGap`（同ファイル）                                                                                                                                                                                |
+| margin・padding・gap に px・rem の直接値を書かない | Stylelint の `declaration-property-value-disallowed-list`（`stylelint.config.js`）                                                                                                                         |
+| JSX の `style` と、オブジェクトで書くスタイルの値  | 文書のみ（Stylelint の対象外）                                                                                                                                                                             |
+| 役割の選び方、役割変数の使い所、距離の測り方       | 文書のみ                                                                                                                                                                                                   |
+| 値を調整するときも、スケールから選ぶ               | 文書のみ                                                                                                                                                                                                   |
+| 役割変数を足す条件                                 | 文書のみ                                                                                                                                                                                                   |
+| 2px と 12px を部品の内側に限る                     | Stylelint の `declaration-property-value-disallowed-list`（上の表のプロパティで `--spacing-50`・`--spacing-200`・`--spacing-900` を禁止。部品ごとの例外は `VALUE_EXCEPTIONS`）。ほかのプロパティは文書のみ |
 
 表の Stylelint の規則は、scroll-margin と scroll-padding も対象にする。コミット時の `nano-staged` と、CI の `lint` ジョブの `npm run lint:css` がこの規則を実行する。

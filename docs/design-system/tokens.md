@@ -71,9 +71,36 @@ hover / active の色は、色相を変えず濃度で差を付ける。
 - 600 以降の隣接段は比が 1.2〜1.33 倍で知覚差が小さい。段は役割（title / page / section など。base CSS の `--spacing-*`）ごとに 1 つ割り当て、画面幅で同じ役割を広げる切り替えは隣接段でよい（page 700→800）。title は幅で広げない（48）。最も大きな区切りの section は段飛ばし（800→1000）にする。
 - スケールにない寸法を calc() の合成で作らない。オフセットや反転（`* -1` など）の算術は許容する。
 
+## 角丸と影の段
+
+角丸と影は、使う段より多くの段を primitive に持つ。余白と同じく、段の並びを保つためである。使える段は、文書と Stylelint で絞る。未使用の段は消さない。
+
+| トークン | primitive の段                        | 使う段                                                        | 絞る手段                                                                                                      |
+| -------- | ------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 角丸     | xs 2px、sm 4px、md 8px、lg 12px、full | sm・md・full（[DESIGN.md](../../DESIGN.md#shapes) の Shapes） | Stylelint の `border-radius` の許可リスト（[styling.md](../conventions/styling.md)）                          |
+| 影       | xs〜2xl の 6 段と、色の `base`        | 使わない。`md` は未移行の DropdownMenu だけが使う             | Stylelint の `box-shadow` は `none` とフォーカス枠だけを許す。DropdownMenu は行ごとに理由を書いて抑制している |
+
+使う段を増やすときは、実際の利用箇所を示し、DESIGN.md の Shapes か [principles.md](./principles.md) の「線と面」を先に直す。
+
+## 重なり順
+
+重なり順（`z-index`）は、`--z-index-*`（[tokens/zIndex.ts](../../src/ui/styled/theme/tokens/zIndex.ts)）の 3 段から選ぶ。
+
+| 段      | 値  | 使う所                                                                                     |
+| ------- | --- | ------------------------------------------------------------------------------------------ |
+| base    | 1   | 部品の中で、子や疑似要素を隣より前に出す（一覧の行、カード、目次、ナビ、ツールチップなど） |
+| header  | 10  | 固定ヘッダー                                                                               |
+| overlay | 11  | フォーカスしたスキップリンク                                                               |
+
+- 段の数値を直接書かない。例外は、疑似要素を親の背面へ回す `0` と `-1` だけである。ヘッダーより前に出すものは `calc(var(--z-index-header) + 1)` で書く（記事の進捗バー）。
+- 段を足すときは、実際の利用箇所を示す。
+- 検索ダイアログと画像の拡大ダイアログ（ZoomImage）は、`z-index` を指定していない。
+- 強制手段は、Stylelint の `declaration-property-value-allowed-list`（`stylelint.config.js` の `Z_INDEX_VALUES`）である。許す値は、`--z-index-*`、`calc(var(--z-index-header) + 1)`、`0`、`-1`、`auto`、`inherit` である。JSX の `style` と JS の文字列は検査しない。段を足すときは、トークンと一緒にこの一覧も直す。
+
 ## 参照
 
 - デザイン原則: [principles.md](./principles.md)
 - 余白の決め方: [spacing.md](./spacing.md)
+- タイポグラフィ: [typography.md](./typography.md)
 - Panda CSS 規則: [styling.md](../conventions/styling.md)
 - UI 命名: [terminology.md](./terminology.md)

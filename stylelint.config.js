@@ -9,8 +9,19 @@ const TOKEN_VALUES = {
   'border-radius': ['/^var\\(--radii-(sm|md|full)\\)$/', '0', 'inherit'],
 };
 
+// 0 と -1 は、疑似要素を親の背面へ回す用途で、段の数値ではない
+const Z_INDEX_VALUES = [
+  '/^var\\(--z-index-(base|header|overlay)\\)$/',
+  'calc(var(--z-index-header) + 1)',
+  '0',
+  '-1',
+  'auto',
+  'inherit',
+];
+
 const ALLOWED_VALUES = {
   ...TOKEN_VALUES,
+  'z-index': Z_INDEX_VALUES,
   '/^border(?!-radius|-collapse|-spacing)/': ['none', '0'],
   // box-shadow を none だけにしない。outline が箱に切られる所では、フォーカス枠を box-shadow で描くため
   'box-shadow': [
@@ -22,6 +33,9 @@ const ALLOWED_VALUES = {
 
 const ALLOWED_VALUES_OPTIONS = {
   message: (name, value) => {
+    if (name === 'z-index') {
+      return `"${name}: ${value}" は使えない値です。重なり順は --z-index-* から選んでください（docs/design-system/tokens.md の「重なり順」）`;
+    }
     if (!Object.hasOwn(TOKEN_VALUES, name)) {
       return `"${name}: ${value}" は影か枠線です。線はフォーカス枠とリンクの下線に限り、面と余白で分けてください（docs/design-system/principles.md の「線と面」）`;
     }
@@ -67,7 +81,7 @@ const DISALLOWED_VALUES = {
   color: [GRAY_1000, LIGHT_GRAY],
   // mask のフェードは、グラデーションの規則の例外か未判定のため検査しない
   '/^(?!(-webkit-)?mask)/': [GRADIENT],
-  'font-weight': ['/^(500|600|900)$/', DISPLAY_WEIGHT],
+  'font-weight': ['/^(500|600|900|bold|normal|bolder|lighter)$/i', DISPLAY_WEIGHT],
 };
 
 const DISALLOWED_VALUES_OPTIONS = {
@@ -86,7 +100,7 @@ const DISALLOWED_VALUES_OPTIONS = {
       return `"${name}: ${value}" は、載る面で 4.5:1 に届かないことがあります。副の文字は gray-700 にし、比を確かめた所だけ理由を書いて抑制してください（docs/design-system/tokens.md の「色の運用」）`;
     }
     if (name === 'font-weight') {
-      return `"${name}: ${value}" は使いません。太さは 400・700 の 2 段で、900 は Display（ページ見出し・記事タイトル・Home のプロフィール名）だけです（DESIGN.md の Overview）`;
+      return `"${name}: ${value}" は使いません。太さは --font-weights-* のトークンで指定します。400・700 の 2 段で、900 は Display（ページ見出し・記事タイトル・Home のプロフィール名）だけです（DESIGN.md の Overview）`;
     }
     if (OFF_RHYTHM_SPACING.some((pattern) => pattern.test(value))) {
       return `"${name}: ${value}" は、ブロックどうしの距離に使う 9 段にありません。2px と 12px は部品の内側だけに使います（DESIGN.md の Layout）`;

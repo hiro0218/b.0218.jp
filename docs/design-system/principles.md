@@ -1,7 +1,7 @@
 # デザイン原則
 
 デザイントークン・視覚表現を追加・変更するときの判断基準を定義する。
-Panda CSS の機械的な規則は [styling.md](../conventions/styling.md)、UI 命名は [terminology.md](./terminology.md)、トークンの運用は [tokens.md](./tokens.md)、コンポーネントの責務は [layers.md](../architecture/layers.md)、共通化の基準は [file-placement.md の昇格条件](../architecture/file-placement.md#配置型-b-の昇格条件) を正とし、本ファイルはそれらの上位にある設計判断を扱う。
+Panda CSS の機械的な規則は [styling.md](../conventions/styling.md)、UI 命名は [terminology.md](./terminology.md)、トークンの運用は [tokens.md](./tokens.md)、文字の指定は [typography.md](./typography.md)、コンポーネントの責務は [layers.md](../architecture/layers.md)、共通化の基準は [file-placement.md の昇格条件](../architecture/file-placement.md#配置型-b-の昇格条件) を正とし、本ファイルはそれらの上位にある設計判断を扱う。
 
 ## デザインコンセプト
 
@@ -36,6 +36,15 @@ Spectrum の Inclusive design の前提は、本サイトでは次の形で扱�
 - スケール・余白でヒエラルキーを表現する。
 - 動きは設計要素として使う。点滅、長く続く動き、注意を奪う動きは避ける。
 
+## ダークモード
+
+現在はライトモードだけである（VRT もライトモードだけ。[testing.md](../conventions/testing.md)）。将来ダークモードに対応する予定なので、その余地を残す。
+
+- 色は役割のトークンから選び、ライトモードの値を直接書かない（[tokens.md](./tokens.md#色の運用)）。
+- ダーク用のトークン（`grayDark` など）と、コードの色分けのダーク用の指定は、対応のために残す。
+- 色を足すときは、ダークテーマへの耐性を確認する（[tokens.md](./tokens.md#色の運用)）。
+- 強制手段は文書のみである。
+
 ## 拡張判断
 
 新しいデザイン要素（色役割、装飾、視覚部品）を追加する前に、次を確認する。
@@ -50,6 +59,7 @@ Spectrum の Inclusive design の前提は、本サイトでは次の形で扱�
 
 - トークンの運用: [tokens.md](./tokens.md)
 - 余白の決め方: [spacing.md](./spacing.md)
+- タイポグラフィ: [typography.md](./typography.md)
 - Panda CSS 規則: [styling.md](../conventions/styling.md)
 - UI 命名: [terminology.md](./terminology.md)
 - コンポーネントの責務: [layers.md](../architecture/layers.md)
