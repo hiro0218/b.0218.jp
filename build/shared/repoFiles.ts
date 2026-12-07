@@ -36,10 +36,10 @@ export function lineOf(source: ts.SourceFile, position: number): number {
   return source.getLineAndCharacterOfPosition(position).line + 1;
 }
 
-/** トップレベルの変数宣言のうち、初期値が satisfies・as を外すとオブジェクトリテラルになるもの */
+/** トップレベルの変数宣言のうち、初期値が satisfies・as を外すとオブジェクトリテラルになるもの。`statement` は宣言を持つ文で、JSDoc は宣言でなくこの文に付く */
 export function objectLiteralDeclarations(
   source: ts.SourceFile,
-): { name: string; object: ts.ObjectLiteralExpression; exported: boolean }[] {
+): { name: string; object: ts.ObjectLiteralExpression; exported: boolean; statement: ts.VariableStatement }[] {
   return source.statements.flatMap((statement) => {
     if (!ts.isVariableStatement(statement)) return [];
     const exported = statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ?? false;
@@ -48,7 +48,7 @@ export function objectLiteralDeclarations(
       while (initializer && (ts.isSatisfiesExpression(initializer) || ts.isAsExpression(initializer)))
         initializer = initializer.expression;
       if (!initializer || !ts.isObjectLiteralExpression(initializer)) return [];
-      return [{ name: declaration.name.getText(source), object: initializer, exported }];
+      return [{ name: declaration.name.getText(source), object: initializer, exported, statement }];
     });
   });
 }

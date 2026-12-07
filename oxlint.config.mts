@@ -23,9 +23,9 @@ const STYLED_SYSTEM = {
 
 const NEXT_FONT = {
   group: ['next/font', 'next/font/*'],
-  message: 'Web フォントは読み込みません（docs/design-system/typography.md）',
+  message: 'Web フォントは読み込みません。端末にある書体を使い、書体はトークン（--fonts-*）から選びます',
 };
-// 採らないと決めた API（docs/components/dynamic-element.md）
+// 採らないと決めた API。理由は各 message に書く
 const REJECTED_APIS: Array<RestrictedPath> = [
   { name: 'react-aria', message: 'React Aria の hook は個別パッケージ @react-aria/* から import してください' },
   { name: 'react-aria-components', message: 'react-aria-components は採りません。初期 JS の予算があるためです' },
@@ -63,7 +63,7 @@ const UI_INTERNAL = {
 };
 
 const APP_PATTERNS = [layer('App', 'Page')];
-// UI は props で入力を受け、data loading・URL 状態・ドメインの値を自分で読まない（docs/architecture/layers.md）
+// UI は props で入力を受け、data loading・URL 状態・ドメインの値を自分で読まない。どのページからも同じに使える表示と操作の部品に保つため
 const UI_PATTERNS = [
   layer('UI', 'App'),
   layer('UI', 'Page'),
@@ -92,7 +92,10 @@ const UI_IMPORTS = { paths: UI_PATHS, patterns: UI_PATTERNS };
 
 const PAGES = ['Archive', 'Home', 'NotFound', 'Post', 'Single'];
 
-// React Compiler が memo 化する。コンパイラが最適化しない関数の中で要るときだけ、理由を書いて抑制する（docs/conventions/performance.md）
+const RUNTIME_FETCH =
+  '実行時に fetch しないでください。データはビルド時に読み込み、取得の失敗をビルドで検出します。ビルド時に取得するとビルドの成果が動的になるデータだけを、oxlint.config.mts の excludeFiles に足します';
+
+// React Compiler が部品の中と custom hook の中を memo 化する。コンパイラが最適化しない関数（render 中に ref.current を読み書きするなど）の中で要るときだけ、理由を書いて抑制する
 const MANUAL_MEMO: RestrictedPath = {
   name: 'react',
   importNames: ['useCallback', 'useMemo'],
@@ -125,7 +128,37 @@ function srcRestrictedImports({
   ] as const;
 }
 
-// テストで querySelector・ByTestId を使ってよい呼び出し。ロールと名前で同じ強さに確かめられないものだけを、理由と一緒に足す（docs/conventions/testing.md）
+/** build の no-restricted-imports。`allowed` は、共有の契約のほかに import を許す src */
+function buildRestrictedImports(allowed: string[] = []) {
+  return [
+    'error',
+    {
+      patterns: [
+        BARREL,
+        {
+          group: [
+            '@/**',
+            '!@/constants',
+            '!@/types/*',
+            '!@/lib/domain/embeddedContent',
+            '!@/lib/tag/key',
+            '!@/lib/search',
+            '!@/lib/utils/isObject',
+            ...allowed.map((specifier) => `!${specifier}`),
+          ],
+          message:
+            'build が import してよい src は、build と runtime が共有する契約(constants・types・embeddedContent・tag/key・search・isObject)だけです。Source は dist を静的に import し、config は import した時点で環境変数を読む(build が loadEnvConfig を呼ぶより先に値が決まる)ため',
+        },
+        {
+          group: ['~/dist/**'],
+          message: 'dist は ~/build/shared/dist の readDist・writeDist で読み書きしてください',
+        },
+      ],
+    },
+  ] as const;
+}
+
+// テストで querySelector・ByTestId を使ってよい呼び出し。ロールと名前で同じ強さに確かめられないものだけを、理由と一緒に足す。要素はロールと名前で探し、利用者と同じ操作で確かめるため
 const NO_ROLE =
   'ロールを持たない要素（script・link・pre、名前の無い section・span、article の中の header、aria-current を付けた span）で、ロールと名前で探せない';
 const MARKUP_CONTRACT =
@@ -241,13 +274,18 @@ export default defineConfig({
     'typescript/consistent-type-exports': 'error',
     // console.error・console.warn は残す。src にはブラウザでの失敗を知らせる手段がほかに無い
     'no-console': ['error', { allow: ['error', 'warn'] }],
-    // browserslist の下限が対応していない属性（docs/components/dynamic-element.md）
+    // browserslist の下限が対応していない属性。未対応のブラウザでは無視され、同じ操作を完了できなくなるため
     'react/forbid-dom-props': [
       'error',
       {
         forbid: [
           { propName: 'closedby', message: '<dialog> の closedby は browserslist の下限が対応するまで使いません' },
           { propName: 'interestfor', message: 'interestfor は browserslist の下限が対応するまで使いません' },
+          {
+            propName: 'popover',
+            disallowedValues: ['hint'],
+            message: 'popover="hint" は browserslist の下限が対応するまで使いません',
+          },
         ],
       },
     ],
@@ -312,7 +350,7 @@ export default defineConfig({
         'no-restricted-imports': srcRestrictedImports(UI_IMPORTS),
       },
     },
-    // layout primitive は配置だけを受け持ち、ドメインの型と処理を持たない（docs/components/layout.md）
+    // layout primitive は配置だけを受け持ち、ドメインの型と処理を持たない。意味を持つ UI は primitive の組み合わせで作るため
     {
       files: ['src/components/UI/Layout/**/*.{ts,tsx}'],
       rules: {
@@ -367,12 +405,34 @@ export default defineConfig({
         }),
       },
     },
-    {
-      files: PAGES.map((page) => `src/components/Page/${page}/**/*.{ts,tsx}`),
+    // ページ種別に閉じた部品は、そのページの中に置く。2 つ以上のページで使う部品は Page/_shared に置き、どのページの部品かを置き場所で分かるようにする
+    ...PAGES.map((page) => ({
+      files: [`src/components/Page/${page}/**/*.{ts,tsx}`],
       rules: {
         'no-restricted-imports': srcRestrictedImports({
-          patterns: [layer('Page', 'App')],
+          patterns: [
+            layer('Page', 'App'),
+            ...PAGES.filter((other) => other !== page).map((other) =>
+              layer(
+                `Page/${page}`,
+                `Page/${other}`,
+                `Page/${page} から Page/${other} を import しないでください。複数のページで使う部品は Page/_shared に置きます`,
+              ),
+            ),
+          ],
         }),
+      },
+    })),
+    // 実行時に取得するのは、ビルド時に取得するとビルドの成果が動的になるデータ（Likes.tsx の Webmention のいいね）だけ。ほかのデータはビルド時に読み込み、取得の失敗をビルドで検出する
+    {
+      files: ['src/**/*.{ts,tsx}'],
+      excludeFiles: ['src/components/Page/Post/Likes.tsx', 'src/**/*.test.{ts,tsx}', 'src/**/*.stories.{ts,tsx}'],
+      rules: {
+        'no-restricted-globals': ['error', { name: 'fetch', message: RUNTIME_FETCH }],
+        'no-restricted-properties': [
+          'error',
+          ...['window', 'globalThis', 'self'].map((object) => ({ object, property: 'fetch', message: RUNTIME_FETCH })),
+        ],
       },
     },
     // distLoader を使ってよいのは src/lib（Source と派生データ）だけ
@@ -386,31 +446,14 @@ export default defineConfig({
     {
       files: ['build/**/*.{ts,tsx}'],
       rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              BARREL,
-              {
-                group: [
-                  '@/**',
-                  '!@/constants',
-                  '!@/types/*',
-                  '!@/lib/domain/embeddedContent',
-                  '!@/lib/tag/key',
-                  '!@/lib/search',
-                  '!@/lib/utils/isObject',
-                ],
-                message:
-                  'build が import してよい src は、build と runtime が共有する契約(constants・types・embeddedContent・tag/key・search・isObject)だけです。Source は dist を静的に import し、config は import した時点で環境変数を読む(build が loadEnvConfig を呼ぶより先に値が決まる)ため',
-              },
-              {
-                group: ['~/dist/**'],
-                message: 'dist は ~/build/shared/dist の readDist・writeDist で読み書きしてください',
-              },
-            ],
-          },
-        ],
+        'no-restricted-imports': buildRestrictedImports(),
+      },
+    },
+    // トークンの実際の値で、文字色のコントラストと Stylelint の z-index の許可を確かめる。トークンは dist も環境変数も読まない
+    {
+      files: ['build/shared/designTokens.test.ts'],
+      rules: {
+        'no-restricted-imports': buildRestrictedImports(['@/ui/styled/theme/tokens/*']),
       },
     },
     // build は console を直接呼ばず、logger を通す。出力の書式を 1 か所で決めるため
@@ -462,6 +505,15 @@ export default defineConfig({
         'playwright/no-eval': 'error',
         'playwright/no-wait-for-selector': 'error',
         'playwright/no-useless-await': 'error',
+        // ほかの override の no-restricted-properties は tests/** に当たらないので、options は置き換わらない
+        'no-restricted-properties': [
+          'error',
+          {
+            property: 'toPass',
+            message:
+              'expect(...).toPass() でやり直さないでください。hydration の直後の 1 回目が効かない退行を、やり直しの 2 回目で通して隠すため',
+          },
+        ],
       },
     },
   ],

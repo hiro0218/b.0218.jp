@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { hasPublicEntry, listFiles, readRepoFile, ROOT, TEST_OR_STORY } from './repoFiles';
 
-// panda.config.mts が import で辿る範囲は、`@/` が解決されるか未確認のため相対 import のまま(docs/conventions/typescript.md)
+// panda.config.mts が import で辿る範囲は、設定の読み込みで `@/` が解決されるか未確認のため相対 import のまま
 const PANDA_CONFIG_FILES = /^src\/ui\/(styled\/theme\/|lib\/fonts\.ts)/;
 const RELATIVE_SPECIFIER = /(?:from|import\()\s*'(\.{1,2}\/[^']*)'/g;
 

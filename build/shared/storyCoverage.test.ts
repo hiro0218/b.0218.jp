@@ -63,14 +63,14 @@ function hasTag(object: ts.ObjectLiteralExpression | undefined, tag: string): bo
 
 type StoryFile = {
   meta?: ts.ObjectLiteralExpression;
-  stories: { name: string; object: ts.ObjectLiteralExpression }[];
+  stories: { name: string; object: ts.ObjectLiteralExpression; statement: ts.VariableStatement }[];
 };
 
 function readStoryFile(file: string): StoryFile {
   const result: StoryFile = { stories: [] };
-  for (const { name, object, exported } of objectLiteralDeclarations(parseSource(file))) {
+  for (const { name, object, exported, statement } of objectLiteralDeclarations(parseSource(file))) {
     if (name === 'meta') result.meta = object;
-    else if (exported) result.stories.push({ name, object });
+    else if (exported) result.stories.push({ name, object, statement });
   }
   return result;
 }
@@ -105,6 +105,28 @@ test('play を持つ story と Design Tokens の story は、!manifest のタグ
       .filter(({ object }) => (designTokens || objectProperty(object, 'play')) && !hasTag(object, '!manifest'))
       .map(({ name }) => `${file}: ${name}`);
   });
+
+  expect(violations).toEqual([]);
+});
+
+function storyDescription(object: ts.ObjectLiteralExpression): ts.Expression | undefined {
+  let current: ts.Expression | undefined = object;
+  for (const key of ['parameters', 'docs', 'description', 'story']) {
+    if (!current || !ts.isObjectLiteralExpression(current)) return undefined;
+    current = objectProperty(current, key);
+  }
+  return current;
+}
+
+test('export する story は、PascalCase の英語の名前と、JSDoc か parameters.docs.description.story の説明を持つ(いつ・なぜ使うかを Storybook と AI manifest に出すため)', () => {
+  const violations = stories.flatMap((file) =>
+    readStoryFile(file).stories.flatMap(({ name, object, statement }) => [
+      ...(/^[A-Z][A-Za-z0-9]*$/.test(name) ? [] : [`${file}: ${name} は PascalCase でない`]),
+      ...(ts.getJSDocCommentsAndTags(statement).length > 0 || storyDescription(object)
+        ? []
+        : [`${file}: ${name} に説明が無い`]),
+    ]),
+  );
 
   expect(violations).toEqual([]);
 });

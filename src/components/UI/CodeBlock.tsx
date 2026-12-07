@@ -35,7 +35,7 @@ const Root = styled.div`
     padding: var(--spacing-300);
   }
 
-  /* 横にスクロールできることを、端の影・フェードで示さない。DESIGN.md が使わないため。
+  /* 横にスクロールできることを、端の影・フェードで示さない。影とグラデーションを使わないデザインのため。
      Chrome・Safari では、macOS 既定のオーバーレイのスクロールバーにしない。動かすまで隠れるため、::-webkit-scrollbar で細いバーを常に出す（Firefox は OS の既定のまま）。
      scrollbar-width・scrollbar-color を併記しない。Chrome は併記すると ::-webkit-scrollbar を無視し、隠れるバーに戻るため */
   /* stylelint-disable-next-line plugin/browser-compat -- Firefox には無い擬似要素で、Firefox は OS の既定のバーのまま */

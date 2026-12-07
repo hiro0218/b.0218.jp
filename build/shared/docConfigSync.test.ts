@@ -9,7 +9,6 @@ import { listFiles, readRepoFile as read, ROOT } from './repoFiles';
 const RULES_DIR = '.claude/rules';
 const ALWAYS = `${RULES_DIR}/always.md`;
 const INSTRUCTIONS = '.github/copilot-instructions.md';
-const DEPENDENCIES_SKILL = '.claude/skills/update-dependencies/SKILL.md';
 const MD_LINK = /\]\(([^)\s]+)\)/g;
 
 const pkg: unknown = JSON.parse(read('package.json'));
@@ -167,18 +166,19 @@ describe('package.json の版', () => {
     expect(ranged).toEqual([]);
   });
 
-  // 組は update-dependencies の Skill の手順 4 を正とする。Skill に組を足せば、このテストも見る
-  test('update-dependencies の Skill に書いた組は、同じ版にそろっている', () => {
-    const step = read(DEPENDENCIES_SKILL)
-      .split('\n')
-      .find((line) => line.includes('同じ版でそろえる組'));
-    const groups = (step?.split(': ')[1] ?? '')
-      .split('、')
-      .map((segment) => Array.from(segment.matchAll(/`([^`]+)`/g), ([, name]) => name))
-      .filter((group) => group.length > 0);
+  // 同じ版で公開され、依存の更新で一緒に上げる組。版を正とするのはこの一覧で、update-dependencies の Skill はここを指す。末尾が /* の名前は、その scope のパッケージすべてを指す
+  const SAME_VERSION_GROUPS: readonly (readonly string[])[] = [
+    ['next', '@next/third-parties'],
+    ['react', 'react-dom'],
+    ['@pandacss/dev', '@pandacss/types'],
+    ['storybook', '@storybook/*'],
+    ['vitest', '@vitest/coverage-v8'],
+    ['markuplint', '@markuplint/*'],
+    ['@playwright/test', 'playwright-chromium'],
+  ];
 
-    expect(groups.length).toBeGreaterThan(0);
-    const mismatched = groups.flatMap((group) => {
+  test('同じ版でそろえる組は、package.json で同じ版にそろっている', () => {
+    const mismatched = SAME_VERSION_GROUPS.flatMap((group) => {
       const members = group.flatMap((name) =>
         name.endsWith('/*') ? Object.keys(versions).filter((pkgName) => pkgName.startsWith(name.slice(0, -1))) : [name],
       );

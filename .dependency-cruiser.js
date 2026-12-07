@@ -101,6 +101,19 @@ module.exports = {
       };
     }),
     {
+      name: 'build-stage-not-depend-on-other-stage',
+      comment:
+        'build の各段（build/<段>/）は、ほかの段を import しません。各段は build:article が dist/ に書いた出力だけを読み、prebuild.sh が段どうしを並列に動かすためです。段をまたいで使うコードは build/shared に置きます。',
+      severity: 'error',
+      from: {
+        path: '^build/([^/]+)/',
+      },
+      to: {
+        path: '^build/[^/]+/',
+        pathNot: ['^build/shared/', '^build/$1/'],
+      },
+    },
+    {
       name: 'no-orphans',
       comment:
         'このモジュールは孤立しており、恐らくもはや使用されていない可能性があります。使用するか削除するか、あるいは依存関係の設定でこのモジュールに対する例外を追加してください。このルールはデフォルトでは、いくつかの特定のファイル（例：.eslintrc.jsやtsconfig.json）には適用されません。',

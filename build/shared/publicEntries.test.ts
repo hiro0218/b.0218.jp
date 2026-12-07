@@ -4,7 +4,10 @@ import { hasPublicEntry, listFiles, parseSource, TEST_OR_STORY } from './repoFil
 
 // re-export だけのファイルのうち、残すもの
 const ALLOWED_REEXPORTS = new Map([
-  ['src/ui/styled.ts', '~/styled-system を直接 import させず、ここを唯一の経由点にする(docs/tooling/linting.md)'],
+  [
+    'src/ui/styled.ts',
+    '~/styled-system を直接 import させず、ここを唯一の経由点にする(生成物の置き場所が変わっても、直す所を 1 つにするため)',
+  ],
 ]);
 
 const files = listFiles(['src', 'build']).filter((file) => /\.[cm]?[jt]sx?$/.test(file) && !TEST_OR_STORY.test(file));

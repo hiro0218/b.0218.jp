@@ -10,6 +10,9 @@ const WITHOUT_SUBJECT = new Set([
   'build/shared/docPaths.test.ts',
   // src・build・scripts の全ファイルの delete 演算子を検査する
   'build/shared/deleteOperator.test.ts',
+  // src・build・workflow の全ファイルの書き方の約束と、デザイントークンどうしの対応を検査する
+  'build/shared/sourceConventions.test.ts',
+  'build/shared/designTokens.test.ts',
   // src・build の全ファイルのコメントと、全テストの題・全 story の name を検査する
   'build/shared/japaneseText.test.ts',
   'build/shared/publicEntries.test.ts',

@@ -22,7 +22,7 @@ const NON_MOTION = new Set([
   'visibility',
 ]);
 
-// 対を持たない動き。docs/conventions/styling.md の「動きを減らす設定」が、対象かどうかを決めていないもの
+// 対を持たない動きのうち、prefers-reduced-motion で止めるかをまだ決めていないもの。理由と並べて残し、決めたら止める指定を足して外す
 const UNDECIDED = new Map([
   [
     'src/components/Page/Post/PostArticle.tsx: animation: scrollProgress 1ms linear both',
