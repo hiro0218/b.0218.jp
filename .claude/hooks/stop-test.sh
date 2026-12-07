@@ -16,7 +16,20 @@ notify() {
   exit 0
 }
 
-[ -x node_modules/.bin/vitest ] || notify "unit テストと lint は未実行: $root に node_modules が無い"
+if [ ! -x node_modules/.bin/vitest ]; then
+  message="unit テストと lint は未実行: $root に node_modules が無い"
+  # 毎回は返さない。additionalContext は会話を続けさせるので、終了のたびに返すと終われなくなる
+  told=${TMPDIR:-/tmp}/claude-stop-test-no-modules-$session
+  if [ ! -e "$told" ] && : >"$told"; then
+    # systemMessage だけにしない。利用者にしか届かず、Claude は未実行を知らないまま完了を報告する
+    jq -n --arg message "$message" '{
+      systemMessage: $message,
+      hookSpecificOutput: {hookEventName: "Stop", additionalContext: ($message + "。報告では unit テストと lint を未実行と書く。")}
+    }'
+    exit 0
+  fi
+  notify "$message"
+fi
 
 state=$({
   git rev-parse HEAD
@@ -46,12 +59,20 @@ done < <({
   git ls-files --others --exclude-standard
 } | sort -u)
 
+log=$root/$cache/last-failure-$session.log
+: >"$log"
 failures=''
 check() {
-  local label=$1 output
+  local label=$1 output total
   shift
   if ! output=$(NO_COLOR=1 FORCE_HYPERLINK=0 "$@" 2>&1); then
-    failures+="## ${label}"$'\n'"$(tail -n 40 <<<"$output")"$'\n\n'
+    printf '## %s\n%s\n\n' "$label" "$output" >>"$log"
+    # 末尾だけを黙って渡さない。先に出た失敗が欠けたことに、Claude が気づけないため
+    total=$(wc -l <<<"$output")
+    if ((total > 40)); then
+      output="(先頭の $((total - 40)) 行を省略した。全文は $log)"$'\n'"$(tail -n 40 <<<"$output")"
+    fi
+    failures+="## ${label}"$'\n'"$output"$'\n\n'
   fi
 }
 

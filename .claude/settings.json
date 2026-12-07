@@ -17,7 +17,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-test.sh\"",
-            "timeout": 180
+            "timeout": 300
           }
         ]
       }
