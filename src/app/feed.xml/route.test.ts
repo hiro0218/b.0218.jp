@@ -60,4 +60,17 @@ describe('全体の RSS の route', () => {
     expect(body).toContain('https://b.0218.jp/feed.xml');
     expect(body).not.toContain('Hidden post');
   });
+
+  it('公開記事がある場合、項目に公開日時と説明文と JPEG の画像を含める', async () => {
+    mockPostSource();
+
+    const { GET } = await import('./route');
+    const body = await GET().text();
+
+    const enclosure = body.match(/<enclosure [^>]*\/>/)?.[0];
+    expect(body).toContain('<pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>');
+    expect(body).toContain('<description><![CDATA[Public]]></description>');
+    expect(enclosure).toContain('url="https://b.0218.jp/images/ogp/public-post.jpg"');
+    expect(enclosure).toContain('type="image/jpeg"');
+  });
 });

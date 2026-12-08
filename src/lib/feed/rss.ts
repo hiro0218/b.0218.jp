@@ -81,7 +81,8 @@ export function createPostsRssFeed({
       link: permalink,
       guid: permalink,
       date: new Date(post.date),
-      image: getOgpImage(post.slug),
+      // URL の文字列だけを渡さない。feed が拡張子をそのまま MIME type にし、登録の無い image/jpg になるため
+      image: { url: getOgpImage(post.slug), type: 'image/jpeg' },
     });
   }
 
