@@ -102,7 +102,7 @@ jobs:
         run: npm run dist:empty
 
       - name: Vitest
-        run: npm test
+        run: npm run coverage
 
   stories:
     name: Story Tests

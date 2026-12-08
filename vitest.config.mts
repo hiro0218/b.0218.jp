@@ -20,7 +20,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      include: ['src/**/*'],
+      include: ['src/**/*.{ts,tsx}', 'build/**/*.{ts,tsx,mts}'],
+      exclude: ['**/*.d.ts', 'src/stories/**'],
+      // 全体で 1 つの下限にしない。build の低さに合わせると src の低下を見逃し、src に合わせると build で必ず落ちるため
+      thresholds: {
+        'src/**': { statements: 80, branches: 80, functions: 80, lines: 80 },
+        // build は 80 にしない。起動スクリプトと worker にテストが無いため、下回らせないための値にする
+        'build/**': { statements: 49, branches: 53, functions: 57, lines: 49 },
+      },
     },
     projects: [
       {
