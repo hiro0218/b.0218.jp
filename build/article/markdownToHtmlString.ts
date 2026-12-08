@@ -15,7 +15,6 @@ import type { Rehype0218Options } from './markdownToHtmlString/rehype0218';
 import rehype0218 from './markdownToHtmlString/rehype0218';
 import rehypeExternalLink from './markdownToHtmlString/rehypeExternalLink';
 import rehypeGfmAlert from './markdownToHtmlString/rehypeGfmAlert';
-import rehypeRemoveComments from './markdownToHtmlString/rehypeRemoveComments';
 import rehypeWrapImgWithFigure from './markdownToHtmlString/rehypeWrapImgWithFigure';
 import remarkBreaks from './markdownToHtmlString/remarkBreaks';
 import { sanitizeSchema } from './markdownToHtmlString/sanitizeSchema';
@@ -72,7 +71,6 @@ export function createMarkdownToPostHtmlString(options: Rehype0218Options): (mar
     .use(rehypeGfmAlert)
     .use(rehypeShiki, shikiConfig)
     .use(rehype0218, options)
-    .use(rehypeRemoveComments)
     .use(rehypeStringify, { allowDangerousHtml: true });
 
   return async (markdown) => {
