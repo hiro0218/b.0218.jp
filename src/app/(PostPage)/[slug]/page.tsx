@@ -93,7 +93,7 @@ export default async function Page({ params }: { params: Params }) {
             <a className="p-author h-card" href={AUTHOR_URL} rel="author">
               {AUTHOR_NAME}
             </a>
-            {/* oxlint-disable-next-line jsx-a11y/anchor-has-content -- 親 div が hidden のため実際には誰にも到達不能。Bridgy Fed 公式ドキュメントの例が空リンクを要求 */}
+            {/* oxlint-disable-next-line jsx-a11y/anchor-has-content, react-doctor/anchor-has-content -- 親 div が hidden のため実際には誰にも到達不能。Bridgy Fed 公式ドキュメントの例が空リンクを要求 */}
             <a className="u-bridgy-fed" href={BRIDGY_FED_URL} />
           </div>
           <PostHeader date={post.date} tagsWithCount={post.tagsWithCount} title={post.title} updated={post.updated}>

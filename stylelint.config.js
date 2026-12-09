@@ -206,8 +206,9 @@ const VALUE_EXCEPTIONS = {
 };
 
 function disallowedValuesWithout(exempt) {
+  const exempted = new Set(exempt);
   const entries = Object.entries(DISALLOWED_VALUES)
-    .map(([property, patterns]) => [property, patterns.filter((pattern) => !exempt.includes(pattern))])
+    .map(([property, patterns]) => [property, patterns.filter((pattern) => !exempted.has(pattern))])
     .filter(([, patterns]) => patterns.length > 0);
   return [Object.fromEntries(entries), DISALLOWED_VALUES_OPTIONS];
 }
