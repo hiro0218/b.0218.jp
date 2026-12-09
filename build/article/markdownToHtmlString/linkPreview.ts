@@ -1,151 +1,163 @@
-import type { Element, ElementContent, Root, RootContent, Text } from 'hast';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { inspect } from 'node:util';
+import type { Element } from 'hast';
+import { JSDOM, VirtualConsole } from 'jsdom';
+import pLimit from 'p-limit';
 import { LINK_PREVIEW_CLASS_NAME, serializeLinkPreviewData } from '@/lib/domain/embeddedContent';
-import type { LinkPreviewCache } from '../linkPreviewCache';
-import { getCachedOgp, hasCachedError, setCacheEntry } from '../linkPreviewCache';
-import { getHTML, getMeta } from './linkPreviewDom';
-import { handleError } from './linkPreviewError';
+import * as Log from '~/build/shared/logger';
+import { type LinkPreviewCache, lookupOgp, normalizeURL, type Ogp, setCacheEntry } from '../linkPreviewCache';
 
-type OpgProps = {
-  description?: string;
-  image?: string;
-  title?: string;
-  card?: 'summary' | 'summary_large_image' | 'app' | 'player';
+const FETCH_HEADERS = {
+  'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+  accept: 'text/html',
+  'Accept-Language': 'ja,en-US;q=0.9,en;q=0.8',
 };
-type OgpKey = keyof OpgProps;
+const FETCH_TIMEOUT = 5000;
+const RETRY_DELAY_MS = 1000;
+const MAX_CONCURRENCY = 5;
 
-const OGP_KEY_BY_PROPERTY: Record<string, OgpKey> = { 'og:title': 'title', 'og:image': 'image' };
-const OGP_KEY_BY_NAME: Record<string, OgpKey> = { description: 'description', 'twitter:card': 'card' };
+/** OGP が取得しづらいドメイン */
+const IGNORE_DOMAINS = new Set(['jira.atlassian.com', 'www.ups.com', 'web.archive.org']);
 
-const setPreviewLinkNodes = (node: Element, href: string, domain: string, ogp: OpgProps) => {
-  if (Object.keys(ogp).length === 0) return;
+/** meta の property(無ければ name)から OGP の項目への対応。同じ項目は先に出た meta を使う */
+const OGP_KEY_BY_META = new Map<string, keyof Ogp>([
+  ['og:title', 'title'],
+  ['twitter:title', 'title'],
+  ['description', 'description'],
+  ['og:description', 'description'],
+  ['twitter:description', 'description'],
+  ['og:image', 'image'],
+  ['twitter:image', 'image'],
+  ['twitter:card', 'card'],
+]);
+
+const virtualConsole = new VirtualConsole();
+virtualConsole.on('error', () => {
+  /* jsdom の console のエラーは出力しない */
+});
+const { DOMParser } = new JSDOM(`<!DOCTYPE html><body></body>`, { virtualConsole }).window;
+
+function logError(error: unknown, message: string): void {
+  if (error instanceof TypeError) {
+    Log.error('Fetch Error:', error.message, message);
+    return;
+  }
+
+  Log.error('Occurred unexpected error:', error instanceof Error ? String(error) : inspect(error), message);
+}
+
+function readMetaOgp(head: HTMLHeadElement): Ogp {
+  const ogp: Ogp = {};
+  for (const meta of head.querySelectorAll('meta')) {
+    const key = OGP_KEY_BY_META.get(meta.getAttribute('property') ?? meta.getAttribute('name') ?? '');
+    const content = meta.getAttribute('content');
+    if (key && content && ogp[key] === undefined) {
+      ogp[key] = content;
+    }
+  }
+  return ogp;
+}
+
+/** og:title と twitter:title が無ければ title 要素で補う。どの項目も取れなければ null を返す */
+export function parseOgp(html: string): Ogp | null {
+  const { head } = new DOMParser().parseFromString(html, 'text/html');
+  const ogp = readMetaOgp(head);
+  const title = ogp.title ?? head.querySelector('title')?.textContent?.trim();
+  if (title) {
+    ogp.title = title;
+  }
+
+  return Object.keys(ogp).length > 0 ? ogp : null;
+}
+
+async function fetchHead(url: string): Promise<string> {
+  const response = await fetch(url, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(FETCH_TIMEOUT) });
+  if (!response.ok) return '';
+
+  const text = await response.text();
+  const headEnd = text.indexOf('</head>');
+  return headEnd > 0 ? text.substring(0, headEnd + '</head>'.length) : text;
+}
+
+/** 取得できなければ空文字列を返す。例外は 1 回だけ待ってから再試行する */
+async function fetchHTML(url: string): Promise<string> {
+  const { protocol, hostname } = new URL(url);
+  if (IGNORE_DOMAINS.has(hostname) || protocol !== 'https:') return '';
+
+  const normalizedUrl = normalizeURL(url);
+  return fetchHead(normalizedUrl)
+    .catch(async () => {
+      await sleep(RETRY_DELAY_MS);
+      return fetchHead(normalizedUrl);
+    })
+    .catch((error: unknown) => {
+      logError(error, `Failed to fetch HTML from: ${url}`);
+      return '';
+    });
+}
+
+function renderLinkPreview(node: Element, href: string, ogp: Ogp): void {
   if (!ogp.title) return;
 
-  try {
-    node.properties = {
-      className: [LINK_PREVIEW_CLASS_NAME],
-    };
-    node.tagName = 'script';
-    node.properties.type = 'application/json';
-
-    const data: Text = {
+  node.tagName = 'script';
+  node.properties = { className: [LINK_PREVIEW_CLASS_NAME], type: 'application/json' };
+  node.children = [
+    {
       type: 'text',
       value: serializeLinkPreviewData({
-        card: ogp?.card || 'summary',
+        card: ogp.card || 'summary',
         link: href,
         thumbnail: ogp.image,
         title: ogp.title,
         description: ogp.description ? ogp.description.substring(0, 50) : '',
-        domain: domain,
+        domain: new URL(href).hostname,
       }),
-    };
+    },
+  ];
+}
 
-    node.children = [data];
-  } catch (error) {
-    handleError(error, href);
-  }
-};
-
-const canTransformLinkPreview = (node: Element, index: number, parent: Root | Element) => {
-  // a要素ではない
-  if (node.type !== 'element' && node.tagName !== 'a') {
-    return false;
-  }
-
-  // a要素に子がない
-  if (!node.children.length) {
-    return false;
-  }
-
-  // textノードではない
-  if (node.children[0].type !== 'text') {
-    return false;
-  }
-
-  // 親がp要素ではない
-  if ((parent.type !== 'element' || parent.tagName !== 'p') && parent.children[0].type === 'element') {
-    return false;
-  }
-
-  // 子がtext、textがhrefと一致すること
-  if (node.children.length === 1 && node.children[0].value !== node?.properties?.href) {
-    return false;
-  }
-
-  const siblings = parent ? parent.children : [];
-  const prevNode = !!index && siblings[index - 1];
-  const nextNode = !!index && siblings[index + 1];
-
-  // 前後が空行だった場合はtrue
-  return !checkBreakNode(prevNode) && !checkBreakNode(nextNode);
-};
-
-const checkBreakNode = (node: boolean | ElementContent | RootContent) => {
-  if (typeof node === 'boolean') {
-    return node;
-  }
-
+async function transformLinkPreview(node: Element, href: string, cache: LinkPreviewCache): Promise<void> {
   try {
-    return (node.type === 'element' && node.tagName === 'br') || !!node;
-  } catch {
-    return false;
-  }
-};
-
-const getOgpContent = (element: HTMLMetaElement): [OgpKey, string] | null => {
-  const key =
-    OGP_KEY_BY_PROPERTY[element.getAttribute('property') ?? ''] ?? OGP_KEY_BY_NAME[element.getAttribute('name') ?? ''];
-  if (!key) return null;
-
-  return [key, element.getAttribute('content') ?? ''];
-};
-
-const getOgpProps = (meta: HTMLMetaElement[]): OpgProps => {
-  const ogpEntries = meta.map(getOgpContent).filter((entry) => entry !== null);
-  return Object.fromEntries(ogpEntries);
-};
-
-const transformLinkPreview = async (node: Element, index: number, parent: Root | Element, cache: LinkPreviewCache) => {
-  if (!canTransformLinkPreview(node, index, parent)) return;
-
-  const href = node.properties?.href;
-
-  // URLが有効かつHTTPで始まる外部リンクのみを処理
-  if (typeof href !== 'string' || !href.startsWith('http')) return;
-
-  try {
-    const domain = new URL(href).hostname;
-
-    // 直近で取得失敗したURLはTTL内で再フェッチしない
-    if (hasCachedError(cache, href)) {
-      return;
+    const cached = lookupOgp(cache, href);
+    switch (cached.kind) {
+      // 直近で取得に失敗した URL は、TTL の間は取得し直さない
+      case 'error':
+        return;
+      case 'hit':
+        renderLinkPreview(node, href, cached.ogp);
+        return;
+      case 'miss': {
+        const html = await fetchHTML(href);
+        const ogp = html ? parseOgp(html) : null;
+        setCacheEntry(cache, href, ogp);
+        if (ogp) {
+          renderLinkPreview(node, href, ogp);
+        }
+        return;
+      }
+      default:
+        cached satisfies never;
     }
-
-    // キャッシュヒット時はフェッチをスキップ
-    const cachedOgp = getCachedOgp(cache, href);
-    if (cachedOgp) {
-      setPreviewLinkNodes(node, href, domain, cachedOgp);
-      return;
-    }
-
-    const result = await getHTML(href);
-    if (!result) {
-      setCacheEntry(cache, href, null, true);
-      return;
-    }
-
-    const meta = getMeta(result);
-    if (!meta) {
-      setCacheEntry(cache, href, null, true);
-      return;
-    }
-
-    const ogp = getOgpProps(Array.from(meta));
-    setCacheEntry(cache, href, ogp);
-    setPreviewLinkNodes(node, href, domain, ogp);
   } catch (error) {
-    handleError(error, `Failed to transform link preview for: ${href}`);
-    setCacheEntry(cache, href, null, true);
+    logError(error, `Failed to transform link preview for: ${href}`);
+    setCacheEntry(cache, href, null);
   }
-};
+}
 
-export default transformLinkPreview;
+/** a 要素を、OGP の JSON を持つ script 要素に書き換える。title が取れなかったリンクは a のまま残す */
+export async function transformLinkPreviews(
+  links: readonly { node: Element; href: string }[],
+  cache: LinkPreviewCache,
+): Promise<void> {
+  const limit = pLimit(MAX_CONCURRENCY);
+
+  await Promise.all(
+    links.map(({ node, href }) =>
+      limit(() =>
+        transformLinkPreview(node, href, cache).catch((error: unknown) => {
+          logError(error, 'Unhandled error in link preview transform');
+        }),
+      ),
+    ),
+  );
+}

@@ -4,103 +4,75 @@ import { visit } from 'unist-util-visit';
 import { SITE_URL } from '@/constants';
 import type { LinkPreviewCache } from '../linkPreviewCache';
 import { readLocalImageDimensions } from './imageDimensions';
-import transformLinkPreview from './linkPreview';
-import { handleError } from './linkPreviewError';
+import { transformLinkPreviews } from './linkPreview';
 import { isSiteUrl } from './rehypeExternalLink';
 
-const MAX_CONCURRENCY = 5;
+/** p の先頭で、テキストから始まる http の a。子がテキスト 1 つなら、そのテキストが href と同じものに限る */
+function isLinkPreviewCandidate(node: Element, href: string, index: number, parent: Root | Element): boolean {
+  const [first] = node.children;
+  if (index !== 0 || parent.type !== 'element' || parent.tagName !== 'p' || first.type !== 'text') return false;
 
-export interface Rehype0218Options {
-  /** プラグインの中で load・save しない。呼び出し側と別のキャッシュができると、増えたエントリが呼び出し側の保存した版に入らず、次回の変換キャッシュの版とずれる。読み書きは呼び出し側(post.ts)だけが行う */
-  sharedCache: LinkPreviewCache;
+  return href.startsWith('http') && (node.children.length > 1 || first.value === href);
 }
 
-const transformImage = (node: Element, counter: number) => {
-  node.properties = node.properties || {};
+/** 自サイトの絶対 URL をパスに直す。link-preview にする a なら、その href を返す */
+function prepareAnchor(node: Element, index: number, parent: Root | Element): string | null {
+  if (node.children.length === 0) return null;
 
-  if (typeof node.properties.src === 'string' && (node.properties.width == null || node.properties.height == null)) {
-    const dimensions = readLocalImageDimensions(node.properties.src);
+  // includes で判定しない。クエリなどに自サイトの URL を含む外部 URL を自サイトと誤り、URL の途中を削るため
+  if (typeof node.properties.href === 'string' && isSiteUrl(node.properties.href)) {
+    node.properties.href = node.properties.href.slice(SITE_URL.length);
+  }
+
+  const { href } = node.properties;
+  return typeof href === 'string' && isLinkPreviewCandidate(node, href, index, parent) ? href : null;
+}
+
+/** 先頭の画像だけは遅延読み込みにしない */
+function transformImage(node: Element, imageIndex: number): void {
+  const { src, width, height } = node.properties;
+  if (typeof src === 'string' && (width == null || height == null)) {
+    const dimensions = readLocalImageDimensions(src);
     if (dimensions) {
       node.properties.width ??= dimensions.width;
       node.properties.height ??= dimensions.height;
     }
   }
 
-  if (counter > 0) {
+  if (imageIndex > 0) {
     node.properties.loading = 'lazy';
     node.properties.decoding = 'async';
   }
-};
+}
 
-const removeEmptyParagraph = (node: Element, index: number, parent: Root | Element) => {
-  if (node.children.length === 0) {
-    parent.children.splice(index, 1);
-  }
-};
-
-const rehype0218 = (options: Rehype0218Options) => {
+/** sharedCache をプラグインの中で load・save しない。呼び出し側と別のキャッシュができると、増えたエントリが呼び出し側の保存した版に入らず、次回の変換キャッシュの版とずれる。読み書きは呼び出し側(post.ts)だけが行う */
+const rehype0218 = ({ sharedCache }: { sharedCache: LinkPreviewCache }) => {
   return async (tree: Root) => {
-    const nodes = new Set<{ node: Element; index: number; parent: Root | Element }>();
-    let imageCounter = 0;
+    const links: { node: Element; href: string }[] = [];
+    let imageIndex = 0;
 
-    visit(tree, 'element', (node: Element, index, parent: Root | Element | null) => {
-      if (!parent) return;
+    visit(tree, 'element', (node, index, parent) => {
+      if (!parent || index === undefined) return;
 
-      if (node.tagName === 'a' && node.children.length > 0) {
-        // 同サイトのリンクは絶対パスに変換する
-        // includes で判定しない。クエリなどに自サイトの URL を含む外部 URL を自サイトと誤り、URL の途中を削るため
-        if (typeof node.properties.href === 'string' && isSiteUrl(node.properties.href)) {
-          node.properties.href = node.properties.href.slice(SITE_URL.length);
+      switch (node.tagName) {
+        case 'a': {
+          const href = prepareAnchor(node, index, parent);
+          if (href) {
+            links.push({ node, href });
+          }
+          return;
         }
-
-        if (node.children[0]?.type === 'text') {
-          nodes.add({ node, index, parent });
-        }
-      }
-
-      if (node.tagName === 'img') {
-        transformImage(node, imageCounter);
-        imageCounter++;
-      }
-
-      if (node.tagName === 'p') {
-        removeEmptyParagraph(node, index, parent);
+        case 'img':
+          transformImage(node, imageIndex++);
+          return;
+        case 'p':
+          if (node.children.length === 0) {
+            parent.children.splice(index, 1);
+          }
       }
     });
 
-    const entries = [...nodes];
-
-    // セマフォによる並行数制御（最大5並列）
-    let running = 0;
-    let idx = 0;
-
-    await new Promise<void>((resolve) => {
-      if (entries.length === 0) {
-        resolve();
-        return;
-      }
-
-      const next = () => {
-        while (running < MAX_CONCURRENCY && idx < entries.length) {
-          const { node, index, parent } = entries[idx++];
-          running++;
-          transformLinkPreview(node, index, parent, options.sharedCache)
-            .catch((error) => {
-              handleError(error, 'Unhandled error in link preview transform');
-            })
-            .finally(() => {
-              running--;
-              if (idx >= entries.length && running === 0) {
-                resolve();
-              } else {
-                next();
-              }
-            });
-        }
-      };
-
-      next();
-    });
+    await transformLinkPreviews(links, sharedCache);
   };
 };
 

@@ -9,11 +9,6 @@ export function isSiteUrl(href: string): boolean {
   return href === SITE_URL || href.startsWith(`${SITE_URL}/`);
 }
 
-function isInternalHref(href: string): boolean {
-  if (href.startsWith('#') || href.startsWith('/')) return true;
-  return isSiteUrl(href);
-}
-
 export default function rehypeExternalLink() {
   return function (tree: Root) {
     visit(tree, 'element', function (node: Element) {
@@ -27,7 +22,7 @@ export default function rehypeExternalLink() {
         return;
       }
 
-      if (!isInternalHref(href)) node.properties.target = '_blank';
+      if (!href.startsWith('#') && !href.startsWith('/') && !isSiteUrl(href)) node.properties.target = '_blank';
       if (node.properties.target === '_blank') node.properties.rel = [SAFE_BLANK_TARGET_REL];
     });
   };

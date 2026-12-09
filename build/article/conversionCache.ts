@@ -92,11 +92,10 @@ export function loadPostConversionCache(version: string): PostConversionCache {
   try {
     const cache: unknown = JSON.parse(readFileSync(CACHE_FILE, 'utf-8'));
     if (isObject(cache) && cache.version === version && isObject(cache.entries)) {
-      const entries: Record<string, CacheEntry> = {};
-      for (const [key, entry] of Object.entries(cache.entries)) {
-        if (isCacheEntry(entry)) entries[key] = entry;
-      }
-      return { version, entries };
+      const entries = Object.entries(cache.entries).filter((entry): entry is [string, CacheEntry] =>
+        isCacheEntry(entry[1]),
+      );
+      return { version, entries: Object.fromEntries(entries) };
     }
   } catch {
     // キャッシュがない、または壊れている場合は作り直す。

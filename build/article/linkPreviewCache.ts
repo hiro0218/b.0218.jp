@@ -1,67 +1,48 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-
+import { isObject } from '@/lib/utils/isObject';
 import { BUILD_PATHS } from '~/build/shared/paths';
-import { normalizeURL } from './markdownToHtmlString/linkPreviewUrl';
 
-type OpgProps = {
-  description?: string;
-  image?: string;
-  title?: string;
-  card?: 'summary' | 'summary_large_image' | 'app' | 'player';
-};
+/** 取得した OGP。card は取得元の値のまま持ち、キャッシュから読むときだけ既知の値に絞る */
+export type Ogp = Partial<Record<'title' | 'description' | 'image' | 'card', string>>;
 
-interface CacheEntry {
-  title: string | null;
-  description: string | null;
-  image: string | null;
-  card: string | null;
-  fetchedAt: number;
-  error?: boolean;
-}
+type CacheEntry = Record<keyof Ogp, string | null> & { fetchedAt: number; error?: boolean };
 
 export type LinkPreviewCache = Map<string, CacheEntry>;
 
+type CachedOgp = { kind: 'miss' } | { kind: 'error' } | { kind: 'hit'; ogp: Ogp };
+
 const CACHE_FILE = join(BUILD_PATHS.cache, 'link-preview.json');
 
-/** 30 日（ミリ秒） */
+/** 成功は 30 日、失敗は 1 日（ミリ秒） */
 const SUCCESS_TTL = 30 * 24 * 60 * 60 * 1000;
-/** 1 日（ミリ秒） */
 const ERROR_TTL = 24 * 60 * 60 * 1000;
 
-const OGP_CARDS = new Set<string>(['summary', 'summary_large_image', 'app', 'player']);
-const isOgpCard = (value: string): value is NonNullable<OpgProps['card']> => OGP_CARDS.has(value);
+const OGP_CARDS = new Set(['summary', 'summary_large_image', 'app', 'player']);
 
-const isObject = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === 'object' && value !== null;
-};
+const isCacheEntry = (value: unknown): value is CacheEntry =>
+  isObject(value) &&
+  typeof value.fetchedAt === 'number' &&
+  (value.error === undefined || typeof value.error === 'boolean');
 
-const isCacheEntry = (value: unknown): value is CacheEntry => {
-  return isObject(value) && typeof value.fetchedAt === 'number';
-};
-
-const isExpiredEntry = (entry: CacheEntry): boolean => {
-  const ttl = entry.error ? ERROR_TTL : SUCCESS_TTL;
-  return Date.now() - entry.fetchedAt > ttl;
-};
+const isExpired = (entry: CacheEntry): boolean =>
+  Date.now() - entry.fetchedAt > (entry.error ? ERROR_TTL : SUCCESS_TTL);
 
 const pruneExpiredEntries = (cache: LinkPreviewCache): void => {
   for (const [key, entry] of cache) {
-    if (isExpiredEntry(entry)) {
-      cache.delete(key);
-    }
+    if (isExpired(entry)) cache.delete(key);
   }
 };
 
-/**
- * キャッシュファイルを読み込む
- * ファイルが存在しない、またはJSONが壊れている場合は空の Map を返す
- */
+export const normalizeURL = (url: string): string => {
+  const { protocol, hostname, pathname, search } = new URL(url);
+  return `${protocol}//${hostname}${pathname}${search}`;
+};
+
+/** ファイルが無い、または JSON が壊れている場合は空の Map を返す */
 export const loadCache = (): LinkPreviewCache => {
   try {
-    const raw = readFileSync(CACHE_FILE, 'utf-8');
-    const parsed = JSON.parse(raw) as unknown;
-
+    const parsed: unknown = JSON.parse(readFileSync(CACHE_FILE, 'utf-8'));
     if (!isObject(parsed)) return new Map();
 
     const cache: LinkPreviewCache = new Map();
@@ -70,7 +51,6 @@ export const loadCache = (): LinkPreviewCache => {
         cache.set(key, value);
       }
     }
-
     pruneExpiredEntries(cache);
     return cache;
   } catch {
@@ -78,76 +58,45 @@ export const loadCache = (): LinkPreviewCache => {
   }
 };
 
-/**
- * キャッシュをファイルに書き込む
- * ディレクトリが存在しない場合は再帰的に作成する
- */
 export const saveCache = (cache: LinkPreviewCache): void => {
   pruneExpiredEntries(cache);
   mkdirSync(BUILD_PATHS.cache, { recursive: true });
   writeFileSync(CACHE_FILE, JSON.stringify(Object.fromEntries(cache), null, 2), 'utf-8');
 };
 
-/**
- * 有効期限内のキャッシュエントリを取得する
- * 期限切れのエントリは削除してnullを返す
- */
-const getValidEntry = (cache: LinkPreviewCache, url: string): CacheEntry | null => {
+/** card は既知の値だけを返す */
+const toOgp = ({ title, description, image, card }: CacheEntry): Ogp => ({
+  ...(title != null && { title }),
+  ...(description != null && { description }),
+  ...(image != null && { image }),
+  ...(card != null && OGP_CARDS.has(card) && { card }),
+});
+
+/** 有効期限内のエントリを引く。期限切れのエントリは消して miss とする */
+export const lookupOgp = (cache: LinkPreviewCache, url: string): CachedOgp => {
   const key = normalizeURL(url);
   const entry = cache.get(key);
-
-  if (!entry) return null;
-  if (isExpiredEntry(entry)) {
+  if (!entry) return { kind: 'miss' };
+  if (isExpired(entry)) {
     cache.delete(key);
-    return null;
+    return { kind: 'miss' };
   }
+  if (entry.error) return { kind: 'error' };
 
-  return entry;
+  const ogp = toOgp(entry);
+  return Object.keys(ogp).length === 0 ? { kind: 'miss' } : { kind: 'hit', ogp };
 };
 
-/**
- * キャッシュからOGPデータを取得する
- * キャッシュミスまたは有効期限切れの場合はnullを返す
- * 成功エントリは30日、エラーエントリは1日のTTLを持つ
- */
-export const getCachedOgp = (cache: LinkPreviewCache, url: string): OpgProps | null => {
-  const entry = getValidEntry(cache, url);
-  if (!entry || entry.error) return null;
-
-  const ogp: OpgProps = {
-    ...(entry.title != null && { title: entry.title }),
-    ...(entry.description != null && { description: entry.description }),
-    ...(entry.image != null && { image: entry.image }),
-    ...(entry.card != null && isOgpCard(entry.card) && { card: entry.card }),
-  };
-
-  if (Object.keys(ogp).length === 0) return null;
-
-  return ogp;
-};
-
-/**
- * エラーキャッシュが有効期限内に存在するかを返す
- */
-export const hasCachedError = (cache: LinkPreviewCache, url: string): boolean => {
-  const entry = getValidEntry(cache, url);
-  return entry?.error === true;
-};
-
-/**
- * キャッシュにエントリを追加する
- * ビルド時のデータ構造のため、Map を直接変更する
- */
-export const setCacheEntry = (cache: LinkPreviewCache, url: string, ogp: OpgProps | null, isError = false): void => {
-  const key = normalizeURL(url);
-
-  cache.set(key, {
-    title: ogp?.title ?? null,
-    description: ogp?.description ?? null,
-    image: ogp?.image ?? null,
-    card: ogp?.card ?? null,
+/** ogp が null のエントリは取得の失敗として記録する。ビルド時のデータ構造のため、Map を直接変更する */
+export const setCacheEntry = (cache: LinkPreviewCache, url: string, ogp: Ogp | null): void => {
+  const fields = ogp ?? {};
+  cache.set(normalizeURL(url), {
+    title: fields.title ?? null,
+    description: fields.description ?? null,
+    image: fields.image ?? null,
+    card: fields.card ?? null,
     fetchedAt: Date.now(),
-    ...(isError && { error: true }),
+    ...(ogp === null && { error: true }),
   });
 };
 

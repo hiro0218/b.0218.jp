@@ -3,29 +3,18 @@ import path from 'node:path';
 import { imageSize } from 'image-size';
 import { BUILD_PATHS } from '../../shared/paths';
 
-export type ImageDimensions = {
+type ImageDimensions = {
   width: number;
   height: number;
 };
 
 const dimensionsCache = new Map<string, ImageDimensions | null>();
 
-const readImageDimensions = (buffer: Buffer): ImageDimensions | null => {
-  try {
-    const dimensions = imageSize(buffer);
-    return {
-      width: dimensions.width,
-      height: dimensions.height,
-    };
-  } catch {
-    return null;
-  }
-};
-
 // 全 img ノードで使い回すため module scope で1回だけ生成する
 const QUERY_OR_HASH_PATTERN = /[?#]/;
 
-const resolveArticleImagePath = (src: string): string | null => {
+/** /images/ の下の記事の画像だけを解決する。不正な URL encoding・null byte・画像のディレクトリの外は null */
+function resolveArticleImagePath(src: string): string | null {
   const [pathname] = src.split(QUERY_OR_HASH_PATTERN);
   if (!pathname.startsWith('/images/')) return null;
 
@@ -35,30 +24,30 @@ const resolveArticleImagePath = (src: string): string | null => {
   } catch {
     return null;
   }
-
   if (!relativePath || relativePath.includes('\0')) return null;
 
   const imageRoot = path.resolve(BUILD_PATHS.articleImages);
   const imagePath = path.resolve(imageRoot, relativePath);
   const relativeToRoot = path.relative(imageRoot, imagePath);
-  if (relativeToRoot.startsWith('..') || path.isAbsolute(relativeToRoot)) return null;
+  return relativeToRoot.startsWith('..') || path.isAbsolute(relativeToRoot) ? null : imagePath;
+}
 
-  return imagePath;
-};
+/** 読めない・画像でないファイルも null として覚え、同じファイルを読み直さない */
+function readImageDimensions(imagePath: string): ImageDimensions | null {
+  try {
+    const { width, height } = imageSize(fs.readFileSync(imagePath));
+    return { width, height };
+  } catch {
+    return null;
+  }
+}
 
-export const readLocalImageDimensions = (src: string): ImageDimensions | null => {
+export function readLocalImageDimensions(src: string): ImageDimensions | null {
   const imagePath = resolveArticleImagePath(src);
   if (!imagePath) return null;
 
-  const cached = dimensionsCache.get(imagePath);
-  if (cached !== undefined) return cached;
-
-  try {
-    const dimensions = readImageDimensions(fs.readFileSync(imagePath));
-    dimensionsCache.set(imagePath, dimensions);
-    return dimensions;
-  } catch {
-    dimensionsCache.set(imagePath, null);
-    return null;
+  if (!dimensionsCache.has(imagePath)) {
+    dimensionsCache.set(imagePath, readImageDimensions(imagePath));
   }
-};
+  return dimensionsCache.get(imagePath) ?? null;
+}

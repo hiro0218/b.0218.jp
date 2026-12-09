@@ -1,7 +1,10 @@
-import type { Element, Root } from 'hast';
+import type { Element, ElementContent, Root } from 'hast';
+import { isElement } from 'hast-util-is-element';
 import { SKIP, visit } from 'unist-util-visit';
 
 const WHITESPACE_ONLY_REGEX = /^\s*$/;
+
+const isBlankText = (node: ElementContent): boolean => node.type === 'text' && WHITESPACE_ONLY_REGEX.test(node.value);
 
 /**
  * rehype プラグイン: <p> 要素内の <img> を <figure> でラップ
@@ -23,41 +26,17 @@ const WHITESPACE_ONLY_REGEX = /^\s*$/;
 export default function rehypeWrapImgWithFigure() {
   return (tree: Root) => {
     visit(tree, 'element', (node, index, parent) => {
-      // <p> 要素のみ処理
-      if (node.tagName !== 'p') return;
+      if (node.tagName !== 'p' || !parent || index === undefined) return;
 
-      // parent と index が存在しない場合はスキップ
-      if (!parent || index === undefined) return;
+      const images = node.children.filter((child) => isElement(child, 'img'));
+      if (images.length === 0 || !node.children.every((child) => isElement(child, 'img') || isBlankText(child))) return;
 
-      // 子要素を走査し、空白テキストは無視。img 以外があればスキップ
-      const imageChildren: Element[] = [];
-      let hasNonImage = false;
-
-      for (const child of node.children) {
-        if (child.type === 'element' && child.tagName === 'img') {
-          imageChildren.push(child);
-          continue;
-        }
-
-        if (child.type === 'text' && WHITESPACE_ONLY_REGEX.test(child.value ?? '')) {
-          continue;
-        }
-        hasNonImage = true;
-        break;
-      }
-
-      // img が存在しない、または img 以外が含まれる場合はスキップ
-      if (hasNonImage || imageChildren.length === 0) return;
-
-      // 各 img を個別の figure でラップ
-      const figures: Element[] = imageChildren.map((img) => ({
+      const figures: Element[] = images.map((img) => ({
         type: 'element',
         tagName: 'figure',
         properties: {},
         children: [img],
       }));
-
-      // <p> を複数の <figure> に置き換え
       parent.children.splice(index, 1, ...figures);
 
       // 置き換えた要素を再訪問しないようスキップ
