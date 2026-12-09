@@ -1,30 +1,21 @@
 import type { Metadata } from 'next/types';
+import type { ListItem } from 'schema-dts';
 import { getMetadata } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
 import { TagSection } from '@/components/Page/_shared/TagSection';
 import { Title } from '@/components/UI/Title';
-import { SITE_URL, TAG_VIEW_LIMIT } from '@/constants';
+import { SITE_URL } from '@/constants';
 import { getWebPageStructured } from '@/lib/domain/json-ld';
-import { getTagsWithCount } from '@/lib/source/tag';
 import { tagPermalink } from '@/lib/tag/navigation';
-import type { TagCounts } from '@/types/source';
+import { getRoutableTags } from '@/lib/tag/routing';
 
-type ListItemProps = Parameters<typeof getWebPageStructured>[0]['listItem'];
-type NavigableTag = TagCounts & { isNavigable: true };
-
-const tags = getTagsWithCount().reduce<NavigableTag[]>((filteredTags, tag) => {
-  if (tag.count >= TAG_VIEW_LIMIT) {
-    filteredTags.push({ ...tag, isNavigable: true });
-  }
-
-  return filteredTags;
-}, []);
+const tags = getRoutableTags().map((tag) => ({ ...tag, isNavigable: true }));
 const title = 'タグ';
 const description = `${tags.length}件のタグ`;
 const url = `${SITE_URL}/tags`;
 
 // 構造化データのリスト
-const listItem: ListItemProps = tags.slice(0, 20).map(({ name }, i) => ({
+const listItem = tags.slice(0, 20).map(({ name }, i): ListItem => ({
   '@type': 'ListItem',
   position: i + 1,
   name,

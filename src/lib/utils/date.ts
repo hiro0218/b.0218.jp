@@ -1,6 +1,4 @@
-const isInvalidDate = (date: Date): boolean => {
-  return Number.isNaN(date.getTime());
-};
+const isInvalidDate = (date: Date): boolean => Number.isNaN(date.getTime());
 
 /** タイムゾーン付き日時のパターン（+HH:MMまたはZを含む） */
 const TIMEZONE_PATTERN = /[+Z]/;
@@ -11,12 +9,12 @@ const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 /** 日付+時刻のパターン（YYYY-MM-DDTHH:mm:ss） */
 const DATETIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
 
-const formatDateParts = (date: Date): string => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}/${month}/${day}`;
-};
+/** ローカル時刻の年・月・日を、ゼロ埋めした文字列で返す */
+const getDateParts = (date: Date): [string, string, string] => [
+  String(date.getFullYear()),
+  String(date.getMonth() + 1).padStart(2, '0'),
+  String(date.getDate()).padStart(2, '0'),
+];
 
 export const convertDateToSimpleFormat = (date: Date): string => {
   if (isInvalidDate(date)) {
@@ -33,15 +31,7 @@ export const convertDateToSimpleFormat = (date: Date): string => {
    * });
    * ```
    */
-  return formatDateParts(date);
-};
-
-const isSameDateParts = (dateA: Date, dateB: Date): boolean => {
-  return (
-    dateA.getFullYear() === dateB.getFullYear() &&
-    dateA.getMonth() === dateB.getMonth() &&
-    dateA.getDate() === dateB.getDate()
-  );
+  return getDateParts(date).join('/');
 };
 
 export const isSameDay = (dateA: Date, dateB: Date): boolean => {
@@ -55,7 +45,11 @@ export const isSameDay = (dateA: Date, dateB: Date): boolean => {
    * return dateA.toLocaleDateString() === dateB.toLocaleDateString();
    * ```
    */
-  return isSameDateParts(dateA, dateB);
+  return (
+    dateA.getFullYear() === dateB.getFullYear() &&
+    dateA.getMonth() === dateB.getMonth() &&
+    dateA.getDate() === dateB.getDate()
+  );
 };
 
 /**
@@ -86,9 +80,5 @@ export const convertToISO8601WithTimezone = (dateString: string, timezone = '+09
     return dateString; // 無効な日付の場合は元の文字列を返す
   }
 
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}T00:00:00${timezone}`;
+  return `${getDateParts(date).join('-')}T00:00:00${timezone}`;
 };

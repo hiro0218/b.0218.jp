@@ -10,23 +10,19 @@ import { SITE_URL } from '@/constants';
 import { getCollectionPageStructured } from '@/lib/domain/json-ld';
 import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostsListJson } from '@/lib/source/post';
-import type { ArchivesByYear, PostSummary } from '@/types/source';
-
-const getYear = (date: PostSummary['date']) => Number(date.slice(0, 4));
-
-const groupPostsByYear = (posts: PostSummary[]): ArchivesByYear => {
-  const transformedPosts = posts.map((post) => ({
-    ...post,
-    ...getDateAndUpdatedToSimpleFormat(post.date),
-  }));
-
-  return Object.groupBy(transformedPosts, (post) => String(getYear(post.date))) as ArchivesByYear;
-};
+import type { ArchivesByYear } from '@/types/source';
 
 // アーカイブは完全な記事索引として扱うため、宣伝用の棚 (getFilteredPosts) が行うタグ除外は適用しない。
 // noindex (サンプル記事等、一覧から隠すべき投稿) だけを除く。
 const posts = getPostsListJson().filter((post) => !post.noindex);
-const archives = groupPostsByYear(posts);
+const archives: ArchivesByYear = {};
+
+for (const post of posts) {
+  // 年を元の date から取らない。date は UTC で、年の境目の記事が表示上の年とずれる
+  const archivePost = { ...post, ...getDateAndUpdatedToSimpleFormat(post.date) };
+  (archives[String(Number(archivePost.date.slice(0, 4)))] ??= []).push(archivePost);
+}
+
 // チャートと年別セクションで、年の並びと記事数を求め直さない。それぞれで求めると、並びや件数がずれうる
 const years: YearPostCount[] = Object.keys(archives)
   .toReversed()

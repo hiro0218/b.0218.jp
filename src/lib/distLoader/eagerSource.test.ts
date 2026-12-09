@@ -11,13 +11,9 @@ const isSampleConfig = (value: unknown): value is SampleConfig => {
 
 describe('createEagerSource', () => {
   test('検証失敗の場合、label を含むエラーで throw する', () => {
-    const source = createEagerSource({
-      data: { wrong: 'shape' },
-      validate: isSampleConfig,
-      label: 'sample',
-    });
+    const get = createEagerSource({ wrong: 'shape' }, isSampleConfig, 'sample');
 
-    expect(() => source.get()).toThrow('[dist/sample] Invalid data');
+    expect(() => get()).toThrow('[dist/sample] Invalid data');
   });
 
   test('一度成功した検証は再実行されない', () => {
@@ -27,15 +23,11 @@ describe('createEagerSource', () => {
       return isSampleConfig(value);
     };
 
-    const source = createEagerSource({
-      data: { name: 'test', count: 1 },
-      validate,
-      label: 'sample',
-    });
+    const get = createEagerSource({ name: 'test', count: 1 }, validate, 'sample');
 
-    source.get();
-    source.get();
-    source.get();
+    get();
+    get();
+    get();
 
     expect(validateCallCount).toBe(1);
   });

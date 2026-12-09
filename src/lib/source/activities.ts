@@ -5,20 +5,17 @@ import activitiesData from '~/dist/activities.json';
 
 const ACTIVITY_WORK_TYPES = ['slide', 'blog', 'event'] as const satisfies readonly ActivityWorkType[];
 
-/** work.type が json-ld.ts の switch が網羅する3値のいずれかであることを検証する */
-function isActivityWorkType(value: unknown): value is ActivityWorkType {
-  return typeof value === 'string' && (ACTIVITY_WORK_TYPES as readonly string[]).includes(value);
-}
-
 function isActivityCompany(value: unknown): value is ActivityCompany {
-  if (!isObject(value)) return false;
-  return typeof value.id === 'string' && typeof value.name === 'string' && typeof value.url === 'string';
+  return (
+    isObject(value) && typeof value.id === 'string' && typeof value.name === 'string' && typeof value.url === 'string'
+  );
 }
 
 function isActivityWork(value: unknown): value is ActivityWork {
-  if (!isObject(value)) return false;
   return (
-    isActivityWorkType(value.type) &&
+    isObject(value) &&
+    // work.type が json-ld.ts の switch が網羅する3値のいずれかであることを検証する
+    ACTIVITY_WORK_TYPES.some((type) => type === value.type) &&
     typeof value.title === 'string' &&
     typeof value.url === 'string' &&
     (value.companyId === null || typeof value.companyId === 'string')
@@ -26,8 +23,8 @@ function isActivityWork(value: unknown): value is ActivityWork {
 }
 
 function isActivities(value: unknown): value is Activities {
-  if (!isObject(value)) return false;
   return (
+    isObject(value) &&
     Array.isArray(value.companies) &&
     value.companies.every(isActivityCompany) &&
     Array.isArray(value.works) &&
@@ -35,13 +32,5 @@ function isActivities(value: unknown): value is Activities {
   );
 }
 
-const activitiesSource = createEagerSource<Activities>({
-  data: activitiesData,
-  validate: isActivities,
-  label: 'activities',
-});
-
 /** 登壇・執筆などの活動実績（companies / works）を取得する。 */
-export function getActivitiesJson(): Activities {
-  return activitiesSource.get();
-}
+export const getActivitiesJson = createEagerSource(activitiesData, isActivities, 'activities');

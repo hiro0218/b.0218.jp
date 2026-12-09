@@ -23,6 +23,17 @@ import { getOgpImage, getPermalink } from '@/lib/utils/url';
 
 type Params = Promise<{ slug: string }>;
 
+/** generateMetadata と Page の両方で、記事が無ければ not-found にする */
+async function loadPostPageData(params: Params) {
+  const data = getPostPageData((await params).slug);
+
+  if (!data) {
+    notFound();
+  }
+
+  return data;
+}
+
 export async function generateStaticParams() {
   // 一覧(posts-list)でなく dist/posts から作る。公開日が未来の記事も、直リンクで開けるようにページを生成するため
   return getPostSlugs().map((slug) => ({
@@ -31,14 +42,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug: rawSlug } = await params;
-  const data = getPostPageData(rawSlug);
-
-  if (!data) {
-    notFound();
-  }
-
-  const { slug, title, content, noindex, meta, tagsWithCount } = data.post;
+  const { slug, title, content, noindex, meta, tagsWithCount } = (await loadPostPageData(params)).post;
   const { publishedTime, modifiedTime } = meta;
   const permalink = getPermalink(slug);
   const description = getDescriptionText(content);
@@ -72,25 +76,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function Page({ params }: { params: Params }) {
-  const { slug: rawSlug } = await params;
-  const data = getPostPageData(rawSlug);
-
-  if (!data) {
-    notFound();
-  }
-
-  const { post, similarPost, similarTags, recentPosts, sameTagPosts, mostPopularTag, popularity } = data;
-  const { slug, title, date, updated, note, content, tagsWithCount } = post;
-  const permalink = getPermalink(slug);
+  const { post, similarPost, similarTags, recentPosts, sameTagPosts, mostPopularTag, popularity } =
+    await loadPostPageData(params);
+  const permalink = getPermalink(post.slug);
 
   return (
     <>
       <StructuredData data={[getBlogPostingStructured(post, popularity), getBreadcrumbStructured(post)]} />
       <div className={pageSections}>
         <PostArticle className="h-entry">
-          {/**
-           * Bridgy Fed が ActivityPub へ変換する際に読む microformats2 プロパティ
-           */}
+          {/* Bridgy Fed が ActivityPub へ変換する際に読む microformats2 プロパティ */}
           <div hidden>
             <a className="u-url" href={permalink}>
               {permalink}
@@ -101,21 +96,21 @@ export default async function Page({ params }: { params: Params }) {
             {/* oxlint-disable-next-line jsx-a11y/anchor-has-content -- 親 div が hidden のため実際には誰にも到達不能。Bridgy Fed 公式ドキュメントの例が空リンクを要求 */}
             <a className="u-bridgy-fed" href={BRIDGY_FED_URL} />
           </div>
-          <PostHeader date={date} tagsWithCount={tagsWithCount} title={title} updated={updated}>
-            <PostShare title={title} url={permalink} />
-            {!!note && <Alert hideLabel={true} html={note} type="note" />}
+          <PostHeader date={post.date} tagsWithCount={post.tagsWithCount} title={post.title} updated={post.updated}>
+            <PostShare title={post.title} url={permalink} />
+            {!!post.note && <Alert hideLabel={true} html={post.note} type="note" />}
           </PostHeader>
-          <PostContent content={content} />
+          <PostContent content={post.content} />
           <PostActions>
-            <PostShare title={title} url={permalink} />
-            <PostEdit slug={slug} />
+            <PostShare title={post.title} url={permalink} />
+            <PostEdit slug={post.slug} />
             <PostLikes url={permalink} />
           </PostActions>
         </PostArticle>
         <footer className={pageSections}>
           <TagSection as="aside" heading="関連タグ" headingLevel="h2" isWideCluster={false} tags={similarTags} />
           <PostSection as="aside" heading="関連記事" headingLevel="h2" posts={similarPost} />
-          {mostPopularTag && sameTagPosts.length > 0 && (
+          {mostPopularTag && (
             <PostSection
               as="aside"
               heading={`「${mostPopularTag.name}」タグの記事`}

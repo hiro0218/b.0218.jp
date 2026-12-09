@@ -1,83 +1,9 @@
-/**
- * sessionStorage 専用の型安全なユーティリティ
- *
- * Safari プライベートモードなどストレージアクセス拒否環境ではすべての関数が false/null を返す
- */
+/** Safari プライベートモードなどストレージアクセス拒否環境ではすべての関数が false/null を返す */
 
-import { isSSR } from '@/lib/browser/isSSR';
-import { safeJsonParse, safeJsonStringify } from '@/lib/utils/json';
+import { readStorage, removeStorage, writeStorage } from '@/lib/browser/storage';
 
-/**
- * sessionStorageから値を取得してパース
- * @returns 失敗時・サーバーサイド・ストレージアクセス拒否時はnull
- * @example
- * const data = getSessionStorage<MyData>('key');
- * if (data === null) {
- *   return defaultData;
- * }
- */
-export const getSessionStorage = (key: string): unknown => {
-  if (isSSR) {
-    return null;
-  }
+export const getSessionStorage = (key: string): unknown => readStorage(() => sessionStorage, key);
 
-  let stored: string | null = null;
-  try {
-    stored = sessionStorage.getItem(key);
-  } catch (error) {
-    console.error(`Failed to get item from storage (${key}):`, error);
-    return null;
-  }
+export const setSessionStorage = <T>(key: string, value: T): boolean => writeStorage(() => sessionStorage, key, value);
 
-  return safeJsonParse(stored);
-};
-
-/**
- * sessionStorageに値を保存
- * @returns サーバーサイド・ストレージアクセス拒否時はfalse
- * @example
- * if (!setSessionStorage('key', data)) {
- *   console.warn('Storage unavailable, using memory cache');
- * }
- */
-export const setSessionStorage = <T>(key: string, value: T): boolean => {
-  if (isSSR) {
-    return false;
-  }
-
-  const serialized = safeJsonStringify(value);
-  if (!serialized) return false;
-
-  try {
-    sessionStorage.setItem(key, serialized);
-  } catch (error) {
-    console.error(`Failed to set item to storage (${key}):`, error);
-    return false;
-  }
-
-  return true;
-};
-
-/**
- * sessionStorageから値を削除
- * @returns サーバーサイド・ストレージアクセス拒否時はfalse
- * @example
- * if (!removeSessionStorage('key')) {
- *   console.info('Storage clear skipped');
- * }
- */
-export const removeSessionStorage = (key: string): boolean => {
-  if (isSSR) {
-    return false;
-  }
-
-  // V8最適化: try-catch範囲を最小化してインライン化を促進
-  try {
-    sessionStorage.removeItem(key);
-  } catch (error) {
-    console.error(`Failed to remove item from storage (${key}):`, error);
-    return false;
-  }
-
-  return true;
-};
+export const removeSessionStorage = (key: string): boolean => removeStorage(() => sessionStorage, key);

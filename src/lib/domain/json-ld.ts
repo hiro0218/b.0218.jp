@@ -43,37 +43,27 @@ const SCHEMA_IMAGE_FALLBACK = `${SITE_URL}/thumbnail/etc.png`;
 const SCHEMA_IMAGE_MOVIE = `${SITE_URL}/thumbnail/movie.png`;
 const MOVIE_TAGS = new Set(['名探偵コナン']);
 
-/** 記事タグから著者の knowsAbout を算出（development カテゴリの上位タグ） */
-const getKnowsAbout = (): string[] => {
-  const tagsWithCount = getTagsWithCount();
-  const tagCategories = getTagCategoriesJson();
-
-  return tagsWithCount
-    .filter((tag) => tagCategories[tag.name] === 'development')
-    .slice(0, KNOWS_ABOUT_LIMIT)
-    .map((tag) => tag.name);
-};
-
-/** 記事側 JSON-LD の author から参照される Person の識別子 */
-const AUTHOR_ID = AUTHOR_URL;
-
 /** 記事・活動実績など、簡略化した Person 参照を必要とする箇所で共有する */
 const AUTHOR_REF = {
-  '@type': 'Person' as const,
-  '@id': AUTHOR_ID,
+  '@type': 'Person',
+  '@id': AUTHOR_URL,
   name: AUTHOR_NAME,
   url: `${SITE_URL}/about`,
 } as const;
 
 const AUTHOR = {
   '@type': 'Person',
-  '@id': AUTHOR_ID,
+  '@id': AUTHOR_URL,
   name: AUTHOR_NAME,
   image: AUTHOR_ICON,
   url: `${SITE_URL}/about`,
   sameAs: [...Object.values(URL)],
   jobTitle: 'Frontend Developer',
-  knowsAbout: getKnowsAbout(),
+  // 記事タグのうち development カテゴリの上位タグ
+  knowsAbout: getTagsWithCount()
+    .filter((tag) => getTagCategoriesJson()[tag.name] === 'development')
+    .slice(0, KNOWS_ABOUT_LIMIT)
+    .map((tag) => tag.name),
   description: 'バックエンド開発を経て、CSS設計・Web標準・アクセシビリティを探求するフロントエンドエンジニア',
 } as const;
 
@@ -109,11 +99,9 @@ export const getAboutPageStructured = ({
   return {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: name,
-    description: description,
-    author: {
-      ...AUTHOR,
-    },
+    name,
+    description,
+    author: AUTHOR,
   };
 };
 
@@ -121,9 +109,7 @@ export const getProfilePageStructured = (): WithContext<ProfilePage> => {
   return {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
-    mainEntity: {
-      ...AUTHOR,
-    },
+    mainEntity: AUTHOR,
   };
 };
 
@@ -141,25 +127,10 @@ export const getWebPageStructured = ({
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: name,
-    description: description,
-    ...(listItem
-      ? {
-          mainEntity: {
-            '@type': 'ItemList',
-            itemListElement: listItem,
-          },
-        }
-      : {}),
-    ...(includeOrganization
-      ? {
-          about: {
-            '@type': 'Organization',
-            name: SITE_NAME,
-            url: SITE_URL,
-          },
-        }
-      : {}),
+    name,
+    description,
+    ...(listItem && { mainEntity: { '@type': 'ItemList', itemListElement: listItem } }),
+    ...(includeOrganization && { about: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL } }),
   };
 };
 
@@ -174,7 +145,7 @@ export const getBlogPostingStructured = (post: Post, popularity?: PopularityDeta
     headline: post.title,
     datePublished: convertToISO8601WithTimezone(post.date),
     dateModified: convertToISO8601WithTimezone(post.updated || post.date),
-    ...(post.tags ? { keywords: post.tags } : {}),
+    keywords: post.tags,
     author: AUTHOR_REF,
     description: getDescriptionText(post.content),
     image: [getBlogPostingImage(post)],
@@ -189,57 +160,31 @@ export const getBlogPostingStructured = (post: Post, popularity?: PopularityDeta
       },
     },
     inLanguage: 'ja',
-    ...(popularity?.hatena
-      ? {
-          interactionStatistic: {
-            '@type': 'InteractionCounter',
-            interactionType: { '@type': 'ShareAction' },
-            userInteractionCount: popularity.hatena,
-            interactionService: {
-              '@type': 'WebSite',
-              name: 'Hatena Bookmark',
-              url: 'https://b.hatena.ne.jp/',
-            },
-          },
-        }
-      : {}),
+    ...(popularity?.hatena && {
+      interactionStatistic: {
+        '@type': 'InteractionCounter',
+        interactionType: { '@type': 'ShareAction' },
+        userInteractionCount: popularity.hatena,
+        interactionService: { '@type': 'WebSite', name: 'Hatena Bookmark', url: 'https://b.hatena.ne.jp/' },
+      },
+    }),
   };
 };
 
-export const getBreadcrumbStructured = (post: Post) => {
-  const itemListElement: ListItem[] = [
-    {
-      '@type': 'ListItem',
-      position: 1,
-      name: SITE_NAME,
-      item: SITE_URL,
-    },
+export const getBreadcrumbStructured = (post: Post): WithContext<BreadcrumbList> => {
+  // 先頭のタグだけを中間の階層にする
+  const crumbs = [
+    { name: SITE_NAME, item: SITE_URL },
+    ...post.tags.slice(0, 1).map((tag) => ({ name: tag, item: tagPermalink(tag) })),
+    { name: post.title },
   ];
 
-  if (post.tags && post.tags.length > 0) {
-    const tags = post.tags[0];
-    itemListElement.push({
-      '@type': 'ListItem',
-      position: 2,
-      name: tags,
-      item: tagPermalink(tags),
-    });
-  }
-
-  itemListElement.push({
-    '@type': 'ListItem',
-    position: itemListElement.length + 1,
-    name: post.title,
-  });
-
-  const structure: WithContext<BreadcrumbList> = {
+  return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     name: 'パンくずリスト',
-    itemListElement: itemListElement,
+    itemListElement: crumbs.map((crumb, index): ListItem => ({ '@type': 'ListItem', position: index + 1, ...crumb })),
   };
-
-  return structure;
 };
 
 /**
@@ -286,8 +231,8 @@ export const getCollectionPageStructured = ({
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: name,
-    description: description,
+    name,
+    description,
   };
 };
 
@@ -296,13 +241,8 @@ const getActivityWorkItem = (
   work: ActivityWork,
   company: ActivityCompany | undefined,
 ): PresentationDigitalDocument | Article | Event => {
-  const publisher = company
-    ? {
-        '@type': 'Organization' as const,
-        name: company.name,
-        url: company.url,
-      }
-    : undefined;
+  // 組織が無いときは undefined のまま置く。JSON.stringify が undefined のキーを出力から落とす
+  const organization = company && { '@type': 'Organization' as const, name: company.name, url: company.url };
 
   switch (work.type) {
     case 'slide':
@@ -311,25 +251,21 @@ const getActivityWorkItem = (
         name: work.title,
         url: work.url,
         author: AUTHOR_REF,
-        ...(publisher ? { publisher } : {}),
+        publisher: organization,
       };
     case 'blog':
-      return {
-        '@type': 'Article',
-        headline: work.title,
-        url: work.url,
-        author: AUTHOR_REF,
-        ...(publisher ? { publisher } : {}),
-      };
+      return { '@type': 'Article', headline: work.title, url: work.url, author: AUTHOR_REF, publisher: organization };
     case 'event':
       return {
         '@type': 'Event',
         name: work.title,
         url: work.url,
         performer: AUTHOR_REF,
-        ...(work.date ? { startDate: convertToISO8601WithTimezone(work.date) } : {}),
-        ...(publisher ? { organizer: publisher } : {}),
+        ...(work.date && { startDate: convertToISO8601WithTimezone(work.date) }),
+        organizer: organization,
       };
+    default:
+      return work.type satisfies never;
   }
 };
 
