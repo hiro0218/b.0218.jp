@@ -164,7 +164,6 @@ const NO_ROLE =
 const MARKUP_CONTRACT =
   'CSS・microformats・外部の script（AdSense、publisher.js、目次の生成）が選ぶ class・属性の約束を照合する。ロールと名前は、この約束を確かめない';
 const ARIA_HIDDEN = 'aria-hidden で支援技術から隠した装飾で、ロールと名前で探せない';
-const NOT_ANYWHERE = '属性を持つ要素が文書のどこにも無いことを確かめる。ロールで探すと、探した要素の外を見ない';
 
 const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
   { file: 'src/components/Functional/GoogleAdSense.test.tsx', selectors: ['script'], reason: NO_ROLE },
@@ -180,7 +179,7 @@ const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
   },
   {
     file: 'src/components/Page/_shared/HTMLParser.test.tsx',
-    selectors: ['pre', 'section[data-foo="bar"]', 'span'],
+    selectors: ['pre'],
     reason: NO_ROLE,
   },
   {
@@ -226,12 +225,7 @@ const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
   },
   {
     file: 'src/components/UI/IconSwap.test.tsx',
-    selectors: [
-      '[data-active-icon="primary"]',
-      '[data-active-icon="secondary"]',
-      '[data-icon="primary"]',
-      '[data-icon="secondary"]',
-    ],
+    selectors: ['[data-active-icon="primary"]', '[data-icon="primary"]', '[data-icon="secondary"]'],
     reason: MARKUP_CONTRACT,
   },
   {
@@ -239,7 +233,6 @@ const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
     selectors: ['.p-link-preview-body', '.p-link-preview-thumbnail'],
     reason: MARKUP_CONTRACT,
   },
-  { file: 'src/components/UI/Tooltip.test.tsx', selectors: ['[aria-describedby]'], reason: NOT_ANYWHERE },
 ];
 
 export default defineConfig({
