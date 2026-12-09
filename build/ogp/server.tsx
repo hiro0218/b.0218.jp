@@ -24,22 +24,14 @@ const sanitizeTitle = (title: string): string => {
     .replace(/'/g, '&#x27;');
 };
 
-const parseTags = (tags: string | undefined): string[] => {
-  if (!tags) {
-    return [];
-  }
-
-  return tags
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter((tag) => tag.length > 0);
-};
-
 app.get('/', (c) => {
   const defaultTitle = OGP_CONFIG.debug ? DUMMY_TITLE : '';
   const rawTitle = c.req.query('title') || defaultTitle;
   const title = sanitizeTitle(rawTitle);
-  const tags = parseTags(c.req.query('tags'));
+  const tags = (c.req.query('tags') ?? '')
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter((tag) => tag.length > 0);
 
   return c.html(<Template tags={tags} title={title} />);
 });
@@ -47,7 +39,7 @@ app.get('/', (c) => {
 serve(
   {
     fetch: app.fetch,
-    port: OGP_CONFIG.server.port,
+    port: OGP_CONFIG.port,
   },
   (info) => {
     Log.info('OGP Server', `Listening on http://localhost:${info.port}`);

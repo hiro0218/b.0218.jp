@@ -3,49 +3,43 @@ import { type Browser, chromium, type Page } from 'playwright-chromium';
 import * as Log from '~/build/shared/logger';
 
 import { OGP_CONFIG } from './config';
-import { getOgpTheme } from './theme';
-import type { Post, WorkerMessage, WorkerTaskMessage } from './types';
+import { getOgpTheme, getThemeVariables } from './theme';
+import type { Post, WorkerMessage } from './types';
 
-let browser: Browser | null = null;
-const pagePool: Page[] = [];
+const SERVER_URL = `${OGP_CONFIG.serverUrl}/`;
+const VIEWPORT = { width: 1200, height: 630 };
+const PAGE_GOTO_TIMEOUT = 10000;
+const PAGE_RELOAD_TIMEOUT = 5000;
+const FONT_WAIT_TIMEOUT = 1000;
+const FONT_CHECK_INTERVAL = 50;
+const CHROMIUM_ARGS = [
+  '--disable-extensions',
+  '--disable-gpu',
+  '--disable-dev-shm-usage',
+  '--no-sandbox',
+  '--js-flags=--expose-gc',
+];
 
-process.on('message', async (msg: WorkerTaskMessage) => {
-  if (msg.type === 'posts' && Array.isArray(msg.posts)) {
-    try {
-      await processImages(msg.posts);
-    } catch (err) {
-      const message: WorkerMessage = {
-        type: 'error',
-        slug: '',
-        error: err instanceof Error ? err.message : String(err),
-      };
-      process.send?.(message);
-    } finally {
-      await cleanup();
-      process.exit(0);
-    }
-  }
-});
+function sendMessage(message: WorkerMessage): void {
+  process.send?.(message);
+}
+
+function toErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 async function setPostDataAndWaitForFonts(page: Page, post: Pick<Post, 'tags' | 'title'>): Promise<void> {
-  const theme = getOgpTheme(post.tags);
-
   await page.evaluate(
-    async ({ title, theme, fontWaitTimeout, fontCheckInterval }) => {
-      const rootStyle = document.documentElement.style;
-      rootStyle.setProperty('--ogp-background-color', theme.background);
-      rootStyle.setProperty('--ogp-text-color', theme.text);
-      rootStyle.setProperty('--ogp-footer-text-color', theme.footerText);
-      rootStyle.setProperty('--ogp-decoration-end-color', theme.decorationEnd);
-      rootStyle.setProperty('--ogp-decoration-end-opacity', theme.decorationEndOpacity);
-      rootStyle.setProperty('--ogp-decoration-start-color', theme.decorationStart);
-      rootStyle.setProperty('--ogp-decoration-start-opacity', theme.decorationStartOpacity);
-
-      document.getElementById('title')!.textContent = title;
-
-      if (document.fonts.check('900 56px "Noto Sans JP"')) {
-        return;
+    async ({ title, variables, fontWaitTimeout, fontCheckInterval }) => {
+      for (const [name, value] of variables) {
+        document.documentElement.style.setProperty(name, value);
       }
+
+      const heading = document.getElementById('title');
+      if (!heading) {
+        throw new Error('#title not found');
+      }
+      heading.textContent = title;
 
       const startTime = Date.now();
       while (Date.now() - startTime < fontWaitTimeout) {
@@ -59,149 +53,87 @@ async function setPostDataAndWaitForFonts(page: Page, post: Pick<Post, 'tags' | 
     },
     {
       title: post.title,
-      theme,
-      fontWaitTimeout: OGP_CONFIG.screenshot.fontWaitTimeout,
-      fontCheckInterval: OGP_CONFIG.screenshot.fontCheckInterval,
+      variables: getThemeVariables(getOgpTheme(post.tags)),
+      fontWaitTimeout: FONT_WAIT_TIMEOUT,
+      fontCheckInterval: FONT_CHECK_INTERVAL,
     },
   );
 }
 
-async function processImages(posts: Post[]): Promise<void> {
-  const serverUrl = `${OGP_CONFIG.server.host}:${OGP_CONFIG.server.port}/`;
-  const failedSlugs: string[] = [];
+async function openPage(browser: Browser): Promise<Page> {
+  const page = await browser.newPage({ bypassCSP: true, viewport: VIEWPORT });
 
-  browser = await chromium.launch({
-    args: [...OGP_CONFIG.screenshot.chromiumArgs],
-    handleSIGINT: false,
-  });
+  await page.goto(SERVER_URL, { waitUntil: 'domcontentloaded', timeout: PAGE_GOTO_TIMEOUT });
 
-  await initializePagePool(serverUrl);
-
-  const semaphore = Array.from({ length: OGP_CONFIG.worker.pagesPerWorker }, () => false);
-  let completed = 0;
-  let index = 0;
-
-  const acquirePage = async (): Promise<{ page: Page; index: number }> => {
-    while (true) {
-      for (let i = 0; i < semaphore.length; i++) {
-        if (!semaphore[i]) {
-          semaphore[i] = true;
-          return { page: pagePool[i], index: i };
-        }
-      }
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-  };
-
-  const releasePage = (index: number): void => {
-    semaphore[index] = false;
-  };
-
-  const processQueue = async () => {
-    if (index >= posts.length) return;
-
-    const currentIndex = index++;
-    const post = posts[currentIndex];
-
-    const { page, index: pageIndex } = await acquirePage();
-
-    try {
-      await captureScreenshot(page, post);
-      completed++;
-
-      const message: WorkerMessage = { type: 'completed', index: currentIndex };
-      process.send?.(message);
-    } catch (err) {
-      await handlePageError(page, pageIndex, serverUrl);
-      failedSlugs.push(post.slug);
-
-      const message: WorkerMessage = {
-        type: 'error',
-        slug: post.slug,
-        error: err instanceof Error ? err.message : String(err),
-      };
-      process.send?.(message);
-      completed++;
-    } finally {
-      releasePage(pageIndex);
-      void processQueue();
-    }
-  };
-
-  const initialTasks = Math.min(posts.length, OGP_CONFIG.worker.pagesPerWorker * 3);
-
-  for (let i = 0; i < initialTasks; i++) {
-    void processQueue();
-  }
-
-  while (completed < posts.length) {
-    await new Promise((resolve) => setTimeout(resolve, OGP_CONFIG.screenshot.completionCheckInterval));
-  }
-
-  const summaryMessage: WorkerMessage = { type: 'summary', failed: failedSlugs };
-  process.send?.(summaryMessage);
+  return page;
 }
 
-async function initializePagePool(serverUrl: string): Promise<void> {
-  if (!browser) throw new Error('Browser not initialized');
+/** 再読み込みし、それも失敗したら新しいページに差し替える。差し替えにも失敗したら元のページを返す */
+async function recoverPage(browser: Browser, page: Page): Promise<Page> {
+  const reloaded = await page.reload({ timeout: PAGE_RELOAD_TIMEOUT }).then(
+    () => true,
+    () => false,
+  );
 
-  for (let i = 0; i < OGP_CONFIG.worker.pagesPerWorker; i++) {
-    const page = await browser.newPage({
-      bypassCSP: true,
-      viewport: OGP_CONFIG.screenshot.viewport,
-    });
+  if (reloaded) return page;
 
-    await page.goto(serverUrl, {
-      waitUntil: 'domcontentloaded',
-      timeout: OGP_CONFIG.screenshot.pageGotoTimeout,
-    });
+  let replacement = page;
+  try {
+    replacement = await openPage(browser);
+    await page.close();
+  } catch (error) {
+    Log.error('Page Recovery', `Failed to recover page: ${toErrorMessage(error)}`);
+  }
+
+  return replacement;
+}
+
+/** ページを pagesPerWorker 枚開き、各ページが空いたら次の記事を撮る */
+async function captureAll(browser: Browser, posts: Post[]): Promise<void> {
+  const pages: Page[] = [];
+
+  for (let i = 0; i < OGP_CONFIG.pagesPerWorker; i++) {
+    const page = await openPage(browser);
 
     await setPostDataAndWaitForFonts(page, { tags: [], title: 'Cache Warming' });
-    pagePool.push(page);
+    pages.push(page);
   }
+
+  let next = 0;
+
+  await Promise.all(
+    pages.map(async (_, lane) => {
+      while (next < posts.length) {
+        const post = posts[next++];
+
+        try {
+          await setPostDataAndWaitForFonts(pages[lane], post);
+          await pages[lane].screenshot({
+            fullPage: false,
+            path: `${OGP_CONFIG.outputDir}/${post.slug}.${OGP_CONFIG.outputExt}`,
+            type: 'jpeg',
+            quality: 85,
+          });
+          sendMessage({ kind: 'completed' });
+        } catch (error) {
+          pages[lane] = await recoverPage(browser, pages[lane]);
+          sendMessage({ kind: 'failed', slug: post.slug, error: toErrorMessage(error) });
+        }
+      }
+    }),
+  );
 }
 
-async function captureScreenshot(page: Page, post: Post): Promise<void> {
-  const { slug } = post;
+process.once('message', async (posts: Post[]) => {
+  let browser: Browser | undefined;
 
-  await setPostDataAndWaitForFonts(page, post);
-
-  await page.screenshot({
-    fullPage: false,
-    path: `${OGP_CONFIG.output.dir}/${slug}.${OGP_CONFIG.output.ext}`,
-    type: OGP_CONFIG.output.format,
-    quality: OGP_CONFIG.output.quality,
-  });
-}
-
-async function handlePageError(page: Page, pageIndex: number, serverUrl: string): Promise<void> {
   try {
-    await page.reload({ timeout: OGP_CONFIG.screenshot.pageReloadTimeout });
-  } catch {
-    if (!browser) return;
-
-    try {
-      const newPage = await browser.newPage({
-        bypassCSP: true,
-        viewport: OGP_CONFIG.screenshot.viewport,
-      });
-
-      await newPage.goto(serverUrl, {
-        waitUntil: 'domcontentloaded',
-        timeout: OGP_CONFIG.screenshot.pageGotoTimeout,
-      });
-
-      pagePool[pageIndex] = newPage;
-      await page.close();
-    } catch (err) {
-      Log.error('Page Recovery', `Failed to recover page: ${err instanceof Error ? err.message : String(err)}`);
-    }
+    browser = await chromium.launch({ args: CHROMIUM_ARGS, handleSIGINT: false });
+    await captureAll(browser, posts);
+  } catch (error) {
+    sendMessage({ kind: 'crashed', error: toErrorMessage(error) });
+  } finally {
+    await browser?.close();
+    process.exit(0);
   }
-}
-
-async function cleanup(): Promise<void> {
-  if (browser) {
-    await browser.close();
-    browser = null;
-  }
-}
+});

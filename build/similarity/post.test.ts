@@ -1,4 +1,4 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import type { Post, TagSimilarityScores } from '@/types/source';
 import { getRelatedPosts } from './post';
 
@@ -82,12 +82,8 @@ test('候補が 7 件ある場合、関連記事を上位 6 件に絞って返�
   }
 });
 
-test('記事が空・記事が null・タグ類似度が null の場合、警告を出して空オブジェクトを返す', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const posts = [createPost('baseball', ['sports'], '野球 選手 試合 勝利')];
+test('記事が空の場合、空オブジェクトを返す', async () => {
+  const result = await getRelatedPosts([], {});
 
-  expect(await getRelatedPosts([], {})).toEqual({});
-  expect(await getRelatedPosts(null, {})).toEqual({});
-  expect(await getRelatedPosts(posts, null)).toEqual({});
-  expect(warn).toHaveBeenCalledTimes(3);
+  expect(result).toEqual({});
 });

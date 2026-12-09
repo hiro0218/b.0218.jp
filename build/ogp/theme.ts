@@ -61,3 +61,14 @@ const CONAN_OGP_THEME: OgpTheme = {
 
 export const getOgpTheme = (tags: readonly string[]): OgpTheme =>
   tags.includes(CONAN_TAG) ? CONAN_OGP_THEME : DEFAULT_OGP_THEME;
+
+/** template の初期描画と screenshot-worker の差し替えで、同じ CSS 変数へ同じ順に流し込む */
+export const getThemeVariables = (theme: OgpTheme): [string, string][] => [
+  ['--ogp-background-color', theme.background],
+  ['--ogp-text-color', theme.text],
+  ['--ogp-footer-text-color', theme.footerText],
+  ['--ogp-decoration-end-color', theme.decorationEnd],
+  ['--ogp-decoration-end-opacity', theme.decorationEndOpacity],
+  ['--ogp-decoration-start-color', theme.decorationStart],
+  ['--ogp-decoration-start-opacity', theme.decorationStartOpacity],
+];

@@ -1,4 +1,4 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import type { Post, TagIndex } from '@/types/source';
 import { getRelatedTags } from './tag';
 
@@ -70,13 +70,10 @@ test('NPMI が 0 以下のタグ対の場合、関連タグに含めない', () 
   expect(result).toEqual({});
 });
 
-test('記事が空・記事が null・タグ一覧が null の場合、警告を出して空オブジェクトを返す', () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const posts = createPosts(['a'], ['a'], ['a']);
-  const tagIndex = createTagIndex(posts);
+test('記事が空の場合、空オブジェクトを返す', () => {
+  const tagIndex = createTagIndex(createPosts(['a'], ['a'], ['a']));
 
-  expect(getRelatedTags([], tagIndex)).toEqual({});
-  expect(getRelatedTags(null, tagIndex)).toEqual({});
-  expect(getRelatedTags(posts, null)).toEqual({});
-  expect(warn).toHaveBeenCalledTimes(3);
+  const result = getRelatedTags([], tagIndex);
+
+  expect(result).toEqual({});
 });

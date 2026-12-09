@@ -3,61 +3,33 @@ import { isObject } from '@/lib/utils/isObject';
 import { readDist } from '~/build/shared/dist';
 import * as Log from '~/build/shared/logger';
 
-type HatenaResult = Record<string, number>;
-
 const HATENA_API_URL = 'https://bookmark.hatenaapis.com/count/entries';
 const MAX_URLS = 50;
 
-/**
- * URLをチャンクに分割する
- */
-function chunkUrls(urls: string[], max: number): string[][] {
-  return urls.reduce<string[][]>((acc, url, index) => {
-    const chunkIndex = Math.floor(index / max);
-    if (!acc[chunkIndex]) {
-      acc[chunkIndex] = [];
-    }
-    acc[chunkIndex].push(url);
-    return acc;
-  }, []);
-}
-
-/**
- * HatenaのAPI URLを作成
- */
-function createHatenaApiUrls(chunkedUrls: string[][]): string[] {
-  return chunkedUrls.map((chunkedUrl) => `${HATENA_API_URL}?url=${chunkedUrl.join('&url=')}`);
-}
-
-export const getBookmarkArticles = async () => {
-  const postList = await readDist('posts-list');
-  const urls = postList.map((post) => `${SITE_URL}/${post.slug}.html`);
-  const chunkedUrls = chunkUrls(urls, MAX_URLS);
-  const hatenaApiUrls = createHatenaApiUrls(chunkedUrls);
-
-  const hatenaApiResult: HatenaResult = {};
+/** ブックマーク数が 1 以上の記事の slug と件数を返す */
+export const getBookmarkArticles = async (): Promise<Record<string, number>> => {
+  const urls = (await readDist('posts-list')).map((post) => `${SITE_URL}/${post.slug}.html`);
+  const apiUrls = Array.from(
+    { length: Math.ceil(urls.length / MAX_URLS) },
+    (_, i) => `${HATENA_API_URL}?url=${urls.slice(i * MAX_URLS, (i + 1) * MAX_URLS).join('&url=')}`,
+  );
+  const result: Record<string, number> = {};
 
   await Promise.all(
-    hatenaApiUrls.map(async (url) => {
-      const res = await fetch(url);
-      const json: unknown = await res.json();
+    apiUrls.map(async (url) => {
+      const json: unknown = await (await fetch(url)).json();
+
       if (!isObject(json)) return;
+
       for (const [entryUrl, count] of Object.entries(json)) {
-        if (typeof count === 'number') hatenaApiResult[entryUrl] = count;
+        if (typeof count === 'number' && count > 0) {
+          result[entryUrl.replace(`${SITE_URL}/`, '').replace('.html', '')] = count;
+        }
       }
     }),
   );
 
-  const hatenaApiResultWithSlug = Object.keys(hatenaApiResult).reduce<Record<string, number>>((acc, key) => {
-    const bookmarkCount = hatenaApiResult[key];
-    if (bookmarkCount > 0) {
-      const slug = key.replace(`${SITE_URL}/`, '').replace('.html', '');
-      acc[slug] = bookmarkCount;
-    }
-    return acc;
-  }, {});
-
   Log.info('Get bookmarked articles from Hatena Bookmark');
 
-  return hatenaApiResultWithSlug;
+  return result;
 };

@@ -1,8 +1,7 @@
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
-import type { Post, TagSimilarityScores } from '@/types/source';
-import * as Log from '~/build/shared/logger';
+import type { Post, PostSimilarityIndex, TagSimilarityScores } from '@/types/source';
 import { getTokenizer } from '../shared/morphology';
 import {
   calculateBm25Idf,
@@ -27,10 +26,6 @@ const TAG_SIMILARITY_RELATED_WEIGHT = 0.6;
 const MAX_TOKENIZE_WORKERS = 4;
 const MIN_POSTS_FOR_WORKER_TOKENIZATION = 16;
 
-type TokenizeJob = { index: number; text: string };
-type TokenizeWorkerResult = { index: number; tokens: string[]; error?: string };
-type TokenizeWorkerMessage = { results: TokenizeWorkerResult[] } | { error: string };
-
 /** 類似度の計算に要る記事ごとの値。並行する配列や辞書に分けず、1 つの記事に 1 つ持たせる */
 type Doc = {
   slug: string;
@@ -42,63 +37,41 @@ type Doc = {
   timestamp: number | null;
 };
 
-// 完了後の exit や error による reject は、settle 済みの Promise では無視されるため、完了の旗を持たない
-function runTokenizeWorker(jobs: TokenizeJob[]): Promise<TokenizeWorkerResult[]> {
+/** texts と同じ順のトークン列を返す。worker の失敗はビルドの失敗にする */
+function runTokenizeWorker(texts: string[]): Promise<string[][]> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(path.join(__dirname, 'preprocessWorker.ts'), {
       execArgv: ['--require', 'esbuild-register'],
     });
 
-    worker.once('message', (message: TokenizeWorkerMessage) => {
+    // 完了後の exit による reject は、settle 済みの Promise では無視されるため、完了の旗を持たない
+    worker.once('message', (tokens: string[][]) => {
       void worker.terminate();
-      if ('error' in message) {
-        reject(new Error(message.error));
-      } else {
-        resolve(message.results);
-      }
+      resolve(tokens);
     });
     worker.once('error', reject);
     worker.once('exit', (code) => reject(new Error(`tokenize worker exited with code ${code}`)));
-    worker.postMessage(jobs);
+    worker.postMessage(texts);
   });
 }
 
 async function tokenizePosts(posts: Post[]): Promise<string[][]> {
-  const jobs = posts.map((post, index): TokenizeJob => ({ index, text: extractTextFromPost(post) }));
-  const tokenizeInProcess = async () => {
-    const tokenizer = await getTokenizer();
-
-    return jobs.map((job) => preprocessText(job.text, tokenizer));
-  };
+  const texts = posts.map(extractTextFromPost);
   const workerCount =
-    jobs.length < MIN_POSTS_FOR_WORKER_TOKENIZATION
+    texts.length < MIN_POSTS_FOR_WORKER_TOKENIZATION
       ? 1
       : Math.min(MAX_TOKENIZE_WORKERS, Math.max(1, availableParallelism() - 1));
 
   if (workerCount === 1) {
-    return tokenizeInProcess();
+    const tokenizer = await getTokenizer();
+
+    return texts.map((text) => preprocessText(text, tokenizer));
   }
 
-  const chunkSize = Math.ceil(jobs.length / workerCount);
-  const chunks = Array.from({ length: workerCount }, (_, i) => jobs.slice(i * chunkSize, (i + 1) * chunkSize));
+  const chunkSize = Math.ceil(texts.length / workerCount);
+  const chunks = Array.from({ length: workerCount }, (_, i) => texts.slice(i * chunkSize, (i + 1) * chunkSize));
 
-  try {
-    const results = (await Promise.all(chunks.map(runTokenizeWorker))).flat();
-    const tokens: string[][] = Array.from({ length: posts.length }, () => []);
-
-    for (const result of results) {
-      if (result.error) {
-        Log.warn(`[getRelatedPosts] エラー (${posts[result.index].slug}):`, result.error);
-      }
-      tokens[result.index] = result.tokens;
-    }
-
-    return tokens;
-  } catch (error) {
-    Log.warn('[getRelatedPosts] workerでのテキスト前処理に失敗したため同期処理へフォールバックします:', error);
-
-    return tokenizeInProcess();
-  }
+  return (await Promise.all(chunks.map(runTokenizeWorker))).flat();
 }
 
 function toTimestamp(post: Post): number | null {
@@ -234,15 +207,7 @@ function findCandidateIndices(target: Doc, targetIndex: number, docIndicesByTag:
  * @param sortedTags - タグ間の類似度スコアマップ
  * @returns 記事スラッグをキーとし、関連記事スラッグとスコアのマップを値とする配列
  */
-export async function getRelatedPosts(
-  posts: Post[] | null,
-  sortedTags: TagSimilarityScores | null,
-): Promise<Record<string, Record<string, number>>> {
-  if (!posts?.length || !sortedTags) {
-    Log.warn('getRelatedPosts: Invalid input provided (posts or sortedTags). Returning empty object.');
-    return {};
-  }
-
+export async function getRelatedPosts(posts: Post[], sortedTags: TagSimilarityScores): Promise<PostSimilarityIndex> {
   const docs = createDocs(posts, await tokenizePosts(posts), sortedTags);
 
   const docIndicesByTag = new Map<string, Set<number>>();
@@ -257,36 +222,23 @@ export async function getRelatedPosts(
     Object.fromEntries(Array.from(docIndicesByTag, ([tag, indices]) => [tag, indices.size])),
   );
 
-  const results: Record<string, Record<string, number>> = Object.create(null);
+  return Object.fromEntries(
+    docs.flatMap((target, targetIndex): [string, Record<string, number>][] => {
+      if (target.norm === 0) return [];
 
-  for (const [targetIndex, target] of docs.entries()) {
-    if (target.norm === 0) continue;
+      // sort は安定で、同点の候補は findCandidateIndices の順のまま残る
+      const related = findCandidateIndices(target, targetIndex, docIndicesByTag)
+        .map((index) => docs[index])
+        .filter((candidate) => candidate.norm !== 0)
+        .map((candidate): [string, number] => [
+          candidate.slug,
+          calculatePostSimilarity(candidate, target, sortedTags, tagIdf),
+        ])
+        .filter(([, score]) => score >= MIN_SIMILARITY_SCORE)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, SIMILARITY_LIMIT);
 
-    const candidateIndices = findCandidateIndices(target, targetIndex, docIndicesByTag);
-    const related: { slug: string; score: number }[] = [];
-
-    for (const index of candidateIndices) {
-      const candidate = docs[index];
-
-      if (candidate.norm === 0) continue;
-
-      const score = calculatePostSimilarity(candidate, target, sortedTags, tagIdf);
-
-      if (score >= MIN_SIMILARITY_SCORE) {
-        related.push({ slug: candidate.slug, score });
-      }
-    }
-
-    if (related.length === 0) continue;
-
-    related.sort((a, b) => b.score - a.score);
-
-    const scores: Record<string, number> = Object.create(null);
-    for (const { slug, score } of related.slice(0, SIMILARITY_LIMIT)) {
-      scores[slug] = score;
-    }
-    results[target.slug] = scores;
-  }
-
-  return results;
+      return related.length === 0 ? [] : [[target.slug, Object.fromEntries(related)]];
+    }),
+  );
 }

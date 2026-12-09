@@ -42,29 +42,21 @@ function clusterAffinity(
   seeds: ReadonlySet<string>,
   adjMap: Map<string, Map<string, number>>,
 ): number {
-  for (const tag of cluster) {
-    if (seeds.has(tag)) return Number.POSITIVE_INFINITY;
-  }
+  if (cluster.some((tag) => seeds.has(tag))) return Number.POSITIVE_INFINITY;
 
   // adjMap に存在するシードのみで計算（存在しないシードはスコアを減衰させない）
-  let effectiveSeedCount = 0;
+  const effectiveSeeds = [...seeds].filter((seed) => adjMap.has(seed));
+
+  if (effectiveSeeds.length === 0) return 0;
+
   let totalAffinity = 0;
-
-  for (const seed of seeds) {
-    if (!adjMap.has(seed)) continue;
-    effectiveSeedCount++;
-
+  for (const seed of effectiveSeeds) {
     for (const tag of cluster) {
-      const neighbors = adjMap.get(tag);
-      if (neighbors) {
-        totalAffinity += neighbors.get(seed) || 0;
-      }
+      totalAffinity += adjMap.get(tag)?.get(seed) || 0;
     }
   }
 
-  if (effectiveSeedCount === 0) return 0;
-
-  return totalAffinity / (cluster.length * effectiveSeedCount);
+  return totalAffinity / (cluster.length * effectiveSeeds.length);
 }
 
 /**

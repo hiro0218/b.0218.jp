@@ -1,5 +1,4 @@
 import type { Post, TagIndex, TagSimilarityScores } from '@/types/source';
-import * as Log from '~/build/shared/logger';
 
 type TagCounts = Map<string, Map<string, number>>;
 
@@ -48,60 +47,42 @@ function calculateNpmi(count: number, frequency1: number, frequency2: number, to
 /** 出現が MIN_TAG_FREQUENCY 記事以上のタグの対ごとに、NPMI が正のものを双方向に持つ */
 function calculateRelations(posts: Post[], tagsList: TagIndex): Map<string, Map<string, number>> {
   const { docFrequency, coOccurrence } = countTags(posts, tagsList);
-  const frequentTags = new Map(Array.from(docFrequency).filter(([, frequency]) => frequency >= MIN_TAG_FREQUENCY));
-  const relations = new Map(Array.from(frequentTags.keys(), (tag) => [tag, new Map<string, number>()]));
+  const frequentTags = new Map(
+    Array.from(docFrequency)
+      .filter(([, frequency]) => frequency >= MIN_TAG_FREQUENCY)
+      .map(([tag, frequency]) => [tag, { frequency, related: new Map<string, number>() }]),
+  );
 
-  for (const [tag, frequency] of frequentTags) {
+  for (const [tag, a] of frequentTags) {
     for (const [other, count] of coOccurrence.get(tag) ?? []) {
-      const otherFrequency = frequentTags.get(other);
+      const b = frequentTags.get(other);
 
-      // 対は tag < other の向きだけ計算し、結果は両方向に書く
-      if (otherFrequency === undefined || tag >= other || count < MIN_CO_OCCURRENCE) continue;
+      // 対は tag < other の向きだけ計算し、結果は両方向に書く。片方向ずつ計算しない。同点の並びが関連の書き込み順で決まり、順が変わるため
+      if (!b || tag >= other || count < MIN_CO_OCCURRENCE) continue;
 
-      const npmi = calculateNpmi(count, frequency, otherFrequency, posts.length);
+      const npmi = calculateNpmi(count, a.frequency, b.frequency, posts.length);
 
-      if (npmi > 0) {
-        const rounded = Math.round(Math.min(1, npmi) * 10000) / 10000;
+      if (npmi <= 0) continue;
 
-        relations.get(tag)?.set(other, rounded);
-        relations.get(other)?.set(tag, rounded);
-      }
+      const rounded = Math.round(Math.min(1, npmi) * 10000) / 10000;
+
+      a.related.set(other, rounded);
+      b.related.set(tag, rounded);
     }
   }
 
-  return relations;
+  return new Map(Array.from(frequentTags, ([tag, { related }]) => [tag, related]));
 }
 
-/**
- * 関連タグを取得する
- *
- * @param posts - 全記事リスト
- * @param tagsList - タグごとの記事リスト
- * @returns 計算・ソート済みのタグ関連度情報
- */
-export function getRelatedTags(posts: Post[] | null, tagsList: TagIndex | null): TagSimilarityScores {
-  if (!posts?.length) {
-    Log.warn('getRelatedTags: Invalid posts array. Returning empty object.');
-    return {};
-  }
-
-  if (!tagsList) {
-    Log.warn('getRelatedTags: Invalid tagsList. Returning empty object.');
-    return {};
-  }
-
+/** 関連タグを、タグごとにスコアの降順で返す */
+export function getRelatedTags(posts: Post[], tagsList: TagIndex): TagSimilarityScores {
   // 呼び出し側が sortedTags[タグ名] の真偽で判定する。{} だと constructor などのタグ名が Object.prototype に当たって真になる
   const sortedTags: TagSimilarityScores = Object.create(null);
 
   for (const [tag, related] of calculateRelations(posts, tagsList)) {
-    if (related.size === 0) continue;
-
-    const sorted: Record<string, number> = Object.create(null);
-
-    for (const [other, score] of Array.from(related).sort(([, a], [, b]) => b - a)) {
-      sorted[other] = score;
+    if (related.size > 0) {
+      sortedTags[tag] = Object.fromEntries(Array.from(related).sort(([, a], [, b]) => b - a));
     }
-    sortedTags[tag] = sorted;
   }
 
   return sortedTags;

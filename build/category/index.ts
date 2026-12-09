@@ -5,48 +5,28 @@ import { classifyTags } from './classifyTags';
 import { buildJaccardAdjacency } from './jaccard';
 import { labelPropagation } from './labelPropagation';
 
+const startTime = Date.now();
+
 void (async () => {
-  const startTime = Date.now();
+  Log.info('タグカテゴリ分類を開始...');
 
-  try {
-    Log.info('タグカテゴリ分類を開始...');
+  const tagIndex = await readDist('tags');
+  const tagNames = Object.keys(tagIndex);
+  Log.info(`タグ: ${tagNames.length}件`);
 
-    const tagIndex = await readDist('tags');
-    const tagNames = Object.keys(tagIndex);
-    Log.info(`タグ: ${tagNames.length}件`);
+  const adjMap = buildJaccardAdjacency(tagIndex);
+  const clusters = labelPropagation(tagNames, adjMap);
+  Log.info(`クラスタ: ${clusters.length}件`);
 
-    // 1. タグ間の Jaccard 類似度を計算
-    const adjMap = buildJaccardAdjacency(tagIndex);
+  const tagCategories = classifyTags(clusters, adjMap);
+  const summary = Object.entries(Object.groupBy(Object.values(tagCategories), (category) => category))
+    .map(([category, tags]) => `${category}=${tags.length}`)
+    .join(', ');
+  Log.info(`分類結果: ${summary}`);
 
-    // 2. Label Propagation でクラスタリング
-    const clusters = labelPropagation(tagNames, adjMap);
-    Log.info(`クラスタ: ${clusters.length}件`);
-
-    // 3. クラスタを 3 カテゴリに分類
-    const tagCategories = classifyTags(clusters, adjMap);
-
-    // カテゴリ別の集計
-    const counts = new Map<string, number>();
-    for (const category of Object.values(tagCategories)) {
-      counts.set(category, (counts.get(category) || 0) + 1);
-    }
-    const summary = [...counts.entries()].map(([k, v]) => `${k}=${v}`).join(', ');
-    Log.info(`分類結果: ${summary}`);
-
-    await writeDist('tag-categories', tagCategories);
-
-    const elapsed = Math.round((Date.now() - startTime) / 1000);
-    Log.info(`タグカテゴリ分類完了 (${elapsed}秒)`);
-  } catch (error) {
-    Log.error('タグカテゴリ分類に失敗しました');
-
-    if (error instanceof Error) {
-      Log.error(`エラー: ${error.message}`);
-      if (error.stack) {
-        Log.error(error.stack);
-      }
-    }
-
-    process.exit(1);
-  }
-})();
+  await writeDist('tag-categories', tagCategories);
+  Log.info(`タグカテゴリ分類完了 (${Math.round((Date.now() - startTime) / 1000)}秒)`);
+})().catch((error: unknown) => {
+  Log.error('タグカテゴリ分類に失敗しました', error);
+  process.exit(1);
+});

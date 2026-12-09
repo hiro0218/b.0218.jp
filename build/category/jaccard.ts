@@ -19,15 +19,10 @@ export function buildJaccardAdjacency(tagIndex: TagIndex): Map<string, Map<strin
       const b = tagNames[j];
       const setB = tagArticleSets[j];
 
-      let intersection = 0;
-      for (const item of setA) {
-        if (setB.has(item)) intersection++;
-      }
+      const intersection = setA.intersection(setB).size;
+      // union が 0 の場合を別に除かない。両方が空なら 0 / 0 が NaN になり、score > 0 で落ちるため
+      const score = intersection / (setA.size + setB.size - intersection);
 
-      const union = setA.size + setB.size - intersection;
-      if (union === 0) continue;
-
-      const score = intersection / union;
       if (score > 0) {
         neighbors[i].set(b, score);
         neighbors[j].set(a, score);
