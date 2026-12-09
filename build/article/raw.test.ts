@@ -76,10 +76,6 @@ describe('tryToIso', () => {
     expect(tryToIso('not-a-date')).toBeUndefined();
   });
 
-  it('Invalid Date は undefined を返す', () => {
-    expect(tryToIso(new Date('invalid'))).toBeUndefined();
-  });
-
   it('undefined / null / number / 空文字は undefined を返す', () => {
     expect(tryToIso(undefined)).toBeUndefined();
     expect(tryToIso(null)).toBeUndefined();

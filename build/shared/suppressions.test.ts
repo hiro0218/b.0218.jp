@@ -9,7 +9,7 @@ const EXPECTED = [
   { name: 'stylelint-disable', pattern: /\bstylelint-disable\b/g, count: 69 },
   { name: '@ts-ignore・@ts-nocheck', pattern: /@ts-(?:ignore|nocheck)\b/g, count: 0 },
   { name: '@ts-expect-error', pattern: /@ts-expect-error\b/g, count: 2 },
-  { name: 'as unknown as', pattern: /\bas\s+unknown\s+as\b/g, count: 13 },
+  { name: 'as unknown as', pattern: /\bas\s+unknown\s+as\b/g, count: 12 },
 ];
 
 const sources = listFiles(['src', 'build', 'scripts', 'tests', '.storybook'])

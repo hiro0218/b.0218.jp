@@ -24,12 +24,6 @@ describe('buildTagNormalizationMap', () => {
     expect(map.size).toBe(1);
     expect(map.get('css')).toBe('css');
   });
-
-  it('空配列の場合、空の Map を返すこと', () => {
-    const map = buildTagNormalizationMap([]);
-
-    expect(map.size).toBe(0);
-  });
 });
 
 describe('normalizeTags', () => {

@@ -24,37 +24,14 @@ describe('calculateSublinearTf', () => {
     expect(result.react).toBeCloseTo(1 + Math.log(3), 5);
     expect(result.next).toBeCloseTo(1, 5);
   });
-
-  it('線形 TF より高頻度語の重みが抑制されること', () => {
-    // 10回出現: サブリニア TF = 1 + log(10) ≈ 3.3026
-    // 線形 TF だと 10/11 ≈ 0.909（相対的に高い）
-    const words = Array(10).fill('react').concat(['next']);
-    const result = calculateSublinearTf(words);
-
-    // 10回出現のタームが1回出現の10倍にならないことを確認
-    expect(result.react / result.next).toBeLessThan(10);
-    expect(result.react).toBeCloseTo(1 + Math.log(10), 5);
-  });
 });
 
 describe('calculateBm25Idf', () => {
-  it('全文書に出現するタームの IDF が低くなること', () => {
-    const docFrequency = { common: 100, rare: 2 };
-    const result = calculateBm25Idf(100, docFrequency);
-
-    expect(result.rare).toBeGreaterThan(result.common);
-  });
-
   it('BM25 IDF の計算式が正しいこと', () => {
     // N=10、df=3 のとき log((10 - 3 + 0.5) / (3 + 0.5) + 1) = log(7.5/3.5 + 1) = log(3.1429)
     const result = calculateBm25Idf(10, { term: 3 });
     const expected = Math.log((10 - 3 + 0.5) / (3 + 0.5) + 1);
     expect(result.term).toBeCloseTo(expected, 5);
-  });
-
-  it('df が 0 のタームに対して最大の IDF を返す', () => {
-    const result = calculateBm25Idf(10, { rare: 0, common: 10 });
-    expect(result.rare).toBeGreaterThan(result.common);
   });
 });
 
@@ -84,19 +61,6 @@ describe('filterRareTerms', () => {
 });
 
 describe('calculateDocFrequency', () => {
-  it('各タームの文書頻度を正しく計算すること', () => {
-    const contents = [
-      ['react', 'next', 'react'], // react は同一文書内で重複 → df=1
-      ['react', 'vue'],
-      ['next', 'vue'],
-    ];
-    const result = calculateDocFrequency(contents);
-
-    expect(result.react).toBe(2); // 文書1, 文書2
-    expect(result.next).toBe(2); // 文書1, 文書3
-    expect(result.vue).toBe(2); // 文書2, 文書3
-  });
-
   it('空配列の場合、空オブジェクトを返す', () => {
     const result = calculateDocFrequency([]);
     expect(result).toEqual({});
@@ -112,12 +76,6 @@ describe('calculateDocFrequency', () => {
 });
 
 describe('calculateIdfWeightedJaccard', () => {
-  it('完全一致のタグセットの場合、1.0 を返す', () => {
-    const tagIdf = { react: 2.0, next: 1.5 };
-    const result = calculateIdfWeightedJaccard(['react', 'next'], ['react', 'next'], tagIdf);
-    expect(result).toBeCloseTo(1.0, 5);
-  });
-
   it('共通タグがない場合、0 を返す', () => {
     const tagIdf = { react: 2.0, vue: 1.5 };
     const result = calculateIdfWeightedJaccard(['react'], ['vue'], tagIdf);

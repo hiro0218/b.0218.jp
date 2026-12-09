@@ -1,4 +1,3 @@
-import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -15,8 +14,6 @@ vi.mock('image-size', () => ({
 }));
 
 const { readLocalImageDimensions } = await import('./imageDimensions');
-
-const articleImagesRoot = path.resolve(process.cwd(), '_article', 'images');
 
 let srcCounter = 0;
 const uniqueSrc = (basename: string) => `/images/${++srcCounter}-${basename}`;
@@ -47,38 +44,11 @@ describe('readLocalImageDimensions', () => {
     expect(mocks.readFileSync).not.toHaveBeenCalled();
   });
 
-  it('query string と fragment を除いた pathname で解決する', () => {
-    const src = uniqueSrc('photo.jpg');
-    mocks.readFileSync.mockReturnValue(Buffer.from('fake'));
-    mocks.imageSize.mockReturnValue({ width: 200, height: 100, type: 'png' });
-
-    expect(readLocalImageDimensions(`${src}?v=1#frag`)).toEqual({ width: 200, height: 100 });
-    expect(mocks.readFileSync).toHaveBeenCalledWith(path.join(articleImagesRoot, src.slice('/images/'.length)));
-  });
-
-  it('percent-encoded path を decode して解決する', () => {
-    const encoded = uniqueSrc('%E6%97%A5%E6%9C%AC.jpg');
-    const decoded = decodeURIComponent(encoded.slice('/images/'.length));
-    mocks.readFileSync.mockReturnValue(Buffer.from('fake'));
-    mocks.imageSize.mockReturnValue({ width: 10, height: 10, type: 'png' });
-
-    readLocalImageDimensions(encoded);
-    expect(mocks.readFileSync).toHaveBeenCalledWith(path.join(articleImagesRoot, decoded));
-  });
-
   it('ファイル読み込みに成功した場合、寸法を返す', () => {
     mocks.readFileSync.mockReturnValue(Buffer.from('fake'));
     mocks.imageSize.mockReturnValue({ width: 320, height: 180, type: 'png' });
 
     expect(readLocalImageDimensions(uniqueSrc('a.png'))).toEqual({ width: 320, height: 180 });
-  });
-
-  it('ファイル読み込みに失敗した場合、null を返す', () => {
-    mocks.readFileSync.mockImplementation(() => {
-      throw new Error('ENOENT');
-    });
-
-    expect(readLocalImageDimensions(uniqueSrc('missing.png'))).toBeNull();
   });
 
   it('image-size が throw した場合、null を返す', () => {

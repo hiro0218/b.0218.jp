@@ -31,15 +31,15 @@ interface GenerateSearchIndexResult {
  * @returns 転置インデックスと検索用データ
  */
 export function generateSearchIndex(posts: PostSummary[], tokenizer: Tokenizer): GenerateSearchIndexResult {
-  const invertedIndex: InvertedIndex = {};
+  // `{}` に直接積まない。`constructor` などの語が Object.prototype の値に当たり、その記事が検索から落ちるため
+  const invertedIndex = new Map<string, number[]>();
   const searchData: SearchDataItem[] = [];
 
   function addToIndex(key: string, itemId: number): void {
-    if (!invertedIndex[key]) {
-      invertedIndex[key] = [];
-    }
+    const itemIds = invertedIndex.get(key) ?? [];
 
-    invertedIndex[key].push(itemId);
+    itemIds.push(itemId);
+    invertedIndex.set(key, itemIds);
   }
 
   for (const post of posts) {
@@ -72,5 +72,5 @@ export function generateSearchIndex(posts: PostSummary[], tokenizer: Tokenizer):
     }
   }
 
-  return { invertedIndex, searchData };
+  return { invertedIndex: Object.fromEntries(invertedIndex), searchData };
 }

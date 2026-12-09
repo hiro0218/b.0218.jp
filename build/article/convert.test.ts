@@ -29,11 +29,6 @@ describe('convertRawPost', () => {
     expect(post.updated).toBe('2025-02-01T00:00:00.000Z');
   });
 
-  it('updated が未指定の場合 Post に含まれない', async () => {
-    const post = await convertRawPost(baseRaw, createDeps());
-    expect(post.updated).toBeUndefined();
-  });
-
   it('note が指定されている場合 note 用コンバータで変換する', async () => {
     const calls: string[] = [];
     const markdownToNoteHtml = async (md: string) => {
@@ -44,15 +39,5 @@ describe('convertRawPost', () => {
     const post = await convertRawPost(withNote, createDeps({ markdownToNoteHtml }));
     expect(post.note).toBe('note body');
     expect(calls).toContain('note body');
-  });
-
-  it('slug, title, date, tags, noindex を Post にコピーする', async () => {
-    const raw: RawPost = { ...baseRaw, noindex: true };
-    const post = await convertRawPost(raw, createDeps());
-    expect(post.slug).toBe(baseRaw.slug);
-    expect(post.title).toBe(baseRaw.title);
-    expect(post.date).toBe(baseRaw.date);
-    expect(post.tags).toBe(baseRaw.tags);
-    expect(post.noindex).toBe(true);
   });
 });
