@@ -49,7 +49,7 @@
       "oxfmt --no-error-on-unmatched-pattern",
       "bash -c 'tsrs --noEmit --skipLibCheck'"
     ],
-    "**/*.{ts,tsx}": [
+    "src/**/*.{ts,tsx}": [
       "stylelint --fix --cache"
     ],
     "**/*.css": [
