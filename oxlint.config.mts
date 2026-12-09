@@ -166,7 +166,6 @@ const MARKUP_CONTRACT =
 const ARIA_HIDDEN = 'aria-hidden で支援技術から隠した装飾で、ロールと名前で探せない';
 
 const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
-  { file: 'src/components/Functional/GoogleAdSense.test.tsx', selectors: ['script'], reason: NO_ROLE },
   {
     file: 'src/components/Functional/StructuredData.test.tsx',
     selectors: ['script[type="application/ld+json"]'],
@@ -265,6 +264,11 @@ export default defineConfig({
     'unicorn/no-useless-spread': 'off',
     'typescript/array-type': ['error', { default: 'array' }],
     'typescript/consistent-type-exports': 'error',
+    // 判別可能 union の分岐を網羅させる。default で握りつぶすと、種類を足したときに処理漏れが型に現れない
+    'typescript/switch-exhaustiveness-check': 'error',
+    'typescript/no-non-null-assertion': 'error',
+    'max-depth': ['error', 3],
+    'no-lonely-if': 'error',
     // console.error・console.warn は残す。src にはブラウザでの失敗を知らせる手段がほかに無い
     'no-console': ['error', { allow: ['error', 'warn'] }],
     // browserslist の下限が対応していない属性。未対応のブラウザでは無視され、同じ操作を完了できなくなるため
@@ -284,6 +288,15 @@ export default defineConfig({
     ],
   },
   overrides: [
+    // テストと stories には当てない。期待値の列挙で分岐が増えるため。build/lint は設定を検証する型ガードで、分岐の数が検証項目の数になるため除く
+    {
+      files: ['src/**/*.{ts,tsx}', 'build/**/*.{ts,tsx,mts}', 'scripts/**/*.ts'],
+      excludeFiles: ['**/*.test.{ts,tsx}', '**/*.stories.{ts,tsx}', 'build/lint/**'],
+      rules: {
+        complexity: ['error', { max: 8 }],
+        'no-nested-ternary': 'error',
+      },
+    },
     // plugins を ['vitest'] だけにしない。vitest の correctness の規則まで有効になり、既存のテストが落ちるため(oxlint 1.95.0)
     {
       files: ['**/*.test.{ts,tsx}'],
@@ -464,12 +477,7 @@ export default defineConfig({
     },
     // JSON・外部 API・HTML の解析結果を型アサーションで決めつけない。unknown で受けて型ガードを通す
     {
-      files: [
-        'build/**/*.{ts,tsx}',
-        'src/lib/**/*.{ts,tsx}',
-        'src/components/Page/_shared/HTMLParser.tsx',
-        'src/components/Page/_shared/HTMLParser/**/*.{ts,tsx}',
-      ],
+      files: ['build/**/*.{ts,tsx}', 'src/lib/**/*.{ts,tsx}', 'src/components/Page/_shared/HTMLParser.tsx'],
       excludeFiles: ['**/*.test.{ts,tsx}'],
       rules: {
         'typescript/no-unsafe-type-assertion': 'error',
