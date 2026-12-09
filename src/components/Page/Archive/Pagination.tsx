@@ -3,20 +3,6 @@ import Link from 'next/link';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
 import { css, styled } from '@/ui/styled';
 
-type PaginationPageItem = {
-  type: 'page';
-  page: number;
-  href: string;
-  isCurrent: boolean;
-};
-
-type PaginationEllipsisItem = {
-  type: 'ellipsis';
-  key: string;
-};
-
-type PaginationItem = PaginationPageItem | PaginationEllipsisItem;
-
 type PaginationProps = {
   currentPage: number;
   totalPages: number;
@@ -24,24 +10,26 @@ type PaginationProps = {
   getPageHref: (page: number) => string;
 };
 
-type PaginationArrowProps = {
-  direction: 'previous' | 'next';
-  currentPage: number;
-  href: string | null;
-};
-
-type PageNumberProps = {
-  item: PaginationPageItem;
+const ARROWS = {
+  previous: { Icon: CaretLeftIcon, label: '前のページへ' },
+  next: { Icon: CaretRightIcon, label: '次のページへ' },
 };
 
 /**
  * 前へ/次への矢印
  * スクリーンリーダー用に現在ページ情報を含むラベルを提供
  */
-const PaginationArrow = ({ direction, currentPage, href }: PaginationArrowProps) => {
-  const isPrevious = direction === 'previous';
-  const Icon = isPrevious ? CaretLeftIcon : CaretRightIcon;
-  const label = isPrevious ? `前のページへ（現在${currentPage}ページ）` : `次のページへ（現在${currentPage}ページ）`;
+const PaginationArrow = ({
+  direction,
+  currentPage,
+  href,
+}: {
+  direction: keyof typeof ARROWS;
+  currentPage: number;
+  href: string | null;
+}) => {
+  const { Icon, label: action } = ARROWS[direction];
+  const label = `${action}（現在${currentPage}ページ）`;
   const icon = <Icon aria-hidden="true" height={ICON_SIZE_XS} width={ICON_SIZE_XS} />;
 
   if (!href) {
@@ -65,36 +53,35 @@ const PaginationArrow = ({ direction, currentPage, href }: PaginationArrowProps)
  * ページ番号
  * 現在ページはaria-current="page"で明示（WAI-ARIAパターン準拠）
  */
-const PageNumber = ({ item }: PageNumberProps) => {
-  if (item.isCurrent) {
+const PageNumber = ({ page, href, isCurrent }: { page: number; href: string; isCurrent: boolean }) => {
+  if (isCurrent) {
     return (
       <span aria-current="page" className={paginationControlStyle}>
         <span className="sr-only">現在のページ: </span>
-        {item.page}
+        {page}
       </span>
     );
   }
 
   return (
-    <Link aria-label={`${item.page}ページへ移動`} className={paginationControlStyle} href={item.href} prefetch={false}>
-      {item.page}
+    <Link aria-label={`${page}ページへ移動`} className={paginationControlStyle} href={href} prefetch={false}>
+      {page}
     </Link>
   );
 };
-
-const PAGINATION_ELLIPSIS = '...';
 
 function range(start: number, end: number): number[] {
   return Array.from({ length: end - start + 1 }, (_, idx) => idx + start);
 }
 
 // 前後の数（siblingCount）を変数にしない。呼び出しは 1 通りで、変数にすると各枠の数を式で求めることになり、読み取りにくい
-function getPaginationRange(currentPage: number, totalPages: number): (number | typeof PAGINATION_ELLIPSIS)[] {
+// 省略の印を 2 つの値に分ける。1 つの値だと、両側に省略がある並びで React の key が重なるため
+function getPaginationRange(currentPage: number, totalPages: number): (number | 'ellipsis-start' | 'ellipsis-end')[] {
   if (totalPages <= 6) return range(1, totalPages);
-  if (currentPage <= 3) return [...range(1, 5), PAGINATION_ELLIPSIS, totalPages];
-  if (currentPage >= totalPages - 3) return [1, PAGINATION_ELLIPSIS, ...range(totalPages - 4, totalPages)];
+  if (currentPage <= 3) return [...range(1, 5), 'ellipsis-end', totalPages];
+  if (currentPage >= totalPages - 3) return [1, 'ellipsis-start', ...range(totalPages - 4, totalPages)];
 
-  return [1, PAGINATION_ELLIPSIS, currentPage - 1, currentPage, currentPage + 1, PAGINATION_ELLIPSIS, totalPages];
+  return [1, 'ellipsis-start', currentPage - 1, currentPage, currentPage + 1, 'ellipsis-end', totalPages];
 }
 
 /**
@@ -107,13 +94,6 @@ export function ArchivePagination({ currentPage, totalPages, getPageHref }: Pagi
 
   const previousHref = currentPage > 1 ? getPageHref(currentPage - 1) : null;
   const nextHref = currentPage < totalPages ? getPageHref(currentPage + 1) : null;
-  const items = getPaginationRange(currentPage, totalPages).map((item, index): PaginationItem => {
-    if (item === PAGINATION_ELLIPSIS) {
-      return { type: 'ellipsis', key: `ellipsis-${index}` };
-    }
-
-    return { type: 'page', page: item, href: getPageHref(item), isCurrent: item === currentPage };
-  });
 
   return (
     <PaginationNav aria-label="ページネーション">
@@ -126,16 +106,16 @@ export function ArchivePagination({ currentPage, totalPages, getPageHref }: Pagi
         <li data-paginate="arrow">
           <PaginationArrow currentPage={currentPage} direction="previous" href={previousHref} />
         </li>
-        {items.map((item) =>
-          item.type === 'ellipsis' ? (
-            <li data-paginate="ellipsis" key={item.key}>
+        {getPaginationRange(currentPage, totalPages).map((page) =>
+          typeof page === 'string' ? (
+            <li data-paginate="ellipsis" key={page}>
               <EllipsisIndicator aria-hidden="true">
                 <DotsThreeIcon />
               </EllipsisIndicator>
             </li>
           ) : (
-            <li data-paginate="page" key={`page-${item.page}`}>
-              <PageNumber item={item} />
+            <li data-paginate="page" key={`page-${page}`}>
+              <PageNumber href={getPageHref(page)} isCurrent={page === currentPage} page={page} />
             </li>
           ),
         )}

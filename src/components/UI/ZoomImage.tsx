@@ -2,8 +2,6 @@ import type { ImgHTMLAttributes, JSX } from 'react';
 import { styled } from '@/ui/styled';
 import { Controller } from './ZoomImage/Controller';
 
-const MIN_IMAGE_SIZE = 100;
-
 type ZoomImageProps = ImgHTMLAttributes<HTMLImageElement> & {
   src: string;
 };
@@ -21,16 +19,7 @@ export function ZoomImage({ alt, src, style, ...props }: ZoomImageProps): JSX.El
 
   return (
     <Root>
-      <Controller
-        alt={alt}
-        closeLabel="閉じる"
-        dialogLabel={alt || '画像のズーム表示'}
-        minImageSize={MIN_IMAGE_SIZE}
-        src={src}
-        style={style}
-        triggerLabel={alt || '画像をズーム'}
-        {...props}
-      />
+      <Controller alt={alt} src={src} style={style} {...props} />
     </Root>
   );
 }

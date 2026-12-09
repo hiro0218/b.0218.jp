@@ -26,45 +26,9 @@ const getServerSnapshot = () => false;
 
 export function PostShare({ title, url }: Props) {
   const labelledbyId = useId();
-  const isShareSupported = useSyncExternalStore(emptySubscribe, getNavigatorShareSnapshot, getServerSnapshot);
   const { showToast, hideToast, message, isVisible } = useToast(
     '記事のURLをコピーしました！🎉シェアをお願いします！🙏',
   );
-  const { state: copyState, label: copyLabel, copy } = useClipboardCopy('ページのURLをコピー');
-
-  const onClickCopyPermalink = async () => {
-    const result = await copy(url);
-    if (!result) return;
-
-    if (result.status === 'copied') {
-      showToast();
-      return;
-    }
-
-    if (result.status === 'unsupported') {
-      console.error('[PostShare] Clipboard API not supported');
-      return;
-    }
-
-    console.error('[PostShare] Failed to copy text:', result.error);
-    showToast(result.label);
-  };
-
-  const onClickShare = () => {
-    if (!isShareSupported) return;
-
-    navigator
-      .share({
-        title,
-        url,
-        text: title,
-      })
-      .catch((error: unknown) => {
-        if (error instanceof Error && error.name !== 'AbortError') {
-          console.error('Error sharing:', error);
-        }
-      });
-  };
 
   return (
     <aside aria-labelledby={labelledbyId}>
@@ -89,29 +53,70 @@ export function PostShare({ title, url }: Props) {
           >
             <Hatenabookmark height={ICON_SIZE_SM} width={ICON_SIZE_SM} />
           </IconLink>
-          <IconButton
-            aria-label={copyLabel}
-            disabled={copyState === 'unsupported'}
-            onClick={onClickCopyPermalink}
-            tooltip={copyLabel}
-          >
-            <CopyFeedbackIcon idleIcon={<LinkIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />} state={copyState} />
-          </IconButton>
-          {isShareSupported ? (
-            <IconButton aria-label="その他：共有" onClick={onClickShare} tooltip="その他：共有">
-              <ShareNetworkIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />
-            </IconButton>
-          ) : (
-            <IconButton aria-label="共有に未対応" disabled>
-              <ShareNetworkIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />
-            </IconButton>
-          )}
+          <CopyPermalinkButton onResult={showToast} url={url} />
+          <WebShareButton title={title} url={url} />
         </Stack>
         {/* この空の要素を消さない。サイト全体で読み込む Google の publisher.js が、この要素をボタンに置き換えるため */}
         <div {...{ 'google-add-preferred-source-btn': '' }} className={googleButtonStyle} data-lang="ja"></div>
       </Controls>
       <Toast isVisible={isVisible} message={message} onHideToast={hideToast} />
     </aside>
+  );
+}
+
+function WebShareButton({ title, url }: Props) {
+  const isShareSupported = useSyncExternalStore(emptySubscribe, getNavigatorShareSnapshot, getServerSnapshot);
+  const label = isShareSupported ? 'その他：共有' : '共有に未対応';
+
+  // 未対応のときに押されることは無い。ボタンが disabled になるため
+  const onClick = () => {
+    navigator.share({ title, url, text: title }).catch((error: unknown) => {
+      if (error instanceof Error && error.name !== 'AbortError') {
+        console.error('Error sharing:', error);
+      }
+    });
+  };
+
+  return (
+    <IconButton
+      aria-label={label}
+      disabled={!isShareSupported}
+      onClick={onClick}
+      tooltip={isShareSupported ? label : undefined}
+    >
+      <ShareNetworkIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />
+    </IconButton>
+  );
+}
+
+/** onResult は、トーストに出すメッセージで呼ぶ。undefined は useToast の初期のメッセージを指す */
+function CopyPermalinkButton({ url, onResult }: { url: string; onResult: (message?: string) => void }) {
+  const { state, label, copy } = useClipboardCopy('ページのURLをコピー');
+
+  const onClick = async () => {
+    const result = await copy(url);
+    if (!result) return;
+
+    switch (result.status) {
+      case 'copied':
+        onResult();
+        break;
+      case 'unsupported':
+        console.error('[PostShare] Clipboard API not supported');
+        break;
+      case 'failed':
+        console.error('[PostShare] Failed to copy text:', result.error);
+        onResult(result.label);
+        break;
+      default:
+        result satisfies never;
+    }
+  };
+
+  return (
+    <IconButton aria-label={label} disabled={state === 'unsupported'} onClick={onClick} tooltip={label}>
+      <CopyFeedbackIcon idleIcon={<LinkIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />} state={state} />
+    </IconButton>
   );
 }
 

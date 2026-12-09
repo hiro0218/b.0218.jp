@@ -58,8 +58,8 @@ paths=(
 # 止めると最大 3.5 秒に収まった(2026-10-05 の手元測定。下の 11 パターンで確認した構成)。
 # 実際に通信が起きて止まるのは次の 4 ホストだけで、残りは入口が動いた場合の下流の通信先である。
 #   googletagmanager.com               src/components/Functional/ThirdPartyScripts.tsx の GoogleAnalytics
-#   googlesyndication.com              src/components/Functional/GoogleAdSense.tsx
-#   fundingchoicesmessages.google.com  src/components/Functional/GoogleAdSense.tsx
+#   googlesyndication.com              src/components/Functional/ThirdPartyScripts.tsx
+#   fundingchoicesmessages.google.com  src/components/Functional/ThirdPartyScripts.tsx
 #   news.google.com                    src/components/Functional/ThirdPartyScripts.tsx の publisher.js
 # 外部の <Script> を足したら、ここにも足す。
 blocked_patterns=(

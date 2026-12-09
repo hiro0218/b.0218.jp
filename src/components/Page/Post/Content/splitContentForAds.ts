@@ -3,12 +3,6 @@ import { Children, isValidElement, type ReactNode } from 'react';
 const MIN_HEADINGS_FOR_SINGLE_AD = 2;
 const MIN_HEADINGS_FOR_SECOND_AD = 5;
 
-function resolveAdCount(headingCount: number): number {
-  if (headingCount < MIN_HEADINGS_FOR_SINGLE_AD) return 0;
-  if (headingCount < MIN_HEADINGS_FOR_SECOND_AD) return 1;
-  return 2;
-}
-
 /**
  * 本文を見出し(h2)数に応じてセクションに分割する。
  * 挿入位置を常に固定にすると見出しが多い記事ほど後半が広告空白地帯になるため、
@@ -32,7 +26,10 @@ export function splitContentForAds(node: ReactNode): ReactNode[] {
     }
   });
 
-  const adCount = resolveAdCount(headingIndexes.length);
+  // 見出しの数が閾値を 1 つ超えるごとに、広告を 1 本増やす
+  const adCount = [MIN_HEADINGS_FOR_SINGLE_AD, MIN_HEADINGS_FOR_SECOND_AD].filter(
+    (min) => headingIndexes.length >= min,
+  ).length;
 
   if (adCount === 0) {
     return [children];

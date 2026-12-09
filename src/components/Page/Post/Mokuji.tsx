@@ -1,14 +1,24 @@
 'use client';
 
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react/ssr';
-
+import { Mokuji, type MokujiOption } from 'mokuji.js';
 import { usePathname } from 'next/navigation';
-import type { RefObject } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
 import { styled } from '@/ui/styled';
+import { HEADER_HEIGHT_PX } from '@/ui/styled/constant';
 
-import { useMokuji } from './Mokuji/useMokuji';
+const MOKUJI_OPTIONS: MokujiOption = {
+  anchorType: false,
+  anchorLink: true,
+  anchorLinkSymbol: '#',
+  anchorLinkPosition: 'after',
+  scrollSpy: true,
+  // HEADER_HEIGHT_PX + 36 を、post-content/index.css の scroll-margin-top（ヘッダー + 16px）より小さくしない。
+  // 目次のリンクで着地した見出しは、その位置に止まる。下回ると、押した項目が現在地にならない。
+  scrollSpyOffset: HEADER_HEIGHT_PX + 36,
+};
 
 type Props = {
   refContent: RefObject<HTMLDivElement | null>;
@@ -17,11 +27,59 @@ type Props = {
 
 export function PostMokuji({ refContent, className }: Props) {
   const pathname = usePathname();
-  const { mokujiContainerRef, mokujiDetailsRef, mokujiListContainerRef } = useMokuji({ refContent, pathname });
+  const rootRef = useRef<HTMLElement>(null);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const listContainerRef = useRef<HTMLDivElement>(null);
+
+  // pathname は本体で読まない。変わったとき（別の記事へ遷移したとき）に目次を作り直す合図である
+  useEffect(() => {
+    const root = rootRef.current;
+    const details = detailsRef.current;
+    const listContainer = listContainerRef.current;
+    const content = refContent.current;
+    if (!root || !details || !listContainer || !content) {
+      return;
+    }
+
+    // 目次の作成前は、一覧の入れ物を空にしない。前回の目次は、cleanup の destroy（mokuji.js が一覧と「#」リンクを DOM から取り除く）で消えているため
+    const result = Mokuji(content, MOKUJI_OPTIONS);
+    // result が undefined の場合も隠す。見出しが 1 つも無い記事（引用の中にしか無い場合も含む）で、mokuji.js は空の目次を作らず undefined を返す。隠さないと、枠だけが出て、開いても空のままだ
+    const hasItems = result !== undefined && result.list.children.length > 0;
+    root.setAttribute('data-visible', String(hasItems));
+    if (!hasItems) return () => result?.destroy();
+
+    listContainer.appendChild(result.list);
+
+    // 「#」リンクの名前を「#」のままにしない。読み上げでは行き先が分からないため、見出しの文字を含めた名前にする。
+    // 文字は見出しの textContent から取らない。「#」リンク自身の文字が混ざるため、目次の項目から取る（mokuji.js は目次の項目と「#」リンクを同じ見出しの順に作る）。
+    const tocLinks = result.list.querySelectorAll('a');
+    for (const [index, anchor] of content.querySelectorAll('a[data-mokuji-anchor]').entries()) {
+      anchor.setAttribute('aria-label', `「${tocLinks[index].textContent}」へのリンク`);
+    }
+
+    // 2 列目に置く配置かどうかは、breakpoint の数値で決めず、下の Root のメディアクエリの適用結果（position: absolute）から読む。数値を足すと二重管理になるため
+    const isSideLayout = () => getComputedStyle(root).position === 'absolute';
+
+    // 2 列目に置く配置では、初期値を閉じた状態としない。常時表示のサイドバーとして振る舞うため。
+    // Root は pathname ごとに作り直すので、details はここで必ず閉じている
+    details.open = isSideLayout();
+
+    // インライン配置では scrollIntoView を呼ばない。ページ全体がスクロールしてしまうため
+    const scrollFollowObserver = new MutationObserver(() => {
+      if (!isSideLayout()) return;
+      listContainer.querySelector("a[aria-current='true']")?.scrollIntoView({ block: 'nearest' });
+    });
+    scrollFollowObserver.observe(listContainer, { attributes: true, attributeFilter: ['aria-current'], subtree: true });
+
+    return () => {
+      scrollFollowObserver.disconnect();
+      result.destroy();
+    };
+  }, [pathname, refContent]);
 
   return (
-    <Root aria-label="目次" className={className} key={pathname} ref={mokujiContainerRef}>
-      <Details ref={mokujiDetailsRef}>
+    <Root aria-label="目次" className={className} key={pathname} ref={rootRef}>
+      <Details ref={detailsRef}>
         <Summary>
           目次
           <DisclosureIcon>
@@ -29,7 +87,7 @@ export function PostMokuji({ refContent, className }: Props) {
             <CaretUpIcon data-disclosure="open" height={ICON_SIZE_XS} width={ICON_SIZE_XS} />
           </DisclosureIcon>
         </Summary>
-        <DetailsContent ref={mokujiListContainerRef} />
+        <DetailsContent ref={listContainerRef} />
       </Details>
     </Root>
   );
@@ -90,7 +148,7 @@ const Root = styled.nav`
     --mokuji-summary-block-size: var(--spacing-600);
 
     /* 目次と PostInner の間に、位置指定の要素を挟まない。inset: 0 と grid-column の基準は、最も近い位置指定の祖先である PostInner（position: relative の格子）のため。
-       position: absolute も外さない。useMokuji.ts が、この値で 2 列目に置く配置かを判定し、開いた状態にして追従スクロールもするため */
+       position: absolute も外さない。PostMokuji の effect が、この値で 2 列目に置く配置かを判定し、開いた状態にして追従スクロールもするため */
     position: absolute;
     inset: 0;
     z-index: var(--z-index-base);

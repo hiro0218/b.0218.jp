@@ -5,7 +5,6 @@ import { FocusScope } from '@react-aria/focus';
 import type { ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { css } from '@/ui/styled';
-import type { ImageDimensions } from './types';
 
 const dialogStyle = css`
   &::backdrop {
@@ -56,30 +55,14 @@ const dialogImageStyle = css`
   object-fit: contain;
 `;
 
-/**
- * Enter または Space キーで dialog 背景をクリックしたように動作させる
- * バブリングで子要素からのイベントが到達した場合は無視する
- */
-function handleDialogKeyDown(event: React.KeyboardEvent<HTMLDialogElement>, onClose: () => void): void {
-  if (event.key === 'Enter' || event.key === ' ') {
-    if (event.target === event.currentTarget) {
-      event.preventDefault();
-      onClose();
-    }
-  }
-}
-
 interface DialogProps {
   dialogRef: RefObject<HTMLDialogElement | null>;
   dialogImgRef: RefObject<HTMLImageElement | null>;
-  label: string;
-  closeLabel: string;
   isOpen: boolean;
   src: string;
   alt?: string;
-  imageSize?: ImageDimensions | null;
+  imageSize: { width: number; height: number } | null;
   onClose: () => void;
-  onCancel: (event: React.SyntheticEvent<HTMLDialogElement>) => void;
 }
 
 /**
@@ -87,24 +70,8 @@ interface DialogProps {
  *
  * View Transitions API によるアニメーション付きの画像ズーム表示用モーダル。
  */
-export function Dialog({
-  dialogRef,
-  dialogImgRef,
-  label,
-  closeLabel,
-  isOpen,
-  imageSize,
-  src,
-  alt,
-  onClose,
-  onCancel,
-}: DialogProps): ReactNode {
-  const { dialogProps } = useDialog(
-    {
-      'aria-label': label,
-    },
-    dialogRef,
-  );
+export function Dialog({ dialogRef, dialogImgRef, isOpen, imageSize, src, alt, onClose }: DialogProps): ReactNode {
+  const { dialogProps } = useDialog({ 'aria-label': alt || '画像のズーム表示' }, dialogRef);
 
   // FocusScope の autoFocus={isOpen} を使わず、開いたときのフォーカスは showModal に任せる。
   // FocusScope は最初の描画の値しか読まず、Dialog は先読みで閉じたまま描画されるため、autoFocus は効かない。
@@ -113,16 +80,23 @@ export function Dialog({
       <dialog
         {...dialogProps}
         className={dialogStyle}
-        onCancel={onCancel}
+        onCancel={(e) => {
+          e.preventDefault();
+          onClose();
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
+        // Enter・Space で背景のクリックと同じに閉じる。子要素からバブリングしたキーは無視する
         onKeyDown={(e) => {
-          handleDialogKeyDown(e, onClose);
+          if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+            e.preventDefault();
+            onClose();
+          }
         }}
         ref={dialogRef}
       >
-        <button aria-label={closeLabel} className={dialogImageButtonStyle} onClick={onClose} type="button">
+        <button aria-label="閉じる" className={dialogImageButtonStyle} onClick={onClose} type="button">
           <img
             alt={alt}
             className={dialogImageStyle}

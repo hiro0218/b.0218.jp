@@ -1,5 +1,10 @@
-import { styled } from '@/ui/styled';
-import { textEllipsis } from '@/ui/styled/utilities/text-ellipsis';
+import { css, styled } from '@/ui/styled';
+
+const textEllipsis = css`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
 
 type Props = {
   link: string;

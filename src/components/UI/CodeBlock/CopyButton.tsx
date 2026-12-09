@@ -1,25 +1,18 @@
 'use client';
 
 import { CopyIcon } from '@phosphor-icons/react';
-
-import { useRef } from 'react';
+import type { MouseEvent } from 'react';
 
 import { CopyFeedbackIcon } from '@/components/UI/CopyFeedbackIcon';
 import { isCopyResultState, useClipboardCopy } from '@/hooks/useClipboardCopy';
 import { ICON_SIZE_SM } from '@/ui/iconSizes';
 import { styled } from '@/ui/styled';
 
-function getCodeText(button: HTMLButtonElement | null) {
-  const codeBlock = button?.closest('[data-code-block]');
-  return codeBlock?.querySelector('pre')?.textContent ?? '';
-}
-
 export function CopyButton() {
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const { state, label, copy } = useClipboardCopy('コードをコピー');
 
-  const handleCopy = () => {
-    const text = getCodeText(buttonRef.current);
+  const handleCopy = (event: MouseEvent<HTMLButtonElement>) => {
+    const text = event.currentTarget.closest('[data-code-block]')?.querySelector('pre')?.textContent;
     if (text) void copy(text);
   };
 
@@ -33,7 +26,6 @@ export function CopyButton() {
         // data-slot を外さない。CodeBlock.tsx の hover の規則が、この属性でボタンを選んで表示にするため（外すと、マウスでボタンが出なくなる）
         data-slot="copy-button"
         onClick={handleCopy}
-        ref={buttonRef}
         type="button"
       >
         <CopyFeedbackIcon

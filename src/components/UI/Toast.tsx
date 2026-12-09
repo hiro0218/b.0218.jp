@@ -1,7 +1,30 @@
+import { useState } from 'react';
+import { useTimeout } from '@/hooks/useTimeout';
 import { styled } from '@/ui/styled';
-import { useToast } from './Toast/useToast';
 
-export { useToast };
+const TOAST_DURATION_MS = 2000;
+
+/** Toast に渡す状態と操作を持つ。showToast の引数を省くと、メッセージを initialMessage に戻す */
+export function useToast(initialMessage: string) {
+  const [message, setMessage] = useState(initialMessage);
+  const [isVisible, setIsVisible] = useState(false);
+  const { schedule } = useTimeout();
+
+  // 表示中に呼ばれたら、表示時間を延ばす
+  const showToast = (overrideMessage?: string) => {
+    setMessage(overrideMessage ?? initialMessage);
+    setIsVisible(true);
+    schedule(() => setIsVisible(false), TOAST_DURATION_MS);
+  };
+
+  // 待機中のタイマーを取り消さない。残ったタイマーは後から setIsVisible(false) を呼ぶだけで、すでに非表示なので何も変わらない。
+  // 次の showToast は schedule が張り直す。
+  const hideToast = () => {
+    setIsVisible(false);
+  };
+
+  return { showToast, hideToast, message, isVisible };
+}
 
 interface ToastProps {
   message: string;

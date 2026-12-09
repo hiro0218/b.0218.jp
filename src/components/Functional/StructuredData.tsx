@@ -16,15 +16,8 @@ type StructuredDataProps = {
     | WithContext<Thing>[];
 };
 
-const serializeJsonLd = (data: StructuredDataProps['data']) => {
-  return JSON.stringify(data).replace(/</g, '\\u003c');
-};
-
 /**
  * JSON-LD 構造化データをスクリプトタグとして出力
- *
- * @param data - Schema.org の構造化データオブジェクト（単一または配列）
- * @returns JSON-LD スクリプトタグ
  *
  * @example
  * 単一の構造化データ
@@ -52,7 +45,7 @@ export const StructuredData = ({ data }: StructuredDataProps) => (
   <script
     dangerouslySetInnerHTML={{
       // JSON-LD は実行スクリプトではないため native script で出し、script break-out を防ぐため < を escape する。
-      __html: serializeJsonLd(data),
+      __html: JSON.stringify(data).replace(/</g, '\\u003c'),
     }}
     type="application/ld+json"
   />
