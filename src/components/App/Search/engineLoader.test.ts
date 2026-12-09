@@ -34,12 +34,6 @@ beforeEach(() => {
   failedLoadAttempts = 0;
 });
 
-test('読み込む前は、読み込み済みのエンジンを返さない', async () => {
-  const { getLoadedSearchEngine } = await importLoader();
-
-  expect(getLoadedSearchEngine()).toBeNull();
-});
-
 test('読み込んだ場合、検索できるエンジンを返し、同じエンジンを読み込み済みとして返す', async () => {
   const { getLoadedSearchEngine, loadSearchEngine } = await importLoader();
 

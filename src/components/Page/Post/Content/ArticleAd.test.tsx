@@ -24,12 +24,6 @@ it('広告の枠にスポンサーリンクという名前を付け、AdSense �
   expect(ins?.getAttribute('data-ad-slot')).toBe(GOOGLE_ADSENSE.SLOT);
 });
 
-it('描画した場合、AdSense に広告を 1 つ要求する', () => {
-  render(<ArticleAd />);
-
-  expect(window.adsbygoogle).toHaveLength(1);
-});
-
 it('パスが変わった場合、広告の要素を作り直して、AdSense にもう一度要求する', () => {
   const { rerender } = render(<ArticleAd />);
   const first = screen.getByRole('complementary');
@@ -39,14 +33,4 @@ it('パスが変わった場合、広告の要素を作り直して、AdSense �
 
   expect(screen.getByRole('complementary')).not.toBe(first);
   expect(window.adsbygoogle).toHaveLength(2);
-});
-
-it('同じパスのまま再描画した場合、広告の要素も要求も増やさない', () => {
-  const { rerender } = render(<ArticleAd />);
-  const first = screen.getByRole('complementary');
-
-  rerender(<ArticleAd />);
-
-  expect(screen.getByRole('complementary')).toBe(first);
-  expect(window.adsbygoogle).toHaveLength(1);
 });

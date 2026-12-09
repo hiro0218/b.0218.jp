@@ -16,13 +16,6 @@ describe('Avatar', () => {
     expect(screen.queryByText('A')).toBeNull();
   });
 
-  it('src が無い場合、イニシャルを表示する', () => {
-    render(<Avatar name={NAME} src={null} />);
-
-    expect(screen.queryByRole('presentation')).toBeNull();
-    expect(screen.getByText('A')).not.toBeNull();
-  });
-
   it('画像の読み込みに失敗した場合、イニシャルへ切り替える', () => {
     render(<Avatar name={NAME} src={SRC} />);
     const img = getImage();

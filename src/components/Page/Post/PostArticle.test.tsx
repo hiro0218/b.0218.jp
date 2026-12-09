@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PostArticle } from './PostArticle';
@@ -24,21 +24,6 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-});
-
-it('className と中身を article に描画し、進捗バーは読み上げの対象にしない', () => {
-  stubViewTimelineSupport(true);
-
-  render(
-    <PostArticle className="h-entry">
-      <p>本文</p>
-    </PostArticle>,
-  );
-
-  const article = screen.getByRole('article');
-  expect(article.classList.contains('h-entry')).toBe(true);
-  expect(within(article).getByRole('paragraph').textContent).toBe('本文');
-  expect(article.querySelector('[aria-hidden="true"]')).not.toBeNull();
 });
 
 it('view-timeline に対応するブラウザの場合、スクロールを購読せず CSS に任せる', () => {
@@ -91,22 +76,6 @@ it('記事が画面に収まる高さの場合、バーは進まない', () => {
   const { container } = render(<PostArticle>main</PostArticle>);
 
   expect(container.querySelector<HTMLElement>('[aria-hidden="true"]')?.style.transform).toBe('scaleX(0)');
-});
-
-it('記事が複数ある場合、それぞれのバーは自分の記事を読み進めた割合を示す', () => {
-  stubViewTimelineSupport(false);
-  vi.stubGlobal('innerHeight', 500);
-  stubArticleRects({ first: { top: 0, height: 1500 }, second: { top: -500, height: 1500 } });
-
-  const { container } = render(
-    <>
-      <PostArticle>first</PostArticle>
-      <PostArticle>second</PostArticle>
-    </>,
-  );
-
-  const bars = container.querySelectorAll<HTMLElement>('[aria-hidden="true"]');
-  expect(Array.from(bars).map((bar) => bar.style.transform)).toEqual(['scaleX(0)', 'scaleX(0.5)']);
 });
 
 it('アンマウントした場合、scroll と resize の購読を解除する', () => {

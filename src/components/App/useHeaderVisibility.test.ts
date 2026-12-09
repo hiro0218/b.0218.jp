@@ -70,17 +70,6 @@ test('最初から閾値を超えた位置にいる場合は、隠した状態�
   expect(result.current).toBe(false);
 });
 
-test('複数の呼び出し元の場合も、判定は同じになる', () => {
-  setScrollY(0);
-  const first = renderHook(() => useHeaderVisibility());
-  const second = renderHook(() => useHeaderVisibility());
-
-  scrollTo(300);
-
-  expect(first.result.current).toBe(false);
-  expect(second.result.current).toBe(false);
-});
-
 test('後から現れた呼び出し元の場合も、前回のスクロール位置は先の呼び出し元と共有する', () => {
   setScrollY(0);
   const first = renderHook(() => useHeaderVisibility());

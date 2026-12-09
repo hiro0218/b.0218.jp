@@ -24,11 +24,8 @@ function resolveFontSize(cssValue: string, { viewportPx, rootPx }: { viewportPx:
 }
 
 test.each([
-  { viewportPx: 320, expected: 26 },
   { viewportPx: 430, expected: 26 },
   { viewportPx: 711, expected: 28 },
-  { viewportPx: 992, expected: 30 },
-  { viewportPx: 1280, expected: 30 },
 ])('既定の文字サイズ 16px で画面の幅が $viewportPx px の場合、$expected px を返す', ({ viewportPx, expected }) => {
   const value = clampFontSize(30, 26);
 

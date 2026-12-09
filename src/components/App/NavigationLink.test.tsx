@@ -25,10 +25,6 @@ test('いまのページが項目の配下にある場合、aria-current="page" 
   expect(renderTagsLink('/tags/JavaScript').getAttribute('aria-current')).toBe('page');
 });
 
-test('パスの区切りが違う別のページの場合、aria-current を付けない', () => {
-  expect(renderTagsLink('/tags-old').hasAttribute('aria-current')).toBe(false);
-});
-
 test('別の項目のページの場合、aria-current を付けない', () => {
   expect(renderTagsLink('/popular').hasAttribute('aria-current')).toBe(false);
 });

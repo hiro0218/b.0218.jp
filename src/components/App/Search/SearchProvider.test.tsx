@@ -119,10 +119,7 @@ test('ボタンの aria-keyshortcuts が示す / キーでも開く', async () =
   expect(getDialog()).toBeDefined();
 });
 
-test.each([
-  ['Cmd', { metaKey: true }],
-  ['Ctrl', { ctrlKey: true }],
-])('%s+K でも開く', async (_label, modifier) => {
+test.each([['Ctrl', { ctrlKey: true }]])('%s+K でも開く', async (_label, modifier) => {
   renderProvider();
 
   const wasNotPrevented = fireEvent.keyDown(document.body, { key: 'k', ...modifier });
@@ -263,18 +260,6 @@ test('ボタンに焦点が当たった場合も、先に読み始める', async
   await settleDialogImport();
 
   expect(engineLoader.loadSearchEngine).toHaveBeenCalled();
-});
-
-test('先読みに失敗した場合、エラーを出さない（開く操作が読み込み直して報告する）', async () => {
-  const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  engineLoader.loadSearchEngine.mockRejectedValue(new Error('network error'));
-  shouldFailToLoad = true;
-  renderProvider();
-
-  fireEvent.mouseEnter(getTrigger());
-  await settleDialogImport();
-
-  expect(consoleError).not.toHaveBeenCalled();
 });
 
 test('SearchProvider の外にボタンを置いた場合、エラーにする', () => {

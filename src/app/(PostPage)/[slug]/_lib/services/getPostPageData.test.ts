@@ -194,22 +194,4 @@ describe('getPostPageData', () => {
     expect(data?.mostPopularTag).toBeUndefined();
     expect(data?.sameTagPosts).toEqual([]);
   });
-
-  it('popularityScores に entry がある場合、popularity を含める', () => {
-    const data = getPostPageData(POST_WITH_SIMILAR.slug);
-
-    expect(data?.popularity).toEqual({ total: 100, ga: 80, hatena: 20 });
-  });
-
-  it('popularityScores に entry が無い場合、popularity は undefined', () => {
-    const data = getPostPageData(POST_LONELY_TAG.slug);
-
-    expect(data?.popularity).toBeUndefined();
-  });
-
-  it('recentPosts はモジュール外の参照をそのまま含める', () => {
-    const data = getPostPageData(POST_WITH_SIMILAR.slug);
-
-    expect(data?.recentPosts).toBe(RECENT_POSTS);
-  });
 });

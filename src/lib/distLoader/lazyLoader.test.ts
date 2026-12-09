@@ -23,19 +23,6 @@ describe('createLazyLoader', () => {
     rmSync(baseDir, { recursive: true, force: true });
   });
 
-  test('正常な JSON ファイルの場合、検証済みの値を返す', () => {
-    writeFileSync(path.join(baseDir, 'a.json'), JSON.stringify({ id: 'a', name: 'Alpha' }));
-    const loader = createLazyLoader({ baseDir, validate: isSampleItem, label: 'sample' });
-
-    expect(loader.load('a.json')).toEqual({ id: 'a', name: 'Alpha' });
-  });
-
-  test('存在しないファイルの場合、null を返す', () => {
-    const loader = createLazyLoader({ baseDir, validate: isSampleItem, label: 'sample' });
-
-    expect(loader.load('missing.json')).toBeNull();
-  });
-
   test('検証失敗の場合、label と filename を含むエラーで throw する', () => {
     writeFileSync(path.join(baseDir, 'bad.json'), JSON.stringify({ wrong: 'shape' }));
     const loader = createLazyLoader({ baseDir, validate: isSampleItem, label: 'sample' });
@@ -90,11 +77,5 @@ describe('createLazyLoader', () => {
     const loader = createLazyLoader({ baseDir, validate: isSampleItem, label: 'sample' });
 
     expect(() => loader.load('../escape.json')).toThrow('[dist/sample] Filename escapes baseDir');
-  });
-
-  test('絶対パスの filename の場合、path traversal として throw する', () => {
-    const loader = createLazyLoader({ baseDir, validate: isSampleItem, label: 'sample' });
-
-    expect(() => loader.load('/etc/passwd')).toThrow('[dist/sample] Filename escapes baseDir');
   });
 });

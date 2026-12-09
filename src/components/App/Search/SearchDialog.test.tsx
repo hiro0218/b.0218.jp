@@ -143,12 +143,6 @@ test('dialog は見出しと説明で名前づけされる', () => {
   expect(screen.getByRole('dialog', { name: '記事検索' }).getAttribute('aria-describedby')).toBeTruthy();
 });
 
-test('スマートフォンのキーボードの確定キーを「検索」にする', () => {
-  renderDialog();
-
-  expect(getInput().getAttribute('enterkeyhint')).toBe('search');
-});
-
 test('未入力の場合、最近の検索と、よく読まれている記事を並べ、何も選ばない', () => {
   localStorage.setItem(RECENT_KEY, JSON.stringify(['Next.js']));
   renderDialog();

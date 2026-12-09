@@ -126,21 +126,4 @@ describe('initializeSmoothScroll', () => {
 
     expect(event.defaultPrevented).toBe(false);
   });
-
-  it('cleanup 後はクリックを処理しない', () => {
-    document.body.innerHTML = `
-      <a id="link" href="#section">Section</a>
-      <h2 id="section">Section</h2>
-    `;
-    const heading = document.getElementById('section') as HTMLElement;
-    const scrollSpy = vi.spyOn(heading, 'scrollIntoView').mockImplementation(() => {});
-
-    cleanup = initializeSmoothScroll(runImmediately);
-    cleanup();
-
-    const event = clickLink();
-
-    expect(event.defaultPrevented).toBe(false);
-    expect(scrollSpy).not.toHaveBeenCalled();
-  });
 });

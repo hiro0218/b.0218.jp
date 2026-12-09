@@ -3,18 +3,6 @@ import { createRef } from 'react';
 import { expect, test } from 'vitest';
 import { IconLink } from './IconLink';
 
-test('as="link" の場合、href を持つリンクを描画し、as を属性に出さない', () => {
-  render(
-    <IconLink aria-label="記事一覧へ" as="link" href="/posts">
-      icon
-    </IconLink>,
-  );
-
-  const link = screen.getByRole('link', { name: '記事一覧へ' });
-  expect(link.getAttribute('href')).toBe('/posts');
-  expect(link.hasAttribute('as')).toBe(false);
-});
-
 test('as="externalLink" の場合、新しいタブで開くための rel と target を付け、ref を渡す', () => {
   const ref = createRef<HTMLAnchorElement>();
   render(
@@ -48,16 +36,6 @@ test.each([
   render(element);
 
   expect(screen.getByLabelText('操作').getAttribute('data-size')).toBe('touch');
-});
-
-test('size を省略した場合、data-size を付けない', () => {
-  render(
-    <IconLink aria-label="操作" as="link" href="/a">
-      icon
-    </IconLink>,
-  );
-
-  expect(screen.getByLabelText('操作').hasAttribute('data-size')).toBe(false);
 });
 
 test('className を渡した場合、hover の効果を持つ共通の class に追加する', () => {

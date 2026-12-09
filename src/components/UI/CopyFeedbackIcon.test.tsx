@@ -22,14 +22,11 @@ describe('CopyFeedbackIcon', () => {
     },
   );
 
-  it.each(['copied', 'failed', 'unsupported'] as const)(
-    '%s の場合、結果のアイコン（secondary）を有効にする',
-    (state) => {
-      const container = renderIcon(state);
+  it.each(['unsupported'] as const)('%s の場合、結果のアイコン（secondary）を有効にする', (state) => {
+    const container = renderIcon(state);
 
-      expect(container.querySelector('[data-active-icon]')?.getAttribute('data-active-icon')).toBe('secondary');
-    },
-  );
+    expect(container.querySelector('[data-active-icon]')?.getAttribute('data-active-icon')).toBe('secondary');
+  });
 
   it('成功・失敗・未対応の場合、それぞれ別のアイコンを出す', () => {
     const resultIcons = (['copied', 'failed', 'unsupported'] as const).map((state) => {

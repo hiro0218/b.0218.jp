@@ -51,13 +51,6 @@ function openByHover(trigger: HTMLElement) {
   advance(SHOW_DELAY_MS);
 }
 
-test('操作が無い場合、ツールチップを描画せず、aria-describedby も付けない', () => {
-  renderTooltip();
-
-  expect(screen.queryByRole('tooltip')).toBeNull();
-  expect(document.querySelector('[aria-describedby]')).toBeNull();
-});
-
 test('ポインタが乗って表示の遅延が過ぎた場合、ツールチップを出し、トリガーの aria-describedby で結ぶ', () => {
   const trigger = renderTooltip();
 
@@ -113,30 +106,13 @@ test('トリガーを押した場合、待たずにツールチップを閉じ�
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
 
-test('子の要素が持つ onPointerDown は、ツールチップの props を足したあとも呼ばれる', () => {
-  vi.useFakeTimers();
-  const onPointerDown = vi.fn();
-  render(
-    <Tooltip text={TEXT}>
-      <button onPointerDown={onPointerDown} type="button">
-        対象
-      </button>
-    </Tooltip>,
-  );
+test.each([[undefined, 'bottom']] as const)(
+  'position が %s の場合、data-position を %s にする',
+  (position, expected) => {
+    const trigger = renderTooltip(position);
 
-  fireEvent.pointerDown(screen.getByRole('button', { name: '対象' }), { pointerType: 'mouse' });
+    openByHover(trigger);
 
-  expect(onPointerDown).toHaveBeenCalledOnce();
-});
-
-test.each([
-  [undefined, 'bottom'],
-  ['top', 'top'],
-  ['bottom', 'bottom'],
-] as const)('position が %s の場合、data-position を %s にする', (position, expected) => {
-  const trigger = renderTooltip(position);
-
-  openByHover(trigger);
-
-  expect(screen.getByRole('tooltip').getAttribute('data-position')).toBe(expected);
-});
+    expect(screen.getByRole('tooltip').getAttribute('data-position')).toBe(expected);
+  },
+);

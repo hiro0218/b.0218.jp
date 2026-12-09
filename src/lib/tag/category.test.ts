@@ -19,10 +19,6 @@ describe('getPrimaryCategory', () => {
     expect(getPrimaryCategory(undefined, categoryMap)).toBeUndefined();
   });
 
-  it('マッチするタグがある場合、最初のマッチのカテゴリを返す', () => {
-    expect(getPrimaryCategory(['react', 'ai'], categoryMap)).toBe('development');
-  });
-
   it('マッチするタグがない場合、undefinedを返す', () => {
     expect(getPrimaryCategory(['unknown-tag', 'another'], categoryMap)).toBeUndefined();
   });

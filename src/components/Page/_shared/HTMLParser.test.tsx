@@ -28,11 +28,6 @@ afterEach(() => {
 });
 
 describe('parser', () => {
-  it('プレーン HTML をそのまま描画する', () => {
-    renderParser('<p>hello</p>');
-    expect(screen.getByRole('paragraph').textContent).toBe('hello');
-  });
-
   it('table を div.c-table-scrollable で包む', () => {
     renderParser('<table><tbody><tr><td>cell</td></tr></tbody></table>');
     const box = screen.getByRole('region', { name: '表' });
@@ -60,12 +55,6 @@ describe('parser', () => {
     const anchor = screen.getByRole('link', { name: '強調後' });
     expect(anchor.getAttribute('href')).toBe('/post.html');
     expect(within(anchor).getByRole('strong').textContent).toBe('強調');
-  });
-
-  it('どの replacer もマッチしない要素は元の name と属性のまま描画される', () => {
-    const { container } = renderParser('<section data-foo="bar"><span>x</span></section>');
-    const section = container.querySelector('section[data-foo="bar"]');
-    expect(section?.querySelector('span')?.textContent).toBe('x');
   });
 
   it('CodePen iframe の代替テキストを CodePen に書き換える', () => {

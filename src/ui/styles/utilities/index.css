@@ -3,10 +3,6 @@
   @mixin sr-only;
 }
 
-.not-sr-only {
-  @mixin not-sr-only;
-}
-
 [data-line-clamp='1'] {
   @mixin line-clamp 1;
 }
@@ -21,10 +17,6 @@
 
 .link-style--hover-effect {
   @mixin link-style--hover-effect;
-}
-
-.line-clamp-2 {
-  @mixin line-clamp 2;
 }
 
 .skip-link {
