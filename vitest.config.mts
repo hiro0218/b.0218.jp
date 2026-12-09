@@ -36,6 +36,8 @@ export default defineConfig({
           name: 'unit',
           globals: true,
           environment: 'jsdom',
+          // vmThreads・vmForks と isolate: false にはしない。どれも unit テストが落ちる
+          pool: 'threads',
           // vi.spyOn と vi.stubGlobal を各テストの前に戻すので、置き換えは beforeEach かテストの中で行う(トップレベルと beforeAll の置き換えは、最初のテストの前に消える)
           restoreMocks: true,
           unstubGlobals: true,
