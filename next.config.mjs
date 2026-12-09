@@ -31,7 +31,6 @@ const nextConfig = {
       '@react-aria/dialog',
       '@react-aria/focus',
       '@react-aria/interactions',
-      '@react-aria/overlays',
       '@react-aria/textfield',
       '@react-aria/tooltip',
       '@react-aria/utils',
@@ -48,12 +47,6 @@ const nextConfig = {
 
   env: {
     BUILD_ID: buildId,
-  },
-
-  modularizeImports: {
-    '@radix-ui': {
-      transform: '@radix-ui/{{member}}',
-    },
   },
 
   async redirects() {
