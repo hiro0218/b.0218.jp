@@ -1,10 +1,8 @@
 // @vitest-environment node
-import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
-
-// DOC_PATHS_ROOT は、過去のコミットを展開した木に検査を当てて、検出力を確かめるときだけ使う
-const ROOT = process.env.DOC_PATHS_ROOT ?? path.resolve(__dirname, '../..');
+import { listFiles, readRepoFile, ROOT } from './repoFiles';
 
 // submodule は、clone 直後には空なので検査しない。.gitignore の対象(dist・styled-system・VRT の基準画像など)も、clone 直後には無いので検査しない
 const GENERATED = /^_article/;
@@ -12,21 +10,13 @@ const isIgnored = (file: string) => spawnSync('git', ['check-ignore', '-q', file
 const REPO_PATH = /`((?:src|build|docs|scripts|tests|\.github|\.claude)\/[^`\s]*)`/g;
 const MD_LINK = /\]\(([^)\s]+)\)/g;
 
-function listDocs(): Array<string> {
-  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.md'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  });
-  return files.split('\n').filter((file) => file && !GENERATED.test(file) && existsSync(path.join(ROOT, file)));
-}
-
 /** 実在しないリポジトリ内のパスを `文書: パス` の形で返す */
-function findMissingPaths(): Array<string> {
-  const missing: Array<string> = [];
+function findMissingPaths(): string[] {
+  const missing: string[] = [];
 
-  for (const doc of listDocs()) {
-    const text = readFileSync(path.join(ROOT, doc), 'utf8');
-    const candidates: Array<string> = [];
+  for (const doc of listFiles(['*.md']).filter((file) => !GENERATED.test(file))) {
+    const text = readRepoFile(doc);
+    const candidates: string[] = [];
 
     // CLAUDE.md と AGENTS.md は実体へのシンボリックリンクなので、実体の中のリンクはリポジトリの根から読まれる
     const baseDir = doc === '.github/copilot-instructions.md' ? '' : path.dirname(doc);

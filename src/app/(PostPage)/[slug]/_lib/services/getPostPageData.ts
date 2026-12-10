@@ -50,160 +50,69 @@ const similarPostsIndex = getSimilarPostsIndex();
 const similarTagsIndex = getSimilarTag();
 const popularityScores = getPostsPopular();
 
-function normalizePostSlug(slug: string): string {
-  return slug.replace(HTML_SUFFIX_PATTERN, '');
-}
-
-function createPostPageTag(tag: { name: string; count: number }): PostPageTag {
-  return {
-    ...tag,
-    isNavigable: tag.count >= TAG_VIEW_LIMIT,
-  };
-}
-
-function getTagsWithCountFromPost(post: Post): PostPageTag[] {
-  return post.tags
-    .map((tag) => tagsWithCountByName.get(tag))
-    .filter((tag) => tag !== undefined)
-    .map(createPostPageTag);
-}
-
-function createPostPagePost(post: Post, postTags: PostPageTag[]): PostPagePost {
-  return {
-    ...post,
-    ...getDateAndUpdatedToSimpleFormat(post.date, post.updated),
-    tagsWithCount: postTags,
-    meta: {
-      publishedTime: post.date,
-      ...(post.updated && { modifiedTime: post.updated }),
-    },
-  };
-}
-
-function getSimilarPostSummaries(slug: string): ArticleSummary[] {
-  const similarPostSlugs = similarPostsIndex[slug];
-
-  if (!similarPostSlugs) {
-    return [];
-  }
-
-  const posts: ArticleSummary[] = [];
-
-  for (const postSlug of Object.keys(similarPostSlugs)) {
-    const post = postsBySlug.get(postSlug);
-    if (post) {
-      posts.push(formatPostSummary(post));
-    }
-  }
-
-  return posts;
-}
-
-function getPostSummariesByTag(tag: string, excludeSlug: string, limit: number): ArticleSummary[] {
-  const postSlugs = tagsIndex[tag] ?? [];
-  const posts: ArticleSummary[] = [];
-
-  for (const postSlug of postSlugs) {
-    if (postSlug === excludeSlug) {
-      continue;
-    }
-
-    const post = postsBySlug.get(postSlug);
-    if (post) {
-      posts.push(formatPostSummary(post));
-    }
-
-    if (posts.length >= limit) {
-      break;
-    }
-  }
-
-  return posts;
-}
-
-function getRelatedPosts(slug: string, tag: string | undefined): ArticleSummary[] {
-  const similarPosts = getSimilarPostSummaries(slug);
-
-  if (similarPosts.length > 0 || !tag) {
-    return similarPosts;
-  }
-
-  return getPostSummariesByTag(tag, slug, RELATED_POSTS_LIMIT);
+function getPostSummariesByTag(tag: string, excludeSlug: string): ArticleSummary[] {
+  // 配列のメソッドでつながない。そのタグの全 slug を走査して中間配列を作らず、上限の件数で止めるため
+  return (tagsIndex[tag] ?? [])
+    .values()
+    .filter((slug) => slug !== excludeSlug)
+    .map((slug) => postsBySlug.get(slug))
+    .filter((post) => post !== undefined)
+    .take(RELATED_POSTS_LIMIT)
+    .map(formatPostSummary)
+    .toArray();
 }
 
 function getSimilarTags(tag: string | undefined): PostPageTag[] {
-  if (!tag) {
-    return [];
-  }
+  if (!tag) return [];
 
-  const similarTags = similarTagsIndex[tag];
-  if (!similarTags) {
-    return [];
-  }
-
-  const validTags: PostPageTag[] = [];
-
-  for (const name of Object.keys(similarTags)) {
-    const count = tagsIndex[name]?.length ?? 0;
-
-    if (count >= TAG_VIEW_LIMIT) {
-      validTags.push({ name, count, isNavigable: true });
-    }
-  }
-
-  return validTags.toSorted((a, b) => b.count - a.count).slice(0, LIMIT_TAG_LIST);
-}
-
-function getMostPopularTag(tags: PostPageTag[]): PostPageTag | undefined {
-  if (tags.length === 0) {
-    return undefined;
-  }
-
-  return tags.reduce((max, tag) => (tag.count > max.count ? tag : max));
-}
-
-function getSameTagPosts(
-  tags: PostPageTag[],
-  currentSlug: string,
-): Pick<PostPageData, 'mostPopularTag' | 'sameTagPosts'> {
-  const mostPopularTag = getMostPopularTag(tags);
-
-  if (!mostPopularTag) {
-    return { sameTagPosts: [] };
-  }
-
-  const sameTagPosts = getPostSummariesByTag(mostPopularTag.name, currentSlug, RELATED_POSTS_LIMIT);
-
-  if (sameTagPosts.length === 0) {
-    return { sameTagPosts: [] };
-  }
-
-  return { mostPopularTag, sameTagPosts };
+  return Object.keys(similarTagsIndex[tag] ?? {})
+    .map((name) => ({ name, count: tagsIndex[name]?.length ?? 0, isNavigable: true }))
+    .filter((similarTag) => similarTag.count >= TAG_VIEW_LIMIT)
+    .toSorted((a, b) => b.count - a.count)
+    .slice(0, LIMIT_TAG_LIST);
 }
 
 export const getPostPageData = cache((slug: string): PostPageData | null => {
-  const normalizedSlug = normalizePostSlug(slug);
+  const normalizedSlug = slug.replace(HTML_SUFFIX_PATTERN, '');
   const post = getPostBySlug(normalizedSlug);
 
   if (post === null) {
     return null;
   }
 
-  const postTags = getTagsWithCountFromPost(post);
-  const formattedPost = createPostPagePost(post, postTags);
-  const tag = post.tags?.[0];
-  const similarTags = tag ? getSimilarTags(tag) : [];
-  const similarPost = getRelatedPosts(normalizedSlug, tag);
-  const popularity = popularityScores[normalizedSlug];
-  const { mostPopularTag, sameTagPosts } = getSameTagPosts(postTags, normalizedSlug);
+  const postTags = post.tags
+    .map((tag) => tagsWithCountByName.get(tag))
+    .filter((tag) => tag !== undefined)
+    .map((tag) => ({ ...tag, isNavigable: tag.count >= TAG_VIEW_LIMIT }));
+  const [tag] = post.tags;
+  const similarPost = Object.keys(similarPostsIndex[normalizedSlug] ?? {})
+    .map((postSlug) => postsBySlug.get(postSlug))
+    .filter((similar) => similar !== undefined)
+    .map(formatPostSummary);
+  // 同点のときは先に出てくるタグを選ぶ
+  const mostPopularTag = postTags.reduce<PostPageTag | undefined>(
+    (max, postTag) => (max && max.count >= postTag.count ? max : postTag),
+    undefined,
+  );
+  const sameTagPosts = mostPopularTag ? getPostSummariesByTag(mostPopularTag.name, normalizedSlug) : [];
 
   return {
-    post: formattedPost,
-    similarPost,
-    similarTags,
+    post: {
+      ...post,
+      ...getDateAndUpdatedToSimpleFormat(post.date, post.updated),
+      tagsWithCount: postTags,
+      meta: {
+        publishedTime: post.date,
+        ...(post.updated && { modifiedTime: post.updated }),
+      },
+    },
+    // 類似記事が無いときは、先頭のタグの記事で補う
+    similarPost: similarPost.length > 0 || !tag ? similarPost : getPostSummariesByTag(tag, normalizedSlug),
+    similarTags: getSimilarTags(tag),
     recentPosts: getRecentPosts(),
     sameTagPosts,
-    mostPopularTag,
-    popularity,
+    // 同じタグの記事が無いときは、タグへの導線も出さない
+    mostPopularTag: sameTagPosts.length > 0 ? mostPopularTag : undefined,
+    popularity: popularityScores[normalizedSlug],
   } satisfies PostPageData;
 });

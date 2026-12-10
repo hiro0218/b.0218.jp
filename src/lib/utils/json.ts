@@ -8,16 +8,16 @@
  * @param value パースする JSON 文字列
  * @returns パースした値、失敗時は null
  * @example
- * const data = safeJsonParse<MyType>('{"key": "value"}');
+ * const data = safeJsonParse('{"key": "value"}');
  * if (data === null) {
  *   // パース失敗時の処理
  * }
  */
-export const safeJsonParse = <T>(value: string | null): T | null => {
+export const safeJsonParse = (value: string | null): unknown => {
   if (!value) return null;
 
   try {
-    return JSON.parse(value) as T;
+    return JSON.parse(value);
   } catch (error) {
     console.error('Failed to parse JSON:', error);
     return null;
@@ -35,14 +35,9 @@ export const safeJsonParse = <T>(value: string | null): T | null => {
  * }
  */
 export const safeJsonStringify = <T>(value: T): string | null => {
-  // undefined, function, symbol は JSON.stringify で undefined を返す
-  if (value === undefined || typeof value === 'function' || typeof value === 'symbol') {
-    return null;
-  }
-
   try {
-    const result = JSON.stringify(value);
-    return result ?? null;
+    // undefined, function, symbol は JSON.stringify が undefined を返す
+    return JSON.stringify(value) ?? null;
   } catch (error) {
     console.error('Failed to stringify JSON:', error);
     return null;

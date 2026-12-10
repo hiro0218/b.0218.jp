@@ -12,40 +12,18 @@ const postsMap = new Map(allPosts.map((post) => [post.slug, post]));
 // 同一タグの記事サマリ再構築 (日付フォーマット処理込み) を避ける。
 // 返す配列はページ間で共有参照になるため、呼び出し側は非破壊操作に限ること
 // (現状の消費はtagArchiveModel.createTagArchivePageModel の length 参照・slice のみ)。
-// タグ不在を示す null も有効なキャッシュ値なので、Map.get() の戻り値がundefined (未計算) か null (タグ不在) かを区別して判定する。
 const tagPostsCache = new Map<string, ArticleSummary[] | null>();
 
+function createTagPosts(name: string): ArticleSummary[] | null {
+  return (
+    allTags[name]?.flatMap((slug) => {
+      const post = postsMap.get(slug);
+      return post ? [{ title: post.title, slug, ...getDateAndUpdatedToSimpleFormat(post.date, post.updated) }] : [];
+    }) ?? null
+  );
+}
+
 export const getTagPosts = (name: string): ArticleSummary[] | null => {
-  const cached = tagPostsCache.get(name);
-  if (cached !== undefined) {
-    return cached;
-  }
-
-  const tag = allTags[name];
-
-  if (!tag) {
-    tagPostsCache.set(name, null);
-    return null;
-  }
-
-  const tagPosts = tag
-    .map((postSlug: string) => {
-      const post = postsMap.get(postSlug);
-
-      if (!post) {
-        return null;
-      }
-
-      const { title, date, updated } = post;
-
-      return {
-        title,
-        slug: postSlug,
-        ...getDateAndUpdatedToSimpleFormat(date, updated),
-      };
-    })
-    .filter((post) => post !== null);
-
-  tagPostsCache.set(name, tagPosts);
-  return tagPosts;
+  if (!tagPostsCache.has(name)) tagPostsCache.set(name, createTagPosts(name));
+  return tagPostsCache.get(name) ?? null;
 };

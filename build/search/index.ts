@@ -6,41 +6,28 @@ import { BUILD_PATHS } from '~/build/shared/paths';
 import { getTokenizer } from '../shared/morphology';
 import { generateSearchIndex } from './invertedIndex';
 
-async function removeLegacySearchArtifacts(): Promise<void> {
-  await Promise.allSettled([
-    unlink(path.join(BUILD_PATHS.dist, 'search-index.json')),
-    unlink(path.join(BUILD_PATHS.dist, 'search-data.json')),
-  ]);
-}
-
 void (async () => {
-  try {
-    Log.info('転置インデックス生成を開始します...');
+  Log.info('転置インデックス生成を開始します...');
 
-    // 記事データを読み込む（posts-list.json から一括読み込み）
-    const posts = await readDist('posts-list');
-    Log.info(`${posts.length}件の記事を読み込みました`);
+  const posts = await readDist('posts-list');
+  Log.info(`${posts.length}件の記事を読み込みました`);
 
-    // 形態素解析器を初期化
-    const tokenizer = await getTokenizer();
-    Log.info('形態素解析器を初期化しました');
+  const tokenizer = await getTokenizer();
+  Log.info('形態素解析器を初期化しました');
 
-    // 転置インデックスと検索用データを一括生成（トークン化は1回のみ）
-    Log.info('検索インデックスを生成中...');
-    const { invertedIndex, searchData } = generateSearchIndex(posts, tokenizer);
+  Log.info('検索インデックスを生成中...');
+  const { invertedIndex, searchData } = generateSearchIndex(posts, tokenizer);
 
-    // ファイル出力
-    await writeDist('search', {
-      searchIndex: invertedIndex,
-      searchData,
-    });
-    await removeLegacySearchArtifacts();
-    Log.info(`転置インデックスを生成しました（${Object.keys(invertedIndex).length}件のトークン）`);
-    Log.info(`検索用軽量データを生成しました（${searchData.length}件）`);
+  await writeDist('search', { searchIndex: invertedIndex, searchData });
+  // 以前の検索インデックスのファイルを消す。無いときの失敗は無視する
+  await Promise.allSettled(
+    ['search-index.json', 'search-data.json'].map((file) => unlink(path.join(BUILD_PATHS.dist, file))),
+  );
+  Log.info(`転置インデックスを生成しました（${Object.keys(invertedIndex).length}件のトークン）`);
+  Log.info(`検索用軽量データを生成しました（${searchData.length}件）`);
 
-    Log.info('転置インデックス生成が完了しました');
-  } catch (error) {
-    Log.error('転置インデックス生成処理に失敗しました:', error);
-    process.exit(1);
-  }
-})();
+  Log.info('転置インデックス生成が完了しました');
+})().catch((error: unknown) => {
+  Log.error('転置インデックス生成処理に失敗しました:', error);
+  process.exit(1);
+});

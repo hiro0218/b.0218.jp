@@ -58,6 +58,7 @@ export function ArticleCard({
 
 const containerStyle = css`
   --container-space: var(--spacing-400);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の hover の色（tokens.md の「色の運用」）。灰にすると見た目が変わるので、移行するまで残す */
   --hover-color: var(--colors-accent-1100);
 
   contain-intrinsic-size: 0 200px;
@@ -67,16 +68,19 @@ const containerStyle = css`
   content-visibility: auto;
   background-color: var(--colors-white);
   border-radius: var(--radii-sm);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   box-shadow: 0 0 0 var(--border-widths-thin) var(--colors-gray-200);
   transition: box-shadow var(--transition-slow);
 
   &:hover,
   &:focus,
   &:focus-within {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     box-shadow: 0 0 0 var(--border-widths-thin) var(--hover-color);
   }
 
   &:active {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     box-shadow: 0 0 0 var(--border-widths-medium) var(--hover-color);
   }
 
@@ -116,9 +120,9 @@ const titleStyle = css`
   font-size: var(--font-sizes-sm);
   font-weight: var(--font-weights-bold);
   line-height: var(--grid-line-height-sm);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   letter-spacing: var(--letter-spacings-sm);
-  word-break: auto-phrase;
   overflow-wrap: anywhere;
   transition: color var(--transition-slow);
 `;

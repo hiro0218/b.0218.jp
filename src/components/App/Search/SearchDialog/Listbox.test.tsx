@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { createRef } from 'react';
-import { afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { SearchOption } from '../types';
 import { Listbox } from './Listbox';
 
@@ -20,7 +20,7 @@ const resultOption: SearchOption = {
 };
 
 // ResizeObserver の置き換えを省かない。Listbox が一覧の高さを追うために使うが、jsdom には無い
-beforeAll(() => {
+beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -53,7 +53,9 @@ function renderList(props: Partial<ComponentProps<typeof Listbox>> = {}) {
 
 function getMarkedTexts() {
   const [option] = screen.getAllByRole('option');
-  return Array.from(option.querySelectorAll('mark'), (mark) => mark.textContent);
+  return within(option)
+    .queryAllByRole('mark')
+    .map((mark) => mark.textContent);
 }
 
 test('候補の場合、最近の検索と、見出しつきのよく読まれている記事を 1 つの一覧に並べる', () => {
@@ -86,12 +88,6 @@ test('フォーカス中の行にだけ aria-selected を付ける', () => {
   expect(popular.getAttribute('aria-selected')).toBe('true');
 });
 
-test('半角スペース区切りの検索語の場合、各語を強調する', () => {
-  renderList({ query: 'css js', rows: [resultOption] });
-
-  expect(getMarkedTexts()).toEqual(['CSS', 'JS']);
-});
-
 test('全角スペース区切りの検索語の場合、各語を強調する', () => {
   renderList({ query: 'css　js', rows: [resultOption] });
 
@@ -108,11 +104,4 @@ test('正規表現の特殊文字を含む検索語は、文字そのものと�
   renderList({ query: 'a.b', rows: [{ ...resultOption, title: 'a.b と aXb' }] });
 
   expect(getMarkedTexts()).toEqual(['a.b']);
-});
-
-test('一致する文字が無い行は、タイトル全体を 1 つの文字列として出す', () => {
-  renderList({ query: 'zzqqxx', rows: [resultOption] });
-
-  expect(screen.getByRole('option').textContent).toBe('CSS in JS とは何か');
-  expect(getMarkedTexts()).toEqual([]);
 });

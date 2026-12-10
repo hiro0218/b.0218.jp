@@ -122,14 +122,14 @@ describe('createMarkdownToNoteHtmlString', () => {
 
 describe('createMarkdownToPostHtmlString', () => {
   it('生 HTML に script タグが含まれる場合、それを除去した HTML を返す', async () => {
-    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: {} });
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
     const html = await markdownToHtml('テキスト<script>alert("xss-marker")</script>');
 
     expect(html).not.toContain('xss-marker');
   });
 
   it('img に onerror 属性が含まれる場合、それを除去した HTML を返す', async () => {
-    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: {} });
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
     const html = await markdownToHtml('<img src="/safe.png" onerror="leakMarker()">');
 
     expect(html).toContain('src="/safe.png"');
@@ -138,7 +138,7 @@ describe('createMarkdownToPostHtmlString', () => {
   });
 
   it('a に javascript: URL が含まれる場合、それを除去した HTML を返す', async () => {
-    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: {} });
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
     const html = await markdownToHtml('<a href="javascript:badMarker()">クリック</a>');
 
     expect(html).not.toContain('javascript:');
@@ -147,7 +147,7 @@ describe('createMarkdownToPostHtmlString', () => {
   });
 
   it('コードブロックが含まれる場合、Shiki でハイライトした HTML を返す', async () => {
-    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: {} });
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
     const html = await markdownToHtml('```js\nconst x = 1;\n```');
 
     expect(html).toContain('data-language="js"');
@@ -156,7 +156,7 @@ describe('createMarkdownToPostHtmlString', () => {
   });
 
   it('Shiki 未対応の言語IDが含まれる場合、プレーンテキストのコードブロックを返す', async () => {
-    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: {} });
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
     const html = await markdownToHtml('```jsp\n<% out.println("ok"); %>\n```');
 
     expect(html).toContain('<pre');
@@ -165,17 +165,66 @@ describe('createMarkdownToPostHtmlString', () => {
     expect(html).not.toContain('data-language="jsp"');
   });
 
-  it('段落内に img が含まれる場合、figure でラップした HTML を返す', async () => {
-    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: {} });
-    const html = await markdownToHtml('![alt text](/image.png)');
+  it('diff のコードブロックが含まれる場合、追加と削除の行に data-diff を付けた HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
+    const html = await markdownToHtml('```diff\n- before\n+ after\n```');
 
-    expect(html).toContain('<figure');
-    expect(html).toContain('<img');
-    expect(html).toContain('src="/image.png"');
+    expect(html).toMatch(/data-diff="remove"><span[^>]*>- before</);
+    expect(html).toMatch(/data-diff="add"><span[^>]*>\+ after</);
+  });
+
+  it('コードブロックが含まれる場合、色を light と dark の CSS 変数だけで指定した HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
+    const html = await markdownToHtml('```js\nconst x = 1;\n```');
+
+    const declarations = [...html.matchAll(/ style="([^"]*)"/g)].flatMap((match) => match[1].split(';'));
+    expect(declarations.some((declaration) => declaration.startsWith('--shiki-light:'))).toBe(true);
+    expect(declarations.some((declaration) => declaration.startsWith('--shiki-dark:'))).toBe(true);
+    // color を直接指定すると、サイトの CSS がテーマの切り替えに使う変数より優先される
+    expect(declarations.filter((declaration) => !declaration.startsWith('--shiki-'))).toEqual([]);
+  });
+
+  it('段落が img だけの場合、figure でラップし、2 枚目以降を遅延読み込みにした HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
+    const html = await markdownToHtml('![一枚目](/a.png)\n\n![二枚目](/b.png)');
+
+    expect(html).toBe(
+      '<figure><img src="/a.png" alt="一枚目"></figure><figure><img src="/b.png" alt="二枚目" loading="lazy" decoding="async"></figure>',
+    );
+  });
+
+  it('自サイトへのリンクが含まれる場合、パスだけの href にした HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
+    const html = await markdownToHtml('本文中の[自サイト](https://b.0218.jp/example.html)へのリンク');
+
+    expect(html).toBe('<p>本文中の<a href="/example.html">自サイト</a>へのリンク</p>');
+  });
+
+  it('閉じの ** の前が約物で後が日本語の場合、強調にした HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
+    const html = await markdownToHtml('日本語の**強調。**続き');
+
+    expect(html).toBe('<p>日本語の<strong>強調。</strong>続き</p>');
+  });
+
+  it('段落内の改行と段落の区切りがある場合、br にして段落間の空白を除いた HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
+    const html = await markdownToHtml('一行目\n二行目\n\n次の段落');
+
+    expect(html).toBe('<p>一行目<br>二行目</p><p>次の段落</p>');
+  });
+
+  it('HTML コメントが含まれる場合、条件付きコメントも含めて取り除いた HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
+    const html = await markdownToHtml('前<!-- メモ -->後\n\n<!--[if IE]>古い環境向け<![endif]-->');
+
+    expect(html).toContain('<p>前後</p>');
+    expect(html).not.toContain('<!--');
+    expect(html).not.toContain('古い環境向け');
   });
 
   it('GFM Alert 記法が含まれる場合、class と data 属性と JSON 埋め込み script を返す', async () => {
-    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: {} });
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
     const html = await markdownToHtml('> [!NOTE]\n> 注意事項テキスト');
 
     expect(html).toContain('class="gfm-alert"');

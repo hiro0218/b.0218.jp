@@ -17,7 +17,8 @@
  *   color: "colors.gray.900",            // テキスト
  * });
  */
-import colorPalette from '@adobe/spectrum-tokens/dist/json/variables.json' with { type: 'json' };
+// import 属性（with { type: 'json' }）を付けない。Storybook の Vitest 実行で SWC が assert に書き換え、Chromium が読めない
+import colorPalette from '@adobe/spectrum-tokens/dist/json/variables.json';
 
 /**
  * Adobe Spectrum color-paletteトークンの型定義

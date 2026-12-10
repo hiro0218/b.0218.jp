@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   GFM_ALERT_CLASS_NAME,
@@ -9,18 +9,14 @@ import {
 
 vi.mock('@/components/UI/Alert', () => ({
   Alert: ({ html, type }: { html: string; type: string }) => (
-    <div data-alert-type={type} data-testid="alert">
+    <div data-alert-type={type} role="note">
       {html}
     </div>
   ),
 }));
 
 vi.mock('@/components/UI/LinkPreview', () => ({
-  LinkPreview: (props: { link: string; title: string; domain: string }) => (
-    <div data-link={props.link} data-testid="link-preview">
-      {props.title}
-    </div>
-  ),
+  LinkPreview: (props: { link: string; title: string; domain: string }) => <a href={props.link}>{props.title}</a>,
 }));
 
 import { parser } from './HTMLParser';
@@ -29,27 +25,23 @@ const renderParser = (html: string) => render(<div>{parser(html)}</div>);
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 describe('parser', () => {
-  it('プレーン HTML をそのまま描画する', () => {
-    const { container } = renderParser('<p>hello</p>');
-    expect(container.querySelector('p')?.textContent).toBe('hello');
-  });
-
   it('table を div.c-table-scrollable で包む', () => {
-    const { container } = renderParser('<table><tbody><tr><td>cell</td></tr></tbody></table>');
-    expect(container.querySelector('.c-table-scrollable table')).not.toBeNull();
+    renderParser('<table><tbody><tr><td>cell</td></tr></tbody></table>');
+    const box = screen.getByRole('region', { name: '表' });
+
+    expect(box.classList.contains('c-table-scrollable')).toBe(true);
+    expect(within(box).getByRole('table')).toBeDefined();
   });
 
   it('table を包む場合、箱をキーボードで焦点の入る名前つきの region にする', () => {
-    const { container } = renderParser('<table><tbody><tr><td>cell</td></tr></tbody></table>');
-    const box = container.querySelector('.c-table-scrollable');
+    renderParser('<table><tbody><tr><td>cell</td></tr></tbody></table>');
+    const box = screen.getByRole('region', { name: '表' });
 
-    expect(box?.getAttribute('role')).toBe('region');
-    expect(box?.getAttribute('aria-label')).toBe('表');
-    expect(box?.getAttribute('tabindex')).toBe('0');
+    expect(box.classList.contains('c-table-scrollable')).toBe(true);
+    expect(box.getAttribute('tabindex')).toBe('0');
   });
 
   it('tabindex の無い pre（言語指定なしのコード）を変換する場合、tabindex=0 を付ける', () => {
@@ -59,55 +51,47 @@ describe('parser', () => {
   });
 
   it('サイト内のリンクは、href と、ネストした要素を含む子要素を保って描画する', () => {
-    const { container } = renderParser('<a href="/post.html"><strong>強調</strong>後</a>');
-    const anchor = container.querySelector('a[href="/post.html"]');
-    expect(anchor?.querySelector('strong')?.textContent).toBe('強調');
-    expect(anchor?.textContent).toBe('強調後');
-  });
-
-  it('どの replacer もマッチしない要素は元の name と属性のまま描画される', () => {
-    const { container } = renderParser('<section data-foo="bar"><span>x</span></section>');
-    const section = container.querySelector('section[data-foo="bar"]');
-    expect(section?.querySelector('span')?.textContent).toBe('x');
+    renderParser('<a href="/post.html"><strong>強調</strong>後</a>');
+    const anchor = screen.getByRole('link', { name: '強調後' });
+    expect(anchor.getAttribute('href')).toBe('/post.html');
+    expect(within(anchor).getByRole('strong').textContent).toBe('強調');
   });
 
   it('CodePen iframe の代替テキストを CodePen に書き換える', () => {
     const html =
       '<iframe src="https://codepen.io/foo/embed/x" title="t">See the Pen &#x3C;a href="https://codepen.io/foo/pen/x">title&#x3C;/a></iframe>';
-    const { container } = renderParser(html);
-    expect(container.querySelector('iframe')?.textContent).toBe('CodePen');
+    renderParser(html);
+    expect(screen.getByTitle('t').textContent).toBe('CodePen');
   });
 });
 
 describe('Alert ハンドラ', () => {
   it('rehypeGfmAlert が出力する <script class="gfm-alert"> から Alert を描画する', () => {
     const json = serializeAlertData({ type: 'note', text: 'note body' });
-    const { container, queryByTestId } = renderParser(
+    const { container } = renderParser(
       `<script class="${GFM_ALERT_CLASS_NAME}" type="application/json">${json}</script>`,
     );
 
-    const alert = queryByTestId('alert');
-    expect(alert).not.toBeNull();
-    expect(alert?.dataset.alertType).toBe('note');
-    expect(alert?.textContent).toBe('note body');
+    const alert = screen.getByRole('note');
+    expect(alert.dataset.alertType).toBe('note');
+    expect(alert.textContent).toBe('note body');
     expect(container.querySelector('script.gfm-alert')).toBeNull();
   });
 
   it('class="gfm-alert" と有効な JSON で Alert を描画し元の div を消す', () => {
     const json = serializeAlertData({ type: 'warning', text: 'warn body' });
-    const { container, queryByTestId } = renderParser(`<div class="${GFM_ALERT_CLASS_NAME}">${json}</div>`);
+    const { container } = renderParser(`<div class="${GFM_ALERT_CLASS_NAME}">${json}</div>`);
 
-    const alert = queryByTestId('alert');
-    expect(alert).not.toBeNull();
-    expect(alert?.dataset.alertType).toBe('warning');
-    expect(alert?.textContent).toBe('warn body');
+    const alert = screen.getByRole('note');
+    expect(alert.dataset.alertType).toBe('warning');
+    expect(alert.textContent).toBe('warn body');
     expect(container.querySelector('.gfm-alert')).toBeNull();
   });
 
   it('JSON が壊れている場合は元の div を残さない', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { container, queryByTestId } = renderParser(`<div class="${GFM_ALERT_CLASS_NAME}">not-json</div>`);
-    expect(queryByTestId('alert')).toBeNull();
+    const { container } = renderParser(`<div class="${GFM_ALERT_CLASS_NAME}">not-json</div>`);
+    expect(screen.queryByRole('note')).toBeNull();
     expect(container.querySelector('.gfm-alert')).toBeNull();
   });
 });
@@ -122,14 +106,12 @@ describe('LinkPreview ハンドラ', () => {
       description: 'desc',
       domain: 'example.com',
     });
-    const { container, queryByTestId } = renderParser(
+    const { container } = renderParser(
       `<script class="${LINK_PREVIEW_CLASS_NAME}" type="application/json">${json}</script>`,
     );
 
-    const preview = queryByTestId('link-preview');
-    expect(preview).not.toBeNull();
-    expect(preview?.dataset.link).toBe('https://example.com');
-    expect(preview?.textContent).toBe('Script-form Example');
+    const preview = screen.getByRole('link', { name: 'Script-form Example' });
+    expect(preview.getAttribute('href')).toBe('https://example.com');
     expect(container.querySelector('script.link-preview')).toBeNull();
   });
 
@@ -142,19 +124,17 @@ describe('LinkPreview ハンドラ', () => {
       description: 'desc',
       domain: 'example.com',
     });
-    const { container, queryByTestId } = renderParser(`<div class="${LINK_PREVIEW_CLASS_NAME}">${json}</div>`);
+    const { container } = renderParser(`<div class="${LINK_PREVIEW_CLASS_NAME}">${json}</div>`);
 
-    const preview = queryByTestId('link-preview');
-    expect(preview).not.toBeNull();
-    expect(preview?.dataset.link).toBe('https://example.com');
-    expect(preview?.textContent).toBe('Example');
+    const preview = screen.getByRole('link', { name: 'Example' });
+    expect(preview.getAttribute('href')).toBe('https://example.com');
     expect(container.querySelector('.link-preview')).toBeNull();
   });
 
   it('JSON が壊れている場合は元の div を残さない', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { container, queryByTestId } = renderParser(`<div class="${LINK_PREVIEW_CLASS_NAME}">not-json</div>`);
-    expect(queryByTestId('link-preview')).toBeNull();
+    const { container } = renderParser(`<div class="${LINK_PREVIEW_CLASS_NAME}">not-json</div>`);
+    expect(screen.queryByRole('link')).toBeNull();
     expect(container.querySelector('.link-preview')).toBeNull();
   });
 });

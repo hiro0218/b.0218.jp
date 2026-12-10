@@ -3,26 +3,19 @@ import { writeDist } from '~/build/shared/dist';
 import { getPopularArticles } from './ga';
 import { getBookmarkArticles } from './hatena';
 
-const sortByTotal = (obj: PostPopularityScores): PostPopularityScores =>
-  Object.fromEntries(Object.entries(obj).sort(([, a], [, b]) => b.total - a.total));
-
 void (async () => {
   const [bookmark, ga] = await Promise.all([getBookmarkArticles(), getPopularArticles()]);
+  const scores: PostPopularityScores = {};
 
-  const allSlugs = new Set([...Object.keys(bookmark), ...Object.keys(ga)]);
-
-  const result: PostPopularityScores = Array.from(allSlugs).reduce((acc, slug) => {
-    const hatenaCount = bookmark[slug] || 0;
+  for (const slug of new Set([...Object.keys(bookmark), ...Object.keys(ga)])) {
+    const hatena = bookmark[slug] || 0;
     const gaCount = ga[slug] || 0;
 
-    acc[slug] = {
-      total: hatenaCount + gaCount,
-      ga: gaCount,
-      hatena: hatenaCount,
-    };
+    scores[slug] = { total: hatena + gaCount, ga: gaCount, hatena };
+  }
 
-    return acc;
-  }, {} as PostPopularityScores);
-
-  await writeDist('posts-popular', sortByTotal(result));
+  await writeDist(
+    'posts-popular',
+    Object.fromEntries(Object.entries(scores).sort(([, a], [, b]) => b.total - a.total)),
+  );
 })();

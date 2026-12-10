@@ -5,8 +5,6 @@ import { PostLikes } from './Likes';
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
 });
 
 const TARGET_URL = `${SITE_URL}/example.html`;

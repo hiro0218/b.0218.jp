@@ -33,7 +33,7 @@ const headingStyle = css`
   color: var(--colors-gray-900);
 `;
 
-// gray-600 にしない。ページ上部の帯の上で 4.5:1 に届かない（DESIGN.md の Colors）
+// gray-600 にしない。ページ上部の帯の上で 4.5:1 に届かない
 const paragraphStyle = css`
   font-size: var(--font-sizes-md);
   line-height: var(--grid-line-height-body);

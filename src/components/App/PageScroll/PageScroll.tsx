@@ -67,6 +67,7 @@ const Button = styled.button`
   width: var(--sizes-touch-target);
   height: var(--sizes-touch-target);
   padding: 0;
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   cursor: pointer;
   background-color: var(--colors-gray-a-100);
@@ -75,6 +76,10 @@ const Button = styled.button`
   transition:
     background-color var(--transition-slow),
     transform var(--transition-fast);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color var(--transition-slow);
+  }
 
   svg {
     --desktop-size: calc(var(--sizes-icon-md) * 0.5);
@@ -102,7 +107,6 @@ const Button = styled.button`
 
   &:active {
     background-color: var(--colors-gray-a-300);
-    border-color: var(--colors-gray-700);
     transform: scale(0.96);
   }
 `;

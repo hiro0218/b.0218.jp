@@ -66,8 +66,8 @@ export function SearchProvider({ popularPosts, children }: SearchProviderProps) 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (status !== 'closed' || !isSearchShortcut(event) || isImeComposing(event)) return;
 
-    const target = event.target as HTMLElement;
-    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
+    const { target } = event;
+    if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea'))) return;
 
     event.preventDefault();
     open();

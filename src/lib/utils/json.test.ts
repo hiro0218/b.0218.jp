@@ -1,21 +1,17 @@
 import type { MockInstance } from 'vitest';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { safeJsonParse, safeJsonStringify } from './json';
 
-describe('json utilities', () => {
+describe('JSON の関数', () => {
   let consoleSpy: MockInstance;
 
   beforeEach(() => {
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   describe('safeJsonParse', () => {
     test('有効な JSON をパースする', () => {
-      const result = safeJsonParse<{ name: string }>(JSON.stringify({ name: 'test' }));
+      const result = safeJsonParse(JSON.stringify({ name: 'test' }));
       expect(result).toEqual({ name: 'test' });
     });
 
@@ -36,7 +32,7 @@ describe('json utilities', () => {
     });
 
     test('null 値をパースする', () => {
-      const result = safeJsonParse<null>('null');
+      const result = safeJsonParse('null');
       expect(result).toBeNull();
     });
   });

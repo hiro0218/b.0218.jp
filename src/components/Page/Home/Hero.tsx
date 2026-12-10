@@ -2,11 +2,10 @@ import Link from 'next/link';
 import { timelineGrid, timelineMainColumn, timelineSideColumn } from '@/components/Page/_shared/timelineGrid';
 import { SITE_DESCRIPTION } from '@/constants';
 import { css, cx, styled } from '@/ui/styled';
-import { containerType } from '@/ui/styled/utilities/container-type';
 
 export function HomeHero() {
   return (
-    <div className={containerType}>
+    <div className={containerStyle}>
       <div className={cx(timelineGrid, gridStyle)}>
         <Avatar className={timelineSideColumn}>
           <img alt="" fetchPriority="high" height={100} src="/hiro0218.svg" width={100} />
@@ -25,6 +24,10 @@ export function HomeHero() {
     </div>
   );
 }
+
+const containerStyle = css`
+  container-type: inline-size;
+`;
 
 const gridStyle = css`
   row-gap: var(--spacing-400);

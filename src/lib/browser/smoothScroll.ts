@@ -29,52 +29,42 @@ const getTarget = (hash: string): HTMLElement | null => {
   const byRaw = document.getElementById(rawId);
   if (byRaw) return byRaw;
 
+  // ハッシュは外部入力で、不正な % エスケープでは decodeURIComponent が URIError を投げる
   try {
-    const decodedId = decodeURIComponent(rawId);
-    if (decodedId !== rawId) {
-      return document.getElementById(decodedId);
-    }
+    return document.getElementById(decodeURIComponent(rawId));
   } catch (error) {
     console.error('Failed to decode URL hash:', error);
+    return null;
   }
-  return null;
 };
 
 const scrollToTarget = (element: HTMLElement): void => {
-  try {
-    element.scrollIntoView({ behavior: getScrollBehavior() });
-  } catch (error) {
-    console.error('Failed to scroll to target element:', error);
-  }
+  element.scrollIntoView({ behavior: getScrollBehavior() });
 };
 
 const focusOnTarget = (element: HTMLElement): void => {
-  try {
-    element.focus({ preventScroll: true });
+  element.focus({ preventScroll: true });
 
-    // スクリーンリーダーのナビゲーション向上のため
-    if (document.activeElement !== element) {
-      const previousTabindex = element.getAttribute('tabindex');
-      // 通常フォーカス不可能な要素でもキーボードナビゲーションできるように
-      element.setAttribute('tabindex', '-1');
-      element.focus({ preventScroll: true });
+  // スクリーンリーダーのナビゲーション向上のため
+  if (document.activeElement === element) return;
 
-      // blurイベントで元のtabindex状態に復元
-      element.addEventListener(
-        'blur',
-        () => {
-          if (previousTabindex === null) {
-            element.removeAttribute('tabindex');
-          } else {
-            element.setAttribute('tabindex', previousTabindex);
-          }
-        },
-        { once: true },
-      );
-    }
-  } catch (error) {
-    console.error('Failed to focus on target element:', error);
-  }
+  const previousTabindex = element.getAttribute('tabindex');
+  // 通常フォーカス不可能な要素でもキーボードナビゲーションできるように
+  element.setAttribute('tabindex', '-1');
+  element.focus({ preventScroll: true });
+
+  // blurイベントで元のtabindex状態に復元
+  element.addEventListener(
+    'blur',
+    () => {
+      if (previousTabindex === null) {
+        element.removeAttribute('tabindex');
+      } else {
+        element.setAttribute('tabindex', previousTabindex);
+      }
+    },
+    { once: true },
+  );
 };
 
 /** URL を更新したあとに実行したい処理を受け取り、ルーターの再描画が確定してから実行する */
@@ -92,9 +82,7 @@ const createClickHandler =
     if (!(eventTarget instanceof Element)) return;
 
     const element = eventTarget.closest<HTMLAnchorElement>('a[href*="#"]');
-    if (!element) return;
-
-    if (!isSamePageLink(element)) return;
+    if (!element || !isSamePageLink(element)) return;
 
     const hash = element.hash;
     const target = getTarget(hash);

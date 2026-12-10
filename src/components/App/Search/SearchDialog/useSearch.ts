@@ -1,14 +1,5 @@
 import { useRouter } from 'next/navigation';
-import {
-  type KeyboardEvent,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type KeyboardEvent, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { SearchResult } from '@/components/App/Search/engine';
 import { getLoadedSearchEngine, loadSearchEngine } from '@/components/App/Search/engineLoader';
 import { isImeComposing } from '@/components/App/Search/keyboard';
@@ -30,7 +21,7 @@ const RECENT_SEARCHES_KEY = 'recent-searches';
 const MAX_RECENT_SEARCHES = 5;
 
 function readSavedQuery(): string {
-  const saved = getSessionStorage<unknown>(SEARCH_STATE_KEY);
+  const saved = getSessionStorage(SEARCH_STATE_KEY);
   if (saved === null) return '';
 
   if (
@@ -49,7 +40,7 @@ function readSavedQuery(): string {
 }
 
 function readRecentQueries(): string[] {
-  const stored = getLocalStorage<unknown>(RECENT_SEARCHES_KEY);
+  const stored = getLocalStorage(RECENT_SEARCHES_KEY);
   return isStringArray(stored) ? stored.slice(0, MAX_RECENT_SEARCHES) : [];
 }
 
@@ -64,8 +55,34 @@ function rememberQuery(query: string) {
   setLocalStorage(RECENT_SEARCHES_KEY, next);
 }
 
-function searchLoaded(query: string): SearchResult[] | null {
-  return query === '' ? null : (getLoadedSearchEngine()?.search(query) ?? null);
+/** 未入力のときは候補、エンジンの読み込みを待っている間は loading。読み込みに失敗したら loading のまま次の入力を待つ */
+type SearchState =
+  | { kind: 'suggestions' }
+  | { kind: 'loading'; query: string }
+  | { kind: 'results'; query: string; results: SearchResult[] };
+
+function toSearchState(query: string): SearchState {
+  if (query === '') return { kind: 'suggestions' };
+
+  const engine = getLoadedSearchEngine();
+  return engine ? { kind: 'results', query, results: engine.search(query) } : { kind: 'loading', query };
+}
+
+function findNextIndex(key: string, current: number, count: number): number | null {
+  switch (key) {
+    case 'ArrowDown':
+      // 末尾の ↓ で先頭へ戻らない。↓ を押し続けたとき、末尾で止まらずに先頭へ飛ぶと、一覧の終わりが分からなくなるため
+      return Math.min(current + 1, count - 1);
+    case 'ArrowUp':
+      // 何も選んでいないときの ↑ は、入力欄のカーソル移動に任せる。先頭の ↑ は、選択を外して入力欄へ戻す
+      return current >= 0 ? current - 1 : null;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return null;
+  }
 }
 
 const toRecentOption = (query: string, index: number): SearchOption => ({
@@ -84,19 +101,13 @@ const toPostOption = ({ slug, title, matchedTag }: SearchResult): SearchOption =
 
 function scrollRowIntoView(list: HTMLElement, row: HTMLElement) {
   const styles = getComputedStyle(list);
-  const paddingStart = Number.parseFloat(styles.scrollPaddingBlockStart || styles.scrollPaddingTop) || 0;
-  const paddingEnd = Number.parseFloat(styles.scrollPaddingBlockEnd || styles.scrollPaddingBottom) || 0;
   const listRect = list.getBoundingClientRect();
   const rowRect = row.getBoundingClientRect();
-  const upperEdge = listRect.top + paddingStart;
-  const lowerEdge = listRect.bottom - paddingEnd;
-  const isAbove = rowRect.top < upperEdge;
-  const isBelow = rowRect.bottom > lowerEdge;
+  const upperEdge = listRect.top + (Number.parseFloat(styles.scrollPaddingBlockStart) || 0);
+  const lowerEdge = listRect.bottom - (Number.parseFloat(styles.scrollPaddingBlockEnd) || 0);
+  const offset = rowRect.top < upperEdge ? rowRect.top - upperEdge : Math.max(0, rowRect.bottom - lowerEdge);
 
-  if (isAbove || isBelow) {
-    const offset = isAbove ? rowRect.top - upperEdge : rowRect.bottom - lowerEdge;
-    list.scrollTo({ top: list.scrollTop + offset, behavior: 'auto' });
-  }
+  if (offset !== 0) list.scrollTo({ top: list.scrollTop + offset, behavior: 'auto' });
 
   // 一覧のスクロールだけにしない。低い画面（SearchDialog の 20rem 未満）は、一覧が自分ではスクロールせず、外側の面がスクロールする。
   // scrollIntoView だけにしない。行の scroll-margin と一覧の scroll-padding が重なり、↑↓ で選んだ行が端から止まる位置が 8px から 16px に変わる
@@ -121,31 +132,33 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
   const [recentQueries] = useState(readRecentQueries);
   const [restoredQuery] = useState(readSavedQuery);
   const [inputValue, setInputValue] = useState(restoredQuery);
-  const [query, setQuery] = useState(restoredQuery);
-  const [results, setResults] = useState(() => searchLoaded(restoredQuery));
+  const [state, setState] = useState(() => toSearchState(restoredQuery));
   const [focusedIndex, setFocusedIndex] = useState(-1);
 
+  const query = state.kind === 'suggestions' ? '' : state.query;
+  const results = state.kind === 'results' ? state.results : null;
+  const pendingQuery = state.kind === 'loading' ? state.query : null;
+  const mode: SearchMode = state.kind === 'suggestions' ? 'suggestions' : 'results';
   // rows の順を、描画の順（最近の検索 → 記事）と変えない。変えると、↑↓ で移る順が見た目の順とずれる
-  const mode: SearchMode = query === '' ? 'suggestions' : 'results';
   const rows: SearchOption[] =
     mode === 'suggestions'
       ? [...recentQueries.map(toRecentOption), ...popularPosts.map(toPostOption)]
       : (results ?? []).map(toPostOption);
 
   useEffect(() => {
-    if (query === '' || results !== null) return;
+    if (pendingQuery === null) return;
 
     let isStale = false;
     loadSearchEngine()
       .then((engine) => {
-        if (!isStale) setResults(engine.search(query));
+        if (!isStale) setState({ kind: 'results', query: pendingQuery, results: engine.search(pendingQuery) });
       })
       .catch((error) => console.error('Failed to load search engine:', error));
 
     return () => {
       isStale = true;
     };
-  }, [query, results]);
+  }, [pendingQuery]);
 
   useEffect(() => {
     if (query !== '') setSessionStorage(SEARCH_STATE_KEY, { query, timestamp: Date.now() });
@@ -170,29 +183,13 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     scrollRowIntoView(listRef.current, row);
   }, [focusedIndex, inputRef]);
 
-  const run = (nextQuery: string) => {
-    setQuery(nextQuery);
-    setResults(searchLoaded(nextQuery));
-    setFocusedIndex(-1);
-  };
-
-  const reset = () => {
-    timeout.cancel();
-    setQuery('');
-    setResults(null);
-    setFocusedIndex(-1);
-    removeSessionStorage(SEARCH_STATE_KEY);
-  };
-
   const commit = (value: string) => {
     const trimmed = value.trim();
-    if (trimmed === '') {
-      reset();
-      return;
-    }
 
     timeout.cancel();
-    run(trimmed);
+    setState(toSearchState(trimmed));
+    setFocusedIndex(-1);
+    if (trimmed === '') removeSessionStorage(SEARCH_STATE_KEY);
   };
 
   const changeInput = (value: string) => {
@@ -200,23 +197,24 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
 
     const trimmed = value.trim();
     if (trimmed === '') {
-      reset();
+      commit('');
       return;
     }
 
+    // 実行済みの語へ戻ったとき、予約済みの古い検索を残さない。後から発火して、入力欄と結果が食い違う
     if (trimmed === query) {
-      // 実行済みの語へ戻ったとき、予約済みの古い検索を残さない。後から発火して、入力欄と結果が食い違う
       timeout.cancel();
       return;
     }
 
     setFocusedIndex(-1);
-    timeout.schedule(() => run(trimmed), DEBOUNCE_MS);
+    timeout.schedule(() => commit(trimmed), DEBOUNCE_MS);
   };
 
-  const clear = () => {
-    setInputValue('');
-    reset();
+  // クリックで行へ移った焦点を、行に残さない。続けて打てなくなるため
+  const replaceInput = (value: string) => {
+    setInputValue(value);
+    commit(value);
     inputRef.current?.focus({ preventScroll: true });
   };
 
@@ -225,26 +223,38 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     onRequestClose();
   };
 
-  // クリックで行へ移った焦点を、行に残さない。続けて打てなくなるため
-  const searchRecent = (recentQuery: string) => {
-    setInputValue(recentQuery);
-    commit(recentQuery);
-    inputRef.current?.focus({ preventScroll: true });
-  };
-
   // ここで移動しない。クリックは Link が、Enter は router.push が移動するため
   const selectPost = () => {
     if (query !== '') rememberQuery(query);
     close();
   };
 
-  const setRowRef = useCallback((index: number, element: HTMLElement | null) => {
+  const activateRow = (row: SearchOption | undefined) => {
+    if (!row) {
+      commit(inputValue);
+      return;
+    }
+
+    switch (row.kind) {
+      case 'recent':
+        replaceInput(row.query);
+        break;
+      case 'post':
+        selectPost();
+        router.push(convertPostSlugToPath(row.slug));
+        break;
+      default:
+        row satisfies never;
+    }
+  };
+
+  const setRowRef = (index: number, element: HTMLElement | null) => {
     if (element) {
       rowRefs.current.set(index, element);
     } else {
       rowRefs.current.delete(index);
     }
-  }, []);
+  };
 
   // キー操作を入力欄だけに付けない。クリックで焦点が行へ移ることがあり、そのときにキー操作を受けられなくなる
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -254,54 +264,30 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
       return;
     }
 
-    const count = rows.length;
-    // 行が無いときは preventDefault しない。0 件のときに、入力欄の Home・End（カーソルの移動）まで止めると、語を直せなくなるため
-    const moveTo = (index: number) => {
-      if (count === 0) return;
-
+    if (event.key === 'Enter') {
       event.preventDefault();
-      setFocusedIndex(index);
-    };
-
-    switch (event.key) {
-      case 'ArrowDown':
-        // 末尾の ↓ で先頭へ戻らない。↓ を押し続けたとき、末尾で止まらずに先頭へ飛ぶと、一覧の終わりが分からなくなるため
-        moveTo(Math.min(focusedIndex + 1, count - 1));
-        break;
-      case 'ArrowUp':
-        // 何も選んでいないときの ↑ は、入力欄のカーソル移動に任せる。先頭の ↑ は、選択を外して入力欄へ戻す
-        if (focusedIndex >= 0) moveTo(focusedIndex - 1);
-        break;
-      case 'Home':
-        moveTo(0);
-        break;
-      case 'End':
-        moveTo(count - 1);
-        break;
-      case 'Enter': {
-        event.preventDefault();
-        const row = rows[focusedIndex];
-        if (!row) {
-          commit(inputValue);
-        } else if (row.kind === 'recent') {
-          searchRecent(row.query);
-        } else {
-          selectPost();
-          router.push(convertPostSlugToPath(row.slug));
-        }
-        break;
-      }
-      case 'Escape':
-        event.preventDefault();
-        close();
-        break;
+      activateRow(rows[focusedIndex]);
+      return;
     }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+
+    const nextIndex = findNextIndex(event.key, focusedIndex, rows.length);
+    // 行が無いときは preventDefault しない。0 件のときに、入力欄の Home・End（カーソルの移動）まで止めると、語を直せなくなるため
+    if (nextIndex === null || rows.length === 0) return;
+
+    event.preventDefault();
+    setFocusedIndex(nextIndex);
   };
 
   return {
+    state,
     mode,
     query,
-    results,
     rows,
     focusedIndex,
     activeDescendantId: rows[focusedIndex]?.id,
@@ -309,10 +295,10 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     listId,
     listRef,
     changeInput,
-    clear,
+    clear: () => replaceInput(''),
     close,
     handleKeyDown,
-    searchRecent,
+    searchRecent: replaceInput,
     selectPost,
     setRowRef,
   };

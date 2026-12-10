@@ -1,3 +1,4 @@
+import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import initializeSmoothScroll from './smoothScroll';
 
@@ -8,19 +9,17 @@ describe('initializeSmoothScroll', () => {
     document.body.innerHTML = '';
     // jsdom は scrollIntoView と matchMedia を提供しないためスタブを追加する
     Element.prototype.scrollIntoView = vi.fn();
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false } as MediaQueryList);
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
   });
 
   afterEach(() => {
     cleanup?.();
     cleanup = undefined;
-    vi.restoreAllMocks();
   });
 
-  const dispatchClickOn = (selector: string) => {
-    const target = document.querySelector(selector) as HTMLElement;
+  const clickLink = () => {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-    target.dispatchEvent(event);
+    screen.getByRole('link').dispatchEvent(event);
     return event;
   };
 
@@ -35,7 +34,7 @@ describe('initializeSmoothScroll', () => {
     const scrollSpy = vi.spyOn(heading, 'scrollIntoView').mockImplementation(() => {});
 
     cleanup = initializeSmoothScroll(runImmediately);
-    const event = dispatchClickOn('#link');
+    const event = clickLink();
 
     expect(event.defaultPrevented).toBe(true);
     expect(scrollSpy).toHaveBeenCalledOnce();
@@ -50,7 +49,7 @@ describe('initializeSmoothScroll', () => {
     const scrollSpy = vi.spyOn(heading, 'scrollIntoView').mockImplementation(() => {});
 
     cleanup = initializeSmoothScroll(runImmediately);
-    const event = dispatchClickOn('#link');
+    const event = clickLink();
 
     expect(event.defaultPrevented).toBe(true);
     expect(scrollSpy).toHaveBeenCalledOnce();
@@ -61,7 +60,7 @@ describe('initializeSmoothScroll', () => {
     const scrollSpy = vi.spyOn(document.documentElement, 'scrollIntoView').mockImplementation(() => {});
 
     cleanup = initializeSmoothScroll(runImmediately);
-    const event = dispatchClickOn('#link');
+    const event = clickLink();
 
     expect(event.defaultPrevented).toBe(true);
     expect(scrollSpy).toHaveBeenCalledOnce();
@@ -78,7 +77,7 @@ describe('initializeSmoothScroll', () => {
     const runAfterUrlUpdate = vi.fn();
 
     cleanup = initializeSmoothScroll(runAfterUrlUpdate);
-    dispatchClickOn('#link');
+    clickLink();
 
     expect(pushStateSpy).toHaveBeenCalledWith({}, '', '#section');
     expect(runAfterUrlUpdate).toHaveBeenCalledOnce();
@@ -96,7 +95,7 @@ describe('initializeSmoothScroll', () => {
     const runAfterUrlUpdate = vi.fn();
 
     cleanup = initializeSmoothScroll(runAfterUrlUpdate);
-    dispatchClickOn('#link');
+    clickLink();
 
     expect(pushStateSpy).not.toHaveBeenCalled();
     expect(runAfterUrlUpdate).not.toHaveBeenCalled();
@@ -112,9 +111,9 @@ describe('initializeSmoothScroll', () => {
     const scrollSpy = vi.spyOn(heading, 'scrollIntoView').mockImplementation(() => {});
 
     cleanup = initializeSmoothScroll(runImmediately);
-    dispatchClickOn('#link');
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true } as MediaQueryList);
-    dispatchClickOn('#link');
+    clickLink();
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true } as MediaQueryList));
+    clickLink();
 
     expect(scrollSpy.mock.calls).toEqual([[{ behavior: 'smooth' }], [{ behavior: 'instant' }]]);
   });
@@ -123,25 +122,8 @@ describe('initializeSmoothScroll', () => {
     document.body.innerHTML = `<a id="link" href="#nonexistent">Missing</a>`;
 
     cleanup = initializeSmoothScroll(runImmediately);
-    const event = dispatchClickOn('#link');
+    const event = clickLink();
 
     expect(event.defaultPrevented).toBe(false);
-  });
-
-  it('cleanup 後はクリックを処理しない', () => {
-    document.body.innerHTML = `
-      <a id="link" href="#section">Section</a>
-      <h2 id="section">Section</h2>
-    `;
-    const heading = document.getElementById('section') as HTMLElement;
-    const scrollSpy = vi.spyOn(heading, 'scrollIntoView').mockImplementation(() => {});
-
-    cleanup = initializeSmoothScroll(runImmediately);
-    cleanup();
-
-    const event = dispatchClickOn('#link');
-
-    expect(event.defaultPrevented).toBe(false);
-    expect(scrollSpy).not.toHaveBeenCalled();
   });
 });

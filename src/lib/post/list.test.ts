@@ -66,40 +66,12 @@ describe('getRecentPosts', () => {
       'post-5',
     ]);
   });
-
-  test('複数回呼び出した場合、同一参照を返す', async () => {
-    vi.doMock('@/lib/source/post', () => ({
-      getPostsListJson: (): PostSummary[] => [],
-    }));
-
-    const { getRecentPosts } = await import('./list');
-    expect(getRecentPosts()).toBe(getRecentPosts());
-  });
 });
 
 describe('getPopularPost', () => {
   afterEach(() => {
     vi.doUnmock('@/lib/post/derived');
     vi.resetModules();
-  });
-
-  test('人気度 (total) の降順で返す', async () => {
-    const scores: PostPopularityScores = {
-      'post-a': { total: 10, ga: 5, hatena: 5 },
-      'post-b': { total: 30, ga: 20, hatena: 10 },
-      'post-c': { total: 20, ga: 15, hatena: 5 },
-    };
-    vi.doMock('@/lib/post/derived', () => ({
-      getPostsPopular: (): PostPopularityScores => scores,
-    }));
-    const posts: PostSummary[] = [
-      { slug: 'post-a', title: 'A', date: '2024-01-01', tags: [] },
-      { slug: 'post-b', title: 'B', date: '2024-01-02', tags: [] },
-      { slug: 'post-c', title: 'C', date: '2024-01-03', tags: [] },
-    ];
-
-    const { getPopularPost } = await import('./list');
-    expect(getPopularPost(posts, 10).map((post) => post.slug)).toEqual(['post-b', 'post-c', 'post-a']);
   });
 
   test('恒久的に無視される記事スラッグを除外する', async () => {

@@ -25,7 +25,7 @@ export function PostLikes({ url }: Props) {
     fetchLikes(url, controller.signal)
       .then(setLikes)
       .catch((error: unknown) => {
-        if (isAbortError(error)) return;
+        if (error instanceof DOMException && error.name === 'AbortError') return;
         // console.error にしない。webmention.io の不調や通信の遮断は想定内の失敗で、error にすると Next.js の dev overlay が Issue を出し続けるため
         console.warn('Failed to load likes:', error);
         setLikes([]);
@@ -41,7 +41,7 @@ export function PostLikes({ url }: Props) {
   return (
     <Stack aria-labelledby={headingId} as="section" gap={300}>
       <Heading as="h2" className="sr-only" id={headingId}>
-        {formatLikesLabel(likes.length)}
+        {likes.length === 1 ? '1 Like' : `${likes.length} Likes`}
       </Heading>
       <AvatarGroup>
         {likes.map((like) => (
@@ -66,12 +66,4 @@ async function fetchLikes(targetUrl: string, signal: AbortSignal): Promise<Like[
   }
 
   return parseLikes(await response.json());
-}
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError';
-}
-
-function formatLikesLabel(count: number): string {
-  return count === 1 ? '1 Like' : `${count} Likes`;
 }

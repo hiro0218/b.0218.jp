@@ -1,17 +1,15 @@
-type Procedure = (...args: unknown[]) => void;
-
-function throttle<T extends Procedure>(callback: T): T {
+function throttle<A extends unknown[]>(callback: (...args: A) => void): (...args: A) => void {
   let isScheduled = false;
 
-  return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
+  return (...args) => {
     if (!isScheduled) {
       isScheduled = true;
       window.requestAnimationFrame(() => {
-        callback.apply(this, args);
+        callback(...args);
         isScheduled = false;
       });
     }
-  } as unknown as T;
+  };
 }
 
 export default throttle;

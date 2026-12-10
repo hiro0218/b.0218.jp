@@ -120,11 +120,8 @@ describe('useClipboardCopy', () => {
 
     const copyResult = await copyOnce(result);
 
-    expect(copyResult?.status).toBe('failed');
-    if (copyResult?.status === 'failed') {
-      expect(copyResult.error).toBeInstanceOf(Error);
-      expect(copyResult.error.message).toBe('permission denied');
-    }
+    expect(copyResult).toMatchObject({ status: 'failed', error: expect.any(Error) });
+    expect(copyResult).toHaveProperty('error.message', 'permission denied');
   });
 
   it('書き込み中の場合、copying の状態にし、もう一度 copy を呼んでも何もせず null を返す', async () => {

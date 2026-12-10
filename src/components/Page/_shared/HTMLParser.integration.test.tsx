@@ -28,10 +28,10 @@ import { parser } from './HTMLParser';
 
 const renderToHtml = (html: string) => renderToStaticMarkup(<div>{parser(html)}</div>);
 
-describe('HTMLParser integration', () => {
+describe('変換した HTML を HTMLParser で復元する結合テスト', () => {
   it('rehypeGfmAlert が実際に変換した HTML から Alert を復元する', async () => {
     const markdown = ['> [!NOTE]', '> これはラウンドトリップテスト用のノートです。'].join('\n');
-    const html = await createMarkdownToPostHtmlString({ sharedCache: {} })(markdown);
+    const html = await createMarkdownToPostHtmlString({ sharedCache: new Map() })(markdown);
 
     expect(renderToHtml(html)).toContain(
       '<div data-alert-type="note" data-testid="alert">これはラウンドトリップテスト用のノートです。</div>',
@@ -40,7 +40,7 @@ describe('HTMLParser integration', () => {
 
   it('rehype0218 の linkPreview が実際に変換した HTML から LinkPreview を復元する', async () => {
     // 実ネットワークに依存しないよう、OGP 取得結果をキャッシュへ事前投入して fetch をスキップさせる。
-    const cache: LinkPreviewCache = {};
+    const cache: LinkPreviewCache = new Map();
     setCacheEntry(cache, 'https://example.com', {
       title: 'Example Domain',
       description: 'ラウンドトリップテスト用の説明文です。',

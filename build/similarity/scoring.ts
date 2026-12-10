@@ -114,20 +114,13 @@ export function calculateDocFrequency(processedContents: string[][]): Record<str
  * @returns IDF-weighted Jaccard 類似度 (0-1)
  */
 export function calculateIdfWeightedJaccard(tags1: string[], tags2: string[], tagIdf: Record<string, number>): number {
-  if (tags1.length === 0 || tags2.length === 0) return 0;
-
   const tagSet1 = new Set(tags1);
   const tagSet2 = new Set(tags2);
-
-  // union の全タグを集める
-  const unionTags = new Set([...tagSet1, ...tagSet2]);
-
   let numerator = 0;
   let denominator = 0;
 
-  for (const tag of unionTags) {
+  for (const tag of new Set([...tagSet1, ...tagSet2])) {
     const idf = tagIdf[tag] ?? 0;
-    if (idf === 0) continue;
 
     denominator += idf;
     if (tagSet1.has(tag) && tagSet2.has(tag)) {

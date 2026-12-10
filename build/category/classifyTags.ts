@@ -10,27 +10,24 @@ const DEFAULT_CATEGORY: TagCategoryName = 'other';
  * クラスタ内にシードタグが含まれる場合、そのカテゴリに即座に割り当てられる。
  * 含まれない場合は、クラスタ内タグとシードタグの Jaccard 類似度の平均で判定する。
  */
-const CATEGORY_SEEDS = new Map<TagCategoryName, ReadonlySet<string>>([
-  [
-    'development',
-    new Set([
-      'JavaScript',
-      'TypeScript',
-      'React',
-      'CSS',
-      'PHP',
-      'Node.js',
-      'Vue.js',
-      'Git',
-      'C++',
-      'Electron',
-      'Eclipse',
-      'シェルスクリプト',
-    ]),
-  ],
-  ['technology', new Set(['Windows', 'macOS', 'Chrome', 'Firefox', 'Excel', 'Android'])],
-  ['other', new Set(['名探偵コナン', '雑記', 'レビュー', '考察'])],
-]);
+const CATEGORY_SEEDS: Record<TagCategoryName, ReadonlySet<string>> = {
+  development: new Set([
+    'JavaScript',
+    'TypeScript',
+    'React',
+    'CSS',
+    'PHP',
+    'Node.js',
+    'Vue.js',
+    'Git',
+    'C++',
+    'Electron',
+    'Eclipse',
+    'シェルスクリプト',
+  ]),
+  technology: new Set(['Windows', 'macOS', 'Chrome', 'Firefox', 'Excel', 'Android']),
+  other: new Set(['名探偵コナン', '雑記', 'レビュー', '考察']),
+};
 
 const CATEGORY_PRIORITY: readonly TagCategoryName[] = ['development', 'other', 'technology'];
 
@@ -45,29 +42,21 @@ function clusterAffinity(
   seeds: ReadonlySet<string>,
   adjMap: Map<string, Map<string, number>>,
 ): number {
-  for (const tag of cluster) {
-    if (seeds.has(tag)) return Number.POSITIVE_INFINITY;
-  }
+  if (cluster.some((tag) => seeds.has(tag))) return Number.POSITIVE_INFINITY;
 
   // adjMap に存在するシードのみで計算（存在しないシードはスコアを減衰させない）
-  let effectiveSeedCount = 0;
+  const effectiveSeeds = [...seeds].filter((seed) => adjMap.has(seed));
+
+  if (effectiveSeeds.length === 0) return 0;
+
   let totalAffinity = 0;
-
-  for (const seed of seeds) {
-    if (!adjMap.has(seed)) continue;
-    effectiveSeedCount++;
-
+  for (const seed of effectiveSeeds) {
     for (const tag of cluster) {
-      const neighbors = adjMap.get(tag);
-      if (neighbors) {
-        totalAffinity += neighbors.get(seed) || 0;
-      }
+      totalAffinity += adjMap.get(tag)?.get(seed) || 0;
     }
   }
 
-  if (effectiveSeedCount === 0) return 0;
-
-  return totalAffinity / (cluster.length * effectiveSeedCount);
+  return totalAffinity / (cluster.length * effectiveSeeds.length);
 }
 
 /**
@@ -88,7 +77,7 @@ export function classifyTags(clusters: string[][], adjMap: Map<string, Map<strin
     let bestScore = 0;
 
     for (const category of CATEGORY_PRIORITY) {
-      const score = clusterAffinity(cluster, CATEGORY_SEEDS.get(category)!, adjMap);
+      const score = clusterAffinity(cluster, CATEGORY_SEEDS[category], adjMap);
       if (score > bestScore) {
         bestScore = score;
         bestCategory = category;

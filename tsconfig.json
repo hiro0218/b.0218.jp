@@ -9,7 +9,7 @@
     ],
     "allowJs": true,
     "skipLibCheck": true,
-    "strict": false,
+    "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "esModuleInterop": true,
@@ -50,7 +50,6 @@
         }
       }
     ],
-    "strictNullChecks": false,
     "types": [
       "node",
       "vitest/globals"
@@ -66,6 +65,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "styled-system",
+    ".storybook/**/*",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [

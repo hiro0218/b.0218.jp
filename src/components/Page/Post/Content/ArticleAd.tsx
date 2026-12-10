@@ -7,6 +7,7 @@ import { GOOGLE_ADSENSE } from '@/constants';
 import { isDevelopment } from '@/lib/config/environment';
 import { css, styled } from '@/ui/styled';
 
+// effect の中に try/catch を書かない。try の中に論理式(||)があると、React Compiler がこのコンポーネント全体を最適化しなくなるため
 function pushAd() {
   try {
     (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -30,25 +31,19 @@ export function ArticleAd() {
     <AdOuter>
       <aside aria-label="スポンサーリンク" className={containerStyle} key={pathname}>
         <Ads style={isDevelopment ? { backgroundColor: 'var(--colors-gray-100)' } : undefined}>
-          <Ins />
+          <ins
+            className="adsbygoogle"
+            data-ad-client={GOOGLE_ADSENSE.CLIENT}
+            data-ad-format={GOOGLE_ADSENSE.FORMAT}
+            data-ad-layout={GOOGLE_ADSENSE.LAYOUT}
+            data-ad-slot={GOOGLE_ADSENSE.SLOT}
+            style={{ display: 'block', textAlign: 'center' }}
+          />
         </Ads>
       </aside>
     </AdOuter>
   );
 }
-
-const Ins = () => {
-  return (
-    <ins
-      className="adsbygoogle"
-      data-ad-client={GOOGLE_ADSENSE.CLIENT}
-      data-ad-format={GOOGLE_ADSENSE.FORMAT}
-      data-ad-layout={GOOGLE_ADSENSE.LAYOUT}
-      data-ad-slot={GOOGLE_ADSENSE.SLOT}
-      style={{ display: 'block', textAlign: 'center' }}
-    />
-  );
-};
 
 const AdOuter = styled.div`
   margin: var(--spacing-400) 0;

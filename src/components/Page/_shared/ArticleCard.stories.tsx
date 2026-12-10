@@ -175,7 +175,7 @@ export const LongTitle: Story = {
  */
 export const Narrow: Story = {
   tags: ['!manifest'],
-  name: '300px',
+  name: '狭幅 300px',
   args: NARROW_ARGS,
   decorators: [
     (Story) => (
@@ -193,7 +193,7 @@ export const Narrow: Story = {
  */
 export const Medium: Story = {
   tags: ['!manifest'],
-  name: '450px',
+  name: '中間幅 450px',
   args: MEDIUM_ARGS,
   decorators: [
     (Story) => (

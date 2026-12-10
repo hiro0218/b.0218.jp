@@ -5,7 +5,7 @@ import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsWithCount } from '@/lib/source/tag';
 import { tagPermalink } from '@/lib/tag/navigation';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
-import type { Post, PostSummary } from '@/types/source';
+import type { PostSummary } from '@/types/source';
 
 const posts = getPostsListJson();
 const tags = getTagsWithCount();
@@ -17,72 +17,44 @@ const pages = [
   { path: 'popular', priority: 0.8, usesLatestPostDate: true, changeFrequency: 'daily' as const },
   { path: 'archive', priority: 0.8, usesLatestPostDate: true, changeFrequency: 'daily' as const },
   { path: 'tags', priority: 0.5, usesLatestPostDate: true, changeFrequency: 'weekly' as const },
-  // @todo generate from pages.json
+  // @todo pages.json から生成する
   { path: 'about', priority: 0.5, usesLatestPostDate: false, changeFrequency: 'yearly' as const },
   { path: 'privacy', priority: 0.5, usesLatestPostDate: false, changeFrequency: 'yearly' as const },
 ] as const;
 
-type SitemapPost = PostSummary & {
-  lastModified: string;
-};
+/** noindex の記事を除き、記事ごとの lastmod を求める */
+function getSitemapPosts(): (PostSummary & { lastModified: string })[] {
+  return posts.flatMap((summary) => {
+    const full = getPostBySlug(summary.slug);
 
-/** Google は lastmod を再クロール判断に使うので、公開日より更新日を優先する。 */
-function getPostLastModified(summary: PostSummary, full: Post | null): string {
-  return full?.updated ?? summary.updated ?? full?.date ?? summary.date;
-}
-
-function getLatestLastModified(items: readonly Pick<SitemapPost, 'lastModified'>[]): string | undefined {
-  if (items.length === 0) {
-    return undefined;
-  }
-
-  return items.reduce(
-    (latest, item) => (item.lastModified > latest ? item.lastModified : latest),
-    items[0].lastModified,
-  );
-}
-
-function toSitemapPost(summary: PostSummary): SitemapPost | null {
-  const full = getPostBySlug(summary.slug);
-
-  if (full?.noindex === true) {
-    return null;
-  }
-
-  return {
-    ...summary,
-    lastModified: getPostLastModified(summary, full),
-  };
+    // Google は lastmod を再クロール判断に使うので、公開日より更新日を優先する。
+    return full?.noindex === true
+      ? []
+      : [{ ...summary, lastModified: full?.updated ?? summary.updated ?? full?.date ?? summary.date }];
+  });
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const sitemapPosts = posts.flatMap((post) => {
-    const sitemapPost = toSitemapPost(post);
-    return sitemapPost ? [sitemapPost] : [];
-  });
-  const latestPostDate = getLatestLastModified(sitemapPosts);
+  const sitemapPosts = getSitemapPosts();
+  const latestPostDate = sitemapPosts
+    .map((post) => post.lastModified)
+    .toSorted()
+    .at(-1);
 
-  const pageList: MetadataRoute.Sitemap = pages.map(({ path, priority, usesLatestPostDate, changeFrequency }) => {
-    return {
-      url: `${SITE_URL}/${path}`,
-      lastModified: usesLatestPostDate ? latestPostDate : undefined,
-      changeFrequency,
-      priority,
-    };
-  });
+  const pageList: MetadataRoute.Sitemap = pages.map(({ path, priority, usesLatestPostDate, changeFrequency }) => ({
+    url: `${SITE_URL}/${path}`,
+    lastModified: usesLatestPostDate ? latestPostDate : undefined,
+    changeFrequency,
+    priority,
+  }));
 
-  const postList: MetadataRoute.Sitemap = sitemapPosts.map((post) => {
-    const ogpImage = `${getOgpImage(post.slug)}`;
-    const permalink = getPermalink(post.slug);
-
-    return {
-      url: permalink,
-      lastModified: post.lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-      images: [ogpImage],
-    };
-  });
+  const postList: MetadataRoute.Sitemap = sitemapPosts.map((post) => ({
+    url: getPermalink(post.slug),
+    lastModified: post.lastModified,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+    images: [getOgpImage(post.slug)],
+  }));
 
   // タグごとの最終更新を 1 パスで収集する。updated を見るため date 降順の初出では足りない。
   const latestTagPostDateMap = new Map<string, string>();
@@ -96,26 +68,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  const tagList: MetadataRoute.Sitemap = tags.flatMap(({ name, count }) => {
-    const permalink = tagPermalink(name);
-    const latestTagPostDate = latestTagPostDateMap.get(name);
-    const firstPage: MetadataRoute.Sitemap[number] = {
-      url: permalink,
-      lastModified: latestTagPostDate,
-      changeFrequency: 'weekly',
-      priority: 0.5,
-    };
-
-    // 2 ページ目以降も独立 URL なので、1 ページ目と同じ lastmod で列挙する。
-    const extraPages = createTagArchivePaginationStaticParams(name, count).map(({ page }) => ({
-      url: `${permalink}/${page}`,
-      lastModified: latestTagPostDate,
+  // 2 ページ目以降も独立 URL なので、1 ページ目と同じ lastmod で列挙する。
+  const tagList: MetadataRoute.Sitemap = tags.flatMap(({ name, count }) =>
+    ['', ...createTagArchivePaginationStaticParams(name, count).map(({ page }) => `/${page}`)].map((pagePath) => ({
+      url: `${tagPermalink(name)}${pagePath}`,
+      lastModified: latestTagPostDateMap.get(name),
       changeFrequency: 'weekly' as const,
       priority: 0.5,
-    }));
-
-    return [firstPage, ...extraPages];
-  });
+    })),
+  );
 
   return [...pageList, ...postList, ...tagList];
 }

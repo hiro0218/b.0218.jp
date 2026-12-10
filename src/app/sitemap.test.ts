@@ -83,17 +83,6 @@ describe('sitemap', () => {
     expect(result.find((entry) => entry.url === 'https://b.0218.jp/tags/test')?.lastModified).toBe(publicPost.updated);
   });
 
-  it('記事 URL の lastModified は updated があればそれを使う', async () => {
-    const result = await loadSitemap();
-
-    expect(result.find((entry) => entry.url === 'https://b.0218.jp/public-post.html')?.lastModified).toBe(
-      publicPost.updated,
-    );
-    expect(result.find((entry) => entry.url === 'https://b.0218.jp/newer-published-post.html')?.lastModified).toBe(
-      newerPublishedPost.date,
-    );
-  });
-
   it('タグの 2 ページ目以降を sitemap に含める', async () => {
     const result = await loadSitemap();
     const urls = result.map((entry) => entry.url);

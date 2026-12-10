@@ -40,7 +40,7 @@ jobs:
         shard_index: [1, 2]
         shard_count: [2]
     steps:
-      - uses: Kesin11/actions-timeline@v3.2.1
+      - uses: Kesin11/actions-timeline@v4.0.0
 
       - uses: actions/checkout@v7.0.1
         with:

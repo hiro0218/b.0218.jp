@@ -84,6 +84,19 @@ describe('generateSearchIndex', () => {
     expect(invertedIndex['React']).toBeUndefined();
   });
 
+  it('Object.prototype のプロパティ名と同じタグの場合、記事を落とさず、ほかの語も同じ記事を指すこと', () => {
+    const posts = [
+      createPost({ title: 'Alpha', slug: 'post1', tags: ['react', 'Constructor'] }),
+      createPost({ title: 'Beta', slug: 'post2', tags: ['css'] }),
+    ];
+
+    const { invertedIndex, searchData } = generateSearchIndex(posts, mockTokenizer);
+
+    expect(searchData.map((item) => item.slug)).toEqual(['post1', 'post2']);
+    expect(invertedIndex['constructor']).toEqual([0]);
+    expect(invertedIndex['react']).toEqual([0]);
+  });
+
   it('トークンとタグが同じ文字列の場合、記事IDが重複しないこと', () => {
     const posts = [createPost({ title: 'react hooks', slug: 'post1', tags: ['react'] })];
 

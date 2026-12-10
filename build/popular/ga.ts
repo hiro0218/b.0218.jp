@@ -3,38 +3,30 @@ import { loadEnvConfig } from '@next/env';
 import * as Log from '~/build/shared/logger';
 import { BUILD_PATHS } from '~/build/shared/paths';
 
-type GoogleAnalyticsConfig = {
-  propertyId: string;
-  clientEmail: string;
-  privateKey: string;
-};
-
 loadEnvConfig(BUILD_PATHS.root);
 
 const GA_DATE_RANGE = '183daysAgo';
 const GA_RESULT_LIMIT = 50;
 
-const getGoogleAnalyticsConfig = (): GoogleAnalyticsConfig => {
-  const propertyId = process.env.GA_PROPERTY_ID;
-  const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL;
-  const privateKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
+function readGoogleAnalyticsEnv() {
+  const { GA_PROPERTY_ID, GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL, GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY } = process.env;
 
-  if (!propertyId || !clientEmail || !privateKey) {
-    const missingEnvironmentVariables = [
-      !propertyId && 'GA_PROPERTY_ID',
-      !clientEmail && 'GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL',
-      !privateKey && 'GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY',
-    ].filter((key): key is string => Boolean(key));
+  if (!GA_PROPERTY_ID || !GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL || !GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY) {
+    const missing = Object.entries({
+      GA_PROPERTY_ID,
+      GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL,
+      GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY,
+    }).flatMap(([name, value]) => (value ? [] : [name]));
 
-    throw new Error(`Missing Google Analytics environment variables: ${missingEnvironmentVariables.join(', ')}`);
+    throw new Error(`Missing Google Analytics environment variables: ${missing.join(', ')}`);
   }
 
   return {
-    propertyId,
-    clientEmail,
-    privateKey: privateKey.split(String.raw`\n`).join('\n'),
+    propertyId: GA_PROPERTY_ID,
+    clientEmail: GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL,
+    privateKey: GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY.split(String.raw`\n`).join('\n'),
   };
-};
+}
 
 export const getPopularArticles = async (): Promise<Record<string, number>> => {
   if (process.env.SKIP_GA === 'true') {
@@ -42,53 +34,30 @@ export const getPopularArticles = async (): Promise<Record<string, number>> => {
     return {};
   }
 
-  const googleAnalyticsConfig = getGoogleAnalyticsConfig();
-
+  const { propertyId, clientEmail, privateKey } = readGoogleAnalyticsEnv();
   const analyticsDataClient = new BetaAnalyticsDataClient({
-    credentials: {
-      client_email: googleAnalyticsConfig.clientEmail,
-      private_key: googleAnalyticsConfig.privateKey,
-    },
+    credentials: { client_email: clientEmail, private_key: privateKey },
   });
-
   const [response] = await analyticsDataClient.runReport({
-    property: `properties/${googleAnalyticsConfig.propertyId}`,
-    dateRanges: [
-      {
-        startDate: GA_DATE_RANGE,
-        endDate: '1daysAgo',
-      },
-    ],
-    dimensions: [
-      {
-        name: 'pagePath',
-      },
-    ],
-    metrics: [
-      {
-        name: 'screenPageViews',
-      },
-    ],
-    // Exclude top page (/)
+    property: `properties/${propertyId}`,
+    dateRanges: [{ startDate: GA_DATE_RANGE, endDate: '1daysAgo' }],
+    dimensions: [{ name: 'pagePath' }],
+    metrics: [{ name: 'screenPageViews' }],
+    // トップページ（/）を除く
     dimensionFilter: {
-      filter: {
-        fieldName: 'pagePath',
-        stringFilter: {
-          matchType: 'FULL_REGEXP',
-          value: '^/[^/]+$',
-        },
-      },
+      filter: { fieldName: 'pagePath', stringFilter: { matchType: 'FULL_REGEXP', value: '^/[^/]+$' } },
     },
     limit: GA_RESULT_LIMIT,
   });
-
   const result: Record<string, number> = {};
 
-  response.rows?.forEach((row) => {
-    const slug = row.dimensionValues?.[0].value.replace('/', '').replace('.html', '');
-    const views = Number(row.metricValues?.[0].value);
-    result[slug] = views;
-  });
+  for (const row of response.rows ?? []) {
+    const slug = row.dimensionValues?.[0].value?.replace('/', '').replace('.html', '');
+
+    if (slug) {
+      result[slug] = Number(row.metricValues?.[0].value);
+    }
+  }
 
   Log.info('Get popular articles from Google Analytics');
 

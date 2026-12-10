@@ -5,7 +5,7 @@ import { SPACING_BASE_PX } from '../../../constant';
  */
 export const getStep = (n: number): number => {
   if (n < 0) return 1;
-  return 1.25 + Math.max(0, n) * 0.25;
+  return 1.25 + n * 0.25;
 };
 
 /**

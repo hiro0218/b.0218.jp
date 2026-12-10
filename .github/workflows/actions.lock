@@ -10,7 +10,7 @@ workflows:
         - 'actions/setup-node@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'dawidd6/action-download-artifact@v24'
-        - 'kesin11/actions-timeline@460b1f8a750077029ad3589824d371b200e91dcf'
+        - 'kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546'
         - 'marocchino/sticky-pull-request-comment@v3.0.5'
     '.github/workflows/cwv.yml':
         - 'actions/cache@v6.1.0'
@@ -18,7 +18,7 @@ workflows:
         - 'actions/download-artifact@v8.0.2'
         - 'actions/setup-node@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'kesin11/actions-timeline@v3.2.1'
+        - 'kesin11/actions-timeline@v4.0.0'
         - 'marocchino/sticky-pull-request-comment@v3.0.5'
     '.github/workflows/deps-dependabot-auto-merge.yml':
         - 'dependabot/fetch-metadata@v3.1.0'
@@ -52,7 +52,7 @@ workflows:
         - 'actions/setup-node@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'dawidd6/action-download-artifact@v24'
-        - 'kesin11/actions-timeline@460b1f8a750077029ad3589824d371b200e91dcf'
+        - 'kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546'
         - 'marocchino/sticky-pull-request-comment@v3.0.5'
 dependencies:
     'actions/cache@v6.1.0':
@@ -112,14 +112,14 @@ dependencies:
         repo_id: 1404951382
         uses:
             - 'github/codeql-action@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2'
-    'kesin11/actions-timeline@460b1f8a750077029ad3589824d371b200e91dcf':
-        ref: 'v3.2.1'
-        commit: 'sha1-460b1f8a750077029ad3589824d371b200e91dcf'
+    'kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546':
+        ref: 'v4.0.0'
+        commit: 'sha1-d547cc51bd6e8016ac50219eeb29a9eb385a2546'
         owner_id: 1324862
         repo_id: 681708168
-    'kesin11/actions-timeline@v3.2.1':
-        ref: 'v3.2.1'
-        commit: 'sha1-460b1f8a750077029ad3589824d371b200e91dcf'
+    'kesin11/actions-timeline@v4.0.0':
+        ref: 'v4.0.0'
+        commit: 'sha1-d547cc51bd6e8016ac50219eeb29a9eb385a2546'
         owner_id: 1324862
         repo_id: 681708168
     'marocchino/sticky-pull-request-comment@v3.0.5':

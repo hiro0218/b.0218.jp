@@ -62,7 +62,7 @@ function mockSources() {
   }));
 }
 
-describe('tag feed route', () => {
+describe('タグの RSS の route', () => {
   afterEach(() => {
     vi.resetModules();
     vi.doUnmock('@/lib/source/post');

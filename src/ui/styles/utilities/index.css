@@ -3,10 +3,6 @@
   @mixin sr-only;
 }
 
-.not-sr-only {
-  @mixin not-sr-only;
-}
-
 [data-line-clamp='1'] {
   @mixin line-clamp 1;
 }
@@ -23,10 +19,6 @@
   @mixin link-style--hover-effect;
 }
 
-.line-clamp-2 {
-  @mixin line-clamp 2;
-}
-
 .skip-link {
   @mixin sr-only;
 
@@ -38,6 +30,7 @@
     z-index: var(--z-index-overlay);
     padding: var(--spacing-300) var(--spacing-600);
     font-weight: var(--font-weights-bold);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-1000 の面の上の文字で、比は 17.3:1 */
     color: var(--colors-gray-100);
     background-color: var(--colors-gray-1000);
   }

@@ -1,52 +1,26 @@
 import * as os from 'node:os';
 import { BUILD_PATHS } from '~/build/shared/paths';
 
-function validateConfig(config: typeof OGP_CONFIG): void {
-  if (config.worker.count <= 0) {
-    throw new Error('OGP_WORKERS must be a positive integer');
-  }
+const PORT = 3000;
+const workerCount = Math.min(os.cpus().length, Number.parseInt(process.env.OGP_WORKERS || '4', 10));
+const pagesPerWorker = Number.parseInt(process.env.OGP_PAGES_PER_WORKER || '8', 10);
 
-  if (config.worker.pagesPerWorker <= 0) {
-    throw new Error('OGP_PAGES_PER_WORKER must be a positive integer');
-  }
+if (workerCount <= 0) {
+  throw new Error('OGP_WORKERS must be a positive integer');
 }
 
+if (pagesPerWorker <= 0) {
+  throw new Error('OGP_PAGES_PER_WORKER must be a positive integer');
+}
+
+/** 環境変数から読む値と、複数のファイルが読む値だけを置く。1 つのファイルだけが使う値は、そのファイルに置く */
 export const OGP_CONFIG = {
-  server: {
-    host: 'http://localhost',
-    port: 3000,
-    readyTimeout: 30000,
-    readyCheckInterval: 500,
-    healthCheckTimeout: 2000,
-    shutdownTimeout: 5000,
-  },
-  worker: {
-    count: Math.min(os.cpus().length, Number.parseInt(process.env.OGP_WORKERS || '4', 10)),
-    pagesPerWorker: Number.parseInt(process.env.OGP_PAGES_PER_WORKER || '8', 10),
-  },
-  screenshot: {
-    pageGotoTimeout: 10000,
-    fontWaitTimeout: 1000,
-    fontCheckInterval: 50,
-    pageReloadTimeout: 5000,
-    completionCheckInterval: 100,
-    viewport: { width: 1200, height: 630 },
-    chromiumArgs: [
-      '--disable-extensions',
-      '--disable-gpu',
-      '--disable-dev-shm-usage',
-      '--no-sandbox',
-      '--js-flags=--expose-gc',
-    ],
-  },
-  output: {
-    dir: BUILD_PATHS.ogpImages,
-    format: 'jpeg' as const,
-    ext: 'jpg' as const,
-    quality: 85,
-  },
+  port: PORT,
+  serverUrl: `http://localhost:${PORT}`,
+  workerCount,
+  pagesPerWorker,
+  outputDir: BUILD_PATHS.ogpImages,
+  outputExt: 'jpg',
   force: process.env.OGP_FORCE === 'true',
   debug: process.env.DEBUG === 'true',
-} as const;
-
-validateConfig(OGP_CONFIG);
+};

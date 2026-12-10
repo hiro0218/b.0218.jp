@@ -1,220 +1,89 @@
 import type { Post, TagIndex, TagSimilarityScores } from '@/types/source';
 
-type CoOccurrenceMatrix = Map<string, Map<string, number>>;
-type TagDocFrequency = Map<string, number>;
-type TagProbability = Map<string, number>;
-type TagRelationsMap = Map<string, Map<string, number>>;
+type TagCounts = Map<string, Map<string, number>>;
 
 const MIN_CO_OCCURRENCE = 2; // 関連性を計算するための最小共起回数 (ノイズ除去)
 const MIN_TAG_FREQUENCY = 3; // 関連性を計算するタグの最小出現記事数 (低頻度タグ除外)
-const NPMI_THRESHOLD = 0; // 計算結果として保持するNPMIスコアの最小値 (0より大きい関連性のみ)
 
-function buildFrequencyAndCoOccurrence(
-  posts: Post[],
-  tagsList: TagIndex,
-): {
-  tagDocFrequency: TagDocFrequency;
-  coOccurrenceMatrix: CoOccurrenceMatrix;
-} {
-  try {
-    const tagDocFrequency: TagDocFrequency = new Map();
-    const coOccurrenceMatrix: CoOccurrenceMatrix = new Map();
+function increment(counts: TagCounts, tag: string, other: string): void {
+  const row = counts.get(tag) ?? new Map<string, number>();
 
-    const validTagKeys = Object.keys(tagsList);
-    const tagSet = new Set(validTagKeys);
-
-    for (const tag of validTagKeys) {
-      tagDocFrequency.set(tag, 0);
-    }
-
-    for (const post of posts) {
-      if (!post.tags || post.tags.length === 0) continue;
-
-      const postTags = post.tags;
-      const postTagsLength = postTags.length;
-      const uniqueTagsInPost: string[] = [];
-      const uniqueTagsSet = new Set<string>();
-
-      for (let i = 0; i < postTagsLength; i++) {
-        const tag = postTags[i];
-        if (tagSet.has(tag) && !uniqueTagsSet.has(tag)) {
-          uniqueTagsSet.add(tag);
-          uniqueTagsInPost.push(tag);
-          tagDocFrequency.set(tag, tagDocFrequency.get(tag)! + 1);
-        }
-      }
-
-      const tagsLength = uniqueTagsInPost.length;
-      if (tagsLength < 2) continue;
-
-      for (let i = 0; i < tagsLength - 1; i++) {
-        const tag1 = uniqueTagsInPost[i];
-        let tag1Map = coOccurrenceMatrix.get(tag1);
-        if (!tag1Map) {
-          tag1Map = new Map();
-          coOccurrenceMatrix.set(tag1, tag1Map);
-        }
-
-        for (let j = i + 1; j < tagsLength; j++) {
-          const tag2 = uniqueTagsInPost[j];
-
-          const tag1CurrentCount = tag1Map.get(tag2);
-          if (tag1CurrentCount !== undefined) {
-            tag1Map.set(tag2, tag1CurrentCount + 1);
-            const tag2Map = coOccurrenceMatrix.get(tag2)!;
-            tag2Map.set(tag1, tag2Map.get(tag1)! + 1);
-          } else {
-            let tag2Map = coOccurrenceMatrix.get(tag2);
-            if (!tag2Map) {
-              tag2Map = new Map();
-              coOccurrenceMatrix.set(tag2, tag2Map);
-            }
-            tag1Map.set(tag2, 1);
-            tag2Map.set(tag1, 1);
-          }
-        }
-      }
-    }
-    return { tagDocFrequency, coOccurrenceMatrix };
-  } catch (error) {
-    console.error('[build/similarity/tag] 共起行列の構築に失敗:', error);
-    throw error;
-  }
+  row.set(other, (row.get(other) ?? 0) + 1);
+  counts.set(tag, row);
 }
 
-function calculateTagRelationsNPMI(
-  tagsList: TagIndex,
-  coOccurrenceMatrix: CoOccurrenceMatrix,
-  tagDocFrequency: TagDocFrequency,
-  totalPosts: number,
-): TagRelationsMap {
-  try {
-    const tagRelations: TagRelationsMap = new Map();
-    const validTagsArray: string[] = [];
-    const validTagsSet = new Set<string>();
-    const tagProbabilities: TagProbability = new Map();
-    const invTotalPosts = 1 / totalPosts;
+function countTags(posts: Post[], tagsList: TagIndex) {
+  const docFrequency = new Map(Object.keys(tagsList).map((tag) => [tag, 0]));
+  const coOccurrence: TagCounts = new Map();
 
-    for (const [tag, frequency] of tagDocFrequency.entries()) {
-      if (frequency >= MIN_TAG_FREQUENCY && tag in tagsList) {
-        validTagsArray.push(tag);
-        validTagsSet.add(tag);
-        tagProbabilities.set(tag, frequency * invTotalPosts);
+  for (const post of posts) {
+    const tags = Array.from(new Set(post.tags)).filter((tag) => docFrequency.has(tag));
+
+    for (const [i, tag] of tags.entries()) {
+      docFrequency.set(tag, (docFrequency.get(tag) ?? 0) + 1);
+
+      for (const other of tags.slice(i + 1)) {
+        increment(coOccurrence, tag, other);
+        increment(coOccurrence, other, tag);
       }
     }
-
-    for (const tag1 of validTagsArray) {
-      tagRelations.set(tag1, new Map());
-      const pTag1 = tagProbabilities.get(tag1)!;
-      const coOccurrences = coOccurrenceMatrix.get(tag1);
-
-      if (coOccurrences) {
-        for (const [tag2, coOccurrenceCount] of coOccurrences.entries()) {
-          if (validTagsSet.has(tag2) && tag1 < tag2) {
-            if (coOccurrenceCount < MIN_CO_OCCURRENCE) continue;
-
-            const pTag2 = tagProbabilities.get(tag2)!;
-            const pTag1Tag2 = coOccurrenceCount * invTotalPosts;
-
-            if (pTag1Tag2 < 1e-10) continue;
-
-            const pTag1pTag2 = pTag1 * pTag2;
-            const logRatio = Math.log(pTag1Tag2 / pTag1pTag2);
-
-            let npmi: number;
-            if (Math.abs(pTag1Tag2 - 1) < 1e-10) {
-              npmi = 1;
-            } else {
-              const denominator = -Math.log(pTag1Tag2);
-              if (denominator < 1e-10) {
-                npmi = logRatio > 0 ? 1 : logRatio < 0 ? -1 : 0;
-              } else {
-                npmi = logRatio / denominator;
-              }
-            }
-
-            if (!isNaN(npmi) && npmi > NPMI_THRESHOLD) {
-              const clippedNpmi = Math.min(1, npmi);
-              const roundedNpmi = Math.round(clippedNpmi * 10000) / 10000;
-
-              tagRelations.get(tag1)!.set(tag2, roundedNpmi);
-
-              let tag2Map = tagRelations.get(tag2);
-              if (!tag2Map) {
-                tag2Map = new Map();
-                tagRelations.set(tag2, tag2Map);
-              }
-              tag2Map.set(tag1, roundedNpmi);
-            }
-          }
-        }
-      }
-    }
-    return tagRelations;
-  } catch (error) {
-    console.error('[build/similarity/tag] タグ関連度の計算に失敗:', error);
-    throw error;
   }
+
+  return { docFrequency, coOccurrence };
 }
 
-function sortTagRelations(tagRelationsMap: TagRelationsMap): TagSimilarityScores {
-  try {
-    const sortedTags: TagSimilarityScores = Object.create(null);
-    const tagEntries = Array.from(tagRelationsMap.entries());
-    const tagsCount = tagEntries.length;
+function calculateNpmi(count: number, frequency1: number, frequency2: number, totalPosts: number): number {
+  // 全記事に共起すると -log(p) が 0 になり割れないため、NPMI の上限 1 を返す
+  if (count === totalPosts) return 1;
 
-    for (let i = 0; i < tagsCount; i++) {
-      const [tag, relatedTagsMap] = tagEntries[i];
+  const invTotalPosts = 1 / totalPosts;
+  const p1 = frequency1 * invTotalPosts;
+  const p2 = frequency2 * invTotalPosts;
+  const p12 = count * invTotalPosts;
 
-      if (relatedTagsMap.size === 0) continue;
-
-      const relatedEntries = Array.from(relatedTagsMap.entries());
-      relatedEntries.sort(([, scoreA], [, scoreB]) => scoreB - scoreA);
-
-      const sortedRelatedTags: Record<string, number> = Object.create(null);
-      const entriesCount = relatedEntries.length;
-
-      for (let j = 0; j < entriesCount; j++) {
-        const [relatedTag, score] = relatedEntries[j];
-        sortedRelatedTags[relatedTag] = score;
-      }
-
-      sortedTags[tag] = sortedRelatedTags;
-    }
-
-    return sortedTags;
-  } catch (error) {
-    console.error('[build/similarity/tag] タグ関連度のソートに失敗:', error);
-    throw error;
-  }
+  return Math.log(p12 / (p1 * p2)) / -Math.log(p12);
 }
 
-/**
- * 関連タグを取得する
- *
- * @param posts - 全記事リスト
- * @param tagsList - タグごとの記事リスト
- * @returns 計算・ソート済みのタグ関連度情報
- */
+/** 出現が MIN_TAG_FREQUENCY 記事以上のタグの対ごとに、NPMI が正のものを双方向に持つ */
+function calculateRelations(posts: Post[], tagsList: TagIndex): Map<string, Map<string, number>> {
+  const { docFrequency, coOccurrence } = countTags(posts, tagsList);
+  const frequentTags = new Map(
+    Array.from(docFrequency)
+      .filter(([, frequency]) => frequency >= MIN_TAG_FREQUENCY)
+      .map(([tag, frequency]) => [tag, { frequency, related: new Map<string, number>() }]),
+  );
+
+  for (const [tag, a] of frequentTags) {
+    for (const [other, count] of coOccurrence.get(tag) ?? []) {
+      const b = frequentTags.get(other);
+
+      // 対は tag < other の向きだけ計算し、結果は両方向に書く。片方向ずつ計算しない。同点の並びが関連の書き込み順で決まり、順が変わるため
+      if (!b || tag >= other || count < MIN_CO_OCCURRENCE) continue;
+
+      const npmi = calculateNpmi(count, a.frequency, b.frequency, posts.length);
+
+      if (npmi <= 0) continue;
+
+      const rounded = Math.round(Math.min(1, npmi) * 10000) / 10000;
+
+      a.related.set(other, rounded);
+      b.related.set(tag, rounded);
+    }
+  }
+
+  return new Map(Array.from(frequentTags, ([tag, { related }]) => [tag, related]));
+}
+
+/** 関連タグを、タグごとにスコアの降順で返す */
 export function getRelatedTags(posts: Post[], tagsList: TagIndex): TagSimilarityScores {
-  if (!Array.isArray(posts) || posts.length === 0) {
-    console.warn('getRelatedTags: Invalid posts array. Returning empty object.');
-    return {};
+  // 呼び出し側が sortedTags[タグ名] の真偽で判定する。{} だと constructor などのタグ名が Object.prototype に当たって真になる
+  const sortedTags: TagSimilarityScores = Object.create(null);
+
+  for (const [tag, related] of calculateRelations(posts, tagsList)) {
+    if (related.size > 0) {
+      sortedTags[tag] = Object.fromEntries(Array.from(related).sort(([, a], [, b]) => b - a));
+    }
   }
 
-  if (typeof tagsList !== 'object' || tagsList === null) {
-    console.warn('getRelatedTags: Invalid tagsList. Returning empty object.');
-    return {};
-  }
-
-  const tagsCount = Object.keys(tagsList).length;
-  if (tagsCount === 0) {
-    return {};
-  }
-
-  const totalPosts = posts.length;
-
-  const { tagDocFrequency, coOccurrenceMatrix } = buildFrequencyAndCoOccurrence(posts, tagsList);
-  const tagRelationsMap = calculateTagRelationsNPMI(tagsList, coOccurrenceMatrix, tagDocFrequency, totalPosts);
-  return sortTagRelations(tagRelationsMap);
+  return sortedTags;
 }

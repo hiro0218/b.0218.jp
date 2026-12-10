@@ -1,18 +1,23 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useSyncExternalStore } from 'react';
 
 import { useHeaderVisibility } from '@/components/App/useHeaderVisibility';
-import useIsMounted from '@/hooks/useIsMounted';
 import { css, styled } from '@/ui/styled';
 
 type Props = {
   children: ReactNode;
 };
 
+// マウントを effect の中の setState で判定しない。描画をもう 1 回連鎖させるため（react/set-state-in-effect）。
+// サーバーとハイドレーションでは false、ハイドレーションのあとに true になる
+const emptySubscribe = () => () => {};
+const getMountedSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 // 中身（ロゴ・ナビ・検索）は import せず、Header（Server Component）から children で受ける。ここは client の境界で、import すると中身まで client になるため
 export function Layout({ children }: Props) {
-  const isMounted = useIsMounted();
+  const isMounted = useSyncExternalStore(emptySubscribe, getMountedSnapshot, getServerSnapshot);
   const isHeaderShown = useHeaderVisibility();
 
   return (

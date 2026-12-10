@@ -3,7 +3,7 @@ import { css, Style } from 'hono/css';
 import { html } from 'hono/html';
 import type { Child, FC } from 'hono/jsx';
 
-import { getOgpTheme, type OgpTheme } from './theme';
+import { getOgpTheme, getThemeVariables, type OgpTheme } from './theme';
 
 type Props = {
   tags?: string[];
@@ -14,17 +14,6 @@ type BaseProps = {
   children?: Child;
   theme: OgpTheme;
 };
-
-const getThemeStyle = (theme: OgpTheme): string =>
-  [
-    `--ogp-background-color: ${theme.background}`,
-    `--ogp-text-color: ${theme.text}`,
-    `--ogp-footer-text-color: ${theme.footerText}`,
-    `--ogp-decoration-end-color: ${theme.decorationEnd}`,
-    `--ogp-decoration-end-opacity: ${theme.decorationEndOpacity}`,
-    `--ogp-decoration-start-color: ${theme.decorationStart}`,
-    `--ogp-decoration-start-opacity: ${theme.decorationStartOpacity}`,
-  ].join('; ');
 
 const cssGlobal = css`
   *,
@@ -111,8 +100,12 @@ const cssFooter = css`
 `;
 
 const Base: FC<BaseProps> = ({ children, theme }) => {
+  const style = getThemeVariables(theme)
+    .map(([name, value]) => `${name}: ${value}`)
+    .join('; ');
+
   return html`<!doctype html>
-    <html lang="ja" style="${getThemeStyle(theme)}">
+    <html lang="ja" style="${style}">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width" />

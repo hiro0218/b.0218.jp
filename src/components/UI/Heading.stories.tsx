@@ -35,7 +35,7 @@ export const Default: Story = {
  * @summary ページ最上位見出し
  */
 export const H1: Story = {
-  name: 'h1',
+  name: 'h1 見出し',
   args: { as: 'h1', children: '記事一覧' },
 };
 
@@ -45,7 +45,7 @@ export const H1: Story = {
  * @summary スケール下限の参照
  */
 export const H6: Story = {
-  name: 'h6',
+  name: 'h6 見出し',
   args: { as: 'h6', children: '注釈レベルの見出し' },
 };
 

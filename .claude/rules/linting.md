@@ -8,4 +8,4 @@ paths:
 
 # Linting / oxlint・oxfmt 規則
 
-作業の前に [linting.md](../../docs/tooling/linting.md) を読み、従う。層の間の import の向きは [layers.md](../../docs/architecture/layers.md) にある。このファイルには規則を書かない。
+lint の違反を直す・抑制コメントを書くときは、作業の前に [linting.md](../../docs/tooling/linting.md) を読み、従う。このファイルには規則を書かない。

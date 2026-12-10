@@ -54,10 +54,12 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
   // 開いていれば開き直さない。開発時の StrictMode は、この effect を続けて 2 回実行するため
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
+    const input = inputRef.current;
+    if (!dialog || !input) return;
     if (!dialog.open) dialog.showModal();
-    inputRef.current.focus({ preventScroll: true });
+    input.focus({ preventScroll: true });
     // 復元した語を、末尾にカーソルを置いただけにしない。新しい語を打つと前回の語に続いて入り、先に消さないと検索し直せないため
-    inputRef.current.select();
+    input.select();
   }, []);
 
   const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
@@ -83,14 +85,13 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
     onClosedAction();
   };
 
-  // 結果を待っている間（null）と、未入力のとき（候補を出していて、検索結果は無い）は、「0 件」と読み上げない
+  const count = search.state.kind === 'results' ? search.state.results.length : null;
+  // 結果を待っている間（loading）と、未入力のとき（候補を出していて、検索結果は無い）は、「0 件」と読み上げない
   const statusMessage =
-    search.mode === 'results' && search.results
-      ? `${search.results.length}件の検索結果が見つかりました。「${truncateQuery(search.query)}」の検索結果です。`
-      : '';
+    count === null ? '' : `${count}件の検索結果が見つかりました。「${truncateQuery(search.query)}」の検索結果です。`;
   // 0 件のときは、フッター（キー操作の案内）を出さない。選ぶ行が無いため。
-  // 結果を待っている間（null）は、次の手（Google 検索）を出さない。0 件と決まっていないため
-  const hasNoResults = search.mode === 'results' && search.results?.length === 0;
+  // 結果を待っている間（loading）は、次の手（Google 検索）を出さない。0 件と決まっていないため
+  const hasNoResults = count === 0;
   const hasList = search.rows.length > 0;
 
   return createPortal(
@@ -129,7 +130,7 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
               {statusMessage}
             </div>
 
-            {search.mode === 'results' ? <Summary count={search.results?.length ?? null} query={search.query} /> : null}
+            {search.mode === 'results' ? <Summary count={count} query={search.query} /> : null}
 
             {hasList ? (
               <Listbox

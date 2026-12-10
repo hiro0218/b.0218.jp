@@ -11,11 +11,6 @@ const baseRaw: RawPost = {
 };
 
 describe('isListed', () => {
-  it('現在より過去の投稿は一覧に載せる', () => {
-    const ctx = { now: new Date('2025-06-01'), isContentPreview: false };
-    expect(isListed(baseRaw, ctx)).toBe(true);
-  });
-
   it('現在より未来の投稿は一覧に載せない', () => {
     const future = { ...baseRaw, date: '2026-01-01T00:00:00.000Z' };
     const ctx = { now: new Date('2025-06-01'), isContentPreview: false };

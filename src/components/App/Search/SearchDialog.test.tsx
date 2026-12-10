@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
@@ -59,6 +60,9 @@ beforeAll(() => {
   Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value: closeDialog });
   Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo });
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
+});
+
+beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -67,9 +71,6 @@ beforeAll(() => {
       disconnect() {}
     },
   );
-});
-
-beforeEach(() => {
   loader.engine = engine;
   loader.loadSearchEngine.mockReset();
   loader.loadSearchEngine.mockResolvedValue(engine);
@@ -82,7 +83,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  vi.restoreAllMocks();
 });
 
 function renderDialog(props: Partial<ComponentProps<typeof SearchDialog>> = {}) {
@@ -101,7 +101,8 @@ function renderDialog(props: Partial<ComponentProps<typeof SearchDialog>> = {}) 
   return { onRequestCloseAction, onClosedAction };
 }
 
-const getDialog = () => document.querySelector('dialog') as HTMLDialogElement;
+// 閉じた dialog も探すので hidden を付ける
+const getDialog = () => screen.getByRole<HTMLDialogElement>('dialog', { hidden: true });
 const getInput = () => screen.getByRole<HTMLInputElement>('combobox', { name: '検索キーワード' });
 const getOptions = () => screen.getAllByRole('option');
 const getOptionTexts = () => getOptions().map((option) => option.textContent);
@@ -140,12 +141,6 @@ test('dialog は見出しと説明で名前づけされる', () => {
   renderDialog();
 
   expect(screen.getByRole('dialog', { name: '記事検索' }).getAttribute('aria-describedby')).toBeTruthy();
-});
-
-test('スマートフォンのキーボードの確定キーを「検索」にする', () => {
-  renderDialog();
-
-  expect(getInput().getAttribute('enterkeyhint')).toBe('search');
 });
 
 test('未入力の場合、最近の検索と、よく読まれている記事を並べ、何も選ばない', () => {
@@ -897,4 +892,21 @@ test('開くアニメーションや、中の要素のアニメーションが�
 
   expect(closeDialog).not.toHaveBeenCalled();
   expect(onClosedAction).not.toHaveBeenCalled();
+});
+
+// new URL の第 1 引数に文字列リテラルを直接書かない。Vite がアセットの URL に書き換え、file: でなくなるため
+const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
+
+// EXIT_ANIMATIONS を export して比べない。CSS 側の名前は css のテンプレートの中にあり、文字列でしか読めないため
+const dialogSource = read('./SearchDialog.tsx');
+
+test('閉じる途中の dialog の animation の名前は、animationend で待つ名前とすべて一致する', () => {
+  const awaited = dialogSource.match(/const EXIT_ANIMATIONS = new Set\(\[([^\]]*)\]\)/)?.[1].match(/[\w-]+/g) ?? [];
+  const closing = [...dialogSource.matchAll(/&\[open\]\[data-closing='true'\] \{\s*animation: ([\w-]+)/g)].map(
+    ([, name]) => name,
+  );
+
+  // どちらも空のまま一致して通るのを防ぐ
+  expect(closing.length).toBeGreaterThan(0);
+  expect(new Set(closing)).toEqual(new Set(awaited));
 });

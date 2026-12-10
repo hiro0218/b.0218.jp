@@ -7,6 +7,8 @@ import { normalizeSearchToken, type SearchDataItem, type SearchDataPayload } fro
 
 const MAX_SEARCH_RESULTS = 100;
 const QUERY_WHITESPACE_REGEX = /\s+/;
+// 先頭（charAt(-1) の ''）と、空白・角括弧の直後を語の境目とみなす
+const WORD_BOUNDARY_CHARS = new Set(['', ' ', '[', ']']);
 
 const SCORE = {
   exactMatch: 10,
@@ -36,15 +38,10 @@ export type SearchEngine = {
   search: (query: string) => SearchResult[];
 };
 
-interface NormalizedSearchDataItem extends SearchDataItem {
-  titleLower: string;
-  tagsLower: string[];
-}
-
+type Item = SearchDataItem & { titleLower: string; tagsLower: string[] };
 type MatchType = 'exact' | 'partial';
-type TokenMatch = { token: string; matchType: MatchType };
-type Candidate = { exactMatches: number; partialMatches: number; indexTokens: Set<string>; queryTokens: Set<string> };
-type ScoredSearchResult = SearchResult & { id: number; score: number };
+type Candidate = Record<MatchType, number> & { indexTokens: Set<string>; queryTokens: Set<string> };
+type Scored = { id: number; score: number; result: SearchResult };
 
 export function tokenizeQuery(query: string): string[] {
   const normalized = normalizeSearchToken(query);
@@ -53,205 +50,133 @@ export function tokenizeQuery(query: string): string[] {
   return [...new Set(normalized.split(QUERY_WHITESPACE_REGEX))];
 }
 
-function toSearchResult({ id: _id, score: _score, ...item }: ScoredSearchResult): SearchResult {
-  return item;
+function tagMatchScore(tag: string, queryToken: string): number {
+  if (tag === queryToken) return SCORE.tagExact;
+  if (tag.includes(queryToken)) return SCORE.tagPartial;
+  return queryToken.includes(tag) ? SCORE.tagContains : 0;
 }
 
-function calculateTagScore(tagsLower: string[], queryTokens: string[]): { score: number; firstMatchIndex: number } {
-  let score = 0;
-  let firstMatchIndex = -1;
+function scoreCandidate(
+  id: number,
+  item: Item,
+  candidate: Candidate,
+  queryTokens: string[],
+  queryLower: string,
+): Scored {
+  const tagScores = item.tagsLower.map((tag) =>
+    queryTokens.reduce((sum, queryToken) => sum + tagMatchScore(tag, queryToken), 0),
+  );
+  const hasTitleMatch = item.titleLower.includes(queryLower);
+  const isAllTokensExact = queryTokens.length > 1 && candidate.exact === queryTokens.length;
+  const isCompound =
+    queryTokens.length > 1 &&
+    [...candidate.indexTokens].some(
+      (indexToken) => queryTokens.filter((queryToken) => indexToken.includes(queryToken)).length >= 2,
+    );
 
-  for (const [tagIndex, tagLower] of tagsLower.entries()) {
-    for (const queryToken of queryTokens) {
-      if (tagLower === queryToken) {
-        score += SCORE.tagExact;
-      } else if (tagLower.includes(queryToken)) {
-        score += SCORE.tagPartial;
-      } else if (queryToken.includes(tagLower)) {
-        score += SCORE.tagContains;
-      } else {
-        continue;
-      }
-
-      if (firstMatchIndex === -1) firstMatchIndex = tagIndex;
-    }
-  }
-
-  return { score, firstMatchIndex };
+  return {
+    id,
+    score:
+      candidate.exact * SCORE.exactMatch +
+      candidate.partial * SCORE.partialMatch +
+      (hasTitleMatch ? SCORE.titleMatch : 0) +
+      tagScores.reduce((sum, score) => sum + score, 0) +
+      (isAllTokensExact ? SCORE.allTokensExact : 0) +
+      (isCompound ? SCORE.compoundWord : 0),
+    // 一致したタグが無いときの添字 -1 は、tags[-1] で undefined になる
+    result: {
+      slug: item.slug,
+      title: item.title,
+      matchedTag: hasTitleMatch ? undefined : item.tags[tagScores.findIndex((score) => score > 0)],
+    },
+  };
 }
 
-function calculateCompoundWordBonus(indexTokens: Set<string>, queryTokens: string[]): number {
-  for (const indexToken of indexTokens) {
-    let matchCount = 0;
-    for (const queryToken of queryTokens) {
-      if (!indexToken.includes(queryToken)) continue;
+function searchByTitle(items: Item[], queryLower: string, excludeIds: Set<number>): Scored[] {
+  const results: Scored[] = [];
 
-      matchCount++;
-      if (matchCount >= 2) {
-        return SCORE.compoundWord;
-      }
-    }
+  for (const [id, { slug, title, titleLower }] of items.entries()) {
+    const matchIndex = titleLower.indexOf(queryLower);
+    if (excludeIds.has(id) || matchIndex === -1) continue;
+
+    const boundaryBonus = WORD_BOUNDARY_CHARS.has(titleLower.charAt(matchIndex - 1)) ? SCORE.fallbackWordBoundary : 0;
+    const score =
+      SCORE.titleMatch +
+      (titleLower === queryLower ? SCORE.fallbackExactTitle : boundaryBonus) +
+      Math.max(0, SCORE.fallbackEarlyPosition - Math.floor(matchIndex / 10));
+
+    results.push({ id, score, result: { slug, title } });
   }
-  return 0;
+
+  return results.sort((a, b) => b.score - a.score || a.result.title.localeCompare(b.result.title, 'ja'));
 }
 
 export function createSearchEngine({ searchIndex, searchData }: SearchDataPayload): SearchEngine {
-  const normalizedSearchData: NormalizedSearchDataItem[] = searchData.map((item) => ({
+  const items: Item[] = searchData.map((item) => ({
     ...item,
     titleLower: normalizeSearchToken(item.title),
     tagsLower: item.tags.map(normalizeSearchToken),
   }));
-  const indexTokenKeys = Object.keys(searchIndex);
-  const indexTokensByFirstChar = new Map<string, string[]>();
-
-  for (const token of indexTokenKeys) {
-    const firstChar = token[0];
-    if (!firstChar) continue;
-
-    const bucket = indexTokensByFirstChar.get(firstChar);
-    if (bucket) {
-      bucket.push(token);
-    } else {
-      indexTokensByFirstChar.set(firstChar, [token]);
-    }
-  }
-
-  function getIndexedItemIds(token: string): number[] | undefined {
-    if (!Object.hasOwn(searchIndex, token)) return undefined;
-
-    const itemIds = searchIndex[token];
-    return Array.isArray(itemIds) ? itemIds : undefined;
-  }
+  // Object のまま引かない。constructor など Object.prototype の名前に一致するため
+  const index = new Map(Object.entries(searchIndex));
+  const allTokens = [...index.keys()];
+  const tokensByFirstChar = Map.groupBy(allTokens, (token) => token.charAt(0));
 
   // 部分一致で全 indexToken を走査しない。性能のため、先頭文字が同じ indexToken だけを走査する（先頭文字の bucket が無いときだけ、全て走査する）。
   // 例: `script` クエリでは `javascript`（先頭 `j`）にヒットしない
-  function findMatchingTokens(queryToken: string): TokenMatch[] {
-    const matches: TokenMatch[] = [];
+  function matchingTokens(queryToken: string): [string, MatchType][] {
+    const partials = (tokensByFirstChar.get(queryToken.charAt(0)) ?? allTokens)
+      .filter((token) => token !== queryToken && token.includes(queryToken))
+      .map((token): [string, MatchType] => [token, 'partial']);
 
-    if (getIndexedItemIds(queryToken) !== undefined) {
-      matches.push({ token: queryToken, matchType: 'exact' });
-    }
-
-    const candidateTokens = indexTokensByFirstChar.get(queryToken[0]) ?? indexTokenKeys;
-    for (const indexToken of candidateTokens) {
-      if (indexToken !== queryToken && indexToken.includes(queryToken)) {
-        matches.push({ token: indexToken, matchType: 'partial' });
-      }
-    }
-
-    return matches;
+    return index.has(queryToken) ? [[queryToken, 'exact'], ...partials] : partials;
   }
 
-  function searchByTitleFallback(queryLower: string, excludeIds: Set<number>): SearchResult[] {
-    const results: Array<SearchResult & { score: number }> = [];
+  function collectCandidates(queryTokens: string[]): Map<number, Candidate> {
+    const candidates = new Map<number, Candidate>();
 
-    for (const [itemId, data] of normalizedSearchData.entries()) {
-      if (excludeIds.has(itemId)) continue;
-
-      const matchIndex = data.titleLower.indexOf(queryLower);
-      if (matchIndex !== -1) {
-        let score = SCORE.titleMatch;
-
-        if (data.titleLower === queryLower) {
-          score += SCORE.fallbackExactTitle;
-        } else if (
-          matchIndex === 0 ||
-          data.titleLower[matchIndex - 1] === ' ' ||
-          data.titleLower[matchIndex - 1] === '[' ||
-          data.titleLower[matchIndex - 1] === ']'
-        ) {
-          score += SCORE.fallbackWordBoundary;
+    for (const queryToken of queryTokens) {
+      for (const [indexToken, matchType] of matchingTokens(queryToken)) {
+        for (const id of index.get(indexToken) ?? []) {
+          const candidate = candidates.get(id) ?? {
+            exact: 0,
+            partial: 0,
+            indexTokens: new Set(),
+            queryTokens: new Set(),
+          };
+          candidate[matchType]++;
+          candidate.indexTokens.add(indexToken);
+          candidate.queryTokens.add(queryToken);
+          candidates.set(id, candidate);
         }
-
-        score += Math.max(0, SCORE.fallbackEarlyPosition - Math.floor(matchIndex / 10));
-
-        results.push({ slug: data.slug, title: data.title, score });
       }
     }
 
-    results.sort((a, b) => {
-      if (a.score !== b.score) return b.score - a.score;
-      return a.title.localeCompare(b.title, 'ja');
-    });
-
-    return results.slice(0, MAX_SEARCH_RESULTS).map(({ score, ...item }) => item);
+    return candidates;
   }
 
   function search(searchValue: string): SearchResult[] {
     const queryTokens = tokenizeQuery(searchValue);
-    if (queryTokens.length === 0) {
-      return [];
-    }
+    if (queryTokens.length === 0) return [];
 
-    const candidates = new Map<number, Candidate>();
-
-    for (const queryToken of queryTokens) {
-      for (const { token: indexToken, matchType } of findMatchingTokens(queryToken)) {
-        const itemIds = getIndexedItemIds(indexToken);
-        if (!itemIds) continue;
-
-        for (const itemId of itemIds) {
-          let candidate = candidates.get(itemId);
-          if (!candidate) {
-            candidate = { exactMatches: 0, partialMatches: 0, indexTokens: new Set(), queryTokens: new Set() };
-            candidates.set(itemId, candidate);
-          }
-          candidate[matchType === 'exact' ? 'exactMatches' : 'partialMatches']++;
-          candidate.indexTokens.add(indexToken);
-          candidate.queryTokens.add(queryToken);
-        }
-      }
-    }
-
-    const scored: ScoredSearchResult[] = [];
     const queryLower = normalizeSearchToken(searchValue);
+    const scored: Scored[] = [];
 
-    for (const [itemId, candidate] of candidates) {
-      if (queryTokens.length > 1 && candidate.queryTokens.size < queryTokens.length) continue;
+    for (const [id, candidate] of collectCandidates(queryTokens)) {
+      const item = items[id];
+      // 複数の語では、すべての語に一致した記事だけを残す（AND 検索）
+      if (!item || candidate.queryTokens.size < queryTokens.length) continue;
 
-      const data = normalizedSearchData[itemId];
-      if (!data) continue;
-
-      let score = candidate.exactMatches * SCORE.exactMatch + candidate.partialMatches * SCORE.partialMatch;
-
-      const hasTitleMatch = data.titleLower.includes(queryLower);
-      if (hasTitleMatch) {
-        score += SCORE.titleMatch;
-      }
-
-      const tagResult = calculateTagScore(data.tagsLower, queryTokens);
-      score += tagResult.score;
-
-      if (queryTokens.length > 1 && candidate.exactMatches === queryTokens.length) {
-        score += SCORE.allTokensExact;
-      }
-
-      if (queryTokens.length > 1) {
-        score += calculateCompoundWordBonus(candidate.indexTokens, queryTokens);
-      }
-
-      scored.push({
-        id: itemId,
-        slug: data.slug,
-        title: data.title,
-        matchedTag:
-          !hasTitleMatch && tagResult.firstMatchIndex !== -1 ? data.tags[tagResult.firstMatchIndex] : undefined,
-        score,
-      });
+      scored.push(scoreCandidate(id, item, candidate, queryTokens, queryLower));
     }
 
     scored.sort((a, b) => b.score - a.score);
+    // 索引だけで上限に達したら、タイトル検索を走らせない。全記事の走査と整列が結果に出ないため
+    if (scored.length >= MAX_SEARCH_RESULTS) return scored.slice(0, MAX_SEARCH_RESULTS).map(({ result }) => result);
 
-    const indexedResults = scored.slice(0, MAX_SEARCH_RESULTS).map(toSearchResult);
+    const fallback = searchByTitle(items, queryLower, new Set(scored.map(({ id }) => id)));
 
-    if (indexedResults.length >= MAX_SEARCH_RESULTS) {
-      return indexedResults;
-    }
-
-    const indexedIds = new Set(scored.map((result) => result.id));
-    const fallbackResults = searchByTitleFallback(queryLower, indexedIds);
-
-    return [...indexedResults, ...fallbackResults].slice(0, MAX_SEARCH_RESULTS);
+    return [...scored, ...fallback].slice(0, MAX_SEARCH_RESULTS).map(({ result }) => result);
   }
 
   return { search };

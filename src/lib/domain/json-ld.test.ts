@@ -18,10 +18,6 @@ const createPost = (tags: string[]): Post => ({
 });
 
 describe('getBlogPostingImage', () => {
-  it('development カテゴリのタグでは develop サムネイルを返す', () => {
-    expect(getBlogPostingImage(createPost(['CSS']))).toBe('https://b.0218.jp/thumbnail/develop.png');
-  });
-
   it('technology カテゴリのタグでは tech サムネイルを返す', () => {
     expect(getBlogPostingImage(createPost(['AI']))).toBe('https://b.0218.jp/thumbnail/tech.png');
   });

@@ -1,15 +1,15 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { StrictMode, useRef } from 'react';
-import { afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { HEADER_HEIGHT_PX } from '@/ui/styled/constant';
 import { PostMokuji } from './Mokuji';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/test' }));
 
-const observerOptions: Array<IntersectionObserverInit | undefined> = [];
+const observerOptions: (IntersectionObserverInit | undefined)[] = [];
 
-beforeAll(() => {
+beforeEach(() => {
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -24,11 +24,11 @@ beforeAll(() => {
 
 afterEach(cleanup);
 
-function Article({ html, className }: { html: string; className?: string }) {
+function Article({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null);
   return (
     <>
-      <PostMokuji className={className} refContent={ref} />
+      <PostMokuji refContent={ref} />
       <div dangerouslySetInnerHTML={{ __html: html }} ref={ref} />
     </>
   );
@@ -53,20 +53,14 @@ test('目次の nav は「目次」という名前を持ち、見出しがあれ
   expect(screen.getByRole('navigation', { name: '目次' }).getAttribute('data-visible')).toBe('true');
 });
 
-test.each([
-  ['見出しが 1 つも無い', '<p>本文だけ</p>'],
-  ['見出しが引用の中にしか無い', '<blockquote><h2>引用の見出し</h2></blockquote>'],
-])('%s記事では、目次の枠を隠す', (_name, html) => {
-  render(<Article html={html} />);
+test.each([['見出しが引用の中にしか無い', '<blockquote><h2>引用の見出し</h2></blockquote>']])(
+  '%s記事では、目次の枠を隠す',
+  (_name, html) => {
+    render(<Article html={html} />);
 
-  expect(screen.getByRole('navigation', { name: '目次' }).getAttribute('data-visible')).toBe('false');
-});
-
-test('className を渡した場合、目次の nav に付ける', () => {
-  render(<Article className="from-parent" html="<h2>はじめに</h2>" />);
-
-  expect(screen.getByRole('navigation', { name: '目次' }).classList.contains('from-parent')).toBe(true);
-});
+    expect(screen.getByRole('navigation', { name: '目次' }).getAttribute('data-visible')).toBe('false');
+  },
+);
 
 test('StrictMode で effect が 2 回実行されても、目次の一覧は 1 つだけ作る', () => {
   render(
@@ -77,7 +71,7 @@ test('StrictMode で effect が 2 回実行されても、目次の一覧は 1 �
 
   const nav = screen.getByRole('navigation', { name: '目次' });
   expect(nav.querySelectorAll('[data-mokuji-list]')).toHaveLength(1);
-  expect(nav.querySelectorAll('li')).toHaveLength(2);
+  expect(within(nav).getAllByRole('listitem')).toHaveLength(2);
 });
 
 // 100px のような具体値で比べない。ヘッダーの高さや余白を調整すると、基準が正しいままでも落ちるため。

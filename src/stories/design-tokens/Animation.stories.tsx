@@ -136,7 +136,7 @@ const KeyframeDemo = ({ name }: { name: string }) => {
  * @summary Easings 比較
  */
 export const Easings: Story = {
-  name: 'Easings',
+  name: 'イージング（Easings）',
   render: () => (
     <Stack gap={300}>
       {EASINGS.map((e) => (
@@ -152,7 +152,7 @@ export const Easings: Story = {
  * @summary Durations 比較
  */
 export const Durations: Story = {
-  name: 'Durations',
+  name: '再生時間（Durations）',
   render: () => (
     <Stack gap={100}>
       {DURATIONS.map((d) => (
@@ -168,7 +168,7 @@ export const Durations: Story = {
  * @summary Keyframes 一覧
  */
 export const Keyframes: Story = {
-  name: 'Keyframes',
+  name: 'キーフレーム（Keyframes）',
   render: () => (
     <Cluster gap={400}>
       {KEYFRAMES.map((k) => (

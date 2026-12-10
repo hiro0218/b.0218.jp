@@ -1,11 +1,11 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { PostMokuji } from '@/components/Page/Post/Mokuji';
 import { css, cx } from '@/ui/styled';
 import { ArticleAd } from './ArticleAd';
-import { TweetLoader } from './TweetLoader';
 
 type ClientProps = {
   children: ReactNode;
@@ -13,6 +13,17 @@ type ClientProps = {
 
 export function Client({ children }: ClientProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  // 新しいページの Twitter ウィジェットを読み込むため、pathname が変わるたびにこの effect を再実行する
+  useEffect(() => {
+    if (!ref.current) {
+      return;
+    }
+
+    // twttr?. の ? を外さない。widgets.js は Page/Post/Content.tsx が tweet を含む記事だけで読み込むため、twttr が無い記事がある
+    window.twttr?.widgets.load(ref.current);
+  }, [pathname]);
 
   return (
     <div>
@@ -21,7 +32,6 @@ export function Client({ children }: ClientProps) {
       <section className={cx('e-content', contentStyle)} ref={ref}>
         {children}
       </section>
-      <TweetLoader contentRef={ref} />
       <ArticleAd />
     </div>
   );

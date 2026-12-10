@@ -1,8 +1,10 @@
 import rehypeShiki from '@shikijs/rehype';
-import type { Element, Root } from 'hast';
+import type { Root } from 'hast';
+import type { Schema } from 'hast-util-sanitize';
+import { findAndReplace, type ReplaceFunction } from 'mdast-util-find-and-replace';
 import rehypeMinifyWhitespace from 'rehype-minify-whitespace';
 import rehypeRaw from 'rehype-raw';
-import rehypeSanitize from 'rehype-sanitize';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkGfm from 'remark-gfm';
@@ -11,15 +13,54 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 
-import type { Rehype0218Options } from './markdownToHtmlString/rehype0218';
+import type { LinkPreviewCache } from './linkPreviewCache';
 import rehype0218 from './markdownToHtmlString/rehype0218';
 import rehypeExternalLink from './markdownToHtmlString/rehypeExternalLink';
 import rehypeGfmAlert from './markdownToHtmlString/rehypeGfmAlert';
-import rehypeRemoveComments from './markdownToHtmlString/rehypeRemoveComments';
 import rehypeWrapImgWithFigure from './markdownToHtmlString/rehypeWrapImgWithFigure';
-import remarkBreaks from './markdownToHtmlString/remarkBreaks';
-import { sanitizeSchema } from './markdownToHtmlString/sanitizeSchema';
 import { shikiConfig } from './markdownToHtmlString/shikiConfig';
+
+// `alt` / `title` / `width` / `height` 等の汎用属性は defaultSchema.attributes['*'] に含まれる
+// `'data*'` は hast-util-sanitize の特別指定で data-* 属性をすべて許可する (CodePen / Twitter 等の embed が依存)
+const sanitizeSchema: Schema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), 'figure', 'figcaption', 'caption', 'iframe'],
+  attributes: {
+    ...defaultSchema.attributes,
+    '*': [...(defaultSchema.attributes?.['*'] ?? []), 'data*'],
+    a: [...(defaultSchema.attributes?.a ?? []), 'rel', 'target'],
+    img: [...(defaultSchema.attributes?.img ?? []), 'loading'],
+    iframe: [
+      'src',
+      'allow',
+      'allowFullScreen',
+      'allowTransparency',
+      'frameBorder',
+      'loading',
+      'name',
+      'referrerPolicy',
+      'sandbox',
+      'scrolling',
+      'srcDoc',
+    ],
+  },
+  protocols: {
+    ...defaultSchema.protocols,
+    href: [...(defaultSchema.protocols?.href ?? []), 'tel'],
+  },
+};
+
+// g フラグ付きだが、mdast-util-find-and-replace は使用直前に lastIndex を 0 にリセットするため
+// module scope での共有は安全（node_modules/mdast-util-find-and-replace/lib/index.js の handler 実装で確認済み）。
+const BREAK_PATTERN = /\r?\n|\r/g;
+const replaceWithBreak: ReplaceFunction = () => ({ type: 'break' });
+
+/** 改行を break に置き換える remark のプラグイン */
+function remarkBreaks() {
+  return (tree: Parameters<typeof findAndReplace>[0]) => {
+    findAndReplace(tree, [BREAK_PATTERN, replaceWithBreak]);
+  };
+}
 
 // remark-rehype の既定の接頭辞は使わず、clobberPrefix: '' にする。既定だと、注釈の id と href の両方に接頭辞が付く。
 // rehypeSanitize は id・name・aria-describedby・aria-labelledby にだけ無条件で足し、href を変えない。
@@ -30,7 +71,7 @@ function rehypeFootnoteHref() {
   const prefix = sanitizeSchema.clobberPrefix ?? '';
 
   return (tree: Root) => {
-    visit(tree, 'element', (node: Element) => {
+    visit(tree, 'element', (node) => {
       const { href, dataFootnoteRef, dataFootnoteBackref } = node.properties;
       if (typeof href !== 'string' || !href.startsWith('#')) return;
       if (dataFootnoteRef === undefined && dataFootnoteBackref === undefined) return;
@@ -60,23 +101,18 @@ function createBaseProcessor() {
 export function createMarkdownToNoteHtmlString(): (markdown: string) => Promise<string> {
   const processor = createBaseProcessor().use(rehypeStringify, { allowDangerousHtml: true });
 
-  return async (markdown) => {
-    const result = await processor.process(markdown);
-    return result.toString();
-  };
+  return async (markdown) => String(await processor.process(markdown));
 }
 
-export function createMarkdownToPostHtmlString(options: Rehype0218Options): (markdown: string) => Promise<string> {
+export function createMarkdownToPostHtmlString(options: {
+  sharedCache: LinkPreviewCache;
+}): (markdown: string) => Promise<string> {
   const processor = createBaseProcessor()
     .use(rehypeWrapImgWithFigure)
     .use(rehypeGfmAlert)
     .use(rehypeShiki, shikiConfig)
     .use(rehype0218, options)
-    .use(rehypeRemoveComments)
     .use(rehypeStringify, { allowDangerousHtml: true });
 
-  return async (markdown) => {
-    const result = await processor.process(markdown);
-    return result.toString();
-  };
+  return async (markdown) => String(await processor.process(markdown));
 }

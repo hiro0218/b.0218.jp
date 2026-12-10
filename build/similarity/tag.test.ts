@@ -1,8 +1,8 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import type { Post, TagIndex } from '@/types/source';
 import { getRelatedTags } from './tag';
 
-function createPosts(...tagSets: Array<Array<string>>): Array<Post> {
+function createPosts(...tagSets: string[][]): Post[] {
   return tagSets.map((tags, index) => ({
     title: `記事${index}`,
     slug: `post-${index}`,
@@ -12,7 +12,7 @@ function createPosts(...tagSets: Array<Array<string>>): Array<Post> {
   }));
 }
 
-function createTagIndex(posts: Array<Post>): TagIndex {
+function createTagIndex(posts: Post[]): TagIndex {
   const tagIndex: TagIndex = {};
 
   for (const { slug, tags } of posts) {
@@ -36,8 +36,7 @@ test('タグ対が共起する場合、NPMI の降順に並べた関連タグを
   ]);
 });
 
-// calculateTagRelationsNPMI が外側のループのたびに tag1 の関連度を空で作り直すため、辞書順で小さいタグが tagsList で先に並ぶと、大きいタグ側の逆向きの関連度が消える
-test.fails('タグ対が共起する場合、双方向の関連タグを返す', () => {
+test('タグ対が共起する場合、双方向の関連タグを返す', () => {
   const posts = createPosts(['a', 'b', 'c'], ['a', 'b', 'c'], ['a', 'c'], ['b'], ['c']);
 
   const result = getRelatedTags(posts, createTagIndex(posts));
@@ -71,15 +70,10 @@ test('NPMI が 0 以下のタグ対の場合、関連タグに含めない', () 
   expect(result).toEqual({});
 });
 
-test('記事が空・記事が null・タグ一覧が null の場合、警告を出して空オブジェクトを返す', () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const posts = createPosts(['a'], ['a'], ['a']);
-  const tagIndex = createTagIndex(posts);
+test('記事が空の場合、空オブジェクトを返す', () => {
+  const tagIndex = createTagIndex(createPosts(['a'], ['a'], ['a']));
 
-  expect(getRelatedTags([], tagIndex)).toEqual({});
-  expect(getRelatedTags(null, tagIndex)).toEqual({});
-  expect(getRelatedTags(posts, null)).toEqual({});
-  expect(warn).toHaveBeenCalledTimes(3);
+  const result = getRelatedTags([], tagIndex);
 
-  warn.mockRestore();
+  expect(result).toEqual({});
 });

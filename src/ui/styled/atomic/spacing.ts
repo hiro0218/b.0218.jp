@@ -1,5 +1,5 @@
 /**
- * Spacing Atomic CSS
+ * 余白の Atomic CSS
  */
 
 import { css } from '@/ui/styled';

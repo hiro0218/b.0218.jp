@@ -1,6 +1,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import { GOOGLE_ADSENSE } from '@/constants';
 import { ThirdPartyScripts } from './ThirdPartyScripts';
 
 const env = vi.hoisted(() => ({ isProduction: true }));
@@ -61,6 +62,19 @@ it('本番の場合、計測と広告のスクリプト、5 ホストへの prec
       'googlefc-present',
       'news.google.com',
     ].toSorted(),
+  );
+});
+
+it('本番の場合、出版者 ID を広告のスクリプトにはそのまま、Funding Choices には ca- を除いた形で使う', () => {
+  env.isProduction = true;
+
+  render(<ThirdPartyScripts />);
+
+  expect(scriptNames()).toEqual(
+    expect.arrayContaining([
+      `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${GOOGLE_ADSENSE.CLIENT}`,
+      `https://fundingchoicesmessages.google.com/i/${GOOGLE_ADSENSE.CLIENT.replace(/^ca-/, '')}?ers=1`,
+    ]),
   );
 });
 

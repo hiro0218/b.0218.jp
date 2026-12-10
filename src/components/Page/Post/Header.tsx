@@ -39,8 +39,10 @@ const headerSeparatorStyle = css`
     display: block;
     width: 100%;
     height: var(--spacing-75);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 文字でなく、currentColor で描く区切りの模様の色 */
     color: var(--colors-gray-400);
     content: '';
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- currentColor と透明を繰り返して斜線の区切りを描き、色は移り変わらない。グラデーションを使わない決まりの例外 */
     background-image: repeating-linear-gradient(-45deg, currentColor, currentColor 1px, transparent 0, transparent 50%);
     background-size: 6px 6px;
   }
@@ -54,8 +56,8 @@ const Heading = styled.h1`
   font-kerning: normal;
   /* 行の高さを xs（1.25）にしない。2〜3 行に折り返す記事タイトルで、行どうしが詰まるため */
   line-height: var(--grid-line-height-sm);
-  word-break: auto-phrase;
-  text-wrap: balance;
+  /* 長い英単語を折らずに残さない。ブラウザの文字サイズの設定を大きくすると、320px 幅で題名が画面の外へはみ出すため */
+  overflow-wrap: anywhere;
 `;
 
 const Meta = styled.div`

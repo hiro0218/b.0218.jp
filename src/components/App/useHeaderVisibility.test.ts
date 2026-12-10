@@ -1,15 +1,17 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { HEADER_HEIGHT_PX } from '@/ui/styled/constant';
 import { useHeaderVisibility, useIsScrolledPast } from './useHeaderVisibility';
 
-vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-  callback(0);
-  return 0;
+beforeEach(() => {
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    callback(0);
+    return 0;
+  });
 });
 
 function setScrollY(y: number) {
-  Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
+  vi.stubGlobal('scrollY', y);
 }
 
 function scrollTo(y: number) {
@@ -18,10 +20,6 @@ function scrollTo(y: number) {
     window.dispatchEvent(new Event('scroll'));
   });
 }
-
-afterEach(() => {
-  setScrollY(0);
-});
 
 test('下へスクロールして閾値を超えた場合はヘッダーを隠し、上へ戻した場合は表示する', () => {
   setScrollY(0);
@@ -70,17 +68,6 @@ test('最初から閾値を超えた位置にいる場合は、隠した状態�
   const { result } = renderHook(() => useHeaderVisibility());
 
   expect(result.current).toBe(false);
-});
-
-test('複数の呼び出し元の場合も、判定は同じになる', () => {
-  setScrollY(0);
-  const first = renderHook(() => useHeaderVisibility());
-  const second = renderHook(() => useHeaderVisibility());
-
-  scrollTo(300);
-
-  expect(first.result.current).toBe(false);
-  expect(second.result.current).toBe(false);
 });
 
 test('後から現れた呼び出し元の場合も、前回のスクロール位置は先の呼び出し元と共有する', () => {

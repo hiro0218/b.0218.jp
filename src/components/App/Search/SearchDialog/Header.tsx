@@ -74,7 +74,7 @@ const headerStyle = css`
 `;
 
 // 焦点が消去ボタンなど入力欄の外へ移ったら、面の枠を残さない（:has が外れて消える）。残すと、移った先の枠と二重になる。
-// 消去ボタンを短くせず、アイコンにもしない。消去は言葉のボタンにする決まり（DESIGN.md）で、8 字の幅は縮められない
+// 消去ボタンを短くせず、アイコンにもしない。消去は「キーワードを消す」という言葉のボタンにする決まりで、8 字の幅は縮められない
 const fieldStyle = css`
   display: flex;
   flex-wrap: wrap;
@@ -114,7 +114,7 @@ const SearchInput = styled.input`
     color: var(--colors-gray-700);
   }
 
-  /* stylelint-disable-next-line plugin/browser-compat */
+  /* stylelint-disable-next-line plugin/browser-compat -- 検索欄の既定の消去ボタンを消す。この擬似要素が無いブラウザは指定を無視する */
   &::-webkit-search-cancel-button {
     -webkit-appearance: none;
     appearance: none;

@@ -2,6 +2,9 @@
   font-size: var(--font-sizes-post-content);
   line-height: var(--line-heights-article);
   color: var(--colors-gray-700);
+  /* 段落だけにしない。リストと引用の長い英数字の列も、横にはみ出すため。
+     break-word にしない。min-content の幅に折り返しが反映されず、flex や grid の中の長い文字列が箱を押し広げるため */
+  overflow-wrap: anywhere;
 
   /* .post-content 自身に付けない。行の高さは長さとして子へ継承され、pre（14px）や表の行間が広がるため。 */
   & > :is(p, ul, ol, blockquote) {
@@ -28,7 +31,7 @@
   }
 
   /* リストの点（::marker）は、本文の行の高さ（長さ）を継承せず 1 にする。継承した場合、Firefox は点の書体の基準線がずれる。li が 0.5〜1px 伸びて格子から外れるため */
-  /* stylelint-disable-next-line plugin/browser-compat */
+  /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは指定を無視し、点の行の高さは継承のまま */
   li::marker {
     line-height: 1;
   }
@@ -70,8 +73,6 @@
     font-kerning: normal;
     line-height: var(--grid-line-height-sm);
     letter-spacing: var(--letter-spacings-md);
-    word-break: auto-phrase;
-    text-wrap: balance;
     /* 着地した見出しの上の余白を 1em にしない。見出しの大きさ次第で 18〜30px となり、ヘッダーに重なるため */
     scroll-margin-top: calc(var(--sizes-header) + var(--spacing-300));
 
@@ -114,7 +115,7 @@
     margin-top: var(--spacing-section);
   }
 
-  /* 記事が見出しで始まる場合のみ上余白を消す。AdsenseManager が広告で本文を
+  /* 記事が見出しで始まる場合のみ上余白を消す。PostContent が広告で本文を
      複数の .post-content に分割した場合、2番目以降のブロックは要素として先頭ではない
      ため :first-of-type の対象外になり、通常の間隔がそのまま保たれる */
   &:first-of-type > h2:first-child {
@@ -131,15 +132,17 @@
     margin-top: var(--spacing-600);
   }
 
+  /* h6 のトークン（16px）にしない。画面が広いと本文（18px）より小さくなるため。h5 と同じ大きさになるので、色で分ける */
+  h6 {
+    font-size: var(--font-sizes-h5);
+    color: var(--colors-gray-700);
+  }
+
   > :where(p) {
     letter-spacing: var(--letter-spacings-md);
-    /* stylelint-disable */
-    word-break: break-word;
-    /* stylelint-enable */
     text-wrap: pretty;
-    overflow-wrap: break-word;
     /* progressive enhancement: Safari で句読点の行末ぶら下げを有効化。未対応ブラウザは none にフォールバック */
-    /* stylelint-disable-next-line plugin/browser-compat */
+    /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは none のままで、句読点をぶら下げないだけ */
     hanging-punctuation: allow-end;
   }
 
@@ -152,17 +155,23 @@
     }
   }
 
-  /* 外部リンクの矢印（ベース CSS）に行の高さを持たせない。inline-block が行の高さの分だけ箱を持つ。
-     リンクを含む行だけ 3px ほど高くなり、縦グリッド（4px）から外れるため */
-  a[target='_blank']::after {
+  /* 部品のリンクには付けない。部品は externalLinkMark（src/ui/styled/components/externalLinkMark.ts）で付けるため、data-card の LinkPreview と画像のリンクを除く。
+     行の高さを持たせない。inline-block が行の高さの分だけ箱を持ち、リンクを含む行だけ 3px ほど高くなって縦グリッド（4px）から外れるため */
+  a[target='_blank']:not([data-card], :has(:is(img, svg)))::after {
+    display: inline-block;
+    margin-left: 0.15em;
     line-height: 0;
+    vertical-align: middle;
+    content: '↗';
   }
 
   /* 引用の中の段落を、流れの margin（上下 8）のままにしない。段落の間だけが詰まり、面の内側の余白と釣り合わないため。 */
   blockquote {
     padding: var(--spacing-400);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
     color: var(--colors-gray-600);
     letter-spacing: var(--letter-spacings-md);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     border-left: var(--spacing-75) solid var(--colors-gray-400);
 
     & > :is(p, div) {
@@ -177,6 +186,7 @@
       display: block;
       font-size: var(--font-sizes-xs);
       line-height: var(--grid-line-height-sm);
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
       color: var(--colors-gray-600);
     }
   }
@@ -224,6 +234,7 @@
 
     &[srcdoc] {
       display: block;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
       border: var(--border-widths-thin) solid var(--colors-gray-a-200);
       border-radius: var(--radii-sm);
     }
@@ -239,6 +250,7 @@
       font-size: var(--font-sizes-sm);
       font-weight: var(--font-weights-bold);
       background-color: var(--colors-white);
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
       border: var(--border-widths-thin) solid var(--colors-gray-a-300);
       border-radius: var(--radii-sm);
       transition: background-color var(--transition-slow);
@@ -256,6 +268,7 @@
     &[open] {
       overflow: clip;
       background-color: var(--colors-white);
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
       border: var(--border-widths-thin) solid var(--colors-gray-a-400);
       border-radius: var(--radii-sm);
 
@@ -275,13 +288,16 @@
     }
   }
 
-  figure {
+  /* figure と hr の指定の詳細度を、流れの margin（.post-content > * + *）より上げない。
+     上げると、見出しの直後でも上の margin がこの値になり、見出しの下（heading-tight）が効かないため */
+  :where(figure, hr) {
     margin: var(--spacing-600) auto;
   }
 
   figcaption {
     margin-top: var(--spacing-75);
     font-size: var(--font-sizes-sm);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
     color: var(--colors-gray-600);
   }
 
@@ -289,15 +305,16 @@
     display: flex;
     align-items: center;
     width: 80%;
-    margin: var(--spacing-600) auto;
     border: 0;
 
     &::after {
       display: block;
       width: 100%;
       height: var(--spacing-100);
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 文字でなく、currentColor で描く区切りの模様の色 */
       color: var(--colors-gray-400);
       content: '';
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- currentColor と透明を繰り返して斜線の区切りを描き、色は移り変わらない。グラデーションを使わない決まりの例外 */
       background-image: repeating-linear-gradient(
         -45deg,
         currentColor,

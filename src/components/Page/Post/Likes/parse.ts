@@ -8,40 +8,28 @@ export type Like = {
 };
 
 export const LIKE_PROPERTY = 'like-of';
-const DEFAULT_AUTHOR_NAME = '匿名';
 
-function asNonEmptyString(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null;
+function matchString(value: unknown, pattern: RegExp): string | null {
+  return typeof value === 'string' && pattern.test(value) ? value : null;
 }
 
-function asHttpUrl(value: unknown): string | null {
-  const url = asNonEmptyString(value);
-  if (!url) return null;
-  return url.startsWith('https://') || url.startsWith('http://') ? url : null;
-}
-
-function asHttpsUrl(value: unknown): string | null {
-  const url = asNonEmptyString(value);
-  return url?.startsWith('https://') ? url : null;
+function formatLikeId(wmId: unknown, url: string): string {
+  return typeof wmId === 'string' || typeof wmId === 'number' ? String(wmId) : url;
 }
 
 function parseLike(value: unknown): Like | null {
-  if (!isObject(value)) return null;
-  if (value['wm-private'] === true) return null;
-  if (value['wm-property'] !== LIKE_PROPERTY) return null;
+  if (!isObject(value) || value['wm-private'] === true || value['wm-property'] !== LIKE_PROPERTY) return null;
 
-  const url = asHttpUrl(value.url);
+  const url = matchString(value.url, /^https?:\/\//);
   if (!url) return null;
 
-  const author = isObject(value.author) ? value.author : null;
-  const wmId = value['wm-id'];
-  const id = typeof wmId === 'string' || typeof wmId === 'number' ? String(wmId) : url;
+  const author = isObject(value.author) ? value.author : {};
 
   return {
-    id,
+    id: formatLikeId(value['wm-id'], url),
     url,
-    authorName: asNonEmptyString(author?.name) ?? DEFAULT_AUTHOR_NAME,
-    authorPhoto: asHttpsUrl(author?.photo),
+    authorName: typeof author.name === 'string' && author.name !== '' ? author.name : '匿名',
+    authorPhoto: matchString(author.photo, /^https:\/\//),
   };
 }
 
@@ -51,11 +39,5 @@ function parseLike(value: unknown): Like | null {
 export function parseLikes(input: unknown): Like[] {
   if (!isObject(input) || !Array.isArray(input.children)) return [];
 
-  const likes: Like[] = [];
-  for (const child of input.children) {
-    const like = parseLike(child);
-    if (like) likes.push(like);
-  }
-
-  return likes;
+  return input.children.flatMap((child) => parseLike(child) ?? []);
 }

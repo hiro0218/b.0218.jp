@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildSync } from 'esbuild';
+import { isObject } from '@/lib/utils/isObject';
 import type { Post } from '@/types/source';
 import { BUILD_PATHS } from '~/build/shared/paths';
 import { type LinkPreviewCache, renderingFields } from './linkPreviewCache';
@@ -16,6 +17,10 @@ type PostConversionCache = {
   entries: Record<string, CacheEntry>;
   version: string;
 };
+
+// post の中身までは確かめない。版(version)が変換の入力から作るハッシュなので、版が合えば同じ変換が書いた値である
+const isCacheEntry = (value: unknown): value is CacheEntry =>
+  isObject(value) && typeof value.key === 'string' && isObject(value.post);
 
 const CACHE_SCHEMA_VERSION = 'post-conversion-v1';
 const CACHE_FILE = path.join(BUILD_PATHS.cache, 'post-conversion.json');
@@ -32,8 +37,8 @@ function stableStringify(value: unknown): string {
     return `[${value.map((item) => stableStringify(item)).join(',')}]`;
   }
 
-  if (value && typeof value === 'object') {
-    return `{${Object.entries(value as Record<string, unknown>)
+  if (isObject(value)) {
+    return `{${Object.entries(value)
       .sort(([keyA], [keyB]) => keyA.localeCompare(keyB))
       .map(([key, item]) => `${JSON.stringify(key)}:${stableStringify(item)}`)
       .join(',')}}`;
@@ -43,7 +48,7 @@ function stableStringify(value: unknown): string {
 }
 
 /** 変換の出力を決めるファイルを、convert.ts と markdownToHtmlString.ts から import を辿って集める(リポジトリ直下からの相対パス)。一覧を手で持たない */
-export function listPipelineSources(): Array<string> {
+export function listPipelineSources(): string[] {
   const { metafile } = buildSync({
     entryPoints: [path.join(__dirname, 'convert.ts'), path.join(__dirname, 'markdownToHtmlString.ts')],
     absWorkingDir: REPO_ROOT,
@@ -85,9 +90,12 @@ export function createRawPostCacheKey(raw: RawPost, version: string): string {
 
 export function loadPostConversionCache(version: string): PostConversionCache {
   try {
-    const cache = JSON.parse(readFileSync(CACHE_FILE, 'utf-8')) as PostConversionCache;
-    if (cache.version === version && cache.entries && typeof cache.entries === 'object') {
-      return cache;
+    const cache: unknown = JSON.parse(readFileSync(CACHE_FILE, 'utf-8'));
+    if (isObject(cache) && cache.version === version && isObject(cache.entries)) {
+      const entries = Object.entries(cache.entries).filter((entry): entry is [string, CacheEntry] =>
+        isCacheEntry(entry[1]),
+      );
+      return { version, entries: Object.fromEntries(entries) };
     }
   } catch {
     // キャッシュがない、または壊れている場合は作り直す。

@@ -11,46 +11,43 @@ type Props = {
   hideLabel?: boolean;
 };
 
-const ALERT_ICONS: Record<AlertType, React.ReactNode> = {
-  note: <InfoIcon aria-hidden="true" />,
-  tip: <LightbulbIcon aria-hidden="true" />,
-  important: <WarningCircleIcon aria-hidden="true" />,
-  warning: <WarningIcon aria-hidden="true" />,
-  caution: <WarningOctagonIcon aria-hidden="true" />,
-};
-
-const ALERT_LABELS: Record<AlertType, string> = {
-  note: 'Note',
-  tip: 'Tip',
-  important: 'Important',
-  warning: 'Warning',
-  caution: 'Caution',
-};
-
-const ALERT_ROLES: Record<AlertType, 'note' | 'alert'> = {
-  note: 'note',
-  tip: 'note',
-  important: 'note',
-  warning: 'alert',
-  caution: 'alert',
-};
+const ALERTS = {
+  note: { icon: <InfoIcon aria-hidden="true" />, label: 'Note', role: 'note' },
+  tip: { icon: <LightbulbIcon aria-hidden="true" />, label: 'Tip', role: 'note' },
+  important: { icon: <WarningCircleIcon aria-hidden="true" />, label: 'Important', role: 'note' },
+  warning: { icon: <WarningIcon aria-hidden="true" />, label: 'Warning', role: 'alert' },
+  caution: { icon: <WarningOctagonIcon aria-hidden="true" />, label: 'Caution', role: 'alert' },
+} satisfies Record<AlertType, { icon: React.ReactNode; label: string; role: 'note' | 'alert' }>;
 
 /**
  * 記事内で注意事項や補足情報を強調表示するアラートボックス。
  * GitHub Flavored Markdown の blockquote alert 構文に対応する。
  * @summary 注意事項・補足情報の強調表示ボックス
  */
-export function Alert({ type, html, hideLabel = false }: Props) {
-  const icon = ALERT_ICONS[type];
-  const label = ALERT_LABELS[type];
-  const role = ALERT_ROLES[type];
-
-  return (
-    <aside aria-label={`${label} alert`} className={containerStyle} data-alert-type={type} role={role}>
+export function Alert({ type, html, hideLabel }: Props) {
+  const { icon, label, role } = ALERTS[type];
+  const name = `${label} alert`;
+  const body = (
+    <>
       {icon}
       {!hideLabel && <span className={labelStyle}>{label}</span>}
       <div className={contentStyle} dangerouslySetInnerHTML={{ __html: html }} />
-    </aside>
+    </>
+  );
+
+  // aside にしない。aside は role="alert" を許さない（ARIA in HTML）。
+  // role を式（role={...}）で渡さない。markuplint が式を評価せず generic とみなし、aria-label を禁じるため
+  if (role === 'alert') {
+    return (
+      <div aria-label={name} className={containerStyle} data-alert-type={type} role="alert">
+        {body}
+      </div>
+    );
+  }
+  return (
+    <div aria-label={name} className={containerStyle} data-alert-type={type} role="note">
+      {body}
+    </div>
   );
 }
 
@@ -67,9 +64,9 @@ const containerStyle = css`
   color: var(--alert-color);
   background-color: var(--alert-background);
   border-radius: var(--radii-md);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   box-shadow: inset 0 0 0 var(--border-widths-thin) var(--alert-border);
 
-  /* stylelint-disable-next-line */
   ::selection {
     background-color: hwb(from var(--alert-color) h w b / 0.1);
   }

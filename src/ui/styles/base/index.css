@@ -1,7 +1,7 @@
 /* global */
 
-/* stylelint-disable-next-line */
 ::selection {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   background-color: var(--colors-selection-background);
 }
@@ -45,7 +45,7 @@
     0 0 0 var(--border-widths-medium) var(--colors-body-background),
     0 0 0 var(--focus-ring-width) var(--colors-focus-ring);
 
-  /* stylelint-disable-next-line */
+  /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは、auto への開閉を補間せずに切り替えるだけ */
   interpolate-size: allow-keywords;
 
   @media (--isWide) {
@@ -70,7 +70,7 @@ html {
   height: 100%;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  /* stylelint-disable plugin/browser-compat */
+  /* stylelint-disable plugin/browser-compat -- 未対応のブラウザは宣言を無視し、表示は変わらない */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   /* stylelint-enable plugin/browser-compat */
@@ -84,14 +84,14 @@ body {
   font-kerning: normal;
   font-synthesis: none;
   line-height: var(--line-heights-body);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   /* progressive enhancement: 和欧間の自動アキを明示。未対応ブラウザは従来表示にフォールバック */
-  /* stylelint-disable-next-line plugin/browser-compat */
   text-autospace: normal;
   line-break: strict;
   background-color: var(--colors-body-background);
   /* progressive enhancement: Chrome 123+ で約物の自動字詰めを有効化。未対応ブラウザは normal にフォールバック */
-  /* stylelint-disable-next-line plugin/browser-compat */
+  /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは normal のままで、約物を詰めないだけ */
   text-spacing-trim: trim-start;
   -webkit-font-smoothing: subpixel-antialiased;
 
@@ -124,6 +124,7 @@ body {
 }
 
 a {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   overflow-wrap: break-word;
   text-decoration: none;
@@ -135,18 +136,6 @@ a {
     opacity var(--transition-slow),
     box-shadow var(--transition-slow),
     text-decoration-color var(--transition-slow);
-
-  &[target='_blank'] {
-    /* img,svg が含まれていない a 要素には外部リンクアイコンを付与 */
-    &:not(:has(:is(img, svg))) {
-      &::after {
-        display: inline-block;
-        margin-left: 0.15em;
-        vertical-align: middle;
-        content: '↗';
-      }
-    }
-  }
 
   &:focus-visible {
     outline: var(--border-widths-medium) solid transparent;
@@ -176,12 +165,14 @@ figure {
       display: block;
       margin-right: auto;
       margin-left: auto;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
       border: var(--border-widths-thin) solid var(--colors-gray-a-200);
     }
   }
 
   figcaption {
     font-size: var(--font-sizes-sm);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
     color: var(--colors-gray-600);
   }
 }
@@ -203,7 +194,10 @@ h5,
 h6 {
   font-weight: var(--font-weights-normal);
   font-feature-settings: 'palt';
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
+  word-break: auto-phrase;
+  /* balance を @supports (word-break: auto-phrase) の中に入れない。auto-phrase の無いブラウザでも、行を増やさずに、語の途中の改行と 2 字以下の最終行が減るため */
   text-wrap: balance;
 }
 
@@ -237,8 +231,14 @@ strong {
   font-weight: var(--font-weights-bold);
 }
 
+/* 和文の強調を斜体のままにしない。font-synthesis: none の下では斜体が合成されず、通常の文字と区別できないため */
+em:lang(ja) {
+  font-style: unset;
+  font-weight: var(--font-weights-bold);
+}
+
 mark {
-  padding: 1px 2px;
+  padding: 0 var(--spacing-50);
   background-color: var(--colors-gray-a-100);
   border-radius: var(--radii-sm);
 }
@@ -247,6 +247,15 @@ mark {
 pre,
 code {
   font-family: var(--fonts-family-monospace);
+}
+
+/* body の和欧間のアキを継承させない。コードの等幅の桁がずれ、入力した文字の間にも見えないアキが入るため。
+   ボタンの input には指定しない。表示する文字で、入力する文字ではないため。未対応のブラウザは、もとからアキを入れない */
+pre,
+textarea,
+input:not([type='button'], [type='submit'], [type='reset']),
+[contenteditable] {
+  text-autospace: no-autospace;
 }
 
 code {
@@ -265,9 +274,11 @@ pre {
   overflow: auto;
   font-size: var(--font-sizes-sm);
   overflow-wrap: break-word;
-  /* stylelint-disable */
+  /* body の trim-start を継承させない。行頭の全角の括弧が詰まり、等幅の桁がずれるため。未対応のブラウザは、もとから詰めない */
+  /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは、もとから詰めない */
+  text-spacing-trim: space-all;
   resize: horizontal;
-  /* stylelint-enable */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border: var(--border-widths-thin) solid var(--colors-gray-a-200);
   border-radius: var(--radii-sm);
   -webkit-overflow-scrolling: touch;
@@ -309,10 +320,12 @@ td {
   padding: var(--spacing-100) var(--spacing-300);
   vertical-align: top;
   white-space: nowrap;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border-top: var(--border-widths-thin) solid var(--colors-gray-400);
 }
 
 th {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   text-align: left;
   background-color: var(--colors-gray-a-300);
@@ -331,16 +344,19 @@ thead {
     vertical-align: bottom;
     white-space: nowrap;
     border-top: none;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     border-bottom: var(--border-widths-medium) solid var(--colors-gray-400);
   }
 }
 
 tbody {
   & + tbody {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     border-top: var(--border-widths-medium) solid var(--colors-gray-400);
   }
 
   &:last-child {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     border-bottom: var(--border-widths-thin) solid var(--colors-gray-400);
   }
 
@@ -363,6 +379,7 @@ button {
 
 del {
   font-size: var(--font-sizes-sm);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
   color: var(--colors-gray-600);
 
   &[datetime] {
@@ -389,7 +406,6 @@ del {
 
   details[open]::details-content {
     height: auto;
-    /* stylelint-disable-next-line declaration-property-value-no-unknown */
     height: calc-size(auto, size);
     opacity: 1;
     transform: translateY(0);

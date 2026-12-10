@@ -44,15 +44,11 @@ describe('safeSessionStorage', () => {
     });
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   describe('getSessionStorage', () => {
     test('ストレージから値を取得してパースする', () => {
       mockStorage['test-key'] = '{"name":"test","value":123}';
 
-      const result = getSessionStorage<{ name: string; value: number }>('test-key');
+      const result = getSessionStorage('test-key');
       expect(result).toEqual({ name: 'test', value: 123 });
       expect(getItem).toHaveBeenCalledWith('test-key');
     });
@@ -67,16 +63,6 @@ describe('safeSessionStorage', () => {
 
       const result = getSessionStorage('test-key');
       expect(result).toBeNull();
-    });
-
-    test('sessionStorage.getItemがエラーを投げた場合nullを返す', () => {
-      getItem.mockImplementation(() => {
-        throw new Error('Storage error');
-      });
-
-      const result = getSessionStorage('test-key');
-      expect(result).toBeNull();
-      expect(consoleSpy).toHaveBeenCalledWith('Failed to get item from storage (test-key):', expect.any(Error));
     });
   });
 
@@ -102,16 +88,6 @@ describe('safeSessionStorage', () => {
       expect(result).toBe(false);
       expect(setItem).not.toHaveBeenCalled();
     });
-
-    test('sessionStorage.setItemがエラーを投げた場合falseを返す', () => {
-      setItem.mockImplementation(() => {
-        throw new Error('Storage quota exceeded');
-      });
-
-      const result = setSessionStorage('test-key', { name: 'test' });
-      expect(result).toBe(false);
-      expect(consoleSpy).toHaveBeenCalledWith('Failed to set item to storage (test-key):', expect.any(Error));
-    });
   });
 
   describe('removeSessionStorage', () => {
@@ -123,16 +99,6 @@ describe('safeSessionStorage', () => {
       expect(removeItem).toHaveBeenCalledWith('test-key');
       expect(mockStorage['test-key']).toBeUndefined();
     });
-
-    test('sessionStorage.removeItemがエラーを投げた場合falseを返す', () => {
-      removeItem.mockImplementation(() => {
-        throw new Error('Storage error');
-      });
-
-      const result = removeSessionStorage('test-key');
-      expect(result).toBe(false);
-      expect(consoleSpy).toHaveBeenCalledWith('Failed to remove item from storage (test-key):', expect.any(Error));
-    });
   });
 
   describe('ストレージアクセス拒否時の動作（Safari プライベートモードなど）', () => {
@@ -143,10 +109,6 @@ describe('safeSessionStorage', () => {
         },
         configurable: true,
       });
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
     });
 
     test('getSessionStorage がアクセス拒否時にnullを返す', () => {

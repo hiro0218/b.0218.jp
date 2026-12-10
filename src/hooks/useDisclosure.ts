@@ -1,7 +1,7 @@
 'use client';
 
 import { useInteractOutside } from '@react-aria/interactions';
-import { type FocusEvent, type KeyboardEvent, useCallback, useRef, useState } from 'react';
+import { type FocusEvent, type KeyboardEvent, useRef, useState } from 'react';
 
 /**
  * ボタンで開閉する領域（disclosure）の開閉の状態と、閉じる操作（領域の外の操作・領域の外への焦点の移動・Esc）を受け持つ。
@@ -12,7 +12,7 @@ export function useDisclosure() {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const collapse = useCallback(() => setIsExpanded(false), []);
+  const collapse = () => setIsExpanded(false);
 
   // 領域の外の操作で閉じる（開いている場合のみハンドラを設定）
   useInteractOutside({

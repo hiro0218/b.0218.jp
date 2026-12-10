@@ -208,9 +208,6 @@ const titleStyle = css`
   /* 行の高さを見出しと同じ sm（28px）にしない。2 行に折り返すと、本文より行が詰まって見えるため */
   line-height: var(--grid-line-height-md);
   color: var(--colors-gray-900);
-  word-break: auto-phrase;
-  /* global の h1-h6 balance と同値だが意図を固定する明示。pretty は CJK 混在タイトルの孤立行に効かず、balance は行数を増やさずに解消する（一覧 610 件でも再レイアウト負荷は誤差） */
-  text-wrap: balance;
 
   a {
     color: inherit;

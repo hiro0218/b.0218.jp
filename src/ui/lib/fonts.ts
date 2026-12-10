@@ -13,11 +13,12 @@ const MAX_VIEWPORT = breakpoints.desktopPx;
 
 export const clampFontSize = (maxValue: number, minValue: number) => {
   if (maxValue === minValue) {
-    return `${maxValue}px`;
+    return pxToRem(maxValue);
   }
 
   const slope = `${(maxValue - minValue) / (MAX_VIEWPORT - MIN_VIEWPORT)}`;
-  const fluidFontSize = `calc(${slope} * (100vw - ${MIN_VIEWPORT}px) + ${minValue}px)`;
+  // 画面の幅（MIN_VIEWPORT）は rem にしない。間を埋める区間の終わり（MAX_VIEWPORT）が px のブレークポイント（--isDesktop）であるため
+  const fluidFontSize = `calc(${slope} * (100vw - ${MIN_VIEWPORT}px) + ${pxToRem(minValue)})`;
 
-  return `clamp(${minValue}px, ${fluidFontSize}, ${maxValue}px)`;
+  return `clamp(${pxToRem(minValue)}, ${fluidFontSize}, ${pxToRem(maxValue)})`;
 };

@@ -58,6 +58,21 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Lint CSS
+        run: npm run lint:css
+
+      - name: Lint markup
+        run: npm run lint:markup
+
+      - name: Lint dependencies
+        run: npm run lint:deps
+
+      - name: Lint secrets
+        run: npm run lint:secrets
+
+      - name: Find unused code
+        run: npm run knip
+
   test:
     name: Unit Tests
     runs-on: ubuntu-latest
@@ -87,4 +102,36 @@ jobs:
         run: npm run dist:empty
 
       - name: Vitest
-        run: npm test
+        run: npm run coverage
+
+  stories:
+    name: Story Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - id: cache-node-modules
+        uses: actions/cache@v6.1.0
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Create dist fixtures
+        run: npm run dist:empty
+
+      # Generate Panda CSS の段を置かない。test:stories が先に panda codegen を実行するため
+      - name: Vitest stories
+        run: npm run test:stories

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import throttle from '@/lib/utils/throttle';
 import { css, cx, styled } from '@/ui/styled';
 
@@ -18,32 +18,9 @@ const articleStyle = css`
  */
 export function PostArticle({ className, children }: Props) {
   const articleRef = useRef<HTMLElement>(null);
-
-  return (
-    <article className={cx(articleStyle, className)} ref={articleRef}>
-      <ScrollProgressBar articleRef={articleRef} />
-      {children}
-    </article>
-  );
-}
-
-// CSS の animation-range: contain と別の区間にしない。対応するブラウザと非対応のブラウザで、バーの進み方がそろわなくなるため
-function calculateScrollProgress(target: HTMLElement): number {
-  const rect = target.getBoundingClientRect();
-  const scrollableHeight = rect.height - window.innerHeight;
-
-  // viewport に収まる短い要素は割らない。scrollableHeight が負なので、割ると符号は反転し、上端が画面の中にあっても進捗を進めてしまうため
-  if (scrollableHeight <= 0) return 0;
-
-  const ratio = -rect.top / scrollableHeight;
-
-  return Math.max(0, Math.min(1, ratio));
-}
-
-// effect の CSS.supports の文字列を、ProgressBar の @supports と別にしない。CSS と effect の片方だけが、バーを進めるようにするため
-function ScrollProgressBar({ articleRef }: { articleRef: RefObject<HTMLElement | null> }) {
   const barRef = useRef<HTMLDivElement>(null);
 
+  // CSS.supports の文字列を、ProgressBar の @supports と別にしない。CSS と effect の片方だけが、バーを進めるようにするため
   useEffect(() => {
     if (CSS.supports('(view-timeline-name: --scroll-progress) and (animation-range: contain)')) return;
 
@@ -67,9 +44,27 @@ function ScrollProgressBar({ articleRef }: { articleRef: RefObject<HTMLElement |
       window.removeEventListener('scroll', throttledUpdate);
       window.removeEventListener('resize', throttledUpdate);
     };
-  }, [articleRef]);
+  }, []);
 
-  return <ProgressBar aria-hidden="true" ref={barRef} />;
+  return (
+    <article className={cx(articleStyle, className)} ref={articleRef}>
+      <ProgressBar aria-hidden="true" ref={barRef} />
+      {children}
+    </article>
+  );
+}
+
+// CSS の animation-range: contain と別の区間にしない。対応するブラウザと非対応のブラウザで、バーの進み方がそろわなくなるため
+function calculateScrollProgress(target: HTMLElement): number {
+  const rect = target.getBoundingClientRect();
+  const scrollableHeight = rect.height - window.innerHeight;
+
+  // viewport に収まる短い要素は割らない。scrollableHeight が負なので、割ると符号は反転し、上端が画面の中にあっても進捗を進めてしまうため
+  if (scrollableHeight <= 0) return 0;
+
+  const ratio = -rect.top / scrollableHeight;
+
+  return Math.max(0, Math.min(1, ratio));
 }
 
 const ProgressBar = styled.div`

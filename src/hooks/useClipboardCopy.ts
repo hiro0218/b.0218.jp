@@ -3,11 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { useTimeout } from '@/hooks/useTimeout';
 
-type ClipboardCopiedResult = { status: 'copied' };
-type ClipboardCopyFailedResult = { status: 'failed'; error: Error };
-type ClipboardCopyUnsupportedResult = { status: 'unsupported' };
-
-export type ClipboardCopyResult = ClipboardCopiedResult | ClipboardCopyFailedResult | ClipboardCopyUnsupportedResult;
+export type ClipboardCopyResult = { status: 'copied' } | { status: 'failed'; error: Error } | { status: 'unsupported' };
 
 export type ClipboardCopyState = 'idle' | 'copying' | ClipboardCopyResult['status'];
 

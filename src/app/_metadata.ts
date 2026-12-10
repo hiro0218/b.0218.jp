@@ -15,15 +15,10 @@ export const openGraph: Metadata['openGraph'] = {
   ],
 };
 
-type GetMetadataProps = {
+type GetMetadataProps = Pick<Metadata, 'alternates' | 'openGraph' | 'twitter' | 'robots' | 'other'> & {
   title: string;
   description: string;
   url: string;
-  alternates?: Metadata['alternates'];
-  openGraph?: Metadata['openGraph'];
-  twitter?: Metadata['twitter'];
-  robots?: Metadata['robots'];
-  other?: Metadata['other'];
 };
 
 export const getMetadata = ({
@@ -43,16 +38,16 @@ export const getMetadata = ({
 
   return {
     title,
-    description: description,
+    description,
     alternates: {
       canonical: url,
       ...alternates,
     },
     openGraph: {
       ...openGraph,
-      url: url,
+      url,
       title: fullTitle,
-      description: description,
+      description,
       ...customOpenGraph,
     },
     twitter,

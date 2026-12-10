@@ -31,7 +31,6 @@ describe('PostShare', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
-    vi.restoreAllMocks();
     Reflect.deleteProperty(navigator, 'share');
 
     if (originalClipboardDescriptor) {

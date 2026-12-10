@@ -1,8 +1,23 @@
 import type { RehypeShikiOptions } from '@shikijs/rehype';
-
-import { collectText } from './hastUtils';
+import type { ElementContent } from 'hast';
 
 const PLAIN_TEXT_LANGS = new Set(['text', 'plaintext', 'txt', 'plain']);
+
+function collectText(nodes: ElementContent[]): string {
+  return nodes
+    .map((node) => {
+      switch (node.type) {
+        case 'text':
+          return node.value;
+        case 'element':
+          return collectText(node.children);
+        case 'comment':
+        case 'raw':
+          return '';
+      }
+    })
+    .join('');
+}
 
 export const shikiConfig: RehypeShikiOptions = {
   cache: new Map(),

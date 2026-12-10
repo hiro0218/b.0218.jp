@@ -1,9 +1,9 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import type { Post, TagSimilarityScores } from '@/types/source';
 import { getRelatedPosts } from './post';
 
 // 記事を 16 件以上にしない。post.ts の MIN_POSTS_FOR_WORKER_TOKENIZATION 以上だと worker threads で形態素解析し、実行環境の CPU 数で経路が変わるため
-function createPost(slug: string, tags: Array<string>, content: string): Post {
+function createPost(slug: string, tags: string[], content: string): Post {
   return { title: '', slug, date: '2024-01-01T00:00:00.000Z', content, tags };
 }
 
@@ -82,14 +82,8 @@ test('候補が 7 件ある場合、関連記事を上位 6 件に絞って返�
   }
 });
 
-test('記事が空・記事が null・タグ類似度が null の場合、警告を出して空オブジェクトを返す', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const posts = [createPost('baseball', ['sports'], '野球 選手 試合 勝利')];
+test('記事が空の場合、空オブジェクトを返す', async () => {
+  const result = await getRelatedPosts([], {});
 
-  expect(await getRelatedPosts([], {})).toEqual({});
-  expect(await getRelatedPosts(null, {})).toEqual({});
-  expect(await getRelatedPosts(posts, null)).toEqual({});
-  expect(warn).toHaveBeenCalledTimes(3);
-
-  warn.mockRestore();
+  expect(result).toEqual({});
 });

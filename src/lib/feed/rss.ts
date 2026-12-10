@@ -3,44 +3,10 @@ import { AUTHOR_NAME, SCREEN_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from
 import { getDescriptionText } from '@/lib/domain/json-ld';
 import { getPostBySlug } from '@/lib/source/post';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
-import type { Post, PostSummary } from '@/types/source';
+import type { PostSummary } from '@/types/source';
 
 const RSS_CONTENT_TYPE = 'application/rss+xml; charset=utf-8';
 const RSS_FEED_LIMIT = 30;
-
-type CreatePostsRssFeedOptions = {
-  title?: string;
-  description?: string;
-  id?: string;
-  link?: string;
-  feedUrl: string;
-  posts: PostSummary[];
-  limit?: number;
-};
-
-function getFeedUpdatedDate(post: Post): Date {
-  return new Date(post.updated ?? post.date);
-}
-
-function getPublicFeedPosts(posts: PostSummary[], limit: number): Post[] {
-  const feedPosts: Post[] = [];
-
-  for (const summary of posts) {
-    if (feedPosts.length >= limit) {
-      break;
-    }
-
-    const post = getPostBySlug(summary.slug);
-
-    if (!post || post.noindex === true) {
-      continue;
-    }
-
-    feedPosts.push(post);
-  }
-
-  return feedPosts;
-}
 
 export function createPostsRssFeed({
   title = SITE_NAME,
@@ -49,10 +15,23 @@ export function createPostsRssFeed({
   link = SITE_URL,
   feedUrl,
   posts,
-  limit = RSS_FEED_LIMIT,
-}: CreatePostsRssFeedOptions): string {
-  const feedPosts = getPublicFeedPosts(posts, limit);
-  const latestPost = feedPosts[0];
+}: {
+  title?: string;
+  description?: string;
+  id?: string;
+  link?: string;
+  feedUrl: string;
+  posts: PostSummary[];
+}): string {
+  // 配列のメソッドで絞らない。上限に達したあとの記事まで dist から読むため
+  const feedPosts = posts
+    .values()
+    .map((summary) => getPostBySlug(summary.slug))
+    .filter((post) => post !== null)
+    .filter((post) => post.noindex !== true)
+    .take(RSS_FEED_LIMIT)
+    .toArray();
+  const latestPost = feedPosts.at(0);
   const feed = new Feed({
     title,
     description,
@@ -61,14 +40,9 @@ export function createPostsRssFeed({
     language: 'ja',
     image: SCREEN_IMAGE,
     copyright: `© ${AUTHOR_NAME}`,
-    updated: latestPost ? getFeedUpdatedDate(latestPost) : new Date(0),
-    feedLinks: {
-      rss: feedUrl,
-    },
-    author: {
-      name: AUTHOR_NAME,
-      link: SITE_URL,
-    },
+    updated: latestPost ? new Date(latestPost.updated ?? latestPost.date) : new Date(0),
+    feedLinks: { rss: feedUrl },
+    author: { name: AUTHOR_NAME, link: SITE_URL },
   });
 
   for (const post of feedPosts) {
@@ -81,7 +55,8 @@ export function createPostsRssFeed({
       link: permalink,
       guid: permalink,
       date: new Date(post.date),
-      image: getOgpImage(post.slug),
+      // URL の文字列だけを渡さない。feed が拡張子をそのまま MIME type にし、登録の無い image/jpg になるため
+      image: { url: getOgpImage(post.slug), type: 'image/jpeg' },
     });
   }
 

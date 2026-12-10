@@ -8,7 +8,7 @@ const config: StorybookConfig = {
     '../src/components/App/**/*.stories.@(ts|tsx)',
     '../src/stories/**/*.stories.@(ts|tsx)',
   ],
-  addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
+  addons: ['@storybook/addon-a11y', '@storybook/addon-docs', '@storybook/addon-vitest'],
   staticDirs: ['../public'],
   typescript: {
     reactDocgen: 'react-docgen-typescript',

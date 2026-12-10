@@ -2,11 +2,6 @@ import { copyFile, mkdir, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 
 const EXCLUDED_COPY_ENTRY_NAMES = new Set(['AGENTS.md', 'CLAUDE.md', 'GEMINI.md']);
-const EXCLUDED_COPY_ENTRY_PREFIXES = ['.'] as const;
-
-const shouldSkipCopyEntry = (name: string): boolean => {
-  return EXCLUDED_COPY_ENTRY_NAMES.has(name) || EXCLUDED_COPY_ENTRY_PREFIXES.some((prefix) => name.startsWith(prefix));
-};
 
 export const copyDir = async (src: string, dest: string): Promise<void> => {
   const sourceRoot = await realpath(src);
@@ -24,7 +19,7 @@ const copyDirInternal = async (sourceRoot: string, srcDir: string, destDir: stri
   const files = await readdir(srcDir, { withFileTypes: true });
 
   for (const file of files) {
-    if (shouldSkipCopyEntry(file.name)) {
+    if (EXCLUDED_COPY_ENTRY_NAMES.has(file.name) || file.name.startsWith('.')) {
       continue;
     }
 

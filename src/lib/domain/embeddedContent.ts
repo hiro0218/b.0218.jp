@@ -8,7 +8,7 @@ import { safeJsonParse } from '@/lib/utils/json';
  * 契約の両端:
  * - build 側: build/article/markdownToHtmlString/linkPreview, build/article/markdownToHtmlString/rehypeGfmAlert が
  *   markdown -> HTML 変換時に `<script type="application/json" class="...">` として JSON を埋め込む。
- * - runtime 側: src/components/Page/_shared/HTMLParser/{LinkPreview,Alert}Handler.tsx が
+ * - runtime 側: src/components/Page/_shared/HTMLParser.tsx が
  *   HTML をパースする際に class 名と JSON 形状を検証し、対応する React コンポーネントへ復元する。
  *
  * なぜ共有するか:
@@ -49,7 +49,7 @@ export function isLinkPreviewData(value: unknown): value is LinkPreviewData {
 }
 
 export function parseLinkPreviewData(json: string): LinkPreviewData | null {
-  const value = safeJsonParse<unknown>(json);
+  const value = safeJsonParse(json);
 
   return isLinkPreviewData(value) ? value : null;
 }
@@ -99,7 +99,7 @@ export function isAlertData(value: unknown): value is AlertData {
 }
 
 export function parseAlertData(json: string): AlertData | null {
-  const value = safeJsonParse<unknown>(json);
+  const value = safeJsonParse(json);
 
   return isAlertData(value) ? value : null;
 }

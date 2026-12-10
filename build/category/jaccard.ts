@@ -8,36 +8,27 @@ import type { TagIndex } from '@/types/source';
  */
 export function buildJaccardAdjacency(tagIndex: TagIndex): Map<string, Map<string, number>> {
   const tagNames = Object.keys(tagIndex);
-  const tagArticleSets = new Map(tagNames.map((t) => [t, new Set(tagIndex[t])]));
-
-  const adjMap = new Map<string, Map<string, number>>();
-  for (const tag of tagNames) {
-    adjMap.set(tag, new Map());
-  }
+  const tagArticleSets = tagNames.map((t) => new Set(tagIndex[t]));
+  const neighbors = tagNames.map(() => new Map<string, number>());
 
   for (let i = 0; i < tagNames.length; i++) {
     const a = tagNames[i];
-    const setA = tagArticleSets.get(a)!;
+    const setA = tagArticleSets[i];
 
     for (let j = i + 1; j < tagNames.length; j++) {
       const b = tagNames[j];
-      const setB = tagArticleSets.get(b)!;
+      const setB = tagArticleSets[j];
 
-      let intersection = 0;
-      for (const item of setA) {
-        if (setB.has(item)) intersection++;
-      }
+      const intersection = setA.intersection(setB).size;
+      // union が 0 の場合を別に除かない。両方が空なら 0 / 0 が NaN になり、score > 0 で落ちるため
+      const score = intersection / (setA.size + setB.size - intersection);
 
-      const union = setA.size + setB.size - intersection;
-      if (union === 0) continue;
-
-      const score = intersection / union;
       if (score > 0) {
-        adjMap.get(a)!.set(b, score);
-        adjMap.get(b)!.set(a, score);
+        neighbors[i].set(b, score);
+        neighbors[j].set(a, score);
       }
     }
   }
 
-  return adjMap;
+  return new Map(tagNames.map((tag, i) => [tag, neighbors[i]]));
 }

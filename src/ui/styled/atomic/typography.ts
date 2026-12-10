@@ -34,7 +34,7 @@ export const fontWeightClasses = {
  * - h3, h4, h5, h6 → h5 サイズ（カード／セクション内の副見出し）
  *
  * 本文 Heading の階層は `src/ui/styles/components/post-content/index.css` 側で
- * `font-sizes.h2`〜`h6` のフルスケールを使う。両者は別オブジェクトとして扱う。
+ * `font-sizes.h2`〜`h5` のフルスケールを使う（`h6` は `h5` の大きさ）。両者は別オブジェクトとして扱う。
  */
 export const headingFontSizeClasses = {
   h1: css`

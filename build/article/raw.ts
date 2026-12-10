@@ -1,4 +1,5 @@
 import matter from 'gray-matter';
+import { isObject } from '@/lib/utils/isObject';
 
 /**
  * gray-matter で markdown を parse した直後の frontmatter 形状。
@@ -62,9 +63,8 @@ export function tryToIso(value: unknown): string | undefined {
  * で記事が silently に dist から落ちることを避ける。
  */
 export function isValidFrontmatter(value: unknown): value is RawPostFrontmatter {
-  if (typeof value !== 'object' || value === null) return false;
-  const v = value as Record<string, unknown>;
-  if (typeof v.title !== 'string' || !v.title.trim()) return false;
-  if (parseDate(v.date) === null) return false;
+  if (!isObject(value)) return false;
+  if (typeof value.title !== 'string' || !value.title.trim()) return false;
+  if (parseDate(value.date) === null) return false;
   return true;
 }

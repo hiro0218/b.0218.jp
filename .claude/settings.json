@@ -5,7 +5,22 @@
       "Edit(_article/**)",
       "Edit(dist/**)",
       "Edit(public/images/ogp/**)",
-      "Bash(npm run dist:empty:*)"
+      "Bash(npm run dist:empty:*)",
+      "Bash(*--fix-suggestions*)",
+      "Bash(npm run lint:write:*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-test.sh\"",
+            "timeout": 300
+          }
+        ]
+      }
     ]
   }
 }

@@ -85,6 +85,7 @@ const groupStyle = css`
   & > * {
     margin-inline-start: calc(var(--spacing-100) * -1);
     border-radius: var(--radii-full);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 重なるアバターを地の色で切り抜く輪で、線としては見えない。影と枠線の規則の例外かは未判定 */
     box-shadow: 0 0 0 var(--border-widths-medium) var(--colors-body-background);
   }
 

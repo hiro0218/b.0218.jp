@@ -40,7 +40,7 @@ export function Heading({ className, id, as: Tag = 'h1', children, textSide, isB
   }
 
   return (
-    <Stack align="center" as="hgroup" direction="horizontal" gap={100}>
+    <Stack align="center" direction="horizontal" gap={100}>
       <div className={mainStyle}>{title}</div>
       <div className={sideStyle}>{textSide}</div>
     </Stack>
@@ -53,11 +53,19 @@ const mainStyle = css`
 
 const headerTitleStyle = css`
   line-height: var(--grid-line-height-sm);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   letter-spacing: var(--letter-spacings-md);
   overflow-wrap: break-word;
 `;
 
+// 高さを中身に合わせない。押せる範囲が 44px の要素を置くと行が見出しの文字より高くなり、見出しと内容の距離が役割の値より広がるため。
+// 幅を縮ませない。長い見出しの横で中身が折り返すと、高さの無い箱から上下の内容へ重なるため
 const sideStyle = css`
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  block-size: 0;
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
   color: var(--colors-gray-600);
 `;

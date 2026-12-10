@@ -130,7 +130,10 @@ export function summarize(reports: Lhr[]): string {
   // 表のページ順は、呼び出し側が渡した並びに従う。fetchTime では並べない。測定を並列の job に分けると、
   // 別の job が測ったページの fetchTime が入り混じり、ページ順が崩れるため。
   const byFormFactor = Map.groupBy(reports, (lhr) => lhr.configSettings.formFactor);
-  const measured = Object.keys(FORM_FACTORS).filter((formFactor) => byFormFactor.has(formFactor));
+  const measured = Object.keys(FORM_FACTORS).flatMap((formFactor) => {
+    const formReports = byFormFactor.get(formFactor);
+    return formReports ? [{ formFactor, formReports }] : [];
+  });
 
   // 注記は LHR に記録された測定条件から作る。条件を変えても、表示が実際の測定と食い違わないようにするため。
   const [first] = reports;
@@ -142,10 +145,10 @@ export function summarize(reports: Lhr[]): string {
     .join(' / ');
 
   return [
-    ...measured.flatMap((formFactor) => renderSection(formFactor, byFormFactor.get(formFactor))),
+    ...measured.flatMap(({ formFactor, formReports }) => renderSection(formFactor, formReports)),
     `<sub>Lighthouse ${first.lighthouseVersion} (${first.configSettings.throttlingMethod})で ${runs} 回測った中央値。${blockedNote}ラボ値で、実ユーザーの値とは異なる。</sub>`,
     '',
-    `<sub>判定: ${legend}。${measured.map(describeBounds).join('。')}。</sub>`,
+    `<sub>判定: ${legend}。${measured.map(({ formFactor }) => describeBounds(formFactor)).join('。')}。</sub>`,
     '',
   ].join('\n');
 }

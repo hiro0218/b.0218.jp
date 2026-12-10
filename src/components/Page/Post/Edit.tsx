@@ -1,7 +1,8 @@
 import { DropdownMenu } from '@/components/UI/DropdownMenu';
 import { GitHubLogo } from '@/ui/icons/GitHubLogo';
 import { ICON_SIZE_SM } from '@/ui/iconSizes';
-import { css } from '@/ui/styled';
+import { css, cx } from '@/ui/styled';
+import { externalLinkMark } from '@/ui/styled/components/externalLinkMark';
 
 type Props = {
   slug: string;
@@ -18,10 +19,10 @@ export function PostEdit({ slug }: Props) {
     <aside>
       <div className={insetStyle}>
         <DropdownMenu title={<GitHubLogo height={ICON_SIZE_SM} width={ICON_SIZE_SM} />} triggerLabel="Feedback">
-          <a className={anchorStyle} href={editUrl} rel="noreferrer" target="_blank">
+          <a className={cx(externalLinkMark, anchorStyle)} href={editUrl} rel="noreferrer" target="_blank">
             Edit on GitHub
           </a>
-          <a className={anchorStyle} href={rawUrl} rel="noreferrer" target="_blank">
+          <a className={cx(externalLinkMark, anchorStyle)} href={rawUrl} rel="noreferrer" target="_blank">
             View raw file on GitHub
           </a>
         </DropdownMenu>
@@ -37,6 +38,7 @@ const insetStyle = css`
 
 const anchorStyle = css`
   font-size: var(--font-sizes-sm);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
 
   &:hover {

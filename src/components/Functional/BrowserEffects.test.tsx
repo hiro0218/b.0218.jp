@@ -4,7 +4,6 @@ import { BrowserEffects } from './BrowserEffects';
 
 afterEach(() => {
   document.body.innerHTML = '';
-  vi.restoreAllMocks();
 });
 
 function clickAnchor() {
@@ -13,7 +12,7 @@ function clickAnchor() {
 
 test('ページ内リンクをクリックした場合、URL を更新し、描画が済んでからスクロールを始める', () => {
   Element.prototype.scrollIntoView = vi.fn();
-  window.matchMedia = vi.fn().mockReturnValue({ matches: false } as MediaQueryList);
+  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
   document.body.innerHTML = `
     <a id="link" href="#section">Section</a>
     <h2 id="section">Section</h2>
@@ -35,7 +34,7 @@ test('ページ内リンクをクリックした場合、URL を更新し、描�
 
 test('同じリンクを続けてクリックした場合も、そのたびにスクロールを始める', () => {
   Element.prototype.scrollIntoView = vi.fn();
-  window.matchMedia = vi.fn().mockReturnValue({ matches: false } as MediaQueryList);
+  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
   document.body.innerHTML = `
     <a id="link" href="#section">Section</a>
     <h2 id="section">Section</h2>

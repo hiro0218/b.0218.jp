@@ -41,12 +41,22 @@
    * - @keyframes table-scroll-fade でスクロールの進行に応じて --left-fade / --right-fade を変化させ、
    *   最初は右側のみフェード、その後は両端フェード、最後は左側のみフェードといった挙動を実現しています。
    */
-  mask: linear-gradient(to right, transparent, #fff var(--left-fade) calc(100% - var(--right-fade)), transparent);
-  animation: table-scroll-fade;
-  /* stylelint-disable-next-line plugin/browser-compat */
-  animation-timeline: --table-scroll-timeline;
-  /* stylelint-disable-next-line plugin/browser-compat */
+  mask: linear-gradient(
+    to right,
+    transparent,
+    var(--colors-white) var(--left-fade) calc(100% - var(--right-fade)),
+    transparent
+  );
   scroll-timeline: --table-scroll-timeline x;
+
+  /* CSS の変換で animation-timeline が shorthand にまとめられ、ブラウザが宣言ごと無視するため animation の shorthand にしない。
+     非対応のブラウザでは時間で進み、最後のコマのマスクが残るため @supports の外に出さない */
+  @supports (animation-timeline: --table-scroll-timeline) {
+    animation-name: table-scroll-fade;
+    animation-duration: 1ms;
+    animation-fill-mode: both;
+    animation-timeline: --table-scroll-timeline;
+  }
 
   /* キーボードで焦点が来たときの枠は、箱の内側に引く。ベース CSS の既定（外側に 2px あけて引く box-shadow・外向きの outline）は使わない。
      外側の枠は、箱の外側を切る mask に切られて見えないため */

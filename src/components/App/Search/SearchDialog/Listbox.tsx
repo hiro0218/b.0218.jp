@@ -45,12 +45,10 @@ export function Listbox({
     const sizer = sizerRef.current;
     if (!root || !sizer) return;
 
-    let frameId: number | undefined;
+    // requestAnimationFrame の ID は 0 にならないので、初期値の 0 を cancelAnimationFrame に渡しても何も消さない
+    let frameId = 0;
     const updateHeight = () => {
-      if (frameId !== undefined) {
-        cancelAnimationFrame(frameId);
-      }
-
+      cancelAnimationFrame(frameId);
       frameId = requestAnimationFrame(() => {
         root.style.setProperty('--search-listbox-height', `${sizer.offsetHeight.toFixed(1)}px`);
       });
@@ -61,46 +59,53 @@ export function Listbox({
     updateHeight();
 
     return () => {
-      if (frameId !== undefined) {
-        cancelAnimationFrame(frameId);
-      }
+      cancelAnimationFrame(frameId);
       observer.disconnect();
     };
   }, [listRef]);
 
   const isSuggestions = mode === 'suggestions';
-  const tokens = isSuggestions ? [] : tokenizeQuery(query);
+  // 候補（未入力）では query が空なので、強調する語も無い
+  const tokens = tokenizeQuery(query);
   const highlight = tokens.length > 0 ? new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'i') : null;
+  const popularHeadingId = `${listId}-popular`;
 
-  const renderRow = (option: SearchOption, index: number) =>
-    option.kind === 'recent' ? (
-      <RecentOption
-        id={option.id}
-        index={index}
-        isSelected={focusedIndex === index}
-        key={option.id}
-        onSelect={onRecentSelect}
-        query={option.query}
-        setRef={setRowRef}
-      />
-    ) : (
-      <PostOption
-        highlight={highlight}
-        id={option.id}
-        index={index}
-        isSelected={focusedIndex === index}
-        key={option.id}
-        matchedTag={option.matchedTag}
-        onClick={onPostSelect}
-        setRef={setRowRef}
-        slug={option.slug}
-        title={option.title}
-      />
-    );
-
+  const renderRow = (option: SearchOption, index: number) => {
+    const isSelected = focusedIndex === index;
+    switch (option.kind) {
+      case 'recent':
+        return (
+          <RecentOption
+            id={option.id}
+            index={index}
+            isSelected={isSelected}
+            key={option.id}
+            onSelect={onRecentSelect}
+            query={option.query}
+            setRef={setRowRef}
+          />
+        );
+      case 'post':
+        return (
+          <PostOption
+            highlight={highlight}
+            id={option.id}
+            index={index}
+            isSelected={isSelected}
+            key={option.id}
+            matchedTag={option.matchedTag}
+            onClick={onPostSelect}
+            setRef={setRowRef}
+            slug={option.slug}
+            title={option.title}
+          />
+        );
+      default:
+        return option satisfies never;
+    }
+  };
   const recentRows = rows.flatMap((option, index) => (option.kind === 'recent' ? [renderRow(option, index)] : []));
   const postRows = rows.flatMap((option, index) => (option.kind === 'post' ? [renderRow(option, index)] : []));
-  const popularHeadingId = `${listId}-popular`;
 
   return (
     <Root
@@ -118,15 +123,20 @@ export function Listbox({
           </RecentGroup>
         ) : null}
         {/* 「よく読まれている記事」を見出しなしで並べない。未入力で記事が並ぶと、画面から並ぶ理由が分からず、検索結果と取り違えるため */}
-        {postRows.length > 0 && isSuggestions ? (
-          <PostGroup aria-labelledby={popularHeadingId} role="group">
-            <GroupHeading aria-hidden="true" id={popularHeadingId}>
-              {SEARCH_LABELS.popularPosts}
-            </GroupHeading>
+        {postRows.length > 0 ? (
+          // role と aria-labelledby をオブジェクトに入れて展開しない。Panda が role を CSS の指定と取り違え、`role: group` の規則を出力するため
+          <PostGroup
+            aria-labelledby={isSuggestions ? popularHeadingId : undefined}
+            role={isSuggestions ? 'group' : undefined}
+          >
+            {isSuggestions ? (
+              <GroupHeading aria-hidden="true" id={popularHeadingId}>
+                {SEARCH_LABELS.popularPosts}
+              </GroupHeading>
+            ) : null}
             {postRows}
           </PostGroup>
         ) : null}
-        {postRows.length > 0 && !isSuggestions ? <PostGroup>{postRows}</PostGroup> : null}
       </Sizer>
     </Root>
   );

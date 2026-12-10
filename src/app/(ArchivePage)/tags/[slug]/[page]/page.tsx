@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { parseTagPageSegment } from '@/app/(ArchivePage)/tags/[slug]/_lib/tagArchiveModel';
 import {
   getTagArchiveMetadata,
   getTagPaginationStaticParams,
-  parseTagPageSegment,
   TagArchivePage,
 } from '@/app/(ArchivePage)/tags/[slug]/_lib/tagArchivePage';
 

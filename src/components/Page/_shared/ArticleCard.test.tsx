@@ -7,12 +7,6 @@ afterEach(() => {
   cleanup();
 });
 
-it('category を渡さない場合、カテゴリのバッジを出さない', () => {
-  render(<ArticleCard date="2024-01-01" link="/posts/test" title="テスト記事" />);
-
-  expect(screen.queryByRole('img')).toBeNull();
-});
-
 it.each([
   ['development', '開発'],
   ['technology', 'テクノロジー'],

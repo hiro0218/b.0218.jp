@@ -10,9 +10,7 @@ export async function buildPage(markdownToPostHtml: (markdown: string) => Promis
   const files = await getMarkdownFiles(BUILD_PATHS.article);
   const pages: Page[] = [];
 
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-
+  for (const file of files) {
     if (isAgentFile(file)) {
       Log.info(`Skip agent file: ${file}`);
       continue;
@@ -40,7 +38,6 @@ export async function buildPage(markdownToPostHtml: (markdown: string) => Promis
       });
     } catch (error) {
       Log.error(`Failed to process file: ${file}`, error);
-      continue;
     }
   }
 

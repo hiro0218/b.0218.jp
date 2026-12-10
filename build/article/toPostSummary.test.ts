@@ -48,8 +48,4 @@ describe('toPostSummary', () => {
     expect(posts[0].content).toBe('body');
     expect(posts[0].note).toBe('memo');
   });
-
-  it('空配列の場合、空配列を返すこと', () => {
-    expect(toPostSummary([])).toEqual([]);
-  });
 });

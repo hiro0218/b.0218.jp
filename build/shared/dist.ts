@@ -20,10 +20,10 @@ import { BUILD_PATHS } from './paths';
 
 /** キー(dist/<キー>.json のファイル名)だけを変えない。src が `~/dist/<キー>.json` をリテラルで import するため。キーを足したら EMPTY_DIST にも足す(型検査が落ちる) */
 type DistFiles = {
-  'posts-list': Array<PostSummary>;
-  pages: Array<Page>;
+  'posts-list': PostSummary[];
+  pages: Page[];
   tags: TagIndex;
-  'tags-with-count': Array<TagCounts>;
+  'tags-with-count': TagCounts[];
   activities: Activities;
   search: SearchDataPayload;
   'tags-similarity': TagSimilarityScores;
@@ -49,14 +49,19 @@ export const EMPTY_DIST: { [K in DistName]: DistFiles[K] } = {
   'tag-categories': { CSS: 'development', AI: 'technology', 雑記: 'other' },
 };
 
-/** shape を検証しない。dist の shape は src の Source が SSG で検証するので、ここで二重にしない */
+/** shape を検証せずに `T` とみなす。build が読む JSON(dist・activities)の shape は src の Source が SSG で検証するので、build で二重に検証しない */
+export function parseUnverifiedJson<T>(text: string): T {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- shape の検証は src の Source が SSG で行う
+  return JSON.parse(text) as T;
+}
+
 export async function readDist<K extends DistName>(name: K): Promise<DistFiles[K]> {
   const file = path.join(BUILD_PATHS.dist, `${name}.json`);
 
   try {
-    return JSON.parse(await readFile(file, 'utf8')) as DistFiles[K];
+    return parseUnverifiedJson<DistFiles[K]>(await readFile(file, 'utf8'));
   } catch (e) {
-    throw new Error(`Failed to read JSON file: ${file}: ${e.message}`);
+    throw new Error(`Failed to read JSON file: ${file}: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -69,17 +74,17 @@ export async function writeDist<K extends DistName>(name: K, data: DistFiles[K])
 }
 
 /** date の降順で返す。unlisted の記事は返さない(similarity の入力に混ざり、関連記事として一覧の外から辿れてしまうため) */
-export function readDistPosts(): Array<Post> {
+export function readDistPosts(): Post[] {
   const files = readdirSync(BUILD_PATHS.distPosts).filter((file) => file.endsWith('.json'));
 
   return files
-    .map((file) => JSON.parse(readFileSync(path.join(BUILD_PATHS.distPosts, file), 'utf-8')) as Post)
+    .map((file) => parseUnverifiedJson<Post>(readFileSync(path.join(BUILD_PATHS.distPosts, file), 'utf-8')))
     .filter((post) => !post.unlisted)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** posts に無い JSON を残さない。消した記事が dist/posts に残ると、記事ページが生成され続けるため */
-export async function writeDistPosts(posts: ReadonlyArray<Post>): Promise<void> {
+export async function writeDistPosts(posts: readonly Post[]): Promise<void> {
   await mkdir(BUILD_PATHS.distPosts, { recursive: true });
   await Promise.all(
     posts.map((post) => writeFile(path.join(BUILD_PATHS.distPosts, `${post.slug}.json`), JSON.stringify(post))),

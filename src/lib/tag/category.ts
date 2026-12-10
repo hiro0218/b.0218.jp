@@ -10,12 +10,5 @@ export function getPrimaryCategory(
   tags: string[] | undefined,
   categoryMap: TagCategoryMap,
 ): TagCategoryName | undefined {
-  if (!tags || tags.length === 0) return undefined;
-
-  for (const tag of tags) {
-    const category = categoryMap[tag];
-    if (category !== undefined) return category;
-  }
-
-  return undefined;
+  return tags?.map((tag) => categoryMap[tag]).find((category) => category !== undefined);
 }

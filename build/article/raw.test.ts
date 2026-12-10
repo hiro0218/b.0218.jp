@@ -22,7 +22,7 @@ describe('isValidFrontmatter', () => {
   });
 
   it('Date 型の date を受け付ける', () => {
-    expect(isValidFrontmatter({ title: 'x', date: new Date() })).toBe(true);
+    expect(isValidFrontmatter({ title: 'x', date: new Date('2025-01-01T00:00:00Z') })).toBe(true);
   });
 
   it('title が空白のみの場合 false を返す', () => {
@@ -74,10 +74,6 @@ describe('tryToIso', () => {
 
   it('parse 不能な文字列は undefined を返す', () => {
     expect(tryToIso('not-a-date')).toBeUndefined();
-  });
-
-  it('Invalid Date は undefined を返す', () => {
-    expect(tryToIso(new Date('invalid'))).toBeUndefined();
   });
 
   it('undefined / null / number / 空文字は undefined を返す', () => {

@@ -48,12 +48,14 @@ const stackStyle: CSSProperties = {
 
 export const storySurfaceClass = css`
   font-family: var(--fonts-family-sans-serif);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
   background-color: var(--colors-body-background);
 
   & h2 {
     margin: 0;
     font-size: var(--font-sizes-h4);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Storybook の見本の枠の見出しで、サイトの Display ではない。900 の例外かは未判定 */
     font-weight: var(--font-weights-bolder);
     line-height: var(--line-heights-sm);
   }
@@ -146,7 +148,7 @@ export function StorySpecimenHeader({ componentTitle, storyName, layout, storyId
     <div
       style={{
         display: 'grid',
-        gap: '6px',
+        gap: 'var(--spacing-100)',
         paddingBlockEnd: 'var(--spacing-300)',
         marginBlockEnd: 'var(--spacing-400)',
         borderBlockEnd: '1px solid var(--colors-gray-300)',
@@ -236,7 +238,7 @@ export function StoryFrame({ label, title, caption, inlineSize, children }: Stor
         borderInlineStart: '2px solid var(--colors-gray-300)',
       }}
     >
-      <div style={{ display: 'grid', gap: '4px' }}>
+      <div style={{ display: 'grid', gap: 'var(--spacing-75)' }}>
         <div className={specimenMetaClass} style={storyFrameMetaRowStyle}>
           {label ? <span>{label}</span> : null}
           {inlineSize ? (
