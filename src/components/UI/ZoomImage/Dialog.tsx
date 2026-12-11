@@ -65,11 +65,6 @@ interface DialogProps {
   onClose: () => void;
 }
 
-/**
- * ズームダイアログコンポーネント
- *
- * View Transitions API によるアニメーション付きの画像ズーム表示用モーダル。
- */
 export function Dialog({ dialogRef, dialogImgRef, isOpen, imageSize, src, alt, onClose }: DialogProps): ReactNode {
   const { dialogProps } = useDialog({ 'aria-label': alt || '画像のズーム表示' }, dialogRef);
 

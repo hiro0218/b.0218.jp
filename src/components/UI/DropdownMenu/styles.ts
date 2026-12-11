@@ -13,7 +13,6 @@ export const Root = styled.div`
   }
 `;
 
-/** トリガーを Anchor Positioning のアンカーにする。対応ブラウザでのみ有効 */
 export const triggerAnchorStyle = css`
   @supports (anchor-scope: --dropdown-trigger) and (position-anchor: --dropdown-trigger) and (position-area: bottom) and
     (position-try-fallbacks: flip-inline) {

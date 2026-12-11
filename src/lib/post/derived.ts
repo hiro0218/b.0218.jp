@@ -30,8 +30,6 @@ function isPostSimilarityIndex(value: unknown): value is PostSimilarityIndex {
 // 検出する fail-fast の仕組み (読み込み + キャッシュ + shape 検証 + throw) は
 // Source と同じ内部機構 (createEagerSource) を共有する。
 
-/** 記事スラッグごとの人気度スコアを取得する。 */
 export const getPostsPopular = createEagerSource(postsPopularData, isPostPopularityScores, 'posts-popular');
 
-/** 記事スラッグごとの類似記事インデックスを取得する。 */
 export const getSimilarPosts = createEagerSource(postsSimilarityData, isPostSimilarityIndex, 'posts-similarity');

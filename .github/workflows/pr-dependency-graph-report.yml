@@ -50,13 +50,11 @@ jobs:
             exit 0
           fi
 
-          # 変更 src コードファイルがなければスキップする（従来どおり）。
           if [[ ! -s changed-files.txt ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # 変更 src ファイルに絞った targeted モード（従来どおり）。
           echo "skip=false" >> "$GITHUB_OUTPUT"
           echo "mode=targeted" >> "$GITHUB_OUTPUT"
           node <<'NODE' > focus.txt
@@ -109,7 +107,6 @@ jobs:
           ## 依存関係チェック
           HEADER
 
-          # --- 違反セクション ---
           error_count=$(jq '.summary.error // 0' dep-result.json)
           warn_count=$(jq '.summary.warn // 0' dep-result.json)
           total_violations=$((error_count + warn_count))
@@ -133,7 +130,6 @@ jobs:
             echo '' >> comment.md
           fi
 
-          # --- 影響範囲セクション ---
           if [[ -s dep-reaches.json ]]; then
             reaches_count=$(jq '[.modules[].source] | length' dep-reaches.json 2>/dev/null || echo "0")
 
@@ -156,7 +152,6 @@ jobs:
             fi
           fi
 
-          # --- 依存グラフ（折りたたみ、サイズ制限付き） ---
           mermaid_output=$(npx --no-install depcruise-fmt -T mermaid dep-result.json)
           mermaid_size=${#mermaid_output}
 

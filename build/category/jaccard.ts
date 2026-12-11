@@ -1,11 +1,5 @@
 import type { TagIndex } from '@/types/source';
 
-/**
- * タグ間の Jaccard 類似度を計算し、隣接マップを構築する
- *
- * @param tagIndex - タグ名 → 記事スラッグ配列のマッピング
- * @returns タグ間の Jaccard スコアを格納した隣接マップ
- */
 export function buildJaccardAdjacency(tagIndex: TagIndex): Map<string, Map<string, number>> {
   const tagNames = Object.keys(tagIndex);
   const tagArticleSets = tagNames.map((t) => new Set(tagIndex[t]));

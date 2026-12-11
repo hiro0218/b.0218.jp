@@ -3,16 +3,6 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-/**
- * Next.jsのバンドル解析結果を比較するスクリプト（コアロジック）
- *
- * 処理概要:
- * 1. 現在のブランチと比較対象ブランチのバンドル解析結果を読み込む
- * 2. グローバルバンドルサイズの変化を分析
- * 3. 追加されたページと変更されたページを検出
- * 4. 分析結果をMarkdown形式でレポート出力
- */
-
 import { filesize as originalFilesize } from 'filesize';
 import path from 'path';
 import { DETAILS_GLOBAL_BUNDLE, renderDetailsPageChanges } from '../templates.js';
@@ -20,7 +10,6 @@ import { getBuildOutputDirectory, getOptions, safeReadJSON, safeWriteFile } from
 
 // Override default filesize options to display a non-breakable space as a spacer.
 const filesize = (bytes, options) => {
-  // Handle undefined, null, or NaN values
   const validBytes = Number.isNaN(bytes) || bytes == null ? 0 : bytes;
   return originalFilesize(validBytes, {
     spacer: ' ',
@@ -31,13 +20,6 @@ const filesize = (bytes, options) => {
 // Threshold for trivial changes that can be ignored (< 0.01% change)
 const TRIVIAL_CHANGE_THRESHOLD = 0.01;
 
-/**
- * バンドル比較レポートを生成してファイルに書き出す
- * @param {object} [params] - 実行パラメータ
- * @param {string} [params.cwd] - 実行ディレクトリ（デフォルト: process.cwd）
- * @param {object} [params.options] - package.jsonのnextBundleAnalysis設定
- * @returns {{ output: string, commentPath: string }} 出力本文とコメントファイルのパス
- */
 export function runCompare({ cwd = process.cwd(), options = getOptions(cwd) } = {}) {
   const Budget = options.budget || 0;
   const BudgetPercentIncreaseRed = options.budgetPercentIncreaseRed || 20;
@@ -47,7 +29,6 @@ export function runCompare({ cwd = process.cwd(), options = getOptions(cwd) } = 
   const PackageName = options.name;
   const SkipCommentIfEmpty = options.skipCommentIfEmpty;
 
-  // import the current and base branch bundle stats
   const currentBundlePath = path.join(cwd, BuildOutputDirectory, 'analyze/__bundle_analysis.json');
   const currentBundle = safeReadJSON(currentBundlePath);
 
@@ -228,13 +209,6 @@ The following page${plural} changed size from the code in this PR compared to it
   return output;
 }
 
-/**
- * Generates markdown table header for bundle analysis
- * @param {Object|null} globalBundleCurrent - Current global bundle data
- * @param {boolean} showBudget - Whether to show budget column
- * @param {object} ctx - 共有コンテキスト
- * @returns {string} Markdown table header
- */
 function generateTableHeader(globalBundleCurrent, showBudget, ctx) {
   const columns = ['Page', 'Size (compressed)'];
 
@@ -252,15 +226,6 @@ function generateTableHeader(globalBundleCurrent, showBudget, ctx) {
   return `${header} |\n|${separator}|`;
 }
 
-/**
- * Calculates budget-related metrics for a page
- * @param {Object} pageData - Page bundle data
- * @param {Object|null} globalBundleCurrent - Current global bundle
- * @param {Object|null} globalBundleBase - Base global bundle
- * @param {boolean} showBudget - Whether budget calculation is needed
- * @param {object} ctx - 共有コンテキスト
- * @returns {Object} Budget metrics
- */
 function calculateBudgetMetrics(pageData, globalBundleCurrent, globalBundleBase, showBudget, ctx) {
   const firstLoadSize = globalBundleCurrent ? (pageData.gzip ?? 0) + (globalBundleCurrent.gzip ?? 0) : 0;
 
@@ -282,16 +247,6 @@ function calculateBudgetMetrics(pageData, globalBundleCurrent, globalBundleBase,
   };
 }
 
-/**
- * Generates a single table row for bundle data
- * @param {Object} pageData - Page bundle data
- * @param {Object|null} globalBundleCurrent - Current global bundle
- * @param {Object|null} globalBundleBase - Base global bundle
- * @param {boolean} showBudget - Whether to show budget column
- * @param {boolean} showBudgetDiff - Whether to show budget diff
- * @param {object} ctx - 共有コンテキスト
- * @returns {string} Markdown table row
- */
 function generateTableRow(pageData, globalBundleCurrent, globalBundleBase, showBudget, showBudgetDiff, ctx) {
   const metrics = calculateBudgetMetrics(pageData, globalBundleCurrent, globalBundleBase, showBudget, ctx);
 
@@ -337,26 +292,11 @@ export function markdownTable(_data, globalBundleCurrent, globalBundleBase, ctx)
   return `${header}\n${rows}`;
 }
 
-/**
- * Renders the first load size column (global bundle + page bundle)
- * @param {Object|null} globalBundleCurrent - Current global bundle data
- * @param {number} firstLoadSize - Total first load size in bytes
- * @returns {string} Formatted table cell or empty string
- */
 function renderFirstLoad(globalBundleCurrent, firstLoadSize) {
   if (!globalBundleCurrent) return '';
   return ` | ${filesize(firstLoadSize ?? 0)}`;
 }
 
-/**
- * Renders the size column with optional diff from base branch
- * @param {Object} d - Page bundle data
- * @param {number} d.gzip - Gzipped size in bytes
- * @param {number} [d.gzipDiff] - Size difference from base branch
- * @param {boolean} showBudgetDiff - Whether to show budget diff instead of size diff
- * @param {object} ctx - 共有コンテキスト
- * @returns {string} Formatted table cell with size and optional diff
- */
 function renderSize(d, showBudgetDiff, ctx) {
   const gzd = d.gzipDiff;
   const gzipSize = d.gzip ?? 0;
@@ -388,12 +328,6 @@ function renderBudgetPercentage(showBudget, budgetPercentage, previousBudgetPerc
   return ` | ${budgetPercentage}%${previousBudgetPercentage && ctx.hasBaseBundle ? budgetChangeText : ''}`;
 }
 
-/**
- * Renders a colored emoji status indicator based on percentage change
- * @param {number} percentageChange - Percentage change (positive = increase, negative = decrease)
- * @param {object} ctx - 共有コンテキスト
- * @returns {string} Emoji indicator
- */
 export function renderStatusIndicator(percentageChange, ctx) {
   let res = '';
   if (percentageChange > 0 && percentageChange < ctx.budgetPercentIncreaseRed) {

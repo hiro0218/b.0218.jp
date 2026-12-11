@@ -109,7 +109,7 @@ function scrollRowIntoView(list: HTMLElement, row: HTMLElement) {
 
   if (offset !== 0) list.scrollTo({ top: list.scrollTop + offset, behavior: 'auto' });
 
-  // 一覧のスクロールだけにしない。低い画面（SearchDialog の 20rem 未満）は、一覧が自分ではスクロールせず、外側の面がスクロールする。
+  // 一覧のスクロールだけにしない。低い画面（SearchDialog の 20rem 以下）は、一覧が自分ではスクロールせず、外側の面がスクロールする。
   // scrollIntoView だけにしない。行の scroll-margin と一覧の scroll-padding が重なり、↑↓ で選んだ行が端から止まる位置が 8px から 16px に変わる
   row.scrollIntoView({ block: 'nearest' });
 }

@@ -2,7 +2,6 @@
 
 version: 2
 updates:
-  # GitHub Actions
   - package-ecosystem: 'github-actions'
     directory: '/'
     # npm と同じく develop 宛てにする。必須チェックの ruleset を develop に集約するため。
@@ -12,14 +11,12 @@ updates:
     cooldown:
       default-days: 7
 
-  # npm
   - package-ecosystem: 'npm' # See documentation for possible values
     directory: '/' # Location of package manifests
     target-branch: 'develop'
     schedule:
       interval: 'monthly'
       time: '09:00'
-      # Use Japan Standard Time (UTC +09:00)
       timezone: 'Asia/Tokyo'
     reviewers:
       - 'hiro0218'

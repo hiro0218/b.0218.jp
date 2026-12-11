@@ -18,7 +18,6 @@ import {
   parseLinkPreviewData,
 } from '@/lib/domain/embeddedContent';
 
-/** domToReact に渡す子のノード */
 function childNodesOf(element: Element): DOMNode[] {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- domhandler の ChildNode は CDATA と Document を含むが、HTML の解析ではどちらも子にならない
   return element.children as DOMNode[];

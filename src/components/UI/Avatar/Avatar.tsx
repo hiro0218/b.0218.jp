@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { css, cx } from '@/ui/styled';
 
 type Props = {
-  /** alt 代わりの識別名。画像が無い/失敗した場合はイニシャルとして表示する */
+  /** 画像が無いか読み込みに失敗した場合に、先頭の 1 文字を表示する。読み上げの対象にはならない */
   name: string;
   src: string | null;
 };

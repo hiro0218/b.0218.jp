@@ -1,11 +1,6 @@
 import type { TagCategoryMap, TagCategoryName } from '@/types/source';
 
-/**
- * タグ配列から最初にマッチするカテゴリを取得する
- * @param tags - タグの配列
- * @param categoryMap - タグ→カテゴリのマッピング
- * @returns 最初にマッチしたカテゴリ名。マッチなしの場合はundefined
- */
+/** tags の並び順で、最初に categoryMap に載っているタグのカテゴリを返す。無ければ undefined */
 export function getPrimaryCategory(
   tags: string[] | undefined,
   categoryMap: TagCategoryMap,

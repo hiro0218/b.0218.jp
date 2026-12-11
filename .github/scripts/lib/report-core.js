@@ -21,14 +21,6 @@ import { getBuildOutputDirectory, getOptions, safeReadJSON, safeWriteFile } from
 
 const SCRIPT_TAG = /<script\b[^>]*\bsrc="\/_next\/([^"]+)"[^>]*>/g;
 
-/**
- * バンドル解析を実行してJSONを出力する
- * @param {object} [params] - 実行パラメータ
- * @param {string} [params.cwd] - 実行ディレクトリ（デフォルト: process.cwd）
- * @param {object} [params.options] - package.jsonのnextBundleAnalysis設定
- * @param {Console} [params.logger] - ロガー
- * @returns {{ outputPath: string, rawData: string }} 出力パスとJSON文字列
- */
 export function runReport({ cwd = process.cwd(), options = getOptions(cwd), logger = console } = {}) {
   const BuildOutputDirectory = getBuildOutputDirectory(options);
 
@@ -121,14 +113,6 @@ function extractScripts(html) {
   return [...scripts];
 }
 
-/**
- * Calculates the total raw and gzipped sizes for an array of script files
- * @param {string[]} scriptPaths - Array of relative script paths from Next.js build output
- * @param {string} nextMetaRoot - Next.js build output root
- * @param {Map<string, [number, number]>} memoryCache - サイズキャッシュ
- * @param {Console} logger - ロガー
- * @returns {{raw: number, gzip: number}} Object containing total raw and gzipped sizes in bytes
- */
 function getScriptSizes(scriptPaths, nextMetaRoot, memoryCache, logger) {
   const res = scriptPaths.reduce(
     (acc, scriptPath) => {
@@ -182,11 +166,6 @@ function getScriptSize(scriptPath, nextMetaRoot, memoryCache, logger) {
   return [rawSize, gzipSize];
 }
 
-/**
- * Formats byte count to human-readable string with appropriate unit
- * @param {number} bytes - Size in bytes
- * @returns {string} Formatted string (e.g., "1.5 KB", "250 Bytes", "2.3 MB")
- */
 export function formatBytes(bytes) {
   if (bytes === 0) return '0 Bytes';
   const k = 1024;

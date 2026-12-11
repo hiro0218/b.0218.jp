@@ -10,7 +10,6 @@ type Props = {
   id?: string;
   as?: HeadingLevel;
   children: ReactNode;
-  /** 見出し右側に表示する補助テキスト（件数など） */
   textSide?: ReactNode;
   isBold?: boolean;
   className?: string;

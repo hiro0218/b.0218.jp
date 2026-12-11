@@ -22,7 +22,6 @@ const pages = [
   { path: 'privacy', priority: 0.5, usesLatestPostDate: false, changeFrequency: 'yearly' as const },
 ] as const;
 
-/** noindex の記事を除き、記事ごとの lastmod を求める */
 function getSitemapPosts(): (PostSummary & { lastModified: string })[] {
   return posts.flatMap((summary) => {
     const full = getPostBySlug(summary.slug);

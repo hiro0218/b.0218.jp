@@ -5,12 +5,10 @@ import { css } from '@/ui/styled';
 
 type Props = {
   children: ReactNode;
-  /** 見出し下に表示する説明文 */
   paragraph?: ReactNode;
 };
 
 /**
- * ページタイトルコンポーネント。h1 見出しと任意の説明文を表示する。
  * @summary ページタイトル（h1 + 説明文）
  */
 export function Title({ children, paragraph }: Props) {

@@ -1,22 +1,3 @@
-/**
- * Adobe Spectrum カラートークン定義
- *
- * @description
- * Adobe Spectrumのcolor-paletteトークンから数値ベースのカラースケール（25-1600）を抽出し、
- * Panda CSSのセマンティックトークンとして利用可能な形式に変換する。
- *
- * @see https://spectrum.adobe.com/page/color-system/
- * @see https://github.com/adobe/spectrum-tokens
- *
- * @example
- * // Panda CSSでの使用例
- * import { css } from "@/ui/styled";
- * const styles = css({
- *   backgroundColor: "colors.gray.100",  // 背景色
- *   borderColor: "colors.gray.300",      // 境界線
- *   color: "colors.gray.900",            // テキスト
- * });
- */
 // import 属性（with { type: 'json' }）を付けない。Storybook の Vitest 実行で SWC が assert に書き換え、Chromium が読めない
 import colorPalette from '@adobe/spectrum-tokens/dist/json/variables.json';
 
@@ -58,17 +39,13 @@ type GrayScale = 25 | 50 | 75 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 
 
 type TransparentScale = 25 | 50 | 75 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000;
 
-/** Adobe Spectrum カラートークンの値 */
 type ColorToken = { value: string };
 
-/** カラースケール型（スケール番号をキーとする） */
 type ColorScale<T extends number> = {
   [K in T]: ColorToken;
 };
 
-/** Adobe Spectrum カラートークン定義の型 */
 type ColorTokens = {
-  // ソリッドカラー
   blue: ColorScale<RegularColorScale>;
   gray: ColorScale<GrayScale>;
   green: ColorScale<RegularColorScale>;
@@ -80,16 +57,13 @@ type ColorTokens = {
   white: ColorToken;
   black: ColorToken;
 
-  // 別名カラー
   grass: ColorScale<RegularColorScale>;
   sky: ColorScale<RegularColorScale>;
   accent: ColorScale<RegularColorScale>;
 
-  // 透明カラー
   grayA: ColorScale<TransparentScale>;
   whiteA: ColorScale<TransparentScale>;
 
-  // ダークテーマ
   grayDark: ColorScale<GrayScale>;
   grayDarkA: ColorScale<TransparentScale>;
 };
@@ -100,21 +74,6 @@ const REGULAR_COLOR_SCALES = [
 const GRAY_SCALES = [25, 50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] as const;
 const TRANSPARENT_SCALES = [25, 50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] as const;
 
-/**
- * ライトテーマ用のソリッドカラースケールを生成
- *
- * @description
- * color-palette.jsonから`{colorName}-{scaleNum}`キーで
- * `sets.light.value`を抽出してColorScaleオブジェクトを生成。
- *
- * @param colorName - color-palette.json内のカラー名（例: "blue", "gray"）
- * @param scales - スケール数値の配列（例: [100, 200, 300, ...]）
- * @returns ColorScale型のオブジェクト（例: { 100: { value: "#f5f5f5" }, ... }）
- *
- * @example
- * const blueScale = createSolidColorScale("blue", REGULAR_COLOR_SCALES);
- * // { 100: { value: "#e0f2fe" }, 200: { value: "#bae6fd" }, ... }
- */
 function createSolidColorScale<T extends readonly number[]>(colorName: string, scales: T): ColorScale<T[number]> {
   const scale: Record<string, { value: string }> = {};
 
@@ -130,20 +89,6 @@ function createSolidColorScale<T extends readonly number[]>(colorName: string, s
   return scale as ColorScale<T[number]>;
 }
 
-/**
- * 透明カラースケールを生成（アルファチャンネル付き）
- *
- * @description
- * color-palette.jsonから`{prefix}-{scaleNum}`キーで
- * `value`プロパティ（rgba値）を抽出。オーバーレイ・シャドウに使用。
- *
- * @param spectrumPrefix - プレフィックス名（例: "transparent-black", "transparent-white"）
- * @returns 透明度付きカラースケール
- *
- * @example
- * const grayA = createTransparentColorScale("transparent-black");
- * // { 25: { value: "rgba(0,0,0,0.04)" }, 50: { value: "rgba(0,0,0,0.06)" }, ... }
- */
 function createTransparentColorScale(spectrumPrefix: string): ColorScale<TransparentScale> {
   const scale: Record<string, { value: string }> = {};
 
@@ -159,16 +104,6 @@ function createTransparentColorScale(spectrumPrefix: string): ColorScale<Transpa
   return scale as ColorScale<TransparentScale>;
 }
 
-/**
- * ダークテーマ用のカラースケールを生成
- *
- * @description
- * color-palette.jsonから`sets.dark.value`を抽出。
- * ダークモード時の背景・テキストに使用。
- *
- * @param colorName - カラー名（通常は"gray"のみ使用）
- * @returns ダークテーマ用カラースケール
- */
 function createDarkColorScale(colorName: string): ColorScale<GrayScale> {
   const scale: Record<string, { value: string }> = {};
 
@@ -184,20 +119,7 @@ function createDarkColorScale(colorName: string): ColorScale<GrayScale> {
   return scale as ColorScale<GrayScale>;
 }
 
-/**
- * Adobe Spectrum カラートークンの完全な定義
- *
- * @description
- * Panda CSSの`theme.tokens.colors`で使用される全カラートークン。
- * ソリッドカラー・透明カラー・ダークテーマの3カテゴリを含む。
- *
- * @property blue, gray, green, etc. - ソリッドカラースケール
- * @property grass, sky, accent - エイリアスカラー（既存カラーへのマッピング）
- * @property grayA, whiteA - 透明カラースケール（オーバーレイ用）
- * @property grayDark, grayDarkA - ダークテーマ用カラー
- */
 const colorTokens: ColorTokens = {
-  // ソリッドカラー
   blue: createSolidColorScale('blue', REGULAR_COLOR_SCALES),
   gray: createSolidColorScale('gray', GRAY_SCALES),
   green: createSolidColorScale('green', REGULAR_COLOR_SCALES),
@@ -212,11 +134,9 @@ const colorTokens: ColorTokens = {
   sky: createSolidColorScale('cyan', REGULAR_COLOR_SCALES),
   accent: createSolidColorScale('blue', REGULAR_COLOR_SCALES),
 
-  // 透明カラー
   grayA: createTransparentColorScale('transparent-black'),
   whiteA: createTransparentColorScale('transparent-white'),
 
-  // ダークテーマ
   grayDark: createDarkColorScale('gray'),
   grayDarkA: createTransparentColorScale('transparent-white'),
 };

@@ -32,7 +32,6 @@ export type RawPost = {
   noindex?: boolean;
 };
 
-/** markdown ソースを frontmatter（未検証）と本文に分離する。 */
 export function parseFrontmatter(source: string): { frontmatter: unknown; markdown: string } {
   const result = matter(source);
   return { frontmatter: result.data, markdown: result.content };

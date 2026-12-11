@@ -22,7 +22,6 @@ type Props = {
   tags?: string[];
   /** 記事カテゴリ。アイコンと背景色が変わる */
   category?: TagCategoryName;
-  /** Next.js のルートプリフェッチを有効にする */
   prefetch?: boolean;
 };
 

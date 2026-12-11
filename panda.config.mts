@@ -8,14 +8,11 @@ import { semanticTokens } from './src/ui/styled/theme/semanticTokens';
 import { tokens } from './src/ui/styled/theme/tokens';
 
 export default defineConfig({
-  // Whether to use css reset
   preflight: false,
 
-  // styled system options
   syntax: 'template-literal',
   jsxFramework: 'react',
 
-  // Where to look for your css declarations
   include: ['./src/{app,components,ui}/**/*.{ts,tsx}', './src/stories/_internal/**/*.{ts,tsx}'],
   exclude: ['./src/ui/lib/**/*.{ts,tsx}'],
 
@@ -33,13 +30,12 @@ export default defineConfig({
     jsx: '@/ui/styled',
   },
 
-  // Removing default tokens -> []
+  // 既定のトークンを取り除く（presets を空にする）
   presets: [],
 
-  // Removing default utilities
+  // 既定の utility を取り除く
   eject: true,
 
-  // Global variables
   globalVars,
 
   globalCss: {
@@ -53,6 +49,5 @@ export default defineConfig({
     keyframes,
   },
 
-  // The output directory for your css system
   outdir: 'styled-system',
 });

@@ -5,7 +5,6 @@ import { optionStyle, recentChipStyle } from './options.styles';
 
 type Props = {
   id: string;
-  /** 前に検索した語 */
   query: string;
   index: number;
   isSelected: boolean;

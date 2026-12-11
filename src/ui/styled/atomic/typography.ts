@@ -1,18 +1,5 @@
-/**
- * Typography Atomic CSS
- *
- * タイポグラフィに関連する再利用可能な型定義とAtomic CSSクラスを提供します。
- * Heading等のテキストコンポーネントで使用されます。
- */
-
 import { css } from '@/ui/styled';
 
-/**
- * Font weight の Atomic CSS クラスマップ
- *
- * フォントの太さのスタイルを提供します。
- * プロパティ値に応じて動的に適用されます（例: `fontWeightClasses[weight]`）。
- */
 export const fontWeightClasses = {
   normal: css`
     font-weight: var(--font-weights-normal);

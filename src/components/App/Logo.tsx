@@ -9,7 +9,6 @@ const anchorStyle = css`
 `;
 
 /**
- * サイトロゴ。トップページへのリンクを兼ねる。
  * @summary サイトロゴ（トップページリンク）
  */
 export const Logo = () => {

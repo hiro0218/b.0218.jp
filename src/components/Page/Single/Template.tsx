@@ -1,6 +1,3 @@
-/**
- * about/privacyページで使用する共通テンプレート
- */
 import { notFound } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import { StructuredData } from '@/components/Functional/StructuredData';

@@ -12,7 +12,6 @@ function calculateTotalPages(totalItems: number): number {
   return Math.max(1, Math.ceil(totalItems / TAG_ARCHIVE_ITEMS_PER_PAGE));
 }
 
-/** 2ページ目以降のときだけ、見出しや説明の後ろに付ける「（N ページ目）」を返す */
 export function getTagArchivePageSuffix(currentPage: number): string {
   return currentPage > 1 ? `（${currentPage}ページ目）` : '';
 }

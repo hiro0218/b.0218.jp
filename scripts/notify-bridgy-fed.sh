@@ -188,7 +188,6 @@ for slug in "${slugs[@]}"; do
   fi
 done
 
-# 7) 集計
 log "::notice::window ${PREV_SHA}..${CUR_SHA} / sent=${sent[*]:-なし} / skipped=${skipped[*]:-なし}"
 
 if [[ ${#failed[@]} -gt 0 ]]; then

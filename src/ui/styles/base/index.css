@@ -1,5 +1,3 @@
-/* global */
-
 ::selection {
   /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
   color: var(--colors-gray-1000);
@@ -185,7 +183,6 @@ ol {
   list-style: decimal;
 }
 
-/* typography */
 h1,
 h2,
 h3,
@@ -243,7 +240,6 @@ mark {
   border-radius: var(--radii-sm);
 }
 
-/* code */
 pre,
 code {
   font-family: var(--fonts-family-monospace);
@@ -302,7 +298,6 @@ pre {
   background-color: var(--colors-gray-a-100);
 }
 
-/* table */
 table {
   max-inline-size: 100%;
   font-size: var(--font-sizes-md);

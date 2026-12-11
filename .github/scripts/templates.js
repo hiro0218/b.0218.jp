@@ -3,13 +3,6 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-/**
- * Markdown templates for bundle analysis reports
- */
-
-/**
- * Detail section explaining global bundle changes
- */
 export const DETAILS_GLOBAL_BUNDLE = `
 <details>
 <summary>Details</summary>

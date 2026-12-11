@@ -87,8 +87,8 @@ server_pid=$!
 trap 'rm -f "$lh_log"; kill "$server_pid"' EXIT
 curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-connrefused --output /dev/null "${base}/"
 
-# 端末ごとにページごとに runs 回ずつ測る。ファイル名の連番は出力を衝突させないためだけに使う
-# (表の並びは集計側が LHR の fetchTime と formFactor で決める)。
+# 端末ごとにページごとに runs 回ずつ測る。ファイル名の連番はゼロ埋めする。集計側はファイル名の順に読み、
+# その順が表のページ順になるため。
 #
 # Lighthouse は進捗(LH:status)を 1 回あたり約 150 行 stderr に出し、60 回で 8,800 行を超える。
 # 成功時は捨て、失敗したときだけ全文を出す。--quiet は失敗の原因まで消すため使わない。

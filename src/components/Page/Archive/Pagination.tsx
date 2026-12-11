@@ -15,10 +15,7 @@ const ARROWS = {
   next: { Icon: CaretRightIcon, label: '次のページへ' },
 };
 
-/**
- * 前へ/次への矢印
- * スクリーンリーダー用に現在ページ情報を含むラベルを提供
- */
+/** スクリーンリーダー向けに、ラベルへ現在のページ番号を含める */
 const PaginationArrow = ({
   direction,
   currentPage,
@@ -49,10 +46,6 @@ const PaginationArrow = ({
   );
 };
 
-/**
- * ページ番号
- * 現在ページはaria-current="page"で明示（WAI-ARIAパターン準拠）
- */
 const PageNumber = ({ page, href, isCurrent }: { page: number; href: string; isCurrent: boolean }) => {
   if (isCurrent) {
     return (
@@ -97,7 +90,6 @@ export function ArchivePagination({ currentPage, totalPages, getPageHref }: Pagi
 
   return (
     <PaginationNav aria-label="ページネーション">
-      {/* スクリーンリーダー用の現在位置通知（視覚的には非表示） */}
       <div aria-atomic="true" aria-live="polite" className="sr-only">
         {totalPages}ページ中{currentPage}ページ目
       </div>
@@ -192,7 +184,6 @@ const paginationControlStyle = css`
   border-radius: var(--radii-full);
   transition: background-color var(--transition-fast);
 
-  /* current */
   &[aria-current='page'] {
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-800 の面の上の文字で、比は 11.13:1 */
     color: var(--colors-gray-200);

@@ -1,10 +1,7 @@
 #!/bin/bash
 
-# Prebuild Script - ビルド前の準備処理を実行
-# エラー発生時は即座に終了
 set -e
 
-# 色付き出力の定義
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
@@ -14,13 +11,11 @@ echo -e "${BLUE}  Prebuild Process Started${NC}"
 echo -e "${BLUE}========================================${NC}"
 echo ""
 
-# 1. Git Submodule の更新
 echo -e "${GREEN}[1/4] Updating git submodules...${NC}"
 git submodule update --remote
 echo "✓ Submodule update completed"
 echo ""
 
-# 2. 記事データのビルド
 echo -e "${GREEN}[2/4] Building articles...${NC}"
 npm run build:article
 echo "✓ Article build completed"
@@ -57,7 +52,6 @@ echo "✓ Popular posts fetched"
 echo "✓ Tag category classification completed"
 echo ""
 
-# 6. OGP 画像の生成
 if [ "${SKIP_OGP}" = "true" ]; then
   echo -e "${GREEN}[4/4] Skipping OGP image generation (SKIP_OGP=true)${NC}"
   echo "⊘ OGP image generation skipped"

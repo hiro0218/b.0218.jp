@@ -2,7 +2,6 @@ import type { Mock, MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getSessionStorage, removeSessionStorage, setSessionStorage } from './safeSessionStorage';
 
-// isSSRモジュールをモック化
 let mockIsSSR = false;
 vi.mock('./isSSR', () => ({
   get isSSR() {

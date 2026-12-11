@@ -41,14 +41,12 @@ jobs:
               echo "→ GitHub Actions $UPDATE_TYPE: auto-merge"
             fi
 
-          # npm devDependencies: patch or minor
           elif [[ "$DEP_TYPE" == "direct:development" ]]; then
             if [[ "$UPDATE_TYPE" == "version-update:semver-patch" || "$UPDATE_TYPE" == "version-update:semver-minor" ]]; then
               SHOULD_MERGE=true
               echo "→ devDependency $UPDATE_TYPE: auto-merge"
             fi
 
-          # npm production dependencies: patch only
           elif [[ "$DEP_TYPE" == "direct:production" ]]; then
             if [[ "$UPDATE_TYPE" == "version-update:semver-patch" ]]; then
               SHOULD_MERGE=true
