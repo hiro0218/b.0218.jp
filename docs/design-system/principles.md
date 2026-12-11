@@ -44,11 +44,4 @@
 
 ## 参照
 
-- トークンの運用: [tokens.md](./tokens.md)
-- 余白の決め方: [spacing.md](./spacing.md)
-- タイポグラフィ: [typography.md](./typography.md)
-- Panda CSS 規則: [styling.md](../conventions/styling.md)
-- UI 命名: [terminology.md](./terminology.md)
-- コンポーネントの責務: [layers.md](../architecture/layers.md)
-- 共通化（昇格条件）: [file-placement.md](../architecture/file-placement.md#配置型-b-の昇格条件)
 - [Adobe Spectrum: Inclusive design](https://spectrum.adobe.com/page/inclusive-design/)

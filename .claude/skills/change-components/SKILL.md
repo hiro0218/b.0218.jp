@@ -17,7 +17,7 @@ description: コンポーネントを追加・改名する。「コンポーネ�
 
 ## Steps
 
-1. 置く層を layers.md の「レイヤー定義」の表で、配置型を file-placement.md で決める。ドメイン語やサイト設定を含む表示は `Page/` か `App/` に置く。
+1. 置く層を layers.md の「レイヤー定義」の表で、配置型を file-placement.md で決める。
 2. 改名のときは、編集の前に旧名の参照元を数える: `grep -rn "<旧名>" src docs tests .claude .storybook`。改名の後に同じ grep を実行し、旧名が別の語の一部として残る行は報告に列挙する。
 3. ルート要素の `margin` の行を読み、外側の余白に使っていないことを確かめる（layout.md の「Zero Margin Principle」）。
 4. 各ストーリーが 1 つの概念だけを示し、説明に「いつ・なぜ使うか」を書いていることを読んで確かめる。

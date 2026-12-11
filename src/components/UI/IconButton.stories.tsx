@@ -15,7 +15,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * クリック操作を担う基本形。検索トリガーや共有のような、テキスト無しでアイコン 1 つで意図を伝える UI で使う。
+ * クリック操作を担う基本形。共有のような、テキスト無しでアイコン 1 つで意図を伝える UI で使う。
  * @summary 基本のボタン
  */
 export const Button: Story = {
@@ -68,7 +68,7 @@ export const ForcedActive: Story = {
 };
 
 /**
- * 一辺を、画面によらず 44px とした派生。既定ではマウスの画面が 36px のため、検索ダイアログのクリアボタンのように、コンパクトな行内でも最小タッチターゲットを常に確保したい場面で使う。
+ * 一辺を、画面によらず 44px とした派生。既定ではマウスの画面が 36px のため、コンパクトな行内でも最小タッチターゲットを常に確保したい場面で使う。
  * @summary touch サイズ（44px）
  */
 export const TouchSize: Story = {

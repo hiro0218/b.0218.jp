@@ -33,15 +33,8 @@
 
 ## 言語は lang 属性で示す
 
-`<html>` の `lang` は `ja` である。`word-break: auto-phrase` のように言語を見て働く指定があるので、英語の段落には `lang="en"` を付ける。記事の本文は `_article` の参照先のリポジトリで直す。
+`word-break: auto-phrase` のように言語を見て働く指定があるので、英語の段落には `lang="en"` を付ける。記事の本文は `_article` の参照先のリポジトリで直す。
 
 ## 対応していないブラウザがある指定は段階的な強化にする
 
 `package.json` の `browserslist` に未対応のブラウザがある指定は、効かなくても読める場合にだけ足す。足すときは、効かないブラウザでの表示を指定の近くのコメントに書き、Stylelint の `plugin/browser-compat` の無効化はその行に限る。
-
-## 参照
-
-- 未決事項と採らない指定: [typography-adoption.md](./typography-adoption.md)
-- 使い方: [DESIGN.md](../../DESIGN.md#typography)
-- デザイン原則: [principles.md](./principles.md)
-- Panda CSS 規則: [styling.md](../conventions/styling.md)

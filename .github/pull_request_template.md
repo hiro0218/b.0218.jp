@@ -10,5 +10,3 @@
 [fyi]
 -->
 <!-- for GitHub Copilot review  rule-->
-
-<!-- I want to review in Japanese. -->

@@ -11,10 +11,6 @@
 - レンダー中に `window`・`document` などのブラウザ API を読まない。機能検出は `useSyncExternalStore` で行う（`src/hooks/useClipboardCopy.ts` の `isSupported`）
 - `document.body` へ portal する部品は、操作のあとにだけ描画する
 
-## ページと Page 層の対応
-
-- `src/app` のページが組み立てる Page 層の部品は、ホームが `Page/Home/`、アーカイブとタグ一覧が `Page/Archive/`、記事が `Page/Post/`、固定ページが `Page/Single/` にある
-
 ## 状態管理
 
 - クライアント側でシリアライズ可能な状態（フィルタ、ページネーション等）は URL パラメータで管理する。SSG ページの動的セグメントは `generateStaticParams` で列挙する

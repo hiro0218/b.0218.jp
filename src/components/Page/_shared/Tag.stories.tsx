@@ -13,9 +13,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * 記事詳細ページに置くタグ列。タグ名だけのテキスト表示で、件数や遷移リンクは持たない。本文の流れに収まる小さい形（chip）にする。
+ * 件数と遷移リンクを持たないタグ列。タグ名だけをテキストで示す。本文の流れに収まる小さい形（chip）にする。
  *
- * @summary 記事詳細のタグ列
+ * @summary テキストのタグ列
  */
 export const Default: Story = {
   name: '基本',
@@ -61,9 +61,9 @@ export const Navigable: Story = {
 };
 
 /**
- * 一部のタグだけ遷移可能にする運用パターン。記事詳細の隣接表示などで、自身に紐づくタグはテキストのままにする。記事の冒頭と同じ小さい形（chip）にする。
+ * 一部のタグだけ遷移可能にする運用パターン。記事の冒頭では、件数が TAG_VIEW_LIMIT に満たないタグをテキストのままにする。記事の冒頭と同じ小さい形（chip）にする。
  *
- * @summary 自タグはテキスト、他はリンク
+ * @summary テキストとリンクの混在
  */
 export const Mixed: Story = {
   name: 'リンク混在',

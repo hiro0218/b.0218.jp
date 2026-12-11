@@ -91,8 +91,3 @@ HTML/CSS/ARIA で意味が定まっている語は、その意味でだけ使う
 4. `Inner` や scope 付き責務名で代替できないか（「構造・余白・レイアウト用語」）
 5. 再利用範囲に合った粒度か（「公開範囲とスコープ修飾」）
 6. `UI/` / `Page/` / `App/` / `Functional/` の責務と一致するか（[layers.md](../architecture/layers.md#レイヤー定義)）
-
-## 参照
-
-- コンポーネントの層と配置: [layers.md](../architecture/layers.md)、[file-placement.md](../architecture/file-placement.md)
-- 命名の用語表（このファイルに無い語）: [component-naming.md](../components/component-naming.md)
