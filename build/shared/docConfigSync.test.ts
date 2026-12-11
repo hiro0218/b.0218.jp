@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { isObject } from '@/lib/utils/isObject';
+import { METRICS } from '../../scripts/cwv-summary';
 import { listFiles, readRepoFile as read, ROOT } from './repoFiles';
 
 const RULES_DIR = '.claude/rules';
@@ -155,6 +156,19 @@ describe('.claude/rules と docs の対応', () => {
   });
 });
 
+describe('Web パフォーマンスの目標値', () => {
+  test('docs の目標値は、PR の判定の good の値と同じ', () => {
+    const documented = Object.fromEntries(
+      Array.from(
+        read('docs/conventions/performance.md').matchAll(/^\| (LCP|CLS|TBT)\s*\| < ([\d.]+)(m?s)?\s*\|$/gm),
+        ([, label, value, unit]) => [label, Number(value) * (unit === 's' ? 1000 : 1)],
+      ),
+    );
+
+    expect(documented).toEqual(Object.fromEntries(METRICS.map(({ label, good }) => [label, good])));
+  });
+});
+
 describe('package.json の版', () => {
   const versions = { ...packageField('dependencies'), ...packageField('devDependencies') };
 
@@ -166,7 +180,7 @@ describe('package.json の版', () => {
     expect(ranged).toEqual([]);
   });
 
-  // 同じ版で公開され、依存の更新で一緒に上げる組。版を正とするのはこの一覧で、update-dependencies の Skill はここを指す。末尾が /* の名前は、その scope のパッケージすべてを指す
+  // 同じ版で公開され、依存の更新で一緒に上げる組。版を正とするのはこの一覧である。末尾が /* の名前は、その scope のパッケージすべてを指す
   const SAME_VERSION_GROUPS: readonly (readonly string[])[] = [
     ['next', '@next/third-parties'],
     ['react', 'react-dom'],
