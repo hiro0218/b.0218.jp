@@ -1,6 +1,6 @@
 ---
 name: update-docs
-description: 文書を更新する。docs/ と .claude/rules/ と CLAUDE.md を、現在のコード・設定と互いの記述に合わせて直す。「docs を更新して」「ドキュメントを直して」「CLAUDE.md を直して」「規則を追加して」「文書のリンク切れを直して」「docPaths のテストが落ちたので直して」で使う。
+description: 文書を更新する。docs/ と .claude/rules/ と CLAUDE.md を、現在のコード・設定と互いの記述に合わせて直す。「docs を更新して」「ドキュメントを直して」「CLAUDE.md を直して」「文書のリンク切れを直して」「docPaths のテストが落ちたので直して」で使う。
 ---
 
 ## Read first
