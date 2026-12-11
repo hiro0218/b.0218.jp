@@ -1,3 +1,4 @@
+import { htmlToDOM } from 'html-react-parser';
 import type {
   AboutPage,
   Article,
@@ -16,6 +17,7 @@ import type {
 } from 'schema-dts';
 
 import { AUTHOR_ICON, AUTHOR_NAME, AUTHOR_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, URL } from '@/constants';
+import { GFM_ALERT_CLASS_NAME, parseAlertData } from '@/lib/domain/embeddedContent';
 import { getTagsWithCount } from '@/lib/source/tag';
 import { getPrimaryCategory } from '@/lib/tag/category';
 import { getTagCategoriesJson } from '@/lib/tag/derived';
@@ -31,7 +33,8 @@ import type {
   TagCategoryName,
 } from '@/types/source';
 
-const EMOJI_REGEX = /[\p{Extended_Pictographic}\p{Emoji_Component}\p{Regional_Indicator}]/gu;
+// Emoji_Component をそのまま消さない。数字・#・* もこの property に含まれ、説明文から消えるため
+const EMOJI_REGEX = /(?![#*0-9])[\p{Extended_Pictographic}\p{Emoji_Component}]/gu;
 
 const KNOWS_ABOUT_LIMIT = 10;
 const SCHEMA_IMAGE_BY_CATEGORY: Record<TagCategoryName, string> = {
@@ -59,7 +62,6 @@ const AUTHOR = {
   url: `${SITE_URL}/about`,
   sameAs: [...Object.values(URL)],
   jobTitle: 'Frontend Developer',
-  // 記事タグのうち development カテゴリの上位タグ
   knowsAbout: getTagsWithCount()
     .filter((tag) => getTagCategoriesJson()[tag.name] === 'development')
     .slice(0, KNOWS_ABOUT_LIMIT)
@@ -75,18 +77,43 @@ export const getBlogPostingImage = (post: Pick<Post, 'tags'>): string => {
   return category ? SCHEMA_IMAGE_BY_CATEGORY[category] : SCHEMA_IMAGE_FALLBACK;
 };
 
+// instanceof で判定しない。html-react-parser が re-export するクラスは、内部で使うインスタンスと一致しないため
+type TextTreeNode = {
+  type: string;
+  data?: string;
+  name?: string;
+  attribs?: { class?: string };
+  children?: readonly TextTreeNode[];
+};
+
+function getVisibleText(nodes: readonly TextTreeNode[]): string {
+  return nodes.map(getNodeText).join('');
+}
+
+function getNodeText(node: TextTreeNode): string {
+  if (node.type === 'text') return node.data ?? '';
+
+  // 注意枠を他の script と一緒に捨てない。本文が JSON に入っていて、画面には文章として出るため
+  if (node.attribs?.class === GFM_ALERT_CLASS_NAME) return getAlertText(node);
+
+  // iframe の中身を読まない。代替の HTML が文字列のまま説明文に混ざるため
+  if (node.type !== 'tag' || node.name === 'iframe') return '';
+
+  return getVisibleText(node.children ?? []);
+}
+
+function getAlertText(node: TextTreeNode): string {
+  const alert = parseAlertData(node.children?.[0]?.data ?? '');
+
+  return alert ? getVisibleText(htmlToDOM(alert.data.text)) : '';
+}
+
 export const getDescriptionText = (postContent: string): string => {
-  return (
-    postContent
-      .replace(/(?:\r\n|\r|\n)/g, ' ') // 改行をスペースに置換
-      .replace(/<\/?[^>]+(>|$)/g, '') // HTMLタグを削除
-      // 絵文字と記号を削除（サロゲートペア対応）
-      .replace(EMOJI_REGEX, '')
-      .replace(/\s+/g, ' ') // 連続するスペースを1つのスペースに置換
-      .trim() // 先頭と末尾のスペースを削除
-      // サロゲートペアを考慮した切り詰め
-      .slice(0, 160)
-  );
+  // 正規表現でタグを消さない。文字参照が残り、属性値の中の > で切れた残りが混ざるため
+  const text = getVisibleText(htmlToDOM(postContent)).replace(EMOJI_REGEX, '').replace(/\s+/g, ' ').trim();
+
+  // UTF-16 の単位で切らない。サロゲートペアの片方だけが残るため
+  return Array.from(text).slice(0, 160).join('');
 };
 
 export const getAboutPageStructured = ({
@@ -236,7 +263,6 @@ export const getCollectionPageStructured = ({
   };
 };
 
-/** activities.json の work 1件を、種別に応じた schema.org 型へ変換する */
 const getActivityWorkItem = (
   work: ActivityWork,
   company: ActivityCompany | undefined,
@@ -269,7 +295,6 @@ const getActivityWorkItem = (
   }
 };
 
-/** 登壇資料・寄稿記事・イベント登壇の活動実績一覧を ItemList として出力する */
 export const getActivitiesStructured = (activities: Activities): WithContext<ItemList> => {
   const companyById = new Map(activities.companies.map((company) => [company.id, company]));
 
