@@ -20,8 +20,6 @@ import { safeJsonParse } from '@/lib/utils/json';
  * コンパイルエラーとして検出できるようにする。
  */
 
-// ---- link-preview ----
-
 /** build が埋め込み要素に付与し、runtime が読み取る class 名。 */
 export const LINK_PREVIEW_CLASS_NAME = 'link-preview';
 
@@ -30,20 +28,19 @@ export type LinkPreviewData = {
   data: {
     link: string;
     card: string;
-    thumbnail: string;
+    thumbnail?: string;
     title: string;
     description: string;
     domain: string;
   };
 };
 
-/** 埋め込み JSON をパースした値が LinkPreviewData の形状を満たすかを検証する。 */
 export function isLinkPreviewData(value: unknown): value is LinkPreviewData {
   if (!isObject(value) || value.type !== 'link-preview' || !isObject(value.data)) {
     return false;
   }
 
-  const { link, card, thumbnail, title, description, domain } = value.data;
+  const { link, card, thumbnail = '', title, description, domain } = value.data;
 
   return isStringArray([link, card, thumbnail, title, description, domain]);
 }
@@ -54,19 +51,9 @@ export function parseLinkPreviewData(json: string): LinkPreviewData | null {
   return isLinkPreviewData(value) ? value : null;
 }
 
-/**
- * build が埋め込む link-preview の JSON 文字列を組み立てる。
- * OGP 取得結果に image が無い場合 thumbnail は undefined になり得る。JSON.stringify は
- * undefined 値のキーを出力から落とすため、その場合 isLinkPreviewData は thumbnail 欠落を
- * 不正な payload として扱いフォールバックする（既存のフォールバック挙動を保持している）。
- */
-export function serializeLinkPreviewData(
-  data: Omit<LinkPreviewData['data'], 'thumbnail'> & { thumbnail: string | undefined },
-): string {
+export function serializeLinkPreviewData(data: LinkPreviewData['data']): string {
   return JSON.stringify({ type: 'link-preview', data });
 }
-
-// ---- gfm-alert ----
 
 /** build が埋め込み要素に付与し、runtime が読み取る class 名。 */
 export const GFM_ALERT_CLASS_NAME = 'gfm-alert';
@@ -87,7 +74,6 @@ export type AlertData = {
   };
 };
 
-/** 埋め込み JSON をパースした値が AlertData の形状を満たすかを検証する。 */
 export function isAlertData(value: unknown): value is AlertData {
   if (!isObject(value) || value.type !== 'alert' || !isObject(value.data)) {
     return false;

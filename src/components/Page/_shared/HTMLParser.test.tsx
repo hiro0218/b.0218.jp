@@ -131,6 +131,20 @@ describe('LinkPreview ハンドラ', () => {
     expect(container.querySelector('.link-preview')).toBeNull();
   });
 
+  it('リンク先に OGP 画像が無い場合、リンクを本文に残す', () => {
+    const json = serializeLinkPreviewData({
+      link: 'https://example.com/no-image',
+      card: 'summary',
+      thumbnail: undefined,
+      title: 'No Image',
+      description: '',
+      domain: 'example.com',
+    });
+    renderParser(`<script class="${LINK_PREVIEW_CLASS_NAME}" type="application/json">${json}</script>`);
+
+    expect(screen.getByRole('link', { name: 'No Image' }).getAttribute('href')).toBe('https://example.com/no-image');
+  });
+
   it('JSON が壊れている場合は元の div を残さない', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const { container } = renderParser(`<div class="${LINK_PREVIEW_CLASS_NAME}">not-json</div>`);
