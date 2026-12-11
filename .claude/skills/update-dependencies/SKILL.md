@@ -1,6 +1,6 @@
 ---
 name: update-dependencies
-description: 依存を更新する。npm パッケージの版を上げ、lockfile を作り直し、CI と同じ検査を通す。「依存を更新して」「パッケージを上げて」「next を最新にして」「upgrade して」「chore(deps) を作って」「dependabot の PR を取り込んで」「Weekly NPM Update の PR を確認して」で使う。
+description: 依存を更新する。npm パッケージの版を上げ、lockfile を作り直す。「依存を更新して」「パッケージを上げて」「next を最新にして」「upgrade して」「chore(deps) を作って」「dependabot の PR を取り込んで」「Weekly NPM Update の PR を確認して」で使う。
 ---
 
 ## Read first
