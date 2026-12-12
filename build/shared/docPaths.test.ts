@@ -13,8 +13,13 @@ const MD_LINK = /\]\(([^)\s]+)\)/g;
 /** 実在しないリポジトリ内のパスを `文書: パス` の形で返す */
 function findMissingPaths(): string[] {
   const missing: string[] = [];
+  // 未追跡の .claude/skills は検査しない。手元に追加した外部のスキルで、書かれたパスがこのリポジトリを指すとは限らないため
+  const docs = [
+    ...listFiles(['*.md', ':!.claude/skills']),
+    ...listFiles(['.claude/skills/*.md'], { untracked: false }),
+  ];
 
-  for (const doc of listFiles(['*.md']).filter((file) => !GENERATED.test(file))) {
+  for (const doc of docs.filter((file) => !GENERATED.test(file))) {
     const text = readRepoFile(doc);
     const candidates: string[] = [];
 
