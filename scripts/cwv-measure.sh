@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 代表ページの Core Web Vitals(LCP / CLS / TBT)を、モバイルとデスクトップの両方で Lighthouse で測り、
+# 代表ページの Core Web Vitals(LCP / CLS / FCP / TBT)を、モバイルとデスクトップの両方で Lighthouse で測り、
 # LHR(JSON)を出力ディレクトリへ置く。.github/workflows/cwv.yml から呼ぶ。事前に next build が済んでいること。
 #
 # 使い方: bash scripts/cwv-measure.sh <lighthouse の実行ファイル> <出力ディレクトリ> [<端末> [<分担>]]

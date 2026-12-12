@@ -160,7 +160,9 @@ describe('Web パフォーマンスの目標値', () => {
   test('docs の目標値は、PR の判定の good の値と同じ', () => {
     const documented = Object.fromEntries(
       Array.from(
-        read('docs/conventions/performance.md').matchAll(/^\| (LCP|CLS|TBT)\s*\| < ([\d.]+)(m?s)?\s*\|$/gm),
+        read('docs/conventions/performance.md').matchAll(
+          new RegExp(`^\\| (${METRICS.map(({ label }) => label).join('|')})\\s*\\| < ([\\d.]+)(m?s)?\\s*\\|$`, 'gm'),
+        ),
         ([, label, value, unit]) => [label, Number(value) * (unit === 's' ? 1000 : 1)],
       ),
     );

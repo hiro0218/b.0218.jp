@@ -19,19 +19,22 @@ export type Lhr = {
 };
 
 // good 以下は good、poor を超えると poor、その間は needs improvement と判定する。
-// LCP・CLS は web.dev の Core Web Vitals の値で、SP(mobile)と PC(desktop)で共通である。
+// LCP・CLS は web.dev の Core Web Vitals の値で、FCP の poor は web.dev の FCP の区分の値である。どれも SP(mobile)と PC(desktop)で共通である。
 // TBT は CWV ではなく Lighthouse の採点区分で、PC だけ別の値を持つ(desktop)。
 // good(SP の値)は docs/conventions/performance.md の Web パフォーマンスの目標値と同じ(build/shared/docConfigSync.test.ts が照合する)。poor は次の出典の区分に合わせた値である。
 //   LCP / CLS: https://web.dev/articles/defining-core-web-vitals-thresholds
+//   FCP: https://web.dev/articles/fcp
 //   TBT: https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time
 // INP はページを読み込むだけの計測では得られないため扱わない(TBT で代用する)。
+const formatSeconds = (value: number) => `${(value / 1000).toFixed(2)} s`;
+
 export const METRICS = [
   {
     id: 'largest-contentful-paint',
     label: 'LCP',
     good: 2500,
     poor: 4000,
-    format: (value: number) => `${(value / 1000).toFixed(2)} s`,
+    format: formatSeconds,
   },
   {
     id: 'cumulative-layout-shift',
@@ -39,6 +42,13 @@ export const METRICS = [
     good: 0.1,
     poor: 0.25,
     format: (value: number) => value.toFixed(3),
+  },
+  {
+    id: 'first-contentful-paint',
+    label: 'FCP',
+    good: 1500,
+    poor: 3000,
+    format: formatSeconds,
   },
   {
     id: 'total-blocking-time',
@@ -113,7 +123,7 @@ function describeBounds(formFactor: string): string {
   return `${FORM_FACTORS[formFactor]}の境界: ${bounds.join('、')}`;
 }
 
-/** LHR を端末とページごとに集計し、LCP / CLS / TBT の中央値を Markdown の表にして返す。reports はページ順に並べて渡す。 */
+/** LHR を端末とページごとに集計し、METRICS の指標の中央値を Markdown の表にして返す。reports はページ順に並べて渡す。 */
 export function summarize(reports: Lhr[]): string {
   if (reports.length === 0) throw new Error('Lighthouse のレポートがありません');
 

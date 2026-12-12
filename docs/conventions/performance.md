@@ -17,6 +17,8 @@
 | FCP        | < 1.5s  |
 | TBT        | < 200ms |
 
+INP は文書のみの目標値で、PR の計測（`scripts/cwv-summary.ts`）では判定しない。ページを読み込むだけの計測では値が得られないため、TBT で代用する。
+
 - Below-the-fold の画像は `loading="lazy"` にする
 - 画像の形式は AVIF / WebP を優先する
 - 動的コンテンツによるレイアウトシフトを避ける
