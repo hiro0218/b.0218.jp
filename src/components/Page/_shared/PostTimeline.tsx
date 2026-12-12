@@ -110,7 +110,7 @@ const List = styled.ol`
         transform var(--transition-fast),
         background-color var(--transition-fast),
         opacity var(--transition-fast);
-      will-change: top, left, width, height, transform;
+      will-change: transform;
     }
 
     &:has(a[data-item-link]:active)::after {
