@@ -28,7 +28,10 @@ export const postRowStyle = css`
   gap: var(--spacing-300);
   align-items: center;
   min-height: var(--sizes-touch-target);
+  contain-intrinsic-size: auto var(--sizes-touch-target);
   padding: var(--spacing-100) var(--spacing-300);
+  /* 全行を一度にレイアウトしない。候補から 100 件の結果へ入れ替わる 1 文字目が、長いフレームになるため */
+  content-visibility: auto;
 
   &:hover:where(:not([aria-selected='true'])) {
     background-color: var(--colors-gray-a-75);
