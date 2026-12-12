@@ -10,8 +10,8 @@ type Props = {
   src: string | null;
 };
 
-const SIZE_PX = 32;
-const style = { '--avatar-size': `${SIZE_PX}px` } as CSSProperties;
+export const AVATAR_SIZE_PX = 32;
+const style = { '--avatar-size': `${AVATAR_SIZE_PX}px` } as CSSProperties;
 
 /**
  * ユーザーの画像を表示し、画像が無い・読み込みに失敗した場合はイニシャル 1 文字にフォールバックする。
@@ -36,13 +36,13 @@ export function Avatar({ name, src }: Props) {
       alt=""
       className={cx(baseStyle, imageStyle)}
       decoding="async"
-      height={SIZE_PX}
+      height={AVATAR_SIZE_PX}
       loading="lazy"
       onError={() => setFailed(true)}
       referrerPolicy="no-referrer"
       src={src}
       style={style}
-      width={SIZE_PX}
+      width={AVATAR_SIZE_PX}
     />
   );
 }
