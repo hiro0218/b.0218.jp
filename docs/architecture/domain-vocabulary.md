@@ -7,7 +7,7 @@
 - **記事** — Post を指し、Page を含めない。Post と Page を合わせて言うときは Article と書く
 - **Page** — 非記事の固定ページ（about、privacy など）の型。`Page/` 層（[layers.md](./layers.md)）とは別のもので、UI では `Page/Single/` と route group `(SinglePage)` が対応する
 - **閲覧可能なタグ** — 件数 `count` が `TAG_VIEW_LIMIT`（`src/constants.ts`）以上の Tag。タグ一覧（`/tags`）に載り、タグ別ページとタグ別フィードを持つ。コード上は routable（`src/lib/tag/routing.ts`）、navigable（`src/app/(ArchivePage)/tags/page.tsx`）と呼ぶ
-- **本筋外タグ** — 技術ブログとして前面に出さない話題の Tag（現在は `名探偵コナン`）。コード上は ignored（`isIgnoredPostTag()`、`src/lib/post/list.ts`）と呼ぶ
+- **本筋外タグ** — 技術ブログとして前面に出さない話題の Tag。値は `src/lib/post/list.ts` の `IGNORED_POST_TAGS` にある。コード上は ignored（`isIgnoredPostTag()`）と呼ぶ
 
 ## 一覧に出ない記事
 

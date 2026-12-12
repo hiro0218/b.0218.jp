@@ -92,6 +92,16 @@ describe('.claude/rules と docs の対応', () => {
     expect(wrong).toEqual([]);
   });
 
+  test('規則の frontmatter の項目は paths だけ(Claude Code が .claude/rules の規則から読む項目は paths だけで、ほかの項目は効かないため)', () => {
+    const otherKeys = rules.flatMap((file) =>
+      Array.from(splitFrontmatter(read(file)).frontmatter.matchAll(/^([\w-]+):/gm), ([, key]) => key)
+        .filter((key) => key !== 'paths')
+        .map((key) => `${file}: ${key}`),
+    );
+
+    expect(otherKeys).toEqual([]);
+  });
+
   test('paths を持つ規則は、@ で文書を取り込まない(取り込み先は paths で絞れず、毎回読み込まれる)', () => {
     const importing = rules.filter((file) => hasPaths(file) && /^\s*-?\s*@\S/m.test(splitFrontmatter(read(file)).body));
 

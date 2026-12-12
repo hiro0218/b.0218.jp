@@ -54,7 +54,7 @@ HTML/CSS/ARIA で意味が定まっている語は、その意味でだけ使う
 | Gutter  | コンテンツの外縁と画面の端のあいだの、インライン方向の余白。サイト全体で 1 つのトークン     | 列や子要素どうしの間隔                 |
 | Gap     | Flexbox や Grid の子要素どうしの間隔                                                        | 画面の端との余白、通常フローのマージン |
 
-- Inner、Outer、Container は単独で使わず、対象を表す語を付ける（section-inner、card-outer、list-container）。
+- styled の変数名など export しない名前でも、Inner、Outer、Container を単独で使わず、対象を表す語を付ける（`SectionInner`、`CardOuter`）。
 - 新規の内容幅制御、中央寄せ、gutter 付与のコンポーネントは、別の layout 機構（CSS multi-column 専用、masonry など）でない限り `Inner` を基本にする。
 
 ## 用語分類軸
