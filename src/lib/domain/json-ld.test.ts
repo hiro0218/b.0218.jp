@@ -1,8 +1,10 @@
+// @vitest-environment node
 import type { ListItem } from 'schema-dts';
 
 import type { Activities, Post } from '@/types/source';
 
 import {
+  getDescriptionText,
   getActivitiesStructured,
   getBlogPostingImage,
   getBlogPostingStructured,
@@ -15,6 +17,54 @@ const createPost = (tags: string[]): Post => ({
   date: '2025-01-01T00:00:00.000Z',
   content: '<p>本文</p>',
   tags,
+});
+
+describe('getDescriptionText', () => {
+  it('本文に数字と記号がある場合、残して返す', () => {
+    expect(getDescriptionText('<p>2025年12月の #1 は ES2024 の * 演算子</p>')).toBe(
+      '2025年12月の #1 は ES2024 の * 演算子',
+    );
+  });
+
+  it('本文に絵文字がある場合、取り除いて返す', () => {
+    expect(getDescriptionText('<p>公開🎉した👨‍👩‍👧家族🇯🇵の旗👍🏽</p>')).toBe('公開した家族の旗');
+  });
+
+  it('番号の絵文字と前後の改行がある場合、数字だけを残して返す', () => {
+    expect(getDescriptionText('\n<p> 手順1️⃣ </p>\n')).toBe('手順1');
+  });
+
+  it('本文に文字参照がある場合、元の文字に戻して返す', () => {
+    expect(getDescriptionText('<p>R&#x26;B と &#x3C;div> の話</p>')).toBe('R&B と <div> の話');
+  });
+
+  it('本文に埋め込みの JSON がある場合、含めずに返す', () => {
+    expect(
+      getDescriptionText(
+        '<p>前</p><script class="link-preview" type="application/json">{"type":"link-preview"}</script><p>後</p>',
+      ),
+    ).toBe('前後');
+  });
+
+  it('本文に注意枠がある場合、枠の中の文章を含めて返す', () => {
+    const alert = '{"type":"alert","data":{"type":"note","text":"<p>注意</p>"}}';
+
+    expect(
+      getDescriptionText(`<p>前</p><script class="gfm-alert" type="application/json">${alert}</script><p>後</p>`),
+    ).toBe('前注意後');
+  });
+
+  it('本文に iframe がある場合、属性と代替テキストを含めずに返す', () => {
+    expect(
+      getDescriptionText(
+        '<iframe srcdoc="<style>body { margin: 0; }</style>">代替 <a href="#">Pen</a></iframe><p>本文</p>',
+      ),
+    ).toBe('本文');
+  });
+
+  it('上限の位置にサロゲートペアがある場合、文字を分けずに切って返す', () => {
+    expect(getDescriptionText(`<p>${'あ'.repeat(159)}𠮷い</p>`)).toBe(`${'あ'.repeat(159)}𠮷`);
+  });
 });
 
 describe('getBlogPostingImage', () => {

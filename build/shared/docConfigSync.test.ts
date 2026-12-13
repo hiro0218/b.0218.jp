@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { isObject } from '@/lib/utils/isObject';
+import { METRICS } from '../../scripts/cwv-summary';
 import { listFiles, readRepoFile as read, ROOT } from './repoFiles';
 
 const RULES_DIR = '.claude/rules';
@@ -91,6 +92,16 @@ describe('.claude/rules と docs の対応', () => {
     expect(wrong).toEqual([]);
   });
 
+  test('規則の frontmatter の項目は paths だけ(Claude Code が .claude/rules の規則から読む項目は paths だけで、ほかの項目は効かないため)', () => {
+    const otherKeys = rules.flatMap((file) =>
+      Array.from(splitFrontmatter(read(file)).frontmatter.matchAll(/^([\w-]+):/gm), ([, key]) => key)
+        .filter((key) => key !== 'paths')
+        .map((key) => `${file}: ${key}`),
+    );
+
+    expect(otherKeys).toEqual([]);
+  });
+
   test('paths を持つ規則は、@ で文書を取り込まない(取り込み先は paths で絞れず、毎回読み込まれる)', () => {
     const importing = rules.filter((file) => hasPaths(file) && /^\s*-?\s*@\S/m.test(splitFrontmatter(read(file)).body));
 
@@ -155,6 +166,21 @@ describe('.claude/rules と docs の対応', () => {
   });
 });
 
+describe('Web パフォーマンスの目標値', () => {
+  test('docs の目標値は、PR の判定の good の値と同じ', () => {
+    const documented = Object.fromEntries(
+      Array.from(
+        read('docs/conventions/performance.md').matchAll(
+          new RegExp(`^\\| (${METRICS.map(({ label }) => label).join('|')})\\s*\\| < ([\\d.]+)(m?s)?\\s*\\|$`, 'gm'),
+        ),
+        ([, label, value, unit]) => [label, Number(value) * (unit === 's' ? 1000 : 1)],
+      ),
+    );
+
+    expect(documented).toEqual(Object.fromEntries(METRICS.map(({ label, good }) => [label, good])));
+  });
+});
+
 describe('package.json の版', () => {
   const versions = { ...packageField('dependencies'), ...packageField('devDependencies') };
 
@@ -166,7 +192,7 @@ describe('package.json の版', () => {
     expect(ranged).toEqual([]);
   });
 
-  // 同じ版で公開され、依存の更新で一緒に上げる組。版を正とするのはこの一覧で、update-dependencies の Skill はここを指す。末尾が /* の名前は、その scope のパッケージすべてを指す
+  // 同じ版で公開され、依存の更新で一緒に上げる組。版を正とするのはこの一覧である。末尾が /* の名前は、その scope のパッケージすべてを指す
   const SAME_VERSION_GROUPS: readonly (readonly string[])[] = [
     ['next', '@next/third-parties'],
     ['react', 'react-dom'],

@@ -5,9 +5,7 @@ import { postTagAnchor } from '@/ui/styled/components/postTagAnchor';
 
 export type PostTagItem = {
   name: string;
-  /** タグに紐づく記事数 */
   count?: number;
-  /** タグページへのリンクを有効にする */
   isNavigable?: boolean;
 };
 
@@ -47,7 +45,6 @@ const pillStyle = css`
 const sizeStyle = { chip: chipStyle, pill: pillStyle };
 
 /**
- * 記事に付与されたタグ一覧を表示する。リンク付きとテキストのみの混在に対応。
  * @summary 記事タグ一覧（リンク/テキスト混在対応）
  */
 export function PostTag({ tags, size, labelClassName }: PostTagProps) {

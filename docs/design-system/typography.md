@@ -1,6 +1,6 @@
 # タイポグラフィ
 
-文字の指定（書体、太さ、大きさ、行の高さ、字詰め、折り返し）を足す・変えるときの規則を定める。まだ決めていない点と採らない指定は [typography-adoption.md](./typography-adoption.md) にある。
+文字の指定（書体、太さ、大きさ、行の高さ、字詰め、折り返し）を足す・変えるときの規則を定める。採らない指定は `stylelint.config.js` にあり、まだ決めていない点は [Issue #1535](https://github.com/hiro0218/b.0218.jp/issues/1535) にある。
 
 ## 指定する場所は適用範囲で選ぶ
 
@@ -24,7 +24,7 @@
 ## 折り返し
 
 - `word-break: auto-phrase` は、見出し、タイトル、目次の項目のような短い文にだけ使う。本文には使わない。
-- 行数で打ち切って省略するのは、高さが固定の `LinkPreview`（題名とドメインを 1 行、説明を 1 行）だけにする。一覧とカードのタイトルは全文を出す。日付、件数、金額は省略しない。行数で打ち切る文章の中に、リンクやボタンを置かない。
+- 日付、件数、金額は省略しない。行数で打ち切る文章の中に、リンクやボタンを置かない。
 
 ## 行長は列の幅で決める
 
@@ -33,15 +33,8 @@
 
 ## 言語は lang 属性で示す
 
-`<html>` の `lang` は `ja` である。`word-break: auto-phrase` のように言語を見て働く指定があるので、英語の段落には `lang="en"` を付ける。記事の本文は `_article` の参照先のリポジトリで直す。
+`word-break: auto-phrase` のように言語を見て働く指定があるので、英語の段落には `lang="en"` を付ける。記事の本文は `_article` の参照先のリポジトリで直す。
 
 ## 対応していないブラウザがある指定は段階的な強化にする
 
-`package.json` の `browserslist` に未対応のブラウザがある指定は、効かなくても読める場合にだけ足す。足すときは、効かないブラウザでの表示を指定の近くのコメントに書き、Stylelint の `plugin/browser-compat` の無効化はその行に限る。
-
-## 参照
-
-- 未決事項と採らない指定: [typography-adoption.md](./typography-adoption.md)
-- 使い方: [DESIGN.md](../../DESIGN.md#typography)
-- デザイン原則: [principles.md](./principles.md)
-- Panda CSS 規則: [styling.md](../conventions/styling.md)
+`package.json` の `browserslist` に未対応のブラウザがある指定は、効かなくても読める場合にだけ足す。足すときは、効かないブラウザでの表示を指定の近くのコメントに書く。

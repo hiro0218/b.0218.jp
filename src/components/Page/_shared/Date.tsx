@@ -12,7 +12,6 @@ type Props = {
 };
 
 /**
- * 記事の投稿日・更新日を表示する。更新がある場合は投稿日に取り消し線を付ける。
  * @summary 記事の投稿日・更新日表示
  */
 export function PostDate({ date, publishedClassName, updated, updatedClassName }: Props) {

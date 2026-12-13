@@ -71,6 +71,33 @@ function isStyleTemplate(node: ts.Node): node is ts.TaggedTemplateExpression {
   return ts.isCallExpression(tag) && ts.isIdentifier(tag.expression) && tag.expression.text === 'styled';
 }
 
+/** CSS ファイルと、CSS テンプレートの本文 */
+const styleTexts = [
+  ...srcProduct.flatMap((file) =>
+    nodesOf(file)
+      .filter(isStyleTemplate)
+      .map((node) => ({ file, text: node.template.getText() })),
+  ),
+  ...srcAll.filter((file) => file.endsWith('.css')).map((file) => ({ file, text: readRepoFile(file) })),
+];
+
+/** export する値の名前(関数・変数・`export { }`)。型だけの export は含まない */
+function exportedNames(file: string): string[] {
+  return parseSource(file).statements.flatMap((statement) => {
+    if (ts.isExportDeclaration(statement)) {
+      const clause = statement.exportClause;
+      if (statement.isTypeOnly || !clause || !ts.isNamedExports(clause)) return [];
+      return clause.elements.filter((element) => !element.isTypeOnly).map((element) => element.name.text);
+    }
+    if (!ts.canHaveModifiers(statement)) return [];
+    if (!ts.getModifiers(statement)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return [];
+    if (ts.isFunctionDeclaration(statement)) return [statement.name?.text ?? ''];
+    return ts.isVariableStatement(statement)
+      ? statement.declarationList.declarations.map((declaration) => declaration.name.getText())
+      : [];
+  });
+}
+
 describe("'use client' を付けるファイル", () => {
   // 'use client' を付けるのに、hook・イベントハンドラー・ブラウザ API のどれも使わないファイル
   const WITHOUT_CLIENT_FEATURE = new Map([
@@ -146,28 +173,26 @@ describe('src/components の名前', () => {
       .filter((word) => VAGUE_WORDS.has(word));
   const components = srcFiles.filter((file) => file.startsWith('src/components/'));
 
-  test('ファイル名と export する部品の名前に Block・Wrapper・Widget・Module・Text を使わない(何を受け持つかが名前から読めないため)', () => {
-    const fileNames = components
-      .filter((file) => vagueWords(path.basename(file).split('.')[0]).length > 0)
-      .map((file) => `${file}: ${vagueWords(path.basename(file).split('.')[0]).join(', ')}`);
-    const exported = components
-      .filter((file) => !TEST_OR_STORY.test(file))
-      .flatMap((file) =>
-        parseSource(file).statements.flatMap((statement) => {
-          if (!ts.canHaveModifiers(statement)) return [];
-          if (!ts.getModifiers(statement)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return [];
-          const names = ts.isFunctionDeclaration(statement)
-            ? [statement.name?.text ?? '']
-            : ts.isVariableStatement(statement)
-              ? statement.declarationList.declarations.map((declaration) => declaration.name.getText())
-              : [];
-          return names
-            .filter((name) => /^[A-Z]/.test(name) && vagueWords(name).length > 0)
-            .map((name) => `${file}: ${name}`);
-        }),
-      );
+  const componentNames = components.flatMap((file) => {
+    const exported = TEST_OR_STORY.test(file) ? [] : exportedNames(file).filter((name) => /^[A-Z]/.test(name));
+    return [path.basename(file).split('.')[0], ...exported].map((name) => ({ file, name }));
+  });
 
-    expect([...fileNames, ...exported]).toEqual([]);
+  test('ファイル名と export する部品の名前に Block・Wrapper・Widget・Module・Text を使わない(何を受け持つかが名前から読めないため)', () => {
+    const vague = componentNames
+      .filter(({ name }) => vagueWords(name).length > 0)
+      .map(({ file, name }) => `${file}: ${name}: ${vagueWords(name).join(', ')}`);
+
+    expect(componentNames.length).toBeGreaterThan(0);
+    expect(vague).toEqual([]);
+  });
+
+  test('ファイル名と export する部品の名前を、単独の Inner・Outer・Container にしない(何の内側・外側かが読めないため。SectionInner のように対象を表す語を付ける)', () => {
+    const bare = componentNames
+      .filter(({ name }) => /^(Inner|Outer|Container)$/.test(name))
+      .map(({ file, name }) => `${file}: ${name}`);
+
+    expect(bare).toEqual([]);
   });
 
   test('公開入口 Name.tsx と並ぶ Name/ の中のファイルは、名前を Name で始めない(ディレクトリ名と重なり、パスが長くなるだけのため)', () => {
@@ -265,16 +290,6 @@ describe('data-* 属性', () => {
     ),
   );
 
-  /** CSS ファイルと、CSS テンプレートの本文 */
-  const styleTexts = [
-    ...srcProduct.flatMap((file) =>
-      nodesOf(file)
-        .filter(isStyleTemplate)
-        .map((node) => ({ file, text: node.template.getText() })),
-    ),
-    ...srcAll.filter((file) => file.endsWith('.css')).map((file) => ({ file, text: readRepoFile(file) })),
-  ];
-
   test('式で値を渡す data-* 属性を、CSS で [data-x] のように有無だけで選ばない(React は false を "false" として描画し、有無の選択は false のときも当たるため。[data-x=\'true\'] で選ぶ)', () => {
     const presenceOnly = styleTexts.flatMap(({ file, text }) =>
       Array.from(text.matchAll(/\[(data-[\w-]+)\]/g), ([, name]) => name)
@@ -299,6 +314,91 @@ test('src/app のルートグループは (ArchivePage)・(PostPage)・(SinglePa
   );
 
   expect([...groups].sort()).toEqual(['(ArchivePage)', '(PostPage)', '(SinglePage)']);
+});
+
+test('src/app の動的セグメント([x])の page・route は、generateStaticParams を export する(SSG で全ページをビルド時に生成するため)', () => {
+  const dynamicRoutes = srcProduct.filter(
+    (file) =>
+      file.startsWith('src/app/') &&
+      file.split('/').some((segment) => /^\[.+\]$/.test(segment)) &&
+      /^(page|route)\.[jt]sx?$/.test(path.basename(file)),
+  );
+  expect(dynamicRoutes.length).toBeGreaterThan(0);
+  expect(dynamicRoutes.filter((file) => !exportedNames(file).includes('generateStaticParams'))).toEqual([]);
+});
+
+describe('遅延読み込み', () => {
+  const LAZY_LOADERS = new Map([
+    [
+      'src/components/App/Search/SearchProvider.tsx',
+      '検索ダイアログは、開く操作(ボタンへの hover・focus、「/」と Cmd・Ctrl+K)のあとに必要になる。全ページの初期 JS に入れないため',
+    ],
+    [
+      'src/components/App/Search/engineLoader.ts',
+      '検索インデックス(dist/search.json)は、検索ダイアログを開くまで要らない。全ページの初期 JS に入れないため',
+    ],
+    [
+      'src/components/UI/ZoomImage/Controller.tsx',
+      'Dialog は react-aria の FocusScope などを含み、静的に import すると記事ページの初期 JS が増える。ズームは操作してから必要になるため',
+    ],
+  ]);
+
+  /** import()・next/dynamic・React.lazy。import type と型の位置の import('x') は、JS を分けないので当たらない */
+  const isLazyLoad = (node: ts.Node) => {
+    if (ts.isImportDeclaration(node)) {
+      return (
+        !node.importClause?.isTypeOnly &&
+        ts.isStringLiteral(node.moduleSpecifier) &&
+        node.moduleSpecifier.text === 'next/dynamic'
+      );
+    }
+    if (!ts.isCallExpression(node)) return false;
+    const callee = node.expression;
+    return callee.kind === ts.SyntaxKind.ImportKeyword || /^(React\.)?lazy$/.test(callee.getText());
+  };
+
+  test('import()・next/dynamic・React.lazy を使うのは、許可リストのファイルだけ(部品は静的に import し、初期 JS の増分が実測で大きいものだけを遅らせるため)', () => {
+    const lazy = locate(
+      srcProduct.filter((file) => !LAZY_LOADERS.has(file)),
+      isLazyLoad,
+      (node) => node.getText().split('\n')[0],
+    );
+
+    expect(lazy).toEqual([]);
+  });
+
+  test('許可リストのファイルは、まだ遅延読み込みを使う', () => {
+    const stale = [...LAZY_LOADERS.keys()].filter(
+      (file) => !srcProduct.includes(file) || !nodesOf(file).some(isLazyLoad),
+    );
+
+    expect(stale).toEqual([]);
+  });
+});
+
+describe('行数・幅で打ち切る省略', () => {
+  const TRUNCATING_FILES = new Map([
+    ['src/components/UI/LinkPreview.tsx', '高さが固定で、題名とドメインを 1 行、説明を 1 行に収める'],
+    ['src/ui/styles/tools/index.css', 'line-clamp の mixin を定義する'],
+    ['src/ui/styles/utilities/index.css', 'data-line-clamp 属性のスタイルを定義する'],
+  ]);
+  const TRUNCATION = /(?<![\w-])(?:-webkit-)?line-clamp\b|\[data-line-clamp\b|text-overflow\s*:\s*ellipsis\b/;
+  const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
+
+  const truncating = new Set([
+    ...styleTexts.filter(({ text }) => TRUNCATION.test(withoutComments(text))).map(({ file }) => file),
+    ...tsxProduct.filter((file) =>
+      nodesOf(file).some((node) => ts.isJsxAttribute(node) && node.name.getText() === 'data-line-clamp'),
+    ),
+  ]);
+
+  test('line-clamp・data-line-clamp・text-overflow: ellipsis を使うのは、許可リストのファイルだけ(一覧とカードのタイトルは全文を出すため)', () => {
+    expect([...truncating].filter((file) => !TRUNCATING_FILES.has(file))).toEqual([]);
+  });
+
+  test('許可リストのファイルは、まだ省略を指定する', () => {
+    expect([...TRUNCATING_FILES.keys()].filter((file) => !truncating.has(file))).toEqual([]);
+  });
 });
 
 describe('採らない API と書き方', () => {

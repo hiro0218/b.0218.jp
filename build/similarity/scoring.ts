@@ -1,9 +1,4 @@
-/**
- * 類似度スコアリングユーティリティ
- *
- * サブリニア TF、BM25 IDF、レア語フィルタ、IDF-weighted Jaccard を提供する。
- * doc-to-doc cosine similarity 向けの設計。
- */
+/** doc-to-doc cosine similarity 向けの設計。 */
 
 type IdfScores = Record<string, number>;
 type TfScores = Record<string, number>;
@@ -58,15 +53,7 @@ export function calculateBm25Idf(totalDocs: number, docFrequency: Record<string,
   return idfScores;
 }
 
-/**
- * レア語フィルタを適用する
- *
- * df < MIN_DOC_FREQUENCY のタームを除外し、
- * 1 記事にしか出現しないノイズを取り除く。
- *
- * @param docFrequency - 各タームの文書頻度
- * @returns フィルタ済みの文書頻度
- */
+/** 1 記事にしか出現しないタームをノイズとして取り除く */
 export function filterRareTerms(docFrequency: Record<string, number>): Record<string, number> {
   const filtered: Record<string, number> = {};
 
@@ -79,12 +66,6 @@ export function filterRareTerms(docFrequency: Record<string, number>): Record<st
   return filtered;
 }
 
-/**
- * 文書頻度を計算する
- *
- * @param processedContents - 各文書のトークンリスト
- * @returns 各タームの文書頻度
- */
 export function calculateDocFrequency(processedContents: string[][]): Record<string, number> {
   const docFrequency: Record<string, number> = {};
 

@@ -121,7 +121,7 @@ export const WithUpdatedDate: Story = {
 };
 
 /**
- * カテゴリで左上のアイコンと色が変わる。development / technology / other を Controls で切り替えて確認できる。
+ * カテゴリでアイコンと色が変わる。development / technology / other を Controls で切り替えて確認できる。
  *
  * @summary 大分類アイコン付き
  */

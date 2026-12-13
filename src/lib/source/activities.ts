@@ -32,5 +32,4 @@ function isActivities(value: unknown): value is Activities {
   );
 }
 
-/** 登壇・執筆などの活動実績（companies / works）を取得する。 */
 export const getActivitiesJson = createEagerSource(activitiesData, isActivities, 'activities');

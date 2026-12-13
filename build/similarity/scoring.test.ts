@@ -19,7 +19,6 @@ describe('calculateSublinearTf', () => {
   });
 
   it('複数出現のタームに対してサブリニア TF を返す', () => {
-    // 'react' が 3 回出現 → 1 + log(3) ≈ 2.0986
     const result = calculateSublinearTf(['react', 'next', 'react', 'react']);
     expect(result.react).toBeCloseTo(1 + Math.log(3), 5);
     expect(result.next).toBeCloseTo(1, 5);
@@ -28,7 +27,6 @@ describe('calculateSublinearTf', () => {
 
 describe('calculateBm25Idf', () => {
   it('BM25 IDF の計算式が正しいこと', () => {
-    // N=10、df=3 のとき log((10 - 3 + 0.5) / (3 + 0.5) + 1) = log(7.5/3.5 + 1) = log(3.1429)
     const result = calculateBm25Idf(10, { term: 3 });
     const expected = Math.log((10 - 3 + 0.5) / (3 + 0.5) + 1);
     expect(result.term).toBeCloseTo(expected, 5);
@@ -89,7 +87,6 @@ describe('calculateIdfWeightedJaccard', () => {
   });
 
   it('IDF が高いタグの共通が重み付けに反映されること', () => {
-    // rare タグ (IDF=5.0) が共通 vs common タグ (IDF=0.5) が共通
     const tagIdf = { rare: 5.0, common: 0.5, other: 1.0 };
 
     // rare が共通: numerator=5.0, denominator=5.0+1.0=6.0 → 5/6=0.833

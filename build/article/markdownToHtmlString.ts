@@ -55,7 +55,6 @@ const sanitizeSchema: Schema = {
 const BREAK_PATTERN = /\r?\n|\r/g;
 const replaceWithBreak: ReplaceFunction = () => ({ type: 'break' });
 
-/** 改行を break に置き換える remark のプラグイン */
 function remarkBreaks() {
   return (tree: Parameters<typeof findAndReplace>[0]) => {
     findAndReplace(tree, [BREAK_PATTERN, replaceWithBreak]);

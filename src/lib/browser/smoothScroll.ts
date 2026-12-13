@@ -1,13 +1,5 @@
 import { isSSR } from '@/lib/browser/isSSR';
 
-/**
- * ユーザーのモーション設定に基づいてスクロール動作を決定
- * - SSR環境: 'instant' を返す
- * - prefers-reduced-motion: reduce の場合: 'instant' を返す
- * - それ以外: 'smooth' を返す
- *
- * @returns スクロール動作（'instant' または 'smooth'）
- */
 export const getScrollBehavior = (): ScrollBehavior => {
   if (isSSR) return 'instant';
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
@@ -53,7 +45,6 @@ const focusOnTarget = (element: HTMLElement): void => {
   element.setAttribute('tabindex', '-1');
   element.focus({ preventScroll: true });
 
-  // blurイベントで元のtabindex状態に復元
   element.addEventListener(
     'blur',
     () => {

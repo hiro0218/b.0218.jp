@@ -32,7 +32,7 @@ describe('serializeLinkPreviewData / isLinkPreviewData', () => {
     expect(isLinkPreviewData(JSON.parse(json))).toBe(true);
   });
 
-  it('thumbnail が undefined の場合、JSON からキーごと落ちて不正な payload と判定する', () => {
+  it('OGP 画像が無く thumbnail のキーが無い場合、正しい payload と判定する', () => {
     const json = serializeLinkPreviewData({
       link: 'https://example.com',
       card: 'summary',
@@ -42,7 +42,13 @@ describe('serializeLinkPreviewData / isLinkPreviewData', () => {
       domain: 'example.com',
     });
 
-    expect(isLinkPreviewData(JSON.parse(json))).toBe(false);
+    expect(isLinkPreviewData(JSON.parse(json))).toBe(true);
+  });
+
+  it('thumbnail が文字列でない場合、不正な payload と判定する', () => {
+    const data = { link: 'a', card: 'summary', thumbnail: 1, title: 't', description: '', domain: 'd' };
+
+    expect(isLinkPreviewData({ type: 'link-preview', data })).toBe(false);
   });
 
   it('type が link-preview 以外の場合、不正な payload と判定する', () => {
@@ -98,8 +104,13 @@ describe('parseLinkPreviewData', () => {
     expect(parseLinkPreviewData(serializeLinkPreviewData(data))).toEqual({ type: 'link-preview', data });
   });
 
-  it('thumbnail が欠落した JSON の場合、null を返す', () => {
-    expect(parseLinkPreviewData(serializeLinkPreviewData({ ...data, thumbnail: undefined }))).toBeNull();
+  it('thumbnail が欠落した JSON の場合、thumbnail の無いデータを返す', () => {
+    const withoutThumbnail = { ...data, thumbnail: undefined };
+
+    expect(parseLinkPreviewData(serializeLinkPreviewData(withoutThumbnail))).toEqual({
+      type: 'link-preview',
+      data: withoutThumbnail,
+    });
   });
 
   it('JSON として壊れている場合、失敗を記録して null を返す', () => {

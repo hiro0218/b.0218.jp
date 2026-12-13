@@ -9,7 +9,7 @@ const textEllipsis = css`
 type Props = {
   link: string;
   card: string;
-  thumbnail: string;
+  thumbnail?: string;
   title: string;
   description: string;
   domain: string;

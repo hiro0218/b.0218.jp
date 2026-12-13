@@ -25,7 +25,6 @@ export async function buildTerm(posts: Post[]): Promise<void> {
   const tagsMap = Object.fromEntries([...tagGroups.values()].map(({ tag, slugs }) => [tag, [...slugs]]));
   await writeDist('tags', tagsMap);
 
-  // 件数の多い順
   const tagsWithCount = Object.entries(tagsMap)
     .map(([name, slugs]) => ({ name, count: slugs.length }))
     .sort((a, b) => b.count - a.count);

@@ -67,7 +67,6 @@ interface TriggerButtonProps {
   onPrefetch?: () => void;
 }
 
-/** 画像をクリックしてズームモーダルを開くためのボタン */
 export function TriggerButton({ label, isOpen, zoomIn, onPrefetch }: TriggerButtonProps): ReactNode {
   // 開いている間だけ aria-disabled を付けず、onClick も外さない。開いている間は、モーダルの dialog がボタンを操作できなくする。閉じる遷移の最中の押下は useImageZoom が止める
   return (

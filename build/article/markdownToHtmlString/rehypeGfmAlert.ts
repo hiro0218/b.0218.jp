@@ -8,7 +8,6 @@ import { ALERT_KINDS, type AlertKind, GFM_ALERT_CLASS_NAME, serializeAlertData }
 // ラベルの文字列を、ALERT_KINDS とは別にここへ並べない。並べると、綴りの違う種別が型を通る。runtime の検証で弾かれ、記事の alert が消える
 const ALERT_KIND_BY_LABEL = new Map<string, AlertKind>(ALERT_KINDS.map((kind) => [`[!${kind.toUpperCase()}]`, kind]));
 
-/** 最初のラベルのテキストと、その直後の br を取り除く */
 function removeLabel(nodes: ElementContent[]): ElementContent[] {
   const labelIndex = nodes.findIndex((node) => node.type === 'text' && ALERT_KIND_BY_LABEL.has(node.value));
   if (labelIndex === -1) return nodes;
@@ -41,13 +40,11 @@ export default function rehypeGfmAlert() {
       // alert でない blockquote からも、改行だけのテキストを除く
       node.children = node.children.filter((child) => !(child.type === 'text' && child.value === '\n'));
 
-      // 最初の子は、プレーンテキストのラベルで始まる段落に限る
       const [paragraph] = node.children;
       if (!isElement(paragraph, 'p') || paragraph.children[0]?.type !== 'text') return;
       const alertKind = ALERT_KIND_BY_LABEL.get(paragraph.children[0].value);
       if (!alertKind) return;
 
-      // 段落の間には空行を入れる
       const alertText = node.children
         .filter((child) => child.type === 'element')
         .map((child) => toHtml(removeLabel(child.children)))

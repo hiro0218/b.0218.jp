@@ -17,5 +17,4 @@ function isPageArray(value: unknown): value is Page[] {
   return Array.isArray(value) && value.every(isPage);
 }
 
-/** 固定ページ (about / privacy 等、Post と区別される非記事) を取得する。 */
 export const getPagesJson = createEagerSource(pagesData, isPageArray, 'pages');

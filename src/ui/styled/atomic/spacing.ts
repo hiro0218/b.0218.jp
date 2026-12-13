@@ -1,13 +1,6 @@
-/**
- * 余白の Atomic CSS
- */
-
 import { css } from '@/ui/styled';
 import type { SpaceGap } from '@/ui/styled/theme/tokens/spacing';
 
-/**
- * Gap Atomic CSS クラスマップ
- */
 export const gapClasses = {
   0: css`
     gap: 0;

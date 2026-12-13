@@ -45,9 +45,9 @@ export const WideGap: Story = {
 };
 
 /**
- * 子要素を均等幅に配分する派生。要素数が固定の主要ナビに使う。
+ * 子要素を均等幅に配分する派生。タグ一覧ページのタグに使う。
  *
- * @summary 均等幅の主要ナビ
+ * @summary 均等幅の配分
  */
 export const Wide: Story = {
   name: '均等配分',

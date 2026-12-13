@@ -25,8 +25,6 @@ function isTagSimilarityScores(value: unknown): value is TagSimilarityScores {
 // 検出する fail-fast の仕組み (読み込み + キャッシュ + shape 検証 + throw) は
 // Source と同じ内部機構 (createEagerSource) を共有する。
 
-/** タグ間の類似度スコアを取得する。 */
 export const getSimilarTag = createEagerSource(tagsSimilarityData, isTagSimilarityScores, 'tags-similarity');
 
-/** タグ名 → カテゴリ名のマッピングを取得する。 */
 export const getTagCategoriesJson = createEagerSource(tagCategoriesData, isTagCategoryMap, 'tag-categories');

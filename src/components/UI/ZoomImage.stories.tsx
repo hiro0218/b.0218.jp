@@ -48,9 +48,9 @@ export const WithClassName: Story = {
 };
 
 /**
- * 100px 以下の画像はズーム対象外。サムネイルやアイコンを誤ってズーム可能にしないための閾値。
+ * 幅と高さがどちらも 100px 未満の画像はズーム対象外。サムネイルやアイコンを誤ってズーム可能にしないための閾値。
  *
- * @summary 閾値以下はズーム不可
+ * @summary 閾値未満はズーム不可
  */
 export const SmallImage: Story = {
   name: '小画像',

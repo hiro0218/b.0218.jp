@@ -1,8 +1,3 @@
-/**
- * ビルドプロセスで使用する共通パス定義
- * @description
- * ビルドスクリプト全体で一貫したパス参照を提供する
- */
 import path from 'node:path';
 import { FILENAME_POSTS } from '@/constants';
 

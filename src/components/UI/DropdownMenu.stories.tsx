@@ -85,7 +85,6 @@ export const ToggleMenu: Story = {
     const links = canvas.getAllByRole('link');
     await expect(links).toHaveLength(3);
 
-    // リンク選択で閉じてトリガーへ focus が戻る
     await userEvent.click(links[0]);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await expect(trigger).toHaveFocus();

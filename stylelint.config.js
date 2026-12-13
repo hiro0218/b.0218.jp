@@ -216,12 +216,34 @@ function disallowedValuesWithout(exempt) {
 // 斜体と太字を変えない要素（強調を表す要素ではなく、合成の斜体も使わないため）。セレクタの対象（最後の複合セレクタ）がこれらの要素のときだけ当たる
 const NO_EMPHASIS_ELEMENTS =
   /(?:^|[\s>+~,(])(?:i|cite|dfn|address|var)(?![\w-])[^\s>+~,()]*(?:\([^)]*\)[^\s>+~,()]*)*\s*(?:,|\)|$)/;
+// セレクタごとに変えない指定と、その理由。複数に当たるセレクタには、先に書いたものだけが効く
+const FIXED_PROPERTIES = [
+  {
+    selector: NO_EMPHASIS_ELEMENTS,
+    properties: ['font-style', 'font-weight'],
+    reason:
+      'i・cite・dfn・address・var は強調を表す要素ではないので太字にせず、既定の斜体も変えません。合成の斜体を使わないので、斜体を外しても和文の見た目は変わらないためです',
+  },
+  {
+    selector: /\[aria-current\b/,
+    properties: ['font-weight'],
+    reason:
+      '選択状態（aria-current）は太字にせず、面（background-color の塗り）で示してください（docs/design-system/principles.md の「線と面」）',
+  },
+];
+
+// plugin/browser-compat は範囲で抑制しない。あとから足した未対応の宣言も黙って通るため
+const RANGED_COMPAT_DISABLE = /^(?!\s*stylelint-disable(?!-)(?:(?!--)[\s\S])*plugin\/browser-compat)/;
+
+const CLASS_NAME = /^(?!(?:inner|outer|container)$)(?!.*\d$)/i;
 
 module.exports = {
   extends: ['stylelint-config-recommended', 'stylelint-config-recess-order'],
   // 抑制には規則名と `-- 理由` を書かせ、何も抑えていない抑制は残さない
   reportDescriptionlessDisables: true,
   reportNeedlessDisables: true,
+  // 規則名を書かない抑制は、全規則とともに plugin/browser-compat も外す
+  reportUnscopedDisables: true,
   plugins: [
     'stylelint-plugin-isolate-on-stack',
     'stylelint-declaration-block-no-ignored-properties',
@@ -269,10 +291,24 @@ module.exports = {
       { message: (selector) => `"${selector}" の手動の改行指定は採らない指定です。${MANUAL_BREAK}` },
     ],
     'rule-selector-property-disallowed-list': [
-      { [String(NO_EMPHASIS_ELEMENTS)]: ['font-style', 'font-weight'] },
+      Object.fromEntries(FIXED_PROPERTIES.map(({ selector, properties }) => [String(selector), properties])),
       {
         message: (selector, property) =>
-          `"${selector}" の "${property}" は変えません。i・cite・dfn・address・var は強調を表す要素ではないので太字にせず、既定の斜体も変えません。合成の斜体を使わないので、斜体を外しても和文の見た目は変わらないためです`,
+          `"${selector}" の "${property}" は変えません。${FIXED_PROPERTIES.find((fixed) => fixed.selector.test(selector))?.reason}`,
+      },
+    ],
+    'comment-pattern': [
+      RANGED_COMPAT_DISABLE,
+      {
+        message:
+          'plugin/browser-compat の抑制は、stylelint-disable-line か stylelint-disable-next-line で行に限ってください',
+      },
+    ],
+    'selector-class-pattern': [
+      CLASS_NAME,
+      {
+        message: (selector) =>
+          `"${selector}" は使えないクラス名です。末尾に番号を付けず、役割が違えば役割名、見た目の種類が違えば data-variant、位置で選ぶだけなら :nth-child() を使ってください。inner・outer・container は単独で使わず、section-inner のように対象を表す語を付けます。番号や単独の語からは、何を受け持つかが読めないためです`,
       },
     ],
     'declaration-property-value-allowed-list': [ALLOWED_VALUES, ALLOWED_VALUES_OPTIONS],

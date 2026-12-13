@@ -5,7 +5,7 @@
 - 文書の種類ごとの定めがある場合は、その定めを優先する
 - `.github/copilot-instructions.md` の `<!-- BEGIN:nextjs-agent-rules -->`〜`<!-- END:nextjs-agent-rules -->` と `<!-- BEGIN:nextjs-agent-upgrade -->`〜`<!-- END:nextjs-agent-upgrade -->` の間は `next dev` が書き込むので、手で直さない
 - 1 つの文書には 1 つの主題を書く
-- Claude Code が `.claude/rules/` の規則から読む項目は `paths` だけである。`paths` を書かない規則は、起動時に毎回読み込まれる
+- `.claude/rules/` の規則のうち `paths` を書かないものは、起動時に毎回読み込まれる
 - 言語と文体は、`.github/copilot-instructions.md` の「プロジェクト」にある「言語」に従う。README.md と SECURITY.md は英語のまま直す
 - 既存の文書の、このガイドラインに沿わない箇所やコードと食い違う記述は、依頼がなければ書き換えない。直すのは依頼された範囲と、その変更で合わなくなる箇所（要約・一覧・リンク）に限り、ほかに気づいた点は依頼者に伝える
 

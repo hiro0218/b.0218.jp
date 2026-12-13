@@ -14,7 +14,6 @@ const title = 'タグ';
 const description = `${tags.length}件のタグ`;
 const url = `${SITE_URL}/tags`;
 
-// 構造化データのリスト
 const listItem = tags.slice(0, 20).map(({ name }, i): ListItem => ({
   '@type': 'ListItem',
   position: i + 1,

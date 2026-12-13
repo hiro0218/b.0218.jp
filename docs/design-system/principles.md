@@ -14,11 +14,11 @@
 - **色だけで伝えない**: 状態や重要度は、色に加えてラベル、線、太さ、位置、形で示す。
 - **読みやすさを優先する**: 本文は左揃えを基本にし、長すぎる行と詰まった行間を避ける。
 - **代替情報を残す**: 画像・図版には意味のある alt を付け、説明に必要な情報は本文にも置く。
-- **判断を文書化する**: アクセシビリティや表示上の判断は、token 定義、コンポーネント JSDoc、ルールのいずれかに残す。
+- **判断を文書化する**: アクセシビリティや表示上の判断は、token 定義、コンポーネント JSDoc、`docs/` のいずれかに残す。
 
 ## 線と面
 
-- 選択状態（current）は面で示し、太字にしない。
+- 選択状態（current）は面で示す。
 - カードの中に装飾カードを重ねて階層を作らない。
 
 ## デザイン品質
@@ -44,11 +44,4 @@
 
 ## 参照
 
-- トークンの運用: [tokens.md](./tokens.md)
-- 余白の決め方: [spacing.md](./spacing.md)
-- タイポグラフィ: [typography.md](./typography.md)
-- Panda CSS 規則: [styling.md](../conventions/styling.md)
-- UI 命名: [terminology.md](./terminology.md)
-- コンポーネントの責務: [layers.md](../architecture/layers.md)
-- 共通化（昇格条件）: [file-placement.md](../architecture/file-placement.md#配置型-b-の昇格条件)
 - [Adobe Spectrum: Inclusive design](https://spectrum.adobe.com/page/inclusive-design/)

@@ -14,7 +14,6 @@ export const shikiCss = defineGlobalStyles({
     overflow: 'auto',
   },
 
-  // 言語名のラベル
   'pre > code[data-language]::before': {
     content: 'attr(data-language)',
     marginBottom: 'var(--spacing-75)',
@@ -24,17 +23,14 @@ export const shikiCss = defineGlobalStyles({
     pointerEvents: 'none',
   },
 
-  // ライトモード
   'html:not(.dark) .shiki, html:not(.dark) .shiki span': {
     color: 'var(--shiki-light)',
   },
 
-  // ダークモード
   '.dark .shiki, .dark .shiki span': {
     color: 'var(--shiki-dark)',
   },
 
-  // 差分の強調
   '.shiki .line[data-diff="add"]': {
     backgroundColor: '#e6ffec',
   },

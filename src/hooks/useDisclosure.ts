@@ -14,7 +14,6 @@ export function useDisclosure() {
 
   const collapse = () => setIsExpanded(false);
 
-  // 領域の外の操作で閉じる（開いている場合のみハンドラを設定）
   useInteractOutside({
     ref: rootRef,
     isDisabled: !isExpanded,

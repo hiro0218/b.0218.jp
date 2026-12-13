@@ -14,8 +14,3 @@
 4. 値が連続して変わるものは、CSS 変数で渡す
 
 `data-slot` は、部品の境界を越えて選ぶときだけ付ける。例: 親の部品が、子の部品の中の要素を選ぶ（`UI/CodeBlock/CopyButton.tsx` の `copy-button` を `UI/CodeBlock.tsx` が選ぶ）。
-
-## 参照
-
-- Zero Margin: [layout.md](../components/layout.md#zero-margin-principle)
-- デザイン原則: [principles.md](../design-system/principles.md)、トークン階層: [tokens.md](../design-system/tokens.md#トークン階層)

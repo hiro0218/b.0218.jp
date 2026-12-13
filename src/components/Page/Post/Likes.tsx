@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import { Avatar, AvatarGroup } from '@/components/UI/Avatar/Avatar';
+import { AVATAR_SIZE_PX, Avatar, AvatarGroup } from '@/components/UI/Avatar/Avatar';
 import { Heading } from '@/components/UI/Heading';
 import { Stack } from '@/components/UI/Layout/Stack';
 import { WEBMENTION } from '@/constants';
@@ -17,7 +17,7 @@ type Props = {
  */
 export function PostLikes({ url }: Props) {
   const headingId = useId();
-  const [likes, setLikes] = useState<Like[] | null>(null);
+  const [likes, setLikes] = useState<Like[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -36,21 +36,27 @@ export function PostLikes({ url }: Props) {
     };
   }, [url]);
 
-  if (!likes || likes.length === 0) return null;
-
+  // 届くまで、また 0 件のときに null を返さない。届いた時点で場所を作ると、下の関連記事が押し下がる
   return (
-    <Stack aria-labelledby={headingId} as="section" gap={300}>
-      <Heading as="h2" className="sr-only" id={headingId}>
-        {likes.length === 1 ? '1 Like' : `${likes.length} Likes`}
-      </Heading>
-      <AvatarGroup>
-        {likes.map((like) => (
-          <Avatar key={like.id} name={like.authorName} src={like.authorPhoto} />
-        ))}
-      </AvatarGroup>
-    </Stack>
+    <div style={slotStyle}>
+      {likes.length > 0 ? (
+        <Stack aria-labelledby={headingId} as="section" gap={300}>
+          <Heading as="h2" className="sr-only" id={headingId}>
+            {likes.length === 1 ? '1 Like' : `${likes.length} Likes`}
+          </Heading>
+          <AvatarGroup>
+            {likes.map((like) => (
+              <Avatar key={like.id} name={like.authorName} src={like.authorPhoto} />
+            ))}
+          </AvatarGroup>
+        </Stack>
+      ) : null}
+    </div>
   );
 }
+
+// アバター 1 行の高さ
+const slotStyle = { minHeight: AVATAR_SIZE_PX };
 
 async function fetchLikes(targetUrl: string, signal: AbortSignal): Promise<Like[]> {
   const requestUrl = `${WEBMENTION.mentionsApi}?${new URLSearchParams({

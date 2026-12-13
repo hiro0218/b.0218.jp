@@ -1,4 +1,3 @@
-/** タグ表示名を URL パスセグメントに変換する。 */
 export function tagUrlPath(name: string): string {
   return encodeURIComponent(name);
 }

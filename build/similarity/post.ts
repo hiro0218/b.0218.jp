@@ -201,11 +201,7 @@ function findCandidateIndices(target: Doc, targetIndex: number, docIndicesByTag:
 }
 
 /**
- * 各記事に対して関連度の高い記事を計算し、類似度スコアを返す
- *
- * @param posts - 全記事の配列。slug は一意で、tags を持つ
- * @param sortedTags - タグ間の類似度スコアマップ
- * @returns 記事スラッグをキーとし、関連記事スラッグとスコアのマップを値とする配列
+ * @param posts - slug が一意であること
  */
 export async function getRelatedPosts(posts: Post[], sortedTags: TagSimilarityScores): Promise<PostSimilarityIndex> {
   const docs = createDocs(posts, await tokenizePosts(posts), sortedTags);

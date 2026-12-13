@@ -1,3 +1,8 @@
+:root {
+  /* em は使う側の要素で解決される。記事の見出しは、リンクが付く前からこの幅を空ける（Page/Post/Content/Client.tsx） */
+  --mokuji-anchor-size: 1.5em;
+}
+
 [data-mokuji-anchor] {
   @mixin link-style;
   @mixin link-style--hover-effect;
@@ -5,8 +10,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5em;
-  height: 1.5em;
+  width: var(--mokuji-anchor-size);
+  height: var(--mokuji-anchor-size);
   margin: auto;
   /* 押せる範囲を行の高さまで縮めない。タッチの画面で押しにくくなるため */
   margin-block: min(0px, calc((1lh - var(--sizes-touch-target)) / 2));

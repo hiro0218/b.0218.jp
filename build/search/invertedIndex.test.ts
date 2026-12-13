@@ -33,11 +33,9 @@ describe('generateSearchIndex', () => {
 
     const { invertedIndex, searchData } = generateSearchIndex(posts, mockTokenizer);
 
-    // react タグで両方の記事IDが登録される
     expect(invertedIndex['react']).toContain(0);
     expect(invertedIndex['react']).toContain(1);
 
-    // searchData が正しく生成される
     expect(searchData).toHaveLength(2);
     expect(searchData[0].slug).toBe('react-intro');
     expect(searchData[1].slug).toBe('react-advanced');
@@ -70,7 +68,6 @@ describe('generateSearchIndex', () => {
 
     const { invertedIndex } = generateSearchIndex(posts, mockTokenizer);
 
-    // 正規化されたタグ typescript に両方の記事IDが含まれる
     expect(invertedIndex['typescript']).toContain(0);
     expect(invertedIndex['typescript']).toContain(1);
   });

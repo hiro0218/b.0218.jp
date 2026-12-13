@@ -41,6 +41,12 @@ export function Client({ children }: ClientProps) {
 const mokujiStyle = css`
   margin-top: var(--spacing-400);
 
+  /* 見出しの無い記事を、PostMokuji の data-visible だけで隠さない。effect が動くまで枠が出て、消えた分だけ本文が上へ動くため。
+     対象の見出しは mokuji.js と同じ（引用の中を除く） */
+  &:not(:has(~ section :is(h1, h2, h3, h4, h5, h6):not(blockquote *))) {
+    display: none;
+  }
+
   @media (--isPostTwoColumn) {
     margin-top: 0;
   }
@@ -48,4 +54,12 @@ const mokujiStyle = css`
 
 const contentStyle = css`
   margin-top: var(--spacing-page);
+
+  /* 「#」のリンク（mokuji.js が後から足す）の幅を、先に空けておく。空けないと、足した時点で見出しが折り返し、下の本文が動く。
+     引用の中の見出しには、リンクが付かない。固定ページは目次を作らないので、post-content の共通の CSS に置かない */
+  & :is(h1, h2, h3, h4, h5, h6):not(blockquote *, :has(> [data-mokuji-anchor]))::after {
+    display: inline-block;
+    width: var(--mokuji-anchor-size);
+    content: '';
+  }
 `;

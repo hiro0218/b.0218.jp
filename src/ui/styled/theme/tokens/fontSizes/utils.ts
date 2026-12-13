@@ -8,7 +8,4 @@ export const getStep = (n: number): number => {
   return 1.25 + n * 0.25;
 };
 
-/**
- * ステップ値をピクセル単位のフォントサイズに変換
- */
 export const getFontSizeStep = (n: number): number => SPACING_BASE_PX * getStep(n);

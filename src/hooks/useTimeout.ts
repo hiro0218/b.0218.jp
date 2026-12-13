@@ -7,9 +7,6 @@ interface UseTimeoutReturn {
   cancel: () => void;
 }
 
-/**
- * setTimeout を管理します。
- */
 export function useTimeout(): UseTimeoutReturn {
   const timeoutIdRef = useRef<number | null>(null);
 

@@ -16,8 +16,6 @@ function isTagCountsArray(value: unknown): value is TagCounts[] {
   );
 }
 
-/** タグ名 → 該当 Post の slug 配列の TagIndex を取得する。 */
 export const getTagsJson = createEagerSource(tagsData, isTagIndex, 'tags');
 
-/** TagCounts (display name + count) の配列を取得する。 */
 export const getTagsWithCount = createEagerSource(tagsWithCountData, isTagCountsArray, 'tags-with-count');

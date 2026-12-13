@@ -1,6 +1,5 @@
 import type { TagCategoryMap, TagCategoryName } from '@/types/source';
 
-/** どのカテゴリにも親和度がない場合のデフォルトカテゴリ */
 const DEFAULT_CATEGORY: TagCategoryName = 'other';
 
 /**
@@ -59,20 +58,11 @@ function clusterAffinity(
   return totalAffinity / (cluster.length * effectiveSeeds.length);
 }
 
-/**
- * LP クラスタを 3 カテゴリに分類し、タグ → カテゴリのマッピングを生成する
- *
- * 全カテゴリの親和度が 0 のクラスタは DEFAULT_CATEGORY に分類される。
- *
- * @param clusters - Label Propagation で得られたクラスタ配列
- * @param adjMap - タグ間の Jaccard 隣接マップ
- * @returns タグ名 → カテゴリ名のマッピング
- */
+/** 全カテゴリの親和度が 0 のクラスタは DEFAULT_CATEGORY に分類される。 */
 export function classifyTags(clusters: string[][], adjMap: Map<string, Map<string, number>>): TagCategoryMap {
   const tagToCategory: TagCategoryMap = {};
 
   for (const cluster of clusters) {
-    // 最も親和度が高いカテゴリに割り当て（全スコア 0 ならデフォルトカテゴリ）
     let bestCategory: TagCategoryName = DEFAULT_CATEGORY;
     let bestScore = 0;
 

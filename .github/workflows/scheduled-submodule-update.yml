@@ -32,9 +32,4 @@ jobs:
           git commit -am "🤖: Update submodules"
           git push
 
-# コミットすることでVercelのCIが実行されるためwebhookが不要
-#       - name: Webhook
-#         if: ${{ env.isChanged == 'true' }}
-#         uses: joelwmale/webhook-action@master
-#         with:
-#           url: ${{ secrets.VERCEL_WEBHOOK }}
+# Vercel への webhook は送らない。コミットすると Vercel の CI が実行されるため

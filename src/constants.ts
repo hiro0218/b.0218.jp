@@ -55,9 +55,6 @@ export const FILENAME_POSTS = 'posts';
  */
 export const TAG_VIEW_LIMIT = 3;
 
-/**
- * Google AdSense の設定
- */
 export const GOOGLE_ADSENSE = {
   LAYOUT: 'in-article',
   FORMAT: 'fluid',

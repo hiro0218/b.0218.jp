@@ -14,7 +14,6 @@ function isOptional(value: unknown, type: 'string' | 'boolean'): boolean {
   return value === undefined || typeof value === type;
 }
 
-/** PostSummary と Post が共通に持つフィールドを検証する */
 function hasPostSummaryFields(value: Record<string, unknown>): boolean {
   return (
     typeof value.title === 'string' &&

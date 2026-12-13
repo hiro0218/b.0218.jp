@@ -4,10 +4,8 @@ import { css } from '@/ui/styled';
 export type AlertType = 'note' | 'tip' | 'important' | 'warning' | 'caution';
 
 type Props = {
-  /** アラートの種類。重要度と視覚表現が変わる */
   type: AlertType;
   html: string;
-  /** ラベル（Note, Warning 等）を非表示にする */
   hideLabel?: boolean;
 };
 

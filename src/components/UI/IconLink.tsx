@@ -12,7 +12,6 @@ import { iconControl } from '@/ui/styled/components/iconControl';
 type CommonProps = {
   'aria-label': string;
   children: ReactNode;
-  /** ホバー時のツールチップ文字列。指定すると Tooltip でラップする */
   tooltip?: string;
   /** メニュー展開中などに hover overlay を強制表示する */
   'data-active'?: boolean;

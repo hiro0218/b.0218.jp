@@ -62,25 +62,35 @@ const UI_INTERNAL = {
   message: 'UI module の内部ファイルを直接 import しないでください。公開入口を経由してください',
 };
 
+// Search は App の中の Feature Module で、外から使う入口は Provider と Trigger の 2 つ。App/Search の中の override だけが omit する
+const SEARCH_INTERNAL = {
+  group: [
+    '@/components/App/Search/*',
+    '@/components/App/Search/**',
+    '!@/components/App/Search/SearchProvider',
+    '!@/components/App/Search/SearchTrigger',
+  ],
+  message:
+    'App/Search の内部ファイルを直接 import しないでください。SearchProvider か SearchTrigger を経由してください',
+};
+
+const DOMAIN_VALUES = {
+  group: [
+    '@/lib/source/*',
+    '@/lib/source/**',
+    '@/lib/post/*',
+    '@/lib/post/**',
+    '@/lib/tag/*',
+    '@/lib/tag/**',
+    '@/constants',
+  ],
+  message: 'UI と src/hooks でドメインの値を読まないでください。読み込み済みの値を props か引数で受けてください',
+};
+
 const APP_PATTERNS = [layer('App', 'Page')];
+const SEARCH_IMPORTS = { patterns: APP_PATTERNS, omit: [SEARCH_INTERNAL] };
 // UI は props で入力を受け、data loading・URL 状態・ドメインの値を自分で読まない。どのページからも同じに使える表示と操作の部品に保つため
-const UI_PATTERNS = [
-  layer('UI', 'App'),
-  layer('UI', 'Page'),
-  layer('UI', 'Functional'),
-  {
-    group: [
-      '@/lib/source/*',
-      '@/lib/source/**',
-      '@/lib/post/*',
-      '@/lib/post/**',
-      '@/lib/tag/*',
-      '@/lib/tag/**',
-      '@/constants',
-    ],
-    message: 'UI でドメインの値を読まないでください。読み込み済みの値を props で受けてください',
-  },
-];
+const UI_PATTERNS = [layer('UI', 'App'), layer('UI', 'Page'), layer('UI', 'Functional'), DOMAIN_VALUES];
 const UI_PATHS: Array<RestrictedPath> = [
   {
     name: 'next/navigation',
@@ -103,7 +113,7 @@ const MANUAL_MEMO: RestrictedPath = {
 };
 
 const SRC_PATHS = [...REJECTED_APIS, ...LEGACY_DIALOG_APIS, MANUAL_MEMO];
-const SRC_PATTERNS = [BARREL, NEXT_FONT, DIST_LOADER, STYLED_SYSTEM, UI_INTERNAL];
+const SRC_PATTERNS = [BARREL, NEXT_FONT, DIST_LOADER, STYLED_SYSTEM, UI_INTERNAL, SEARCH_INTERNAL];
 
 // src の no-restricted-imports はこの関数で組み立て、共通の禁止を個別の override に書かない。
 // 同じ rule の options は後ろの override が丸ごと置き換えるため、書き忘れた層では禁止が抜ける。外すときは omit に書く
@@ -117,7 +127,7 @@ function srcRestrictedImports({
   patterns?: Array<RestrictedPattern>;
   build?: RestrictedPattern;
   omit?: Array<RestrictedPath | RestrictedPattern>;
-}) {
+}): ['error', { paths: RestrictedPath[]; patterns: RestrictedPattern[] }] {
   const kept = (rule: RestrictedPath | RestrictedPattern) => !omit.includes(rule);
   return [
     'error',
@@ -125,11 +135,11 @@ function srcRestrictedImports({
       paths: [...SRC_PATHS.filter(kept), ...paths],
       patterns: [...SRC_PATTERNS.filter(kept), ...patterns, build],
     },
-  ] as const;
+  ];
 }
 
 /** build の no-restricted-imports。`allowed` は、共有の契約のほかに import を許す src */
-function buildRestrictedImports(allowed: string[] = []) {
+function buildRestrictedImports(allowed: string[] = []): ['error', { patterns: RestrictedPattern[] }] {
   return [
     'error',
     {
@@ -155,7 +165,7 @@ function buildRestrictedImports(allowed: string[] = []) {
         },
       ],
     },
-  ] as const;
+  ];
 }
 
 // テストで querySelector・ByTestId を使ってよい呼び出し。ロールと名前で同じ強さに確かめられないものだけを、理由と一緒に足す。要素はロールと名前で探し、利用者と同じ操作で確かめるため
@@ -350,6 +360,20 @@ export default defineConfig({
         'no-restricted-imports': srcRestrictedImports({ patterns: APP_PATTERNS }),
       },
     },
+    // Header.test.tsx も含める。最初のテストの前に検索ダイアログを import() で読み込むため
+    {
+      files: ['src/components/App/Search/**/*.{ts,tsx}', 'src/components/App/Header.test.tsx'],
+      rules: {
+        'no-restricted-imports': srcRestrictedImports(SEARCH_IMPORTS),
+      },
+    },
+    // src/hooks でドメインの値を読まない。ドメインに依存する部品や型の import は、この禁止では検査しない
+    {
+      files: ['src/hooks/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': srcRestrictedImports({ patterns: [DOMAIN_VALUES] }),
+      },
+    },
     {
       files: ['src/components/UI/**/*.{ts,tsx}'],
       rules: {
@@ -376,7 +400,10 @@ export default defineConfig({
     {
       files: ['src/components/App/Search/SearchDialog.tsx'],
       rules: {
-        'no-restricted-imports': srcRestrictedImports({ patterns: APP_PATTERNS, omit: LEGACY_DIALOG_APIS }),
+        'no-restricted-imports': srcRestrictedImports({
+          ...SEARCH_IMPORTS,
+          omit: [...SEARCH_IMPORTS.omit, ...LEGACY_DIALOG_APIS],
+        }),
       },
     },
     {
@@ -505,6 +532,7 @@ export default defineConfig({
         'playwright/no-element-handle': 'error',
         'playwright/no-eval': 'error',
         'playwright/no-wait-for-selector': 'error',
+        'playwright/no-skipped-test': 'error',
         'playwright/no-useless-await': 'error',
         // ほかの override の no-restricted-properties は tests/** に当たらないので、options は置き換わらない
         'no-restricted-properties': [

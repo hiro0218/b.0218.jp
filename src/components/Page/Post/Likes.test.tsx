@@ -29,13 +29,25 @@ async function flushFetch(fetchMock: ReturnType<typeof vi.fn>) {
 }
 
 describe('PostLikes', () => {
-  it('いいねが無い場合、何も描画しない', async () => {
+  it('取得が終わる前から、いいねの場所を空ける', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() => new Promise(() => {})),
+    );
+
+    const { container } = render(<PostLikes url={TARGET_URL} />);
+
+    expect(container.firstElementChild).not.toBeNull();
+    expect(container.textContent).toBe('');
+  });
+
+  it('いいねが無い場合、いいねを表示しない', async () => {
     const fetchMock = mockFetchJson({ type: 'feed', children: [] });
     const { container } = render(<PostLikes url={TARGET_URL} />);
 
     await flushFetch(fetchMock);
 
-    expect(container.firstChild).toBeNull();
+    expect(container.textContent).toBe('');
   });
 
   it('like-of がある場合、いいねとして著者を描画する', async () => {
@@ -82,7 +94,7 @@ describe('PostLikes', () => {
     expect(await screen.findByRole('heading', { name: '2 Likes' })).not.toBeNull();
   });
 
-  it('返信だけの場合、何も描画しない', async () => {
+  it('返信だけの場合、いいねを表示しない', async () => {
     const fetchMock = mockFetchJson({
       type: 'feed',
       children: [
@@ -99,10 +111,10 @@ describe('PostLikes', () => {
 
     await flushFetch(fetchMock);
 
-    expect(container.firstChild).toBeNull();
+    expect(container.textContent).toBe('');
   });
 
-  it('取得に失敗した場合、応答がいいねの形をしていても何も描画せず、ステータスを 1 回だけ console.warn に出す', async () => {
+  it('取得に失敗した場合、応答がいいねの形をしていてもいいねを表示せず、ステータスを 1 回だけ console.warn に出す', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const fetchMock = mockFetchJson(
       {
@@ -123,11 +135,11 @@ describe('PostLikes', () => {
 
     await flushFetch(fetchMock);
 
-    expect(container.firstChild).toBeNull();
+    expect(container.textContent).toBe('');
     expect(warnSpy.mock.calls).toEqual([['Failed to load likes:', 503]]);
   });
 
-  it('fetch が例外を投げた場合、何も描画せず、原因を 1 回だけ console.warn に出す', async () => {
+  it('fetch が例外を投げた場合、いいねを表示せず、原因を 1 回だけ console.warn に出す', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const error = new TypeError('Failed to fetch');
     const fetchMock = vi.fn().mockRejectedValue(error);
@@ -136,7 +148,7 @@ describe('PostLikes', () => {
 
     await flushFetch(fetchMock);
 
-    expect(container.firstChild).toBeNull();
+    expect(container.textContent).toBe('');
     expect(warnSpy.mock.calls).toEqual([['Failed to load likes:', error]]);
   });
 

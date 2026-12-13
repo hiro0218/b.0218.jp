@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import { type Lhr, summarize } from './cwv-summary';
 
-type Metrics = { lcp: number; cls: number; tbt: number };
+type Metrics = { lcp: number; cls: number; fcp: number; tbt: number };
 
-// 3 指標がすべて good になる値。しきい値の境界を試す指標だけを上書きして使う。
-const GOOD: Metrics = { lcp: 2000, cls: 0.01, tbt: 50 };
+// 4 指標がすべて good になる値。しきい値の境界を試す指標だけを上書きして使う。
+const GOOD: Metrics = { lcp: 2000, cls: 0.01, fcp: 1000, tbt: 50 };
 
 // 集計が読むフィールドだけを持つ LHR を作る。fetchTime は並び順のテストだけが、formFactor は端末のテストだけが明示し、他は既定値でよい。
 const makeLhr = (
@@ -19,18 +19,19 @@ const makeLhr = (
   audits: {
     'largest-contentful-paint': { numericValue: metrics.lcp },
     'cumulative-layout-shift': { numericValue: metrics.cls },
+    'first-contentful-paint': { numericValue: metrics.fcp },
     'total-blocking-time': { numericValue: metrics.tbt },
   },
 });
 
 test('3 回測ったページの場合、各指標の中央値を表示する', () => {
   const reports = [
-    makeLhr('/', { lcp: 2000, cls: 0.01, tbt: 10 }),
-    makeLhr('/', { lcp: 8000, cls: 0, tbt: 500 }),
-    makeLhr('/', { lcp: 2200, cls: 0.02, tbt: 20 }),
+    makeLhr('/', { lcp: 2000, cls: 0.01, fcp: 1000, tbt: 10 }),
+    makeLhr('/', { lcp: 8000, cls: 0, fcp: 5000, tbt: 500 }),
+    makeLhr('/', { lcp: 2200, cls: 0.02, fcp: 1200, tbt: 20 }),
   ];
 
-  expect(summarize(reports)).toContain('| `/` | 🟢 2.20 s | 🟢 0.010 | 🟢 20 ms |');
+  expect(summarize(reports)).toContain('| `/` | 🟢 2.20 s | 🟢 0.010 | 🟢 1.20 s | 🟢 20 ms |');
 });
 
 test.each([
@@ -42,6 +43,10 @@ test.each([
   ['CLS が 0.101 の場合、needs improvement と判定する', { cls: 0.101 }, '🟡 0.101'],
   ['CLS が 0.25 の場合、needs improvement と判定する', { cls: 0.25 }, '🟡 0.250'],
   ['CLS が 0.251 の場合、poor と判定する', { cls: 0.251 }, '🔴 0.251'],
+  ['FCP が 1500ms の場合、good と判定する', { fcp: 1500 }, '🟢 1.50 s'],
+  ['FCP が 1501ms の場合、needs improvement と判定する', { fcp: 1501 }, '🟡 1.50 s'],
+  ['FCP が 3000ms の場合、needs improvement と判定する', { fcp: 3000 }, '🟡 3.00 s'],
+  ['FCP が 3001ms の場合、poor と判定する', { fcp: 3001 }, '🔴 3.00 s'],
   ['TBT が 200ms の場合、good と判定する', { tbt: 200 }, '🟢 200 ms'],
   ['TBT が 201ms の場合、needs improvement と判定する', { tbt: 201 }, '🟡 201 ms'],
   ['TBT が 600ms の場合、needs improvement と判定する', { tbt: 600 }, '🟡 600 ms'],
@@ -84,8 +89,8 @@ test('PC の場合、TBT は PC 用の境界で、LCP は端末共通の境界�
 
   const [mobile, desktop] = summarize(reports).split('### PC(デスクトップ)');
 
-  expect(mobile).toContain('| `/` | 🟡 2.50 s | 🟢 0.010 | 🟢 151 ms |');
-  expect(desktop).toContain('| `/` | 🟡 2.50 s | 🟢 0.010 | 🟡 151 ms |');
+  expect(mobile).toContain('| `/` | 🟡 2.50 s | 🟢 0.010 | 🟢 1.00 s | 🟢 151 ms |');
+  expect(desktop).toContain('| `/` | 🟡 2.50 s | 🟢 0.010 | 🟢 1.00 s | 🟡 151 ms |');
 });
 
 test('2 端末を 3 回ずつ測った場合、端末ごとに中央値を出し、回数は 3 回と書く', () => {
@@ -134,10 +139,10 @@ test('注記を作る場合、判定の境界を端末ごとに、絵文字と�
   const note = summarize(reports);
 
   expect(note).toContain(
-    'SP(モバイル)の境界: LCP 🟢 ≤ 2.50 s / 🔴 > 4.00 s、CLS 🟢 ≤ 0.100 / 🔴 > 0.250、TBT 🟢 ≤ 200 ms / 🔴 > 600 ms',
+    'SP(モバイル)の境界: LCP 🟢 ≤ 2.50 s / 🔴 > 4.00 s、CLS 🟢 ≤ 0.100 / 🔴 > 0.250、FCP 🟢 ≤ 1.50 s / 🔴 > 3.00 s、TBT 🟢 ≤ 200 ms / 🔴 > 600 ms',
   );
   expect(note).toContain(
-    'PC(デスクトップ)の境界: LCP 🟢 ≤ 2.50 s / 🔴 > 4.00 s、CLS 🟢 ≤ 0.100 / 🔴 > 0.250、TBT 🟢 ≤ 150 ms / 🔴 > 350 ms',
+    'PC(デスクトップ)の境界: LCP 🟢 ≤ 2.50 s / 🔴 > 4.00 s、CLS 🟢 ≤ 0.100 / 🔴 > 0.250、FCP 🟢 ≤ 1.50 s / 🔴 > 3.00 s、TBT 🟢 ≤ 150 ms / 🔴 > 350 ms',
   );
 });
 
