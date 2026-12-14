@@ -103,9 +103,10 @@ export function createMarkdownToNoteHtmlString(): (markdown: string) => Promise<
   return async (markdown) => String(await processor.process(markdown));
 }
 
+/** usedLinks には、変換がリンクプレビューのキャッシュを引いた URL が足される */
 export function createMarkdownToPostHtmlString(options: {
   sharedCache: LinkPreviewCache;
-}): (markdown: string) => Promise<string> {
+}): (markdown: string, usedLinks?: Set<string>) => Promise<string> {
   const processor = createBaseProcessor()
     .use(rehypeWrapImgWithFigure)
     .use(rehypeGfmAlert)
@@ -113,5 +114,15 @@ export function createMarkdownToPostHtmlString(options: {
     .use(rehype0218, options)
     .use(rehypeStringify, { allowDangerousHtml: true });
 
-  return async (markdown) => String(await processor.process(markdown));
+  return async (markdown, usedLinks) => {
+    const file = await processor.process(markdown);
+    const { linkPreviewUrls } = file.data;
+    if (Array.isArray(linkPreviewUrls)) {
+      for (const url of linkPreviewUrls) {
+        usedLinks?.add(String(url));
+      }
+    }
+
+    return String(file);
+  };
 }

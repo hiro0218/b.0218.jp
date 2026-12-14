@@ -1,6 +1,7 @@
 // @vitest-environment node
 // jsdom で動かさない。Shiki 4.6 が WASM の展開に使う Blob#stream() が、jsdom の Blob に無いため。
 import { describe, expect, it } from 'vitest';
+import { type LinkPreviewCache, setCacheEntry } from './linkPreviewCache';
 import { createMarkdownToNoteHtmlString, createMarkdownToPostHtmlString } from './markdownToHtmlString';
 
 describe('createMarkdownToNoteHtmlString', () => {
@@ -121,6 +122,17 @@ describe('createMarkdownToNoteHtmlString', () => {
 });
 
 describe('createMarkdownToPostHtmlString', () => {
+  it('リンクプレビューの対象がある場合、その URL を usedLinks に集める', async () => {
+    const sharedCache: LinkPreviewCache = new Map();
+    setCacheEntry(sharedCache, 'https://example.com/page', { title: 'Example' });
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache });
+    const usedLinks = new Set<string>();
+
+    await markdownToHtml('https://example.com/page#top\n\n文中の [リンク](https://example.org/)', usedLinks);
+
+    expect([...usedLinks]).toEqual(['https://example.com/page']);
+  });
+
   it('生 HTML に script タグが含まれる場合、それを除去した HTML を返す', async () => {
     const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
     const html = await markdownToHtml('テキスト<script>alert("xss-marker")</script>');

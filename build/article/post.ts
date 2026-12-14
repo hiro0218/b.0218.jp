@@ -7,7 +7,6 @@ import { BUILD_PATHS } from '~/build/shared/paths';
 import {
   createPostConversionCacheVersion,
   createRawPostCacheKey,
-  hashPipelineSources,
   loadPostConversionCache,
   savePostConversionCache,
 } from './conversionCache';
@@ -45,41 +44,42 @@ function readRawPost(file: string): RawPost | null {
 async function convertPosts(rawPosts: RawPost[]): Promise<Post[]> {
   // 投稿間で共有し、重複する link-preview 断片がキャッシュヒットするようにする
   const sharedCache = loadCache();
-  const sourceHash = hashPipelineSources();
-  const cacheVersion = createPostConversionCacheVersion(sourceHash, sharedCache);
+  const cacheVersion = createPostConversionCacheVersion();
   const conversionCache = loadPostConversionCache(cacheVersion);
   const nextCacheEntries: typeof conversionCache.entries = {};
   const limit = pLimit(POST_CONCURRENCY);
   const postHtmlProcessor = createMarkdownToPostHtmlString({ sharedCache });
   const noteHtmlProcessor = createMarkdownToNoteHtmlString();
-  const markdownToPostHtml = (md: string) => limit(() => postHtmlProcessor(md));
+  const markdownToPostHtml = (md: string, usedLinks?: Set<string>) => limit(() => postHtmlProcessor(md, usedLinks));
   const markdownToNoteHtml = (md: string) => limit(() => noteHtmlProcessor(md));
-  const converted = new Map<RawPost, Post>();
+  const converted = new Map<RawPost, { post: Post; links: string[] }>();
 
   const posts = await Promise.all(
     rawPosts.map(async (raw) => {
       const cached = conversionCache.entries[raw.slug];
-      if (cached?.key === createRawPostCacheKey(raw, cacheVersion)) {
+      if (cached?.key === createRawPostCacheKey(raw, cacheVersion, sharedCache, cached?.links ?? [])) {
         nextCacheEntries[raw.slug] = cached;
         return cached.post;
       }
 
-      const post = await convertRawPost(raw, { markdownToPostHtml, markdownToNoteHtml });
-      converted.set(raw, post);
+      const usedLinks = new Set<string>();
+      const post = await convertRawPost(raw, {
+        markdownToPostHtml: (md) => markdownToPostHtml(md, usedLinks),
+        markdownToNoteHtml,
+      });
+      converted.set(raw, { post, links: [...usedLinks] });
       return post;
     }),
   );
-  // Page の変換を saveCache の後ろ(index.ts の並列段)に置かない。保存した版より後に link-preview のエントリが増え、次回の版とずれて全記事を再変換するため
+  // Page の変換を saveCache の後ろ(index.ts の並列段)に置かない。Page だけが使う link-preview が保存されず、毎回取得し直すため
   await buildPage(markdownToPostHtml);
-  saveCache(sharedCache);
 
-  // 保存する版は、変換前でなく変換後のリンクプレビューから決める。変換前の版で保存すると、取得したリンクの分だけ次回の版とずれ、全記事が再変換になる
-  // キャッシュに当たった記事のキーは付け替えない。変わったリンクプレビューを含むかは調べず、次回は再変換する
-  const savedVersion = createPostConversionCacheVersion(sourceHash, sharedCache);
-  for (const [raw, post] of converted) {
-    nextCacheEntries[raw.slug] = { key: createRawPostCacheKey(raw, savedVersion), post };
+  // キーは、変換の後で saveCache の前に作る。前だと取得したリンクプレビューが入らず、後だと実行中に期限が切れた分が消えたキーになって取得し直さなくなる
+  for (const [raw, { post, links }] of converted) {
+    nextCacheEntries[raw.slug] = { key: createRawPostCacheKey(raw, cacheVersion, sharedCache, links), links, post };
   }
-  savePostConversionCache({ version: savedVersion, entries: nextCacheEntries });
+  saveCache(sharedCache);
+  savePostConversionCache({ version: cacheVersion, entries: nextCacheEntries });
   Log.info(`Post conversion cache: ${rawPosts.length - converted.size} hit, ${converted.size} miss`);
 
   return posts;
