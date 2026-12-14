@@ -10,8 +10,6 @@ const SERVER_URL = `${OGP_CONFIG.serverUrl}/`;
 const VIEWPORT = { width: 1200, height: 630 };
 const PAGE_GOTO_TIMEOUT = 10000;
 const PAGE_RELOAD_TIMEOUT = 5000;
-const FONT_WAIT_TIMEOUT = 1000;
-const FONT_CHECK_INTERVAL = 50;
 const CHROMIUM_ARGS = [
   '--disable-extensions',
   '--disable-gpu',
@@ -30,7 +28,7 @@ function toErrorMessage(error: unknown): string {
 
 async function setPostDataAndWaitForFonts(page: Page, post: Pick<Post, 'tags' | 'title'>): Promise<void> {
   await page.evaluate(
-    async ({ title, variables, fontWaitTimeout, fontCheckInterval }) => {
+    async ({ title, variables }) => {
       for (const [name, value] of variables) {
         document.documentElement.style.setProperty(name, value);
       }
@@ -41,29 +39,20 @@ async function setPostDataAndWaitForFonts(page: Page, post: Pick<Post, 'tags' | 
       }
       heading.textContent = title;
 
-      const startTime = Date.now();
-      while (Date.now() - startTime < fontWaitTimeout) {
-        if (document.fonts.check('900 56px "Noto Sans JP"')) {
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, fontCheckInterval));
-      }
-
+      // ready だけで待たない。差し替えた文字の subset を読み込み始める前に解決し、代替フォントで撮ることがあるため
+      // 失敗しても画像は作る
+      await document.fonts.load('900 56px "Noto Sans JP"', document.body.innerText).catch(() => undefined);
       await document.fonts.ready;
     },
-    {
-      title: post.title,
-      variables: getThemeVariables(getOgpTheme(post.tags)),
-      fontWaitTimeout: FONT_WAIT_TIMEOUT,
-      fontCheckInterval: FONT_CHECK_INTERVAL,
-    },
+    { title: post.title, variables: getThemeVariables(getOgpTheme(post.tags)) },
   );
 }
 
 async function openPage(browser: Browser): Promise<Page> {
   const page = await browser.newPage({ bypassCSP: true, viewport: VIEWPORT });
 
-  await page.goto(SERVER_URL, { waitUntil: 'domcontentloaded', timeout: PAGE_GOTO_TIMEOUT });
+  // domcontentloaded で進まない。フォントの CSS が届く前に撮り、代替フォントの画像になるため
+  await page.goto(SERVER_URL, { waitUntil: 'load', timeout: PAGE_GOTO_TIMEOUT });
 
   return page;
 }
