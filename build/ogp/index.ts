@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import * as Log from '~/build/shared/logger';
 
 import { OGP_CONFIG } from './config';
-import { generateScreenshots } from './screenshot-generator';
+import { generateScreenshots, prepareScreenshots } from './screenshot-generator';
 
 const READY_TIMEOUT = 30000;
 const READY_CHECK_INTERVAL = 500;
@@ -76,12 +76,18 @@ async function stopServer(server: ChildProcess): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  const posts = await prepareScreenshots();
+  // 撮る記事が無いときは、サーバーもブラウザも起動しない
+  if (posts.length === 0) {
+    return;
+  }
+
   const server = spawnServer();
 
   try {
     await waitForServer();
     Log.info('OGP Generation', 'Generating screenshots...');
-    await generateScreenshots();
+    await generateScreenshots(posts);
     Log.info('OGP Generation', 'Completed successfully');
   } finally {
     await stopServer(server);

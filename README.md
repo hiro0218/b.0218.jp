@@ -122,14 +122,16 @@ sequenceDiagram
     participant Pw as Playwright Chromium
     participant Fs as public/images/ogp/
 
+    Main->>Fs: Restore images cached in node_modules/.cache/ogp
+    Note over Main: Stop here when no article needs a new image
     Main->>Hono: spawn (serve template via hono/jsx)
     Main->>Hono: Check readiness (fetch polling)
-    Main->>Worker: Split the article list from dist/posts-list.json, fork and send via IPC (CPU count, up to 4)
-    Worker->>Pw: Launch Chromium, open 8 pages
+    Main->>Worker: Split the uncached articles, fork and send via IPC (CPU count, up to 4)
+    Worker->>Pw: Launch Chromium, open up to 8 pages
     Pw->>Hono: Connect each page to the Hono server
     loop Each page takes the next article until none are left
         Worker->>Pw: Inject title/theme color into the DOM, wait for font loading
-        Pw->>Fs: Save a 1200x630 JPEG screenshot
+        Pw->>Fs: Save a 1200x630 JPEG screenshot, and cache it if the web fonts loaded
     end
     Worker-->>Main: Notify completion/failure via IPC
     Worker->>Pw: Close the browser and exit
