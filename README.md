@@ -30,7 +30,7 @@ This project is designed to complete heavy processing—such as ML inference and
 
 ### 1. Prebuild pipeline: from submodule to `dist/`
 
-When `npm run build` runs, npm's pre-script mechanism automatically runs `prebuild` (`build/prebuild.sh`) first. Everything from fetching article data via the Git submodule, through article conversion, the parallel processing of similarity/search/popular articles/tag categorization, to OG image generation—all interaction with external systems (GitHub, linked sites, Google Analytics, Hatena Bookmark) is consolidated into this stage.
+When `npm run build` runs, npm's pre-script mechanism automatically runs `prebuild` (`build/prebuild.sh`) first. Everything from fetching article data via the Git submodule, through article conversion, the parallel processing of similarity/search/popular articles/tag categorization, and type checking, to OG image generation—all interaction with external systems (GitHub, linked sites, Google Analytics, Hatena Bookmark) is consolidated into this stage.
 
 ```mermaid
 sequenceDiagram
@@ -41,6 +41,7 @@ sequenceDiagram
     participant Dist as dist/
     participant Parallel as similarity/search/popular/category
     participant GA as GA Data API / Hatena API
+    participant Types as build:typecheck
     participant Ogp as build:ogp
 
     Dev->>Git: git submodule update --remote
@@ -54,6 +55,8 @@ sequenceDiagram
     Parallel->>GA: Fetch page views / bookmark counts
     GA-->>Parallel: Aggregated data
     Parallel->>Dist: Output posts-similarity.json, search.json, posts-popular.json, tag-categories.json
+    Dev->>Types: npm run build:typecheck (next build skips type checking)
+    Types->>Dist: Type-check the sources against the generated JSON
     Dev->>Ogp: npm run build:ogp (can be skipped with SKIP_OGP=true)
     Ogp->>Dist: Read the article list
     Ogp-->>Dev: Generate public/images/ogp/*.jpg

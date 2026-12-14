@@ -12,6 +12,7 @@
     "build:search": "node --require esbuild-register ./build/search",
     "build:category": "node --require esbuild-register ./build/category",
     "build:similarity": "node --require esbuild-register ./build/similarity",
+    "build:typecheck": "next typegen && tsrs --noEmit --incremental false",
     "dist:empty": "node --require esbuild-register ./build/shared/emptyDist.ts",
     "coverage": "vitest run --coverage --project unit",
     "predev": "node --require esbuild-register ./build/shared/checkDist.ts",

@@ -24,6 +24,12 @@ const nextConfig = {
 
   reactCompiler: true,
 
+  // next build で型検査をしない。JavaScript 版の tsc が走り、prebuild の build:typecheck(tsrs)と二重になって遅いため。
+  // prebuild を通さず next build を実行すると、型エラーがあってもビルドが通る
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+
   experimental: {
     scrollRestoration: false,
     ...getStaticGenerationConfig(),

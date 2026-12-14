@@ -262,3 +262,11 @@ describe('oxlint.config.mts の override', () => {
     );
   });
 });
+
+test('next build の型検査を省く場合、prebuild が型検査を実行する', async () => {
+  const { default: nextConfig } = await import(pathToFileURL(path.join(ROOT, 'next.config.mjs')).href);
+
+  expect(nextConfig.typescript.ignoreBuildErrors).toBe(true);
+  expect(read('build/prebuild.sh')).toMatch(/^npm run build:typecheck$/m);
+  expect(packageField('scripts')['build:typecheck']).toContain('tsrs --noEmit');
+});
