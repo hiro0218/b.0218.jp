@@ -67,7 +67,7 @@ export async function readDist<K extends DistName>(name: K): Promise<DistFiles[K
 
 /** ログはここで出し、呼び出し側に出させない。名前を引数とログの文言に 2 回書かせると、食い違いうるため */
 export async function writeDist<K extends DistName>(name: K, data: DistFiles[K]): Promise<void> {
-  // dist/ を作る役を writeDistPosts だけに任せない。buildPage が記事より先に pages.json を書くので、dist/ が無い状態(CI・Vercel)で始めると書けなくなるため
+  // dist/ を作る役を writeDistPosts だけに任せない。buildPage が記事より先に pages.json を書くので、dist/ が無い状態(CI)で始めると書けなくなるため
   await mkdir(BUILD_PATHS.dist, { recursive: true });
   await writeFile(path.join(BUILD_PATHS.dist, `${name}.json`), JSON.stringify(data));
   Log.info(`Write dist/${name}.json`);

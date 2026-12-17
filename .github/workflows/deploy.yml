@@ -1,0 +1,82 @@
+# This workflow is managed by gh actions-lock.
+
+name: 'Deploy'
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+# 実行中のデプロイを新しい push で取り消さない。配信が済んだあとに notify が取り消されると、その回の記事が Bridgy Fed へ通知されないため
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # 名前を変えない。scripts/notify-bridgy-fed.sh が、この名前のデプロイ履歴から前回との差分を求めるため
+    environment:
+      name: Production
+      url: https://b.0218.jp
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Generate Panda CSS
+        run: ./node_modules/.bin/panda codegen
+
+      - name: Install Playwright browsers
+        run: ./node_modules/.bin/playwright install --with-deps --only-shell chromium
+
+      - name: Restore OGP images
+        uses: actions/cache@v6.1.0
+        with:
+          path: node_modules/.cache/ogp
+          # 固定のキーにしない。キャッシュは上書きできず、追加した記事の画像が次回に引き継がれないため
+          key: ogp-${{ github.run_id }}
+          restore-keys: ogp-
+
+      - name: Prebuild and build
+        env:
+          TZ: Asia/Tokyo
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+          GA_PROPERTY_ID: ${{ secrets.GA_PROPERTY_ID }}
+          GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY }}
+        # 計測 ID が無いままビルドさせない。エラーにならず、アクセス解析の無いサイトが配信されるため
+        run: |
+          : "${NEXT_PUBLIC_GA_MEASUREMENT_ID:?}"
+          npm run build
+
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: ./node_modules/.bin/wrangler deploy
+
+  notify:
+    needs: deploy
+    uses: ./.github/workflows/notify-bridgy-fed.yml
+    with:
+      sha: ${{ github.sha }}
+    permissions:
+      contents: read
+      deployments: read

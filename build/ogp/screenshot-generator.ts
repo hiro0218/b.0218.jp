@@ -1,26 +1,24 @@
 import { fork } from 'node:child_process';
-import { mkdir, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { copyFile, mkdir, readdir, unlink } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 
 import { readDist } from '~/build/shared/dist';
+import { hashSources, hashString } from '~/build/shared/hashSources';
 import * as Log from '~/build/shared/logger';
+import { BUILD_PATHS } from '~/build/shared/paths';
 
 import { OGP_CONFIG } from './config';
-import type { Post, WorkerMessage } from './types';
+import type { RenderJob, WorkerMessage } from './types';
 
-export function selectPostsWithoutImages<PostLike extends { slug: string }>(
-  posts: PostLike[],
-  existingFiles: string[],
-  ext: string,
-): PostLike[] {
-  const existingSet = new Set(existingFiles);
-  return posts.filter((post) => !existingSet.has(`${post.slug}.${ext}`));
-}
+const CACHE_DIR = join(BUILD_PATHS.cache, 'ogp');
+/** 画像の見た目を決めるコードの入口。ここから import を辿ったファイルが変わると、全記事を撮り直す */
+const RENDER_ENTRY_POINTS = [join(__dirname, 'server.tsx'), join(__dirname, 'screenshot-worker.ts')];
 
 type Progress = { total: number; completed: number; failedPosts: string[] };
 
 /** screenshot-worker を 1 つ起動し、終了を待つ。異常終了ならエラーの文言を、正常終了なら null を返す */
-function runWorker(posts: Post[], progress: Progress): Promise<string | null> {
+function runWorker(posts: RenderJob[], progress: Progress): Promise<string | null> {
   const worker = fork(join(__dirname, 'screenshot-worker.ts'));
   let completed = 0;
 
@@ -61,8 +59,8 @@ function runWorker(posts: Post[], progress: Progress): Promise<string | null> {
 }
 
 /** 記事を worker の数に分けて撮る。異常終了した worker があれば、全 worker の終了を待ってから reject する */
-async function runWorkers(posts: Post[]): Promise<void> {
-  const workerCount = Math.min(OGP_CONFIG.workerCount, posts.length);
+export async function generateScreenshots(posts: RenderJob[]): Promise<void> {
+  const workerCount = Math.min(OGP_CONFIG.workerCount, Math.ceil(posts.length / OGP_CONFIG.pagesPerWorker));
   const postsPerWorker = Math.ceil(posts.length / workerCount);
   const progress: Progress = { total: posts.length, completed: 0, failedPosts: [] };
 
@@ -92,31 +90,44 @@ async function runWorkers(posts: Post[]): Promise<void> {
   }
 }
 
-export async function generateScreenshots(): Promise<void> {
+/** キャッシュに画像があれば出力へ戻して true を返す */
+async function restoreImage({ cachePath, outputPath }: RenderJob): Promise<boolean> {
+  if (!existsSync(cachePath)) {
+    return false;
+  }
+  await copyFile(cachePath, outputPath);
+  return true;
+}
+
+/** どの記事も参照しない画像を消す。消さないと、デプロイの workflow が引き継ぐキャッシュが増え続ける */
+async function pruneCache(jobs: readonly RenderJob[]): Promise<void> {
+  const used = new Set(jobs.map((job) => basename(job.cachePath)));
+  const unused = (await readdir(CACHE_DIR)).filter((file) => !used.has(file));
+  await Promise.all(unused.map((file) => unlink(join(CACHE_DIR, file))));
+}
+
+/** 全記事のうち、キャッシュにある画像は出力へ戻し、撮る必要がある記事を返す */
+export async function prepareScreenshots(): Promise<RenderJob[]> {
   await mkdir(OGP_CONFIG.outputDir, { recursive: true });
+  await mkdir(CACHE_DIR, { recursive: true });
 
   // runtime 用の Source（getPostsListJson）は使わず、search と同じく readDist で読む。使うと dist の静的 import が build とそのテストに入る
-  const allPosts = await readDist('posts-list');
+  const posts = await readDist('posts-list');
+  const renderVersion = hashSources(RENDER_ENTRY_POINTS);
+  const jobs = posts.map(({ slug, title, tags }) => ({
+    slug,
+    title,
+    tags,
+    cachePath: join(CACHE_DIR, `${hashString(JSON.stringify([renderVersion, title, tags]))}.${OGP_CONFIG.outputExt}`),
+    outputPath: join(OGP_CONFIG.outputDir, `${slug}.${OGP_CONFIG.outputExt}`),
+  }));
+  await pruneCache(jobs);
 
-  if (allPosts.length === 0) {
-    Log.info('OGP Generation', 'No posts to process');
-    return;
-  }
+  // 出力に画像があるかで飛ばさない。タイトルや見た目を変えても、古い画像や代替フォントの画像が残る
+  const restored = await Promise.all(jobs.map(async (job) => !OGP_CONFIG.force && (await restoreImage(job))));
+  const pending = jobs.filter((_, index) => !restored[index]);
 
-  const posts = OGP_CONFIG.force
-    ? allPosts
-    : selectPostsWithoutImages(allPosts, await readdir(OGP_CONFIG.outputDir), OGP_CONFIG.outputExt);
+  Log.info('OGP Generation', `${jobs.length - pending.length} images reused, ${pending.length} to render`);
 
-  if (posts.length === 0) {
-    Log.info('OGP Generation', `All ${allPosts.length} posts already have OGP images, skipping`);
-    return;
-  }
-
-  const skipped = allPosts.length - posts.length;
-  if (skipped > 0) {
-    Log.info('OGP Generation', `Skipping ${skipped} posts with existing images, generating ${posts.length}`);
-  }
-
-  await runWorkers(posts);
-  Log.info('OGP Generation', 'Screenshot generation completed successfully');
+  return pending;
 }

@@ -30,7 +30,7 @@ This project is designed to complete heavy processing—such as ML inference and
 
 ### 1. Prebuild pipeline: from submodule to `dist/`
 
-When `npm run build` runs, npm's pre-script mechanism automatically runs `prebuild` (`build/prebuild.sh`) first. Everything from fetching article data via the Git submodule, through article conversion, the parallel processing of similarity/search/popular articles/tag categorization, to OG image generation—all interaction with external systems (GitHub, linked sites, Google Analytics, Hatena Bookmark) is consolidated into this stage.
+When `npm run build` runs, npm's pre-script mechanism automatically runs `prebuild` (`build/prebuild.sh`) first. Everything from fetching article data via the Git submodule, through article conversion, the parallel processing of similarity/search/popular articles/tag categorization, and type checking, to OG image generation—all interaction with external systems (GitHub, linked sites, Google Analytics, Hatena Bookmark) is consolidated into this stage.
 
 ```mermaid
 sequenceDiagram
@@ -41,6 +41,7 @@ sequenceDiagram
     participant Dist as dist/
     participant Parallel as similarity/search/popular/category
     participant GA as GA Data API / Hatena API
+    participant Types as build:typecheck
     participant Ogp as build:ogp
 
     Dev->>Git: git submodule update --remote
@@ -54,6 +55,8 @@ sequenceDiagram
     Parallel->>GA: Fetch page views / bookmark counts
     GA-->>Parallel: Aggregated data
     Parallel->>Dist: Output posts-similarity.json, search.json, posts-popular.json, tag-categories.json
+    Dev->>Types: npm run build:typecheck (next build skips type checking)
+    Types->>Dist: Type-check the sources against the generated JSON
     Dev->>Ogp: npm run build:ogp (can be skipped with SKIP_OGP=true)
     Ogp->>Dist: Read the article list
     Ogp-->>Dev: Generate public/images/ogp/*.jpg
@@ -68,7 +71,7 @@ sequenceDiagram
     participant Page as PostPage
     participant Data as getPostPageData
     participant Dist as dist/*.json
-    participant CDN as CDN (Vercel)
+    participant CDN as CDN (Cloudflare Workers static assets)
     actor Browser
 
     Dev->>Next: next build
@@ -81,7 +84,7 @@ sequenceDiagram
         Data-->>Page: Composed page data
         Page-->>Next: Static HTML (including OGP image URL)
     end
-    Next->>CDN: Deploy static HTML
+    Next->>CDN: Deploy out/ with wrangler
     Browser->>CDN: Request the page
     CDN-->>Browser: Static HTML (no server processing)
     Browser->>Browser: Dynamically import search.json on search interaction
@@ -122,14 +125,16 @@ sequenceDiagram
     participant Pw as Playwright Chromium
     participant Fs as public/images/ogp/
 
+    Main->>Fs: Restore images cached in node_modules/.cache/ogp
+    Note over Main: Stop here when no article needs a new image
     Main->>Hono: spawn (serve template via hono/jsx)
     Main->>Hono: Check readiness (fetch polling)
-    Main->>Worker: Split the article list from dist/posts-list.json, fork and send via IPC (CPU count, up to 4)
-    Worker->>Pw: Launch Chromium, open 8 pages
+    Main->>Worker: Split the uncached articles, fork and send via IPC (CPU count, up to 4)
+    Worker->>Pw: Launch Chromium, open up to 8 pages
     Pw->>Hono: Connect each page to the Hono server
     loop Each page takes the next article until none are left
         Worker->>Pw: Inject title/theme color into the DOM, wait for font loading
-        Pw->>Fs: Save a 1200x630 JPEG screenshot
+        Pw->>Fs: Save a 1200x630 JPEG screenshot, and cache it if the web fonts loaded
     end
     Worker-->>Main: Notify completion/failure via IPC
     Worker->>Pw: Close the browser and exit
@@ -202,6 +207,24 @@ npm run lint:markup
 ```bash
 npm run build  # Runs prebuild automatically, then builds the application
 ```
+
+The build writes the static site to `out/`. Serve it locally with the same routing as production:
+
+```bash
+npm start
+```
+
+### Deployment
+
+Pushing to `master` runs `.github/workflows/deploy.yml`, which builds the site and deploys `out/` to Cloudflare Workers. The deployment is configured in `wrangler.jsonc`, `public/_headers`, and `public/_redirects`.
+
+The workflow reads these repository settings:
+
+| Type     | Name                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------- |
+| Secret   | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`                                               |
+| Secret   | `GA_PROPERTY_ID`, `GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` |
+| Variable | `NEXT_PUBLIC_GA_MEASUREMENT_ID`                                                               |
 
 ### Bundle analysis
 

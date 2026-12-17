@@ -65,6 +65,9 @@ typings/
 # next.js build output
 .next
 out
+
+# wrangler
+.wrangler
 next-env.d.ts
 public/posts.json
 public/posts-list.json

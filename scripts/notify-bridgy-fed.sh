@@ -38,23 +38,14 @@ find_first_successful() {
 all_prod=$(gh api "repos/${REPO}/deployments?environment=Production&per_page=${DEPLOYMENTS_PAGE_SIZE}" --jq 'sort_by(.created_at) | reverse')
 
 # 1) アンカーdeploymentの決定
-#    deployment_status起点ならイベントpayloadに既にsha/created_atが載っているためAPI呼び出し不要。
-#    ANCHOR_DEPLOYMENT_IDのみ渡された場合はAPIで解決し、workflow_dispatchでは直近の成功デプロイを探す。
-if [[ -n "${ANCHOR_SHA:-}" && -n "${ANCHOR_CREATED_AT:-}" ]]; then
-  CUR_SHA="$ANCHOR_SHA"
-  ANCHOR_AT="$ANCHOR_CREATED_AT"
-  log "anchor deployment: id=${ANCHOR_DEPLOYMENT_ID:-N/A} sha=${CUR_SHA} created_at=${ANCHOR_AT} (event contextより)"
-elif [[ -n "${ANCHOR_DEPLOYMENT_ID:-}" ]]; then
-  anchor=$(gh api "repos/${REPO}/deployments/${ANCHOR_DEPLOYMENT_ID}")
-  CUR_SHA=$(echo "$anchor" | jq -r '.sha')
-  ANCHOR_AT=$(echo "$anchor" | jq -r '.created_at')
-  log "anchor deployment: id=${ANCHOR_DEPLOYMENT_ID} sha=${CUR_SHA} created_at=${ANCHOR_AT} (APIより)"
-else
-  anchor=$(find_first_successful "$all_prod") || { log "::error::成功したProductionデプロイが見つかりません"; exit 1; }
-  CUR_SHA=$(echo "$anchor" | jq -r '.sha')
-  ANCHOR_AT=$(echo "$anchor" | jq -r '.created_at')
-  log "anchor deployment: id=$(echo "$anchor" | jq -r '.id') sha=${CUR_SHA} created_at=${ANCHOR_AT} (workflow_dispatchのフォールバック)"
-fi
+#    ANCHOR_SHA があれば、そのコミットのデプロイに限る。最新の成功デプロイにすると、通知だけを後から
+#    再実行したときに窓が次のデプロイへずれ、失敗した回の記事が通知されないまま残る。
+#    ANCHOR_SHA が無いのは手動実行(workflow_dispatch)のときで、直近の成功デプロイを使う。
+candidates=$(echo "$all_prod" | jq -c --arg sha "${ANCHOR_SHA:-}" '[.[] | select($sha == "" or .sha == $sha)]')
+anchor=$(find_first_successful "$candidates") || { log "::error::成功したProductionデプロイが見つかりません(sha=${ANCHOR_SHA:-指定なし})"; exit 1; }
+CUR_SHA=$(echo "$anchor" | jq -r '.sha')
+ANCHOR_AT=$(echo "$anchor" | jq -r '.created_at')
+log "anchor deployment: id=$(echo "$anchor" | jq -r '.id') sha=${CUR_SHA} created_at=${ANCHOR_AT}"
 
 # 2) 直前の成功Productionデプロイを、アンカーより古いものの中から探す
 #    「最新の成功デプロイ」ではなくアンカー基準で探すことで、re-runしても窓が不変になり、

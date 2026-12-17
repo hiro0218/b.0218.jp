@@ -2,7 +2,7 @@ import type { Element, Root } from 'hast';
 import { visit } from 'unist-util-visit';
 
 import { SITE_URL } from '@/constants';
-import type { LinkPreviewCache } from '../linkPreviewCache';
+import { type LinkPreviewCache, normalizeURL } from '../linkPreviewCache';
 import { readLocalImageDimensions } from './imageDimensions';
 import { transformLinkPreviews } from './linkPreview';
 import { isSiteUrl } from './rehypeExternalLink';
@@ -45,9 +45,9 @@ function transformImage(node: Element, imageIndex: number): void {
   }
 }
 
-/** sharedCache をプラグインの中で load・save しない。呼び出し側と別のキャッシュができると、増えたエントリが呼び出し側の保存した版に入らず、次回の変換キャッシュの版とずれる。読み書きは呼び出し側(post.ts)だけが行う */
+/** sharedCache をプラグインの中で load・save しない。呼び出し側と別のキャッシュができると、増えたエントリが保存も記事のキーへの反映もされない。読み書きは呼び出し側(post.ts)だけが行う */
 const rehype0218 = ({ sharedCache }: { sharedCache: LinkPreviewCache }) => {
-  return async (tree: Root) => {
+  return async (tree: Root, file: { data: Record<string, unknown> }) => {
     const links: { node: Element; href: string }[] = [];
     let imageIndex = 0;
 
@@ -71,6 +71,8 @@ const rehype0218 = ({ sharedCache }: { sharedCache: LinkPreviewCache }) => {
           }
       }
     });
+
+    file.data.linkPreviewUrls = links.flatMap(({ href }) => (URL.canParse(href) ? [normalizeURL(href)] : []));
 
     await transformLinkPreviews(links, sharedCache);
   };

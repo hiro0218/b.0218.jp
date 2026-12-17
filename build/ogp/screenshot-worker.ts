@@ -1,17 +1,17 @@
+import { copyFile } from 'node:fs/promises';
+
 import { type Browser, chromium, type Page } from 'playwright-chromium';
 
 import * as Log from '~/build/shared/logger';
 
 import { OGP_CONFIG } from './config';
 import { getOgpTheme, getThemeVariables } from './theme';
-import type { Post, WorkerMessage } from './types';
+import type { Post, RenderJob, WorkerMessage } from './types';
 
 const SERVER_URL = `${OGP_CONFIG.serverUrl}/`;
 const VIEWPORT = { width: 1200, height: 630 };
 const PAGE_GOTO_TIMEOUT = 10000;
 const PAGE_RELOAD_TIMEOUT = 5000;
-const FONT_WAIT_TIMEOUT = 1000;
-const FONT_CHECK_INTERVAL = 50;
 const CHROMIUM_ARGS = [
   '--disable-extensions',
   '--disable-gpu',
@@ -30,7 +30,7 @@ function toErrorMessage(error: unknown): string {
 
 async function setPostDataAndWaitForFonts(page: Page, post: Pick<Post, 'tags' | 'title'>): Promise<void> {
   await page.evaluate(
-    async ({ title, variables, fontWaitTimeout, fontCheckInterval }) => {
+    async ({ title, variables }) => {
       for (const [name, value] of variables) {
         document.documentElement.style.setProperty(name, value);
       }
@@ -41,29 +41,20 @@ async function setPostDataAndWaitForFonts(page: Page, post: Pick<Post, 'tags' | 
       }
       heading.textContent = title;
 
-      const startTime = Date.now();
-      while (Date.now() - startTime < fontWaitTimeout) {
-        if (document.fonts.check('900 56px "Noto Sans JP"')) {
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, fontCheckInterval));
-      }
-
+      // ready だけで待たない。差し替えた文字の subset を読み込み始める前に解決し、代替フォントで撮ることがあるため
+      // 失敗しても画像は作る(保存するかは hasLoadedWebFonts で決める)
+      await document.fonts.load('900 56px "Noto Sans JP"', document.body.innerText).catch(() => undefined);
       await document.fonts.ready;
     },
-    {
-      title: post.title,
-      variables: getThemeVariables(getOgpTheme(post.tags)),
-      fontWaitTimeout: FONT_WAIT_TIMEOUT,
-      fontCheckInterval: FONT_CHECK_INTERVAL,
-    },
+    { title: post.title, variables: getThemeVariables(getOgpTheme(post.tags)) },
   );
 }
 
 async function openPage(browser: Browser): Promise<Page> {
   const page = await browser.newPage({ bypassCSP: true, viewport: VIEWPORT });
 
-  await page.goto(SERVER_URL, { waitUntil: 'domcontentloaded', timeout: PAGE_GOTO_TIMEOUT });
+  // domcontentloaded で進まない。フォントの CSS が届く前に撮り、代替フォントの画像になるため
+  await page.goto(SERVER_URL, { waitUntil: 'load', timeout: PAGE_GOTO_TIMEOUT });
 
   return page;
 }
@@ -88,11 +79,22 @@ async function recoverPage(browser: Browser, page: Page): Promise<Page> {
   return replacement;
 }
 
+/** Web フォントを 1 つ以上読み込み、失敗も読み込み中のものも無いか */
+function hasLoadedWebFonts(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const faces = [...document.fonts];
+    return (
+      faces.some((face) => face.status === 'loaded') &&
+      faces.every((face) => face.status !== 'error' && face.status !== 'loading')
+    );
+  });
+}
+
 /** ページを pagesPerWorker 枚開き、各ページが空いたら次の記事を撮る */
-async function captureAll(browser: Browser, posts: Post[]): Promise<void> {
+async function captureAll(browser: Browser, posts: RenderJob[]): Promise<void> {
   const pages: Page[] = [];
 
-  for (let i = 0; i < OGP_CONFIG.pagesPerWorker; i++) {
+  for (let i = 0; i < Math.min(OGP_CONFIG.pagesPerWorker, posts.length); i++) {
     const page = await openPage(browser);
 
     await setPostDataAndWaitForFonts(page, { tags: [], title: 'Cache Warming' });
@@ -108,12 +110,11 @@ async function captureAll(browser: Browser, posts: Post[]): Promise<void> {
 
         try {
           await setPostDataAndWaitForFonts(pages[lane], post);
-          await pages[lane].screenshot({
-            fullPage: false,
-            path: `${OGP_CONFIG.outputDir}/${post.slug}.${OGP_CONFIG.outputExt}`,
-            type: 'jpeg',
-            quality: 85,
-          });
+          await pages[lane].screenshot({ fullPage: false, path: post.outputPath, type: 'jpeg', quality: 85 });
+          // 代替フォントで描いた画像をキャッシュに残さない。残すと、次のビルドでも撮り直さない
+          if (await hasLoadedWebFonts(pages[lane])) {
+            await copyFile(post.outputPath, post.cachePath);
+          }
           sendMessage({ kind: 'completed' });
         } catch (error) {
           pages[lane] = await recoverPage(browser, pages[lane]);
@@ -124,7 +125,7 @@ async function captureAll(browser: Browser, posts: Post[]): Promise<void> {
   );
 }
 
-process.once('message', async (posts: Post[]) => {
+process.once('message', async (posts: RenderJob[]) => {
   let browser: Browser | undefined;
 
   try {

@@ -1,15 +1,15 @@
-import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { buildSync } from 'esbuild';
 import { isObject } from '@/lib/utils/isObject';
 import type { Post } from '@/types/source';
+import { hashSources, hashString, listSources } from '~/build/shared/hashSources';
 import { BUILD_PATHS } from '~/build/shared/paths';
 import { type LinkPreviewCache, renderingFields } from './linkPreviewCache';
 import type { RawPost } from './raw';
 
 type CacheEntry = {
   key: string;
+  links: string[];
   post: Post;
 };
 
@@ -18,19 +18,14 @@ type PostConversionCache = {
   version: string;
 };
 
-// post の中身までは確かめない。版(version)が変換の入力から作るハッシュなので、版が合えば同じ変換が書いた値である
+// post の中身までは確かめない。版(version)が変換のソースから作るハッシュなので、版が合えば同じ変換が書いた値である
 const isCacheEntry = (value: unknown): value is CacheEntry =>
-  isObject(value) && typeof value.key === 'string' && isObject(value.post);
+  isObject(value) && typeof value.key === 'string' && Array.isArray(value.links) && isObject(value.post);
 
-const CACHE_SCHEMA_VERSION = 'post-conversion-v1';
+const CACHE_SCHEMA_VERSION = 'post-conversion-v2';
 const CACHE_FILE = path.join(BUILD_PATHS.cache, 'post-conversion.json');
 
-// process.cwd() から求めない。metafile のパスは absWorkingDir からの相対になるので、post.test.ts のように cwd を差し替えると版の入力が変わるため
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
-
-function hashString(value: string): string {
-  return createHash('sha256').update(value).digest('hex');
-}
+const PIPELINE_ENTRY_POINTS = [path.join(__dirname, 'convert.ts'), path.join(__dirname, 'markdownToHtmlString.ts')];
 
 function stableStringify(value: unknown): string {
   if (Array.isArray(value)) {
@@ -47,43 +42,36 @@ function stableStringify(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** 変換の出力を決めるファイルを、convert.ts と markdownToHtmlString.ts から import を辿って集める(リポジトリ直下からの相対パス)。一覧を手で持たない */
+/** 変換の出力を決めるファイルを返す */
 export function listPipelineSources(): string[] {
-  const { metafile } = buildSync({
-    entryPoints: [path.join(__dirname, 'convert.ts'), path.join(__dirname, 'markdownToHtmlString.ts')],
-    absWorkingDir: REPO_ROOT,
-    bundle: true,
-    write: false,
-    metafile: true,
-    platform: 'node',
-    logLevel: 'silent',
-    // npm のパッケージは辿らず package-lock.json で代表させる。別名(@/・~/)の接頭辞を正規表現で並べて外部扱いを決めない。別名が増えたとき、そのファイルが版の入力から黙って落ちるため
-    packages: 'external',
-    // outdir を省かない。entry が複数あると esbuild が要求する(write: false なので何も書かれない)
-    outdir: REPO_ROOT,
-  });
-
-  return [...Object.keys(metafile.inputs), 'package-lock.json'].sort();
+  return listSources(PIPELINE_ENTRY_POINTS);
 }
 
-/** 解決できない import があると esbuild が throw する。握りつぶして一覧を空や一部にしない。ソースの変更が版に反映されなくなり、古い変換結果を使い続けるため */
-export function hashPipelineSources(): string {
-  const sources = listPipelineSources().map((file) => `${file}\n${readFileSync(path.join(REPO_ROOT, file), 'utf-8')}`);
-
-  return hashString(sources.join('\n'));
+export function createPostConversionCacheVersion(): string {
+  return hashString(stableStringify([CACHE_SCHEMA_VERSION, hashSources(PIPELINE_ENTRY_POINTS)]));
 }
 
-export function createPostConversionCacheVersion(sourceHash: string, linkPreviewCache: LinkPreviewCache): string {
-  const linkPreviewHash = hashString(stableStringify(renderingFields(linkPreviewCache)));
+/** links はこの記事の変換が使ったリンクプレビューの URL。キャッシュから消えた URL はキーの入力からも落ちるので、キーが変わる */
+export function createRawPostCacheKey(
+  raw: RawPost,
+  version: string,
+  linkPreviewCache: LinkPreviewCache,
+  links: readonly string[],
+): string {
+  // リンクプレビュー全体を版に入れない。1 件の増加や期限切れで、全記事を再変換するため
+  const usedPreviews: LinkPreviewCache = new Map();
+  for (const url of links) {
+    const entry = linkPreviewCache.get(url);
+    if (entry) {
+      usedPreviews.set(url, entry);
+    }
+  }
 
-  return hashString(stableStringify([CACHE_SCHEMA_VERSION, sourceHash, linkPreviewHash]));
-}
-
-export function createRawPostCacheKey(raw: RawPost, version: string): string {
   return hashString(
     stableStringify({
       version,
       raw,
+      links: renderingFields(usedPreviews),
     }),
   );
 }

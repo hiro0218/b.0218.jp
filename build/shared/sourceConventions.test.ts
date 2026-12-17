@@ -527,3 +527,10 @@ test('CLAUDE.md と AGENTS.md は、.github/copilot-instructions.md へのシン
     'AGENTS.md -> .github/copilot-instructions.md',
   ]);
 });
+
+// 拡張子が .html 1 つのファイルは、Cloudflare Workers が拡張子なしの URL へ転送する。所有権の確認は転送をたどらず、失敗する
+test('public/ の HTML は、/<名前>.html のまま返るように <名前>.html.html で置く', () => {
+  const redirected = listFiles(['public']).filter((file) => file.endsWith('.html') && !file.endsWith('.html.html'));
+
+  expect(redirected).toEqual([]);
+});

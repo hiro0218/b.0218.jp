@@ -37,7 +37,8 @@ export const ArchiveChart = ({ years, totalPosts }: Props) => {
           return (
             <ChartItem key={year} style={{ '--percent': percent } as React.CSSProperties}>
               {/* aria-label を付けない。見える文字（年と「N posts」）を含まない名前は、音声操作で呼べないため */}
-              <Link className={AnchorStyle} href={`#${yearAnchorId(year)}`}>
+              {/* 先読みしない。行き先は表示中のページで、同じページのデータを取り直すため */}
+              <Link className={AnchorStyle} href={`#${yearAnchorId(year)}`} prefetch={false}>
                 <span data-part="year">
                   {year}
                   <span className="sr-only">年の記事一覧</span>
