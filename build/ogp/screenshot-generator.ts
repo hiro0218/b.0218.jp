@@ -99,7 +99,7 @@ async function restoreImage({ cachePath, outputPath }: RenderJob): Promise<boole
   return true;
 }
 
-/** どの記事も参照しない画像を消す。消さないと、Vercel が引き継ぐキャッシュが増え続ける */
+/** どの記事も参照しない画像を消す。消さないと、デプロイの workflow が引き継ぐキャッシュが増え続ける */
 async function pruneCache(jobs: readonly RenderJob[]): Promise<void> {
   const used = new Set(jobs.map((job) => basename(job.cachePath)));
   const unused = (await readdir(CACHE_DIR)).filter((file) => !used.has(file));

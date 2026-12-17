@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3100;
 const HOST = '127.0.0.1';
-const BUILD_IF_MISSING = '[ -f .next/BUILD_ID ] || (SKIP_OGP=true npm run prebuild && npm run build)';
-const START_SERVER = `npm run start -- -p ${PORT} -H ${HOST}`;
+const BUILD_IF_MISSING = '[ -f out/index.html ] || (SKIP_OGP=true npm run prebuild && npm run build)';
+const START_SERVER = `npm run start -- --port ${PORT} --ip ${HOST}`;
 
 export default defineConfig({
   testDir: './tests/e2e',

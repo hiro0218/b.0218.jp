@@ -18,6 +18,9 @@ const buildId = nextBuildId.sync({ dir: import.meta.dirname });
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // redirects() と headers() をここに書かない。静的書き出しでは効かず、public/_redirects と public/_headers が担うため
+  output: 'export',
+
   reactStrictMode: true,
 
   devIndicators: false,
@@ -53,21 +56,6 @@ const nextConfig = {
 
   env: {
     BUILD_ID: buildId,
-  },
-
-  async redirects() {
-    return [
-      {
-        source: '/.well-known/host-meta',
-        destination: 'https://fed.brid.gy/.well-known/host-meta',
-        permanent: false,
-      },
-      {
-        source: '/.well-known/webfinger',
-        destination: 'https://fed.brid.gy/.well-known/webfinger',
-        permanent: false,
-      },
-    ];
   },
 };
 

@@ -14,7 +14,7 @@ const SCRIPT_PATH = join(import.meta.dirname, 'notify-bridgy-fed.sh');
 // gh のスタブが返す固定の JSON(ファイル名はスタブの case と対応する)
 const STATIC_FIXTURES: Record<string, string> = {
   'deployments.json':
-    '[{"id":2,"sha":"cursha","created_at":"2026-09-26T03:12:46Z"},{"id":1,"sha":"prevsha","created_at":"2026-09-24T02:52:27Z"}]',
+    '[{"id":3,"sha":"latersha","created_at":"2026-09-28T03:12:46Z"},{"id":2,"sha":"cursha","created_at":"2026-09-26T03:12:46Z"},{"id":1,"sha":"prevsha","created_at":"2026-09-24T02:52:27Z"}]',
   'statuses.json': '[{"state":"success"}]',
   'contents-prev.json': '{"sha":"prevsub"}',
   'contents-cur.json': '{"sha":"cursub","submodule_git_url":"https://github.com/hiro0218/article.git"}',
@@ -37,7 +37,7 @@ case "$endpoint" in
   repos/*/deployments\?environment=Production*) fixture="deployments.json" ;;
   repos/*/deployments/*/statuses) fixture="statuses.json" ;;
   repos/*/contents/_article\?ref=prevsha) fixture="contents-prev.json" ;;
-  repos/*/contents/_article\?ref=cursha) fixture="contents-cur.json" ;;
+  repos/*/contents/_article\?ref=cursha|repos/*/contents/_article\?ref=latersha) fixture="contents-cur.json" ;;
   repos/*/compare/*) fixture="compare.json" ;;
   *) echo "unexpected gh endpoint: $endpoint" >&2; exit 99 ;;
 esac
@@ -80,7 +80,9 @@ type Page = { code: number; body?: string };
 /** 公開されていて noindex でもないページの応答 */
 const PUBLIC_PAGE: Page = { code: 200, body: '<html><head><meta name="robots" content="index"></head></html>' };
 
-const runNotify = ({ files, pages = {} }: { files: ComparedFile[]; pages?: Record<string, Page> }) => {
+type NotifyInput = { files: ComparedFile[]; pages?: Record<string, Page>; anchorSha?: string };
+
+const runNotify = ({ files, pages = {}, anchorSha = 'cursha' }: NotifyInput) => {
   const dir = mkdtempSync(join(tmpdir(), 'notify-bridgy-fed-'));
 
   try {
@@ -109,9 +111,7 @@ const runNotify = ({ files, pages = {} }: { files: ComparedFile[]; pages?: Recor
         ['FIXTURES', dir],
         ['CALLS_LOG', callsLog],
         ['GITHUB_REPOSITORY', 'test/repo'],
-        ['ANCHOR_SHA', 'cursha'],
-        ['ANCHOR_CREATED_AT', '2026-09-26T03:12:46Z'],
-        ['ANCHOR_DEPLOYMENT_ID', '2'],
+        ['ANCHOR_SHA', anchorSha],
       ]) as NodeJS.ProcessEnv,
     });
 
@@ -203,4 +203,25 @@ test('公開ページが 404 の記事の場合、送信せず異常終了する
   expect(exitCode).toBe(1);
   expect(output).toContain('status=404');
   expect(sentSources(calls)).toEqual([]);
+});
+
+test('起点のコミットを渡した場合、あとのデプロイでなく、そのコミットのデプロイまでの差分を対象にする', () => {
+  const { output } = runNotify({ files: [] });
+
+  expect(output).toContain('anchor deployment: id=2 sha=cursha');
+  expect(output).toContain('previous successful deployment sha: prevsha');
+});
+
+test('起点のコミットを渡さない場合、直近の成功デプロイまでの差分を対象にする', () => {
+  const { output } = runNotify({ files: [], anchorSha: '' });
+
+  expect(output).toContain('anchor deployment: id=3 sha=latersha');
+  expect(output).toContain('previous successful deployment sha: cursha');
+});
+
+test('起点のコミットのデプロイが無い場合、何も送信せず異常終了する', () => {
+  const { exitCode, calls } = runNotify({ files: bulkFiles(1, 'added'), anchorSha: 'unknownsha' });
+
+  expect(exitCode).toBe(1);
+  expect(calls).toEqual([]);
 });

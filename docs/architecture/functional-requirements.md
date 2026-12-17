@@ -29,7 +29,7 @@
 
 次は要件を実現する手段・目標であり、変えうるものとして扱う。
 
-- 配信とビルドを Vercel で行うこと（OGP の生成にヘッドレス Chromium が要るため、`vercel.json` の `installCommand` でそのライブラリを入れている）
+- 配信を Cloudflare Workers の静的アセット、ビルドを GitHub Actions で行うこと（OGP の生成にヘッドレス Chromium が要るため、`.github/workflows/deploy.yml` でライブラリごと入れている）
 - 重い処理（形態素解析、外部 API の取得、OGP 画像の生成）をビルド時に終え、実行時は静的ファイルの配信だけにすること
 - バンドルサイズの予算（`package.json` の `nextBundleAnalysis`）。超えたら見直すが、機能の追加で超えてもよい
 

@@ -79,6 +79,7 @@ jobs:
           path: |
             .next
             !.next/cache
+            out
           retention-days: 1
           include-hidden-files: true
 
@@ -118,7 +119,6 @@ jobs:
             uses: actions/download-artifact@v8.0.2
             with:
               name: build-output
-              path: .next
 
           - name: Install Playwright browsers
             run: npx playwright install --with-deps chromium
@@ -205,7 +205,6 @@ jobs:
             uses: actions/download-artifact@v8.0.2
             with:
               name: build-output
-              path: .next
 
       - name: Analyze bundle
         run: node .github/scripts/report.js

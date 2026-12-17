@@ -8,7 +8,7 @@
 # job を並列に分けて待ち時間を縮めるための引数である。出力のファイル名はどの分担でも同じ連番を使うため、
 # 分担ごとの出力を 1 つのディレクトリへ集めても衝突せず、ファイル名の順が測定対象のページ順になる。
 #
-# 測る対象は next dev ではなく、ビルド済みの成果物を配信する next start にする。
+# 測る対象は next dev ではなく、ビルド済みの out/ を本番と同じ規則で配信する wrangler dev にする。
 # dev は未最適化の JS を配るため、同じページでも TBT が 2430ms(next start は 18ms)になり、PR 間の比較に使えない。
 set -euo pipefail
 
@@ -82,7 +82,7 @@ done
 
 # 配信サーバーを裏で起動し、応答するまで待つ。Lighthouse のログ置き場も含め、失敗したときも終了時に必ず片付ける。
 lh_log="$(mktemp)"
-./node_modules/.bin/next start -p "$port" -H 127.0.0.1 &
+./node_modules/.bin/wrangler dev --port "$port" --ip 127.0.0.1 &
 server_pid=$!
 trap 'rm -f "$lh_log"; kill "$server_pid"' EXIT
 curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-connrefused --output /dev/null "${base}/"

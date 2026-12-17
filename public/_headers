@@ -1,0 +1,14 @@
+/*
+  Strict-Transport-Security: max-age=63072000
+
+/_next/static/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/feed.xml
+  ! Content-Type
+  Content-Type: application/rss+xml; charset=utf-8
+
+/tags/:tag/feed.xml
+  ! Content-Type
+  Content-Type: application/rss+xml; charset=utf-8

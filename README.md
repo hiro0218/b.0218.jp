@@ -71,7 +71,7 @@ sequenceDiagram
     participant Page as PostPage
     participant Data as getPostPageData
     participant Dist as dist/*.json
-    participant CDN as CDN (Vercel)
+    participant CDN as CDN (Cloudflare Workers static assets)
     actor Browser
 
     Dev->>Next: next build
@@ -84,7 +84,7 @@ sequenceDiagram
         Data-->>Page: Composed page data
         Page-->>Next: Static HTML (including OGP image URL)
     end
-    Next->>CDN: Deploy static HTML
+    Next->>CDN: Deploy out/ with wrangler
     Browser->>CDN: Request the page
     CDN-->>Browser: Static HTML (no server processing)
     Browser->>Browser: Dynamically import search.json on search interaction
@@ -207,6 +207,24 @@ npm run lint:markup
 ```bash
 npm run build  # Runs prebuild automatically, then builds the application
 ```
+
+The build writes the static site to `out/`. Serve it locally with the same routing as production:
+
+```bash
+npm start
+```
+
+### Deployment
+
+Pushing to `master` runs `.github/workflows/deploy.yml`, which builds the site and deploys `out/` to Cloudflare Workers. The deployment is configured in `wrangler.jsonc`, `public/_headers`, and `public/_redirects`.
+
+The workflow reads these repository settings:
+
+| Type     | Name                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------- |
+| Secret   | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`                                               |
+| Secret   | `GA_PROPERTY_ID`, `GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` |
+| Variable | `NEXT_PUBLIC_GA_MEASUREMENT_ID`                                                               |
 
 ### Bundle analysis
 
