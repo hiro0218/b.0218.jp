@@ -267,6 +267,8 @@ code {
 
 pre {
   display: block;
+  /* ブラウザ既定の上下 1em（14px）を残さない。記事のリスト項目や引用の中で、コードの前後だけが余白の段に無い値になるため */
+  margin: 0;
   overflow: auto;
   font-size: var(--font-sizes-sm);
   overflow-wrap: break-word;
