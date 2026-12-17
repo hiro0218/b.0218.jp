@@ -28,7 +28,7 @@
     "lint:secrets": "git ls-files -z | xargs -0 secretlint --no-glob",
     "lint:write": "oxlint --fix --fix-suggestions src build scripts tests && oxfmt src build scripts tests",
     "prepare": "husky && playwright install chromium-headless-shell && panda codegen",
-    "start": "next start",
+    "start": "wrangler dev",
     "storybook": "panda codegen && storybook dev -p 6006",
     "build-storybook": "panda codegen && storybook build",
     "test:storybook": "vitest --run --project unit src/stories/storybook-interactions.test.tsx",
@@ -187,7 +187,8 @@
     "typescript": "6.0.3",
     "unified": "11.0.5",
     "unist-util-visit": "5.2.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.175.0"
   },
   "overrides": {
     "react-stately": "$react-stately"

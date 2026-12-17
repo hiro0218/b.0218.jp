@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "b-0218-jp",
+  "compatibility_date": "2026-12-16",
+  "routes": [{ "pattern": "b.0218.jp", "custom_domain": true }],
+  // main(Worker スクリプト)を足さない。スクリプトの実行は無料枠の対象になり、静的アセットだけの配信なら無料で無制限のため
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+  },
+}

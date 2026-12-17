@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # deploy.yml の起動に使う
 jobs:
   build-deploy:
     runs-on: ubuntu-slim
@@ -32,4 +33,9 @@ jobs:
           git commit -am "🤖: Update submodules"
           git push
 
-# Vercel への webhook は送らない。コミットすると Vercel の CI が実行されるため
+      # push の契機に任せない。GITHUB_TOKEN による push では、deploy.yml の on: push が動かないため
+      - name: Deploy
+        if: ${{ env.isChanged == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"

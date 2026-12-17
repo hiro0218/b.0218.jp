@@ -3,7 +3,13 @@
 name: notify-bridgy-fed
 
 on:
-  deployment_status:
+  # deployment_status を契機にしない。GITHUB_TOKEN が作ったデプロイの状態変化では workflow が動かないため、deploy.yml から呼ぶ
+  workflow_call:
+    inputs:
+      sha:
+        description: '通知の起点にするデプロイのコミット'
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       dry_run:
@@ -17,10 +23,6 @@ permissions:
 
 jobs:
   notify:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-       github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,8 +34,6 @@ jobs:
       - name: Notify Bridgy Fed
         env:
           GH_TOKEN: ${{ github.token }}
-          ANCHOR_DEPLOYMENT_ID: ${{ github.event.deployment.id }}
-          ANCHOR_SHA: ${{ github.event.deployment.sha }}
-          ANCHOR_CREATED_AT: ${{ github.event.deployment.created_at }}
+          ANCHOR_SHA: ${{ inputs.sha }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: bash scripts/notify-bridgy-fed.sh

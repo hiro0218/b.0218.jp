@@ -20,6 +20,10 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'kesin11/actions-timeline@v4.0.0'
         - 'marocchino/sticky-pull-request-comment@v3.0.5'
+    '.github/workflows/deploy.yml':
+        - 'actions/cache@v6.1.0'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.1.0'
     '.github/workflows/deps-dependabot-auto-merge.yml':
         - 'dependabot/fetch-metadata@v3.1.0'
     '.github/workflows/deps-vulnerability-check.yml':
