@@ -64,7 +64,6 @@ const Root = styled.div`
 `;
 
 const List = styled.ol`
-  --resize-duration: 500ms;
   --timeline-item-padding-block: var(--spacing-400);
   position: relative;
   margin-top: calc(var(--timeline-item-padding-block) * -1);
@@ -84,11 +83,13 @@ const List = styled.ol`
     (width: anchor-size(width)) and selector(:has(*)) {
     anchor-scope: --post-timeline-item;
 
+    /* hover していない間は opacity: 0 で置いておかず、display: none で消す。置いておくと、最初の hover で面が先頭の行から滑ってくるため */
     &::after {
       position: absolute;
       top: anchor(top, 0);
       left: anchor(left, 0);
       z-index: 0;
+      display: none;
       width: anchor-size(width, 0);
       height: anchor-size(height, 0);
       position-anchor: --post-timeline-item;
@@ -96,21 +97,24 @@ const List = styled.ol`
       content: '';
       background-color: var(--colors-gray-a-75);
       border-radius: var(--radii-md);
-      opacity: 0;
-      transition: none;
     }
 
     &:has(a[data-item-link]:is(:hover, :focus-visible))::after {
-      opacity: 1;
+      display: block;
       transition:
-        top var(--resize-duration) var(--easings-ease-spring2),
-        left var(--resize-duration) var(--easings-ease-spring2),
-        width var(--resize-duration) var(--easings-ease-spring2),
-        height var(--resize-duration) var(--easings-ease-spring2),
-        transform var(--transition-fast),
+        top var(--transition-slow),
+        left var(--transition-slow),
+        width var(--transition-slow),
+        height var(--transition-slow),
         background-color var(--transition-fast),
         opacity var(--transition-fast);
-      will-change: transform;
+    }
+
+    /* :focus-visible では現れるときに薄くしない。Chrome は焦点を移す途中で、どの行にも焦点が無いスタイルを一度計算するため、Tab のたびに面が消えて現れ直し、点滅する */
+    &:has(a[data-item-link]:hover)::after {
+      @starting-style {
+        opacity: 0;
+      }
     }
 
     &:has(a[data-item-link]:active)::after {
@@ -120,7 +124,6 @@ const List = styled.ol`
     @media (prefers-reduced-motion: reduce) {
       &::after {
         transition: none !important;
-        will-change: auto;
       }
     }
   }
@@ -135,8 +138,7 @@ const Item = styled.li`
   border-radius: var(--radii-md);
   transition:
     background-color var(--transition-fast),
-    opacity var(--transition-fast),
-    transform var(--transition-fast);
+    opacity var(--transition-fast);
 
   @media (prefers-reduced-motion: reduce) {
     transition: background-color var(--transition-fast);
@@ -158,10 +160,6 @@ const Item = styled.li`
   @supports (anchor-scope: --post-timeline-item) and (position-anchor: --post-timeline-item) and (top: anchor(top)) and
     (width: anchor-size(width)) and selector(:has(*)) {
     z-index: var(--z-index-base);
-
-    &:first-child {
-      anchor-name: --post-timeline-item;
-    }
 
     &:has(a[data-item-link]:is(:hover, :focus-visible)) {
       anchor-name: --post-timeline-item;
