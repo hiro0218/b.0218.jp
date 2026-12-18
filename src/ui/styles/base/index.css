@@ -150,6 +150,11 @@ a {
   outline-offset: var(--border-widths-medium);
 }
 
+/* scroll-padding-top にしない（目次の現在地がずれる）。[tabindex='-1'] を含めない（見出しの scroll-margin を上書きする）。上端付近へ Shift+Tab で戻ると、ブラウザはスクロールせず、焦点がヘッダーに重なる */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):where(:focus-visible) {
+  scroll-margin-top: calc(var(--sizes-header) + var(--spacing-100));
+}
+
 figure {
   text-align: center;
 
