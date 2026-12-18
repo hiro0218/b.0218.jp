@@ -281,7 +281,6 @@ pre {
   /* body の trim-start を継承させない。行頭の全角の括弧が詰まり、等幅の桁がずれるため。未対応のブラウザは、もとから詰めない */
   /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは、もとから詰めない */
   text-spacing-trim: space-all;
-  resize: horizontal;
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border: var(--border-widths-thin) solid var(--colors-gray-a-200);
   border-radius: var(--radii-sm);
@@ -296,6 +295,11 @@ pre {
     padding: var(--spacing-400);
     font-size: inherit;
     background-color: var(--colors-gray-a-50);
+  }
+
+  /* 指で操作する画面では幅を変えさせない。右下の角から始めたスクロールが幅の変更になり、ブロックが縮むため */
+  @media (pointer: fine) {
+    resize: horizontal;
   }
 }
 
