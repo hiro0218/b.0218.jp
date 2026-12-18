@@ -55,7 +55,7 @@ export const ClickToDismiss: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const toast = canvas.getByRole('status');
+    const toast = canvas.getByText('クリックすると閉じる', { ignore: '[role="status"]' });
     await userEvent.click(toast);
     await expect(args.onHideToast).toHaveBeenCalled();
   },

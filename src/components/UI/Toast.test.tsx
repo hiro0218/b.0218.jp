@@ -69,7 +69,7 @@ it('hideToast を呼んだ場合、すぐに隠す', () => {
   expect(result.current.isVisible).toBe(false);
 });
 
-it('Toast は、表示中だけメッセージを描画し、押すと onHideToast を呼ぶ', () => {
+it('Toast は、表示中だけ読み上げの文言を持ち、トーストを押すと onHideToast を呼ぶ', () => {
   const onHideToast = vi.fn();
   const { rerender } = render(<Toast isVisible={false} message="コピーしました" onHideToast={onHideToast} />);
   expect(screen.getByRole('status').textContent).toBe('');
@@ -77,6 +77,14 @@ it('Toast は、表示中だけメッセージを描画し、押すと onHideToa
   rerender(<Toast isVisible={true} message="コピーしました" onHideToast={onHideToast} />);
   expect(screen.getByRole('status').textContent).toBe('コピーしました');
 
-  fireEvent.click(screen.getByRole('status'));
+  fireEvent.click(screen.getByText('コピーしました', { ignore: '[role="status"]' }));
   expect(onHideToast).toHaveBeenCalledTimes(1);
+});
+
+it('Toast は、非表示にしても、退場の動きのあいだ文言を描画し続ける', () => {
+  const { rerender } = render(<Toast isVisible={true} message="コピーしました" onHideToast={vi.fn()} />);
+
+  rerender(<Toast isVisible={false} message="コピーしました" onHideToast={vi.fn()} />);
+
+  expect(screen.getByText('コピーしました', { ignore: '[role="status"]' })).toBeDefined();
 });

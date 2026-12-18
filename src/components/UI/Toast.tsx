@@ -38,9 +38,15 @@ interface ToastProps {
  */
 export function Toast({ message, onHideToast, isVisible }: ToastProps) {
   return (
-    <Root aria-atomic="true" aria-live="polite" data-visible={isVisible} onClick={onHideToast} role="status">
-      {isVisible ? message : null}
-    </Root>
+    <>
+      {/* 文言を見た目の要素ごと消さない。退場の動きが空の箱に掛かるため。読み上げは、表示中だけ文言を持つ別の要素が受け持つ */}
+      <Root aria-hidden="true" data-visible={isVisible} onClick={onHideToast}>
+        {message}
+      </Root>
+      <span aria-atomic="true" aria-live="polite" className="sr-only" role="status">
+        {isVisible ? message : null}
+      </span>
+    </>
   );
 }
 
@@ -49,6 +55,7 @@ const Root = styled.div`
   bottom: var(--spacing-100);
   left: var(--spacing-100);
   z-index: var(--z-index-base);
+  visibility: hidden;
   padding: var(--spacing-100) var(--spacing-300);
   font-size: var(--font-sizes-xs);
   color: var(--colors-dark-foregrounds);
@@ -62,14 +69,18 @@ const Root = styled.div`
   transform: translateY(100%);
   transition:
     opacity var(--transition-slow),
-    transform var(--transition-slow);
+    transform var(--transition-slow),
+    visibility var(--transition-slow);
 
   @media (prefers-reduced-motion: reduce) {
     transform: none;
-    transition: opacity var(--transition-slow);
+    transition:
+      opacity var(--transition-slow),
+      visibility var(--transition-slow);
   }
 
   &[data-visible='true'] {
+    visibility: visible;
     pointer-events: auto;
     opacity: 1;
     transform: translateY(0);
