@@ -60,11 +60,11 @@ const containerStyle = css`
   /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の hover の色（tokens.md の「色の運用」）。灰にすると見た目が変わるので、移行するまで残す */
   --hover-color: var(--colors-accent-1100);
 
-  contain-intrinsic-size: 0 200px;
   padding: var(--container-space);
+  /* content-visibility: auto で画面外の描画を省かない。題名の行数でカードの高さが変わり、仮の高さ（contain-intrinsic-size）では合わない。
+     末尾へ跳んだときや戻ったときに、画面内で実際の高さへ変わり、下の一覧が動くため */
   contain: layout style;
   container-type: inline-size;
-  content-visibility: auto;
   background-color: var(--colors-white);
   border-radius: var(--radii-sm);
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
