@@ -46,10 +46,8 @@ const Button = styled.button`
   right: var(--spacing-100);
   display: grid;
   place-items: center;
-  width: var(--spacing-500);
-  min-width: var(--tap-target);
-  height: var(--spacing-500);
-  min-height: var(--tap-target);
+  width: var(--sizes-touch-target);
+  height: var(--sizes-touch-target);
   color: var(--colors-gray-700);
   cursor: pointer;
   background-color: var(--colors-white);

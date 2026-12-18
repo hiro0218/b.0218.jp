@@ -14,8 +14,6 @@ type CommonProps = {
   tooltip?: string;
   /** メニュー展開中などに hover overlay を強制表示する */
   'data-active'?: boolean;
-  /** 一辺の長さ。'md'（既定）はタッチの画面 44px・マウスの画面 36px、'touch' は常に 44px（コンパクトな配置でのタッチターゲット） */
-  size?: 'md' | 'touch';
   /** state-based color など、配置先固有の追加スタイル */
   className?: string;
 };
@@ -27,19 +25,12 @@ export type IconButtonProps = CommonProps &
 
 /**
  * アイコン 1 つを内包する円形の `<button>`。
- * hover / focus / `data-active='true'` で半透明グレーのオーバーレイがスケールアニメーションで現れる。
+ * hover / キーボードの焦点 / 押下 / `data-active='true'` で半透明グレーのオーバーレイがスケールアニメーションで現れる。
  * ページを移動する操作には使わず、IconLink にする。見た目がボタンでも、移動は `<a>` で表すため。
  * @summary 円形アイコンボタン
  */
-export function IconButton({ tooltip, className, size, type = 'button', ...element }: IconButtonProps) {
-  const inner = (
-    <button
-      className={cx('link-style--hover-effect', iconControl, className)}
-      data-size={size === 'touch' ? size : undefined}
-      {...element}
-      type={type}
-    />
-  );
+export function IconButton({ tooltip, className, type = 'button', ...element }: IconButtonProps) {
+  const inner = <button className={cx('link-style--hover-effect', iconControl, className)} {...element} type={type} />;
 
   return tooltip ? <Tooltip text={tooltip}>{inner}</Tooltip> : inner;
 }

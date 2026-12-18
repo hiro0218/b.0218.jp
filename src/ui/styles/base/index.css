@@ -12,8 +12,9 @@
   --spacing-section: var(--spacing-800);
 
   /* 押せる大きさは 3 つを使い分ける。タッチの画面は 44px 以上（--tap-target-inline だけ 32px）。
-     --tap-target は、マウスの画面で見た目の大きさのまま（目次の項目・コードのコピーなど）。
-     --control-min-size は、マウスの画面でも 36px を保つ（アイコンだけのボタン・タグの一覧のタグなど）。
+     --tap-target は、マウスの画面で見た目の大きさのまま（目次の項目・ドロップダウンの項目など）。
+     --control-min-size は、マウスの画面でも 36px を保つ（ナビの項目・タグの一覧のタグなど）。
+     アイコンだけのボタンとリンクには使わず、マウスの画面でも 44px にする（--sizes-touch-target）。
      --tap-target-inline は、行の中の小さなリンク（タグ）用で、マウスの画面は見た目のまま。auto は最小の大きさを課さない */
   --control-min-size: var(--sizes-touch-target);
   --tap-target: var(--sizes-touch-target);

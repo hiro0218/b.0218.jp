@@ -7,7 +7,7 @@ import { BREAKPOINT } from '@/constants';
 import { useDisclosure } from '@/hooks/useDisclosure';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
 import { css, cx, styled } from '@/ui/styled';
-import { stateLayerControl } from '@/ui/styled/components/stateLayerControl';
+import { iconOnlyControl, stateLayerControl } from '@/ui/styled/components/stateLayerControl';
 
 const NAVIGATION_ID = 'header-navigation';
 
@@ -35,7 +35,7 @@ export function Navigation() {
         aria-controls={NAVIGATION_ID}
         aria-expanded={isExpanded}
         aria-label={isExpanded ? 'ナビゲーションを閉じる' : 'ナビゲーションを開く'}
-        className={cx(stateLayerControl, toggleStyle)}
+        className={cx(stateLayerControl, iconOnlyControl, toggleStyle)}
         onClick={toggle}
         ref={triggerRef}
         type="button"

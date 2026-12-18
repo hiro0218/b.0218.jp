@@ -37,7 +37,6 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
                   href={`#${YEAR_INDEX_ANCHOR_ID}`}
                   // 先読みしない。行き先は表示中のページで、同じページのデータを取り直すため
                   prefetch={false}
-                  size="touch"
                   tooltip="年別アーカイブへ"
                 >
                   <CaretLineUpIcon height={ICON_SIZE_XS} width={ICON_SIZE_XS} />

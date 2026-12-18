@@ -128,10 +128,10 @@ const Controls = styled.div`
   align-items: center;
 `;
 
-// アイコンと文字の端をそろえるために、ボタンは縮めない。押せる範囲が 36px（タッチの画面で 44px）を下回るため。
-// insetStyle を Controls に付けない。面のある Google のボタンまで文字の端より左（タッチの画面で 10px）へ出て、前後の間隔も食うため
+// アイコンと文字の端をそろえるために、ボタンは縮めない。押せる大きさが足りなくなるため。
+// insetStyle を Controls に付けない。面のある Google のボタンまで文字の端より左（10px）へ出て、前後の間隔も食うため
 const insetStyle = css`
-  margin: calc((var(--control-min-size) - var(--sizes-icon-sm)) / -2);
+  margin: calc((var(--sizes-touch-target) - var(--sizes-icon-sm)) / -2);
 `;
 
 // ボタンが入るまで空のままにしない。publisher.js が後から幅 253.5px・高さ 40px のボタンを入れると、折り返しと行の高さが変わり、下の本文が押し下げられるため

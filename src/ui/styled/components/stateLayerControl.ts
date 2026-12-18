@@ -36,6 +36,14 @@ export const stateLayerControl = css`
 `;
 
 /**
+ * アイコンだけのボタンで、stateLayerControl と一緒に付ける。マウスの画面でも 44px を保つ。
+ * min-width と min-height を書かない。同じ property を持つ stateLayerControl と合成すると、適用順が定まらないため。
+ */
+export const iconOnlyControl = css`
+  --control-min-size: var(--sizes-touch-target);
+`;
+
+/**
  * 自分の面（background-color）を持つ要素に重ねる。
  * 重ねる側の class に background-image を持たせない。
  * 層は background-image で重なる。同じ property を持つ class と合成した場合、適用順が定まらないため。
