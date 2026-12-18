@@ -99,7 +99,8 @@
       opacity: 0;
       transition: opacity var(--transition-slow);
 
-      &:focus-visible {
+      &:focus-visible,
+      &:active {
         opacity: 1;
       }
     }
