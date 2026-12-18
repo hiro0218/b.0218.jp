@@ -1,4 +1,5 @@
 import { Stack } from '@/components/UI/Layout/Stack';
+import { getModifiedDate } from '@/lib/post/date';
 import { isSameDay } from '@/lib/utils/date';
 import { css, cx } from '@/ui/styled';
 
@@ -15,7 +16,9 @@ type Props = {
  * @summary 記事の投稿日・更新日表示
  */
 export function PostDate({ date, publishedClassName, updated, updatedClassName }: Props) {
-  const hasModified = !!updated && !isSameDay(new Date(date), new Date(updated));
+  const modified = getModifiedDate(date, updated);
+  // 画面には日付だけを出すので、公開日と同じ日の更新は併記しない
+  const hasModified = !!modified && !isSameDay(new Date(date), new Date(modified));
 
   return (
     <Stack className={timeStyle} direction="horizontal" gap={100}>

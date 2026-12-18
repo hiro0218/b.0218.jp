@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { createTagArchivePaginationStaticParams } from '@/app/(ArchivePage)/tags/[slug]/_lib/tagArchiveModel';
 import { SITE_URL } from '@/constants';
+import { getLastModifiedDate } from '@/lib/post/date';
 import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsWithCount } from '@/lib/source/tag';
 import { tagPermalink } from '@/lib/tag/navigation';
@@ -26,10 +27,12 @@ function getSitemapPosts(): (PostSummary & { lastModified: string })[] {
   return posts.flatMap((summary) => {
     const full = getPostBySlug(summary.slug);
 
-    // Google は lastmod を再クロール判断に使うので、公開日より更新日を優先する。
-    return full?.noindex === true
-      ? []
-      : [{ ...summary, lastModified: full?.updated ?? summary.updated ?? full?.date ?? summary.date }];
+    if (full?.noindex === true) return [];
+
+    const date = full?.date ?? summary.date;
+
+    // Google は lastmod を再クロール判断に使うので、公開日より後の更新日があれば優先する。
+    return [{ ...summary, lastModified: getLastModifiedDate(date, full?.updated ?? summary.updated) }];
   });
 }
 

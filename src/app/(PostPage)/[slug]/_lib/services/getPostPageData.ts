@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { TAG_VIEW_LIMIT } from '@/constants';
-import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
+import { getDateAndUpdatedToSimpleFormat, getModifiedDate } from '@/lib/post/date';
 import { getPostsPopular, getSimilarPosts as getSimilarPostsIndex } from '@/lib/post/derived';
 import { getRecentPosts } from '@/lib/post/list';
 import { formatPostSummary } from '@/lib/post/summary';
@@ -96,6 +96,8 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
   );
   const sameTagPosts = mostPopularTag ? getPostSummariesByTag(mostPopularTag.name, normalizedSlug) : [];
 
+  const modifiedTime = getModifiedDate(post.date, post.updated);
+
   return {
     post: {
       ...post,
@@ -103,7 +105,7 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
       tagsWithCount: postTags,
       meta: {
         publishedTime: post.date,
-        ...(post.updated && { modifiedTime: post.updated }),
+        ...(modifiedTime && { modifiedTime }),
       },
     },
     // 類似記事が無いときは、先頭のタグの記事で補う

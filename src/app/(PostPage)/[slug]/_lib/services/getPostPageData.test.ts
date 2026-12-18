@@ -52,7 +52,27 @@ const POST_WITH_UPDATED: Post = {
   tags: ['react'],
 };
 
+const POST_UPDATED_BEFORE_DATE: Post = {
+  slug: 'post-updated-before-date',
+  title: 'Post Updated Before Date',
+  date: '2024-02-01',
+  updated: '2024-01-05',
+  content: '<p>body</p>',
+  tags: ['react'],
+};
+
+const POST_UPDATED_LATER_SAME_DAY: Post = {
+  slug: 'post-updated-later-same-day',
+  title: 'Post Updated Later Same Day',
+  date: '2024-02-01T12:00:00.000Z',
+  updated: '2024-02-01T23:00:00.000Z',
+  content: '<p>body</p>',
+  tags: ['react'],
+};
+
 const POSTS_BY_SLUG: Record<string, Post> = {
+  [POST_UPDATED_BEFORE_DATE.slug]: POST_UPDATED_BEFORE_DATE,
+  [POST_UPDATED_LATER_SAME_DAY.slug]: POST_UPDATED_LATER_SAME_DAY,
   [POST_WITH_SIMILAR.slug]: POST_WITH_SIMILAR,
   [POST_WITHOUT_SIMILAR.slug]: POST_WITHOUT_SIMILAR,
   [POST_MULTI_TAG.slug]: POST_MULTI_TAG,
@@ -149,6 +169,18 @@ describe('getPostPageData', () => {
     expect(data?.post.date).toBe('2024/01/05');
     expect(data?.post.updated).toBe('2024/02/01');
     expect(data?.post.meta).toEqual({ publishedTime: '2024-01-05', modifiedTime: '2024-02-01' });
+  });
+
+  it('updated が date と同じ日の後の時刻の場合、meta の modifiedTime に updated を入れる', () => {
+    const data = getPostPageData(POST_UPDATED_LATER_SAME_DAY.slug);
+
+    expect(data?.post.meta.modifiedTime).toBe(POST_UPDATED_LATER_SAME_DAY.updated);
+  });
+
+  it('updated が date より前の場合、meta に modifiedTime を入れない', () => {
+    const data = getPostPageData(POST_UPDATED_BEFORE_DATE.slug);
+
+    expect(data?.post.meta).toEqual({ publishedTime: '2024-02-01' });
   });
 
   it('tags は count >= TAG_VIEW_LIMIT のとき isNavigable=true になる', () => {
