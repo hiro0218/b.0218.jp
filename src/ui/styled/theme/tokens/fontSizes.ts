@@ -13,8 +13,8 @@ export const fontSizesHeading: TokenValues<'fontSizes'> = {
 
 const fontSizesValues: TokenValues<'fontSizes'> = {
   ...fontSizesHeading,
-  // display を h1 と同じ大きさにしない。h2 との比 1.3 以上を保つため、h1 より 6px 大きい 36→40px にする
-  display: { value: clampFontSize(getFontSizeStep(15), getFontSizeStep(13)) },
+  // 狭い画面の下限を、h2 との比 1.3 を保つ 34px 以上にしない。記事の題名が何行にも折り返し、本文が最初の画面に入りにくいため
+  display: { value: clampFontSize(getFontSizeStep(15), getFontSizeStep(10)) },
   xs: { value: pxToRem(getFontSizeStep(1)) },
   sm: { value: pxToRem(getFontSizeStep(2)) },
   md: { value: pxToRem(getFontSizeStep(3)) },
