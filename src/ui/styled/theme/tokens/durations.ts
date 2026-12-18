@@ -5,7 +5,6 @@ const durationValues: TokenValues<'durations'> = {
   normal: { value: '0.15s' },
   slow: { value: '0.2s' },
   slower: { value: '0.3s' },
-  slowest: { value: '0.4s' },
 };
 
 export default durationValues;

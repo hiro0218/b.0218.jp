@@ -1,14 +1,6 @@
 import { defineKeyframes } from '@pandacss/dev';
 
 export const keyframes = defineKeyframes({
-  fadeIn: {
-    '0%': { opacity: '0' },
-    '100%': { opacity: '1' },
-  },
-  fadeOut: {
-    '0%': { opacity: '1' },
-    '100%': { visibility: 'hidden', opacity: '0' },
-  },
   scrollProgress: {
     '0%': { transform: 'scaleX(0)' },
     '100%': { transform: 'scaleX(1)' },
@@ -18,45 +10,5 @@ export const keyframes = defineKeyframes({
     '50%': { transform: 'translateY(-50%)', opacity: '0' },
     '50.1%': { transform: 'translateY(80%)', opacity: '0' },
     '100%': { transform: 'translateY(0)', opacity: '1' },
-  },
-  'view-transition-hide': {
-    '0%': {
-      opacity: '1',
-      filter: 'blur(0)',
-    },
-    '100%': {
-      opacity: '0',
-      filter: 'blur(4px)',
-    },
-  },
-  'view-transition-show': {
-    '0%': {
-      opacity: '0',
-      filter: 'blur(2px)',
-    },
-    '100%': {
-      opacity: '1',
-      filter: 'blur(0)',
-    },
-  },
-  zoomIn: {
-    '0%': {
-      opacity: '0',
-      transform: 'scale3d(0.95, 0.95, 0.95)',
-    },
-    '100%': {
-      opacity: '1',
-      transform: 'scale3d(1, 1, 1)',
-    },
-  },
-  zoomOut: {
-    '0%': {
-      opacity: '1',
-      transform: 'scale3d(1, 1, 1)',
-    },
-    '100%': {
-      opacity: '0',
-      transform: 'scale3d(0.95, 0.95, 0.95)',
-    },
   },
 });
