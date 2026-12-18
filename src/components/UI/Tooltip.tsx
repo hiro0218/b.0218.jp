@@ -41,9 +41,17 @@ export const Tooltip = ({ text, position = 'bottom', children }: TooltipProps) =
   );
 };
 
+// @supports の条件を、Root と TooltipContent の片方だけ変えない。両方が同時に有効になる前提のため、
+// 片方だけ有効なブラウザでは、アンカー名と配置が食い違う
 const Root = styled.span`
   position: relative;
   display: inline-block;
+
+  @supports (anchor-scope: --tooltip-trigger) and (position-anchor: --tooltip-trigger) and (position-area: bottom) and
+    (position-try-fallbacks: flip-block) {
+    anchor-name: --tooltip-trigger;
+    anchor-scope: --tooltip-trigger;
+  }
 `;
 
 // opacity / transform の transition を付けない。開いている間だけマウントする要素は、transition が最初のスタイル計算では走らず効かない（出すなら @starting-style か animation）
@@ -68,5 +76,33 @@ const TooltipContent = styled.span`
 
   &[data-position='bottom'] {
     top: calc(100% + var(--spacing-75));
+  }
+
+  /*
+   * 対応ブラウザでは、画面の端でも全体が収まる位置にする。中央寄せのまま内側へ寄せないブラウザ（Chrome 141 で確認）があるため、
+   * position-try-fallbacks の端そろえ（span-right / span-left）を消さない。
+   * 未対応ブラウザは上の absolute 配置のまま。
+   * position: fixed にするのは、はみ出し判定の基準（包含ブロック）を Root ではなく viewport にするため。
+   * transform・filter・will-change: transform を持つ祖先の中に置かない。包含ブロックがその祖先になり、トリガーに重なる。
+   */
+  @supports (anchor-scope: --tooltip-trigger) and (position-anchor: --tooltip-trigger) and (position-area: bottom) and
+    (position-try-fallbacks: flip-block) {
+    position: fixed;
+    margin-block: var(--spacing-75);
+    position-anchor: --tooltip-trigger;
+    transform: none;
+
+    /* data-position の指定より弱い詳細度で inset: auto を書かない。上の top / bottom が勝つ */
+    &[data-position='top'] {
+      inset: auto;
+      position-area: top;
+      position-try-fallbacks: top span-right, top span-left, flip-block, bottom span-right, bottom span-left;
+    }
+
+    &[data-position='bottom'] {
+      inset: auto;
+      position-area: bottom;
+      position-try-fallbacks: bottom span-right, bottom span-left, flip-block, top span-right, top span-left;
+    }
   }
 `;
