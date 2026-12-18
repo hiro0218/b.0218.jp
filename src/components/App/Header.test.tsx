@@ -1,17 +1,5 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-
-// AnimationEvent は import より後に用意しない。React DOM が読み込み時にその有無で animationend の購読名を決めるが、jsdom には無いため
-vi.hoisted(() => {
-  class AnimationEventStub extends Event {
-    animationName: string;
-    constructor(type: string, init: EventInit & { animationName?: string } = {}) {
-      super(type, init);
-      this.animationName = init.animationName ?? '';
-    }
-  }
-  Object.defineProperty(globalThis, 'AnimationEvent', { configurable: true, value: AnimationEventStub });
-});
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -44,6 +32,8 @@ beforeAll(() => {
   });
   Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: vi.fn() });
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
+  // jsdom は CSS の遷移を動かさず、getAnimations も持たない。閉じる遷移が無いものとして扱う
+  Object.defineProperty(HTMLElement.prototype, 'getAnimations', { configurable: true, value: () => [] });
 });
 
 // 検索ダイアログは、最初のテストの中で初めて読み込ませない。全体の並列実行では、初回の読み込みが findBy の既定の待ち時間（1 秒）を超え、最初のテストが落ちるため
@@ -60,14 +50,6 @@ beforeEach(() => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     } as unknown as MediaQueryList),
-  );
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
   );
   router.push.mockClear();
   localStorage.clear();
@@ -93,7 +75,7 @@ test('ヘッダーの検索ボタンを押した場合、検索ダイアログ�
   expect(document.activeElement).toBe(input);
 });
 
-test('検索結果の記事を Enter で開いた場合、記事へ移動し、閉じるアニメーションの終わりでダイアログを外す', async () => {
+test('検索結果の記事を Enter で開いた場合、記事へ移動し、ダイアログを閉じて、閉じる遷移の終わりで外す', async () => {
   renderHeader();
   fireEvent.click(screen.getByRole('button', { name: '記事検索' }));
   const input = await screen.findByRole('combobox', { name: '検索キーワード' });
@@ -104,11 +86,7 @@ test('検索結果の記事を Enter で開いた場合、記事へ移動し、�
   fireEvent.keyDown(input, { key: 'Enter' });
 
   expect(router.push).toHaveBeenCalledWith('/css-basics.html');
-  const dialog = screen.getByRole('dialog', { name: '記事検索' });
-  expect(dialog.getAttribute('data-closing')).toBe('true');
-
-  fireEvent.animationEnd(dialog, { animationName: 'zoomOut' });
 
   // hidden を外さない。閉じた dialog も role の検索から外れ、外し忘れと区別できないため
-  expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('dialog', { hidden: true })).toBeNull());
 });

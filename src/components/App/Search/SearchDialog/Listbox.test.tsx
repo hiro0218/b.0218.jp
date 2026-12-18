@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { createRef } from 'react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import type { SearchOption } from '../types';
 import { Listbox } from './Listbox';
 
@@ -18,18 +18,6 @@ const resultOption: SearchOption = {
   slug: 'css-in-js',
   title: 'CSS in JS とは何か',
 };
-
-// ResizeObserver の置き換えを省かない。Listbox が一覧の高さを追うために使うが、jsdom には無い
-beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-});
 
 afterEach(cleanup);
 
