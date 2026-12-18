@@ -434,25 +434,25 @@ del {
 }
 
 @supports (view-transition-name: none) {
-  @media not (prefers-reduced-motion: reduce) {
-    ::view-transition-old(cross-fade) {
-      animation: view-transition-hide var(--durations-slowest) var(--easings-ease-out-expo) forwards;
-    }
-
-    ::view-transition-new(cross-fade) {
-      opacity: 0;
-      animation: view-transition-show var(--durations-slowest) var(--easings-ease-out-expo) var(--durations-fast)
-        forwards;
-    }
+  /* ページ全体（root）を遷移に含めない。含めると、遷移の間はページ全体がクリックを受けず、すべて html に届いて捨てられる。
+     開く途中の背景のクリックも、閉じる途中の背後のクリックも効かない。背景の濃淡は ZoomImage の Dialog が CSS の transition で出す */
+  :root {
+    view-transition-name: none;
   }
 
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  /* old と new だけに指定しない。位置と大きさを動かす group がブラウザ既定の時間とカーブのままになり、移動と切り替えがずれるため */
+  ::view-transition-group(zoom-image),
   ::view-transition-old(zoom-image),
   ::view-transition-new(zoom-image) {
     animation-duration: var(--durations-slower);
     animation-timing-function: var(--easings-ease-out-quint);
   }
 
-  /* old と new だけを 0s にしない。group の位置と大きさの移動（既定 0.25s）が、動きを減らす設定でも残るため */
+  /* old と new だけを 0s にしない。group の位置と大きさの移動が、動きを減らす設定でも残るため */
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(zoom-image),
     ::view-transition-old(zoom-image),
