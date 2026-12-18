@@ -65,6 +65,8 @@ const Root = styled.div`
 
 const List = styled.ol`
   --timeline-item-padding-block: var(--spacing-400);
+  /* 5vw だけを変えない。container-md・container-lg の 90vw が右の端に残す隙間（5vw）の内に、行の面を収めて横にスクロールさせないため */
+  --timeline-item-padding-inline: min(var(--spacing-300), 5vw);
   position: relative;
   margin-top: calc(var(--timeline-item-padding-block) * -1);
   margin-bottom: calc(var(--timeline-item-padding-block) * -1);
@@ -132,9 +134,9 @@ const List = styled.ol`
 const Item = styled.li`
   position: relative;
   row-gap: var(--spacing-75);
-  padding: var(--timeline-item-padding-block) var(--spacing-300);
-  margin-right: calc(var(--spacing-300) * -1);
-  margin-left: calc(var(--spacing-300) * -1);
+  padding: var(--timeline-item-padding-block) var(--timeline-item-padding-inline);
+  margin-right: calc(var(--timeline-item-padding-inline) * -1);
+  margin-left: calc(var(--timeline-item-padding-inline) * -1);
   border-radius: var(--radii-md);
   transition:
     background-color var(--transition-fast),

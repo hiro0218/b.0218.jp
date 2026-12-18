@@ -8,7 +8,6 @@ export const postTagAnchor = css`
   justify-content: center;
   color: var(--colors-gray-700);
   text-align: center;
-  white-space: nowrap;
   background-color: var(--colors-gray-a-100);
 
   /* リンクでないタグ（span）の文字色を gray-500 で弱めない。面の上で 2.49:1 になり、文字が読めないため */

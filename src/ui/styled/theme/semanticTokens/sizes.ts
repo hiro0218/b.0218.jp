@@ -8,8 +8,9 @@ const sizes: TokenValues<'sizes'> = {
   'icon-sm': { value: `${ICON_SIZE_SM}px` },
   'icon-md': { value: `${ICON_SIZE_MD}px` },
   'icon-lg': { value: `${ICON_SIZE_LG}px` },
-  'container-md': { value: 'clamp(16rem, 90vw, 48rem)' },
-  'container-lg': { value: 'clamp(16rem, 90vw, 80rem)' },
+  // 下限を rem で付けない。ブラウザの文字サイズを大きくすると、下限が画面の幅を超えて横にスクロールするため
+  'container-md': { value: 'min(90vw, 48rem)' },
+  'container-lg': { value: 'min(90vw, 80rem)' },
   'container-article': { value: '50rem' },
   'touch-target': { value: '44px' },
   control: { value: '36px' },

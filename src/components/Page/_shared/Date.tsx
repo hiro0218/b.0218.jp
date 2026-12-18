@@ -40,6 +40,7 @@ export function PostDate({ date, publishedClassName, updated, updatedClassName }
 }
 
 const timeStyle = css`
+  flex-wrap: wrap;
   font-variant-numeric: tabular-nums;
   color: var(--colors-gray-700);
 `;
