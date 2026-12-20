@@ -1,0 +1,49 @@
+# This workflow is managed by gh actions-lock.
+
+name: 'Preview Cleanup'
+
+# pull_request でなく pull_request_target にする。pull_request は、コンフリクトした PR を閉じたときに実行されず、Worker が残るため
+on:
+  pull_request_target:
+    types: [closed]
+
+# preview.yml と同じグループにする。デプロイの途中で削除し、そのあとデプロイが Worker を作り直すのを防ぐため
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    # preview.yml がデプロイしない PR(fork と Dependabot)は対象にしない。base のブランチでは絞らない。PR の base を変えると、デプロイした Worker が残るため
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # PR のコードを checkout しない。secrets を持つこの実行で、PR が書き換えたスクリプトや依存が動くため
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # キャッシュを使わない。PR の実行が保存したキャッシュを、secrets を持つこの実行が読み込むため
+      - name: Install Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Delete preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WORKER_NAME: b-0218-jp-pr-${{ github.event.pull_request.number }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.jsonl
+        # 失敗をすべて成功にしない。Worker が無いとき(10007・10090。デプロイ前に閉じた PR など)だけを成功にし、権限や通信の失敗では Worker が残るため
+        run: |
+          ./node_modules/.bin/wrangler delete "$WORKER_NAME" ||
+            jq -e 'select(.type == "command-failed" and (.code == 10007 or .code == 10090))' "$WRANGLER_OUTPUT_FILE_PATH"

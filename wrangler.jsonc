@@ -8,4 +8,14 @@
     "directory": "./out",
     "not_found_handling": "404-page",
   },
+  "env": {
+    // PR ごとのプレビュー(.github/workflows/preview.yml)。wrangler deploy --env preview --name b-0218-jp-pr-<番号> で使う。
+    // routes を空にして上書きする。継承すると、プレビューの Worker が b.0218.jp のカスタムドメインを本番から奪うため
+    // preview_urls を有効にしない。PR には workers.dev の URL 1 つで足り、デプロイのたびに公開の URL が増えるだけのため
+    "preview": {
+      "routes": [],
+      "workers_dev": true,
+      "preview_urls": false,
+    },
+  },
 }
