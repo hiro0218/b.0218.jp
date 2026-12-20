@@ -44,6 +44,14 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'jdx/jactionlint@v2.7.0'
+    '.github/workflows/preview-cleanup.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
+    '.github/workflows/preview.yml':
+        - 'actions/cache@v6.1.0'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
+        - 'marocchino/sticky-pull-request-comment@v4.0.0'
     '.github/workflows/scheduled-npm-dependencies-update.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
