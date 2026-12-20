@@ -1,8 +1,8 @@
 import { Feed } from 'feed';
 import { AUTHOR_NAME, SCREEN_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/constants';
 import { getDescriptionText } from '@/lib/domain/json-ld';
-import { getLastModifiedDate } from '@/lib/post/date';
 import { getPostBySlug } from '@/lib/source/post';
+import { getLastModifiedDate } from '@/lib/utils/date';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 import type { PostSummary } from '@/types/source';
 

@@ -18,12 +18,11 @@ import type {
 
 import { AUTHOR_ICON, AUTHOR_NAME, AUTHOR_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, URL } from '@/constants';
 import { GFM_ALERT_CLASS_NAME, parseAlertData } from '@/lib/domain/embeddedContent';
-import { getLastModifiedDate } from '@/lib/post/date';
 import { getTagsWithCount } from '@/lib/source/tag';
 import { getPrimaryCategory } from '@/lib/tag/category';
 import { getTagCategoriesJson } from '@/lib/tag/derived';
 import { tagPermalink } from '@/lib/tag/navigation';
-import { convertToISO8601WithTimezone } from '@/lib/utils/date';
+import { convertToISO8601WithTimezone, getLastModifiedDate } from '@/lib/utils/date';
 import { getPermalink } from '@/lib/utils/url';
 import type {
   Activities,

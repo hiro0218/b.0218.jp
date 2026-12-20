@@ -1,6 +1,5 @@
 import { Stack } from '@/components/UI/Layout/Stack';
-import { getModifiedDate } from '@/lib/post/date';
-import { isSameDay } from '@/lib/utils/date';
+import { getModifiedDate, isSameDay } from '@/lib/utils/date';
 import { css, cx } from '@/ui/styled';
 
 type Props = {

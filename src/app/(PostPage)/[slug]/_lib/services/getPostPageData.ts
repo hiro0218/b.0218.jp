@@ -1,12 +1,13 @@
 import { cache } from 'react';
 import { TAG_VIEW_LIMIT } from '@/constants';
-import { getDateAndUpdatedToSimpleFormat, getModifiedDate } from '@/lib/post/date';
+import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostsPopular, getSimilarPosts as getSimilarPostsIndex } from '@/lib/post/derived';
 import { getRecentPosts } from '@/lib/post/list';
 import { formatPostSummary } from '@/lib/post/summary';
 import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsJson, getTagsWithCount } from '@/lib/source/tag';
 import { getSimilarTag } from '@/lib/tag/derived';
+import { getModifiedDate } from '@/lib/utils/date';
 import type { ArticleSummary, PopularityDetail, Post } from '@/types/source';
 
 const LIMIT_TAG_LIST = 10;

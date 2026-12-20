@@ -1,10 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { createTagArchivePaginationStaticParams } from '@/app/(ArchivePage)/tags/[slug]/_lib/tagArchiveModel';
 import { SITE_URL } from '@/constants';
-import { getLastModifiedDate } from '@/lib/post/date';
 import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsWithCount } from '@/lib/source/tag';
 import { tagPermalink } from '@/lib/tag/navigation';
+import { getLastModifiedDate } from '@/lib/utils/date';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 import type { PostSummary } from '@/types/source';
 
