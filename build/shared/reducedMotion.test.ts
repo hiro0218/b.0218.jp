@@ -49,7 +49,7 @@ const PAIRED_BY_IMPORTANT = new Map([
     'Root の `> [data-icon]` が IconSlot を指して止める',
   ],
   [
-    'src/components/Page/_shared/PostTimeline.tsx: transition: top var(--resize-duration) var(--easings-ease-spring2), left var(--resize-duration) var(--easings-ease-spring2), width var(--resize-duration) var(--easings-ease-spring2), height var(--resize-duration) var(--easings-ease-spring2), transform var(--transition-fast), background-color var(--transition-fast), opacity var(--transition-fast)',
+    'src/components/Page/_shared/PostTimeline.tsx: transition: top var(--transition-slow), left var(--transition-slow), width var(--transition-slow), height var(--transition-slow), background-color var(--transition-fast), opacity var(--transition-fast)',
     'hover の `::after` を、状態を問わない `&::after` が止める',
   ],
 ]);
