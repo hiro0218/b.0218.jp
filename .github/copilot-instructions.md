@@ -10,6 +10,17 @@
 - 詳細な規則は [`docs/`](docs/README.md) にある。`.claude/rules/` は、触れたファイルに合う文書を案内する。案内された文書を `Read` で読んでから作業する。
 - プロジェクトのローカル CLI は `./node_modules/.bin/<tool>` を直接実行する（`npx` は「could not determine executable to run」で失敗することがある）。失敗した `npx` が出した件数は信用せず、直接実行の結果だけで判定する。
 
+## 繰り返した誤りと、その強制手段
+
+訂正を受けた誤りは、直したうえでこの表に足す。表にある規則をまた破ったら、文書でなく強制手段を直す。起きえなくなった行は消す。
+
+| 規則                                                                                                                                                                              | 強制する仕組み                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 見た目の反応（面・枠・色）に `:focus`・`:focus-within` を使わない。クリックやタップで焦点が残り、離れても消えないため。`:focus-visible`・`:has(:focus-visible)`・`:active` を使う | `stylelint.config.js` の `selector-pseudo-class-disallowed-list`（`npm run lint:css`）                                              |
+| CI だけで落ちる状態を作らない。依存規則・未使用コード・markup も手元で通す                                                                                                        | `.claude/hooks/stop-test.sh` が、CI の `pr-validation.yml` と同じ `npm run lint:deps`・`knip`・`lint:markup` を実行して終了を止める |
+| 動きには `prefers-reduced-motion` の対を付ける                                                                                                                                    | `build/shared/reducedMotion.test.ts`（`npm test`）                                                                                  |
+| 色・余白・文字・重なり順に直接値を書かない                                                                                                                                        | `stylelint.config.js` の `declaration-property-value-*`（`npm run lint:css`）                                                       |
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
