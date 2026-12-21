@@ -30,16 +30,7 @@ type Props = {
  * コンテナクエリでレスポンシブに対応し、狭い幅ではタグが非表示になる。
  * @summary 記事一覧用カード（レスポンシブ対応）
  */
-export function ArticleCard({
-  link,
-  title,
-  date,
-  updated,
-  tags,
-  category,
-  titleTagName = 'h3',
-  prefetch = false,
-}: Props) {
+export function ArticleCard({ link, title, date, updated, tags, category, titleTagName = 'h3', prefetch }: Props) {
   const Title = titleTagName;
 
   return (
@@ -47,7 +38,8 @@ export function ArticleCard({
       <Header category={category}>
         <PostDate date={date} updated={updated} />
       </Header>
-      <Link className={anchorStyle} href={link} prefetch={prefetch}>
+      {/* Link に true を渡さない。静的書き出しでは .txt を付けない URL を取りに行き、返ってきた記事の HTML を RSC として抱えて遷移が止まるため */}
+      <Link className={anchorStyle} href={link} prefetch={prefetch ? undefined : false}>
         <Title className={titleStyle}>{title}</Title>
       </Link>
       {!!tags && <Tags tags={tags} />}

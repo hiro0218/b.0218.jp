@@ -19,7 +19,7 @@ type Props = {
  * 日付は呼び出し側が表示用（YYYY/MM/DD。getDateAndUpdatedToSimpleFormat）に整えた値を、そのまま出す。
  * @summary 記事タイムラインリスト
  */
-export const PostTimeline = ({ posts, prefetch = false, titleTagName = 'h3' }: Props) => {
+export const PostTimeline = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
   if (posts.length === 0) {
     return null;
   }
@@ -40,7 +40,8 @@ export const PostTimeline = ({ posts, prefetch = false, titleTagName = 'h3' }: P
               </Time>
               <Body className={timelineMainColumn}>
                 <Title className={titleStyle}>
-                  <Link className={titleAnchorStyle} data-item-link href={link} prefetch={prefetch}>
+                  {/* Link に true を渡さない。静的書き出しでは .txt を付けない URL を取りに行き、返ってきた記事の HTML を RSC として抱えて遷移が止まるため */}
+                  <Link className={titleAnchorStyle} data-item-link href={link} prefetch={prefetch ? undefined : false}>
                     {post.title}
                   </Link>
                 </Title>
