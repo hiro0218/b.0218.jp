@@ -286,6 +286,13 @@ module.exports = {
       { message: (property) => `"${property}" は採らない指定です。${reasonFor(NOT_ADOPTED_PROPERTIES, property)}` },
     ],
     'at-rule-disallowed-list': [['font-face'], { message: () => WEB_FONT }],
+    'selector-pseudo-class-disallowed-list': [
+      ['focus', 'focus-within'],
+      {
+        message: (selector) =>
+          `"${selector}" は使いません。クリックやタップで焦点が残り、離れた後も反応が消えないためです。キーボードの焦点は :focus-visible、子の焦点は :has(:focus-visible)、押している間は :active で書いてください`,
+      },
+    ],
     'selector-disallowed-list': [
       ['/\\.-w?br\\b/'],
       { message: (selector) => `"${selector}" の手動の改行指定は採らない指定です。${MANUAL_BREAK}` },

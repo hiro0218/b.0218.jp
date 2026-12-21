@@ -72,8 +72,7 @@ const containerStyle = css`
   transition: box-shadow var(--transition-slow);
 
   &:hover,
-  &:focus,
-  &:focus-within {
+  &:has(:focus-visible) {
     /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     box-shadow: 0 0 0 var(--border-widths-thin) var(--hover-color);
   }
@@ -101,14 +100,13 @@ const anchorStyle = css`
   }
 
   &:hover,
-  &:focus,
-  &:focus-within {
+  &:focus-visible {
     & > * {
       color: var(--hover-color);
     }
   }
 
-  &:focus-within {
+  &:focus-visible {
     box-shadow: none;
   }
 `;
