@@ -21,6 +21,12 @@
 - React Aria の内部の実装は、重ねてテストしない
 - ブラウザの API を使う部品は、サーバーでのレンダリングで例外が出ないことも確かめる
 
+## デザインの規則のテスト
+
+- DESIGN.md と `docs/design-system/` に足す・変える規則のうち、計算値（`getComputedStyle`）や要素の位置（`getBoundingClientRect`）で判定できるものは、`tests/e2e/specs/` の E2E で確かめる。規則の文書には、確かめるテストのファイルを書く（例: DESIGN.md の「押せる大きさは 2 段」と `tests/e2e/specs/iconTargetSize.spec.ts`）
+- この規則は、足す・変える規則にだけ当てはめる。既にある規則に、テストを遡って足すことは求めない
+- どの規則が計算値や位置で判定できるかは、型・lint・テストでは確かめられない（文書のみ）
+
 ## 既知の欠陥の残し方
 
 直せていない欠陥を、失敗する通常のテストのまま残さず、skip もしない。Vitest は `test.fails`、Playwright は `test()` の中の `test.fail()` で、いまは失敗することを確かめる形にする。axe の違反だけは例外で、`tests/e2e/specs/a11y.spec.ts` の `disabledRules` に従う。
