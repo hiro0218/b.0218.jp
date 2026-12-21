@@ -567,15 +567,20 @@ test('workflow の wrangler deploy は、本番が最上位の環境、プレビ
 
 // 食い違っても、削除側は「Worker が無い」を成功にするため、Worker が残ることに workflow の結果からは気づけない
 test('プレビューを作る workflow と削除する workflow は、Worker 名・concurrency・対象の PR の条件が同じ', () => {
-  const sharedLines = (file: string) =>
-    readRepoFile(file)
-      .split('\n')
+  const sharedLines = (lines: string[]) =>
+    lines
       .filter((line) => /^\s*(if: github\.event\.pull_request|group:|cancel-in-progress:|WORKER_NAME:)/.test(line))
-      .map((line) => line.trim());
-  const deploy = sharedLines('.github/workflows/preview.yml');
+      .map((line) => line.trim())
+      .toSorted();
+  // preview.yml は cwv など deploy 以外の job も concurrency を持つため、deploy の範囲だけを照合する。
+  // 並べ替えて比べる。deploy の `if:` と concurrency の並びが、削除側と異なるため
+  const previewLines = readRepoFile('.github/workflows/preview.yml').split('\n');
+  const start = previewLines.indexOf('  deploy:');
+  const nextJob = previewLines.findIndex((line, index) => index > start && /^ {2}[\w-]+:$/.test(line));
+  const deploy = sharedLines(previewLines.slice(start, nextJob === -1 ? undefined : nextJob));
 
   expect(deploy).toHaveLength(4);
-  expect(sharedLines('.github/workflows/preview-cleanup.yml')).toEqual(deploy);
+  expect(sharedLines(readRepoFile('.github/workflows/preview-cleanup.yml').split('\n'))).toEqual(deploy);
 });
 
 // 拡張子が .html 1 つのファイルは、Cloudflare Workers が拡張子なしの URL へ転送する。所有権の確認は転送をたどらず、失敗する
