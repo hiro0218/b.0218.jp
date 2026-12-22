@@ -2,9 +2,10 @@
 
 name: 'Preview Cleanup'
 
-# pull_request でなく pull_request_target にする。pull_request は、コンフリクトした PR を閉じたときに実行されず、Worker が残るため
+# pull_request_target にしない。GitHub が公開リポジトリで既定で禁止していて、起動に失敗するため。
+# pull_request は、コンフリクトした PR を閉じたときに実行されない。そのときは wrangler delete b-0218-jp-pr-<番号> を手元で実行する
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 # preview.yml と同じグループにする。デプロイの途中で削除し、そのあとデプロイが Worker を作り直すのを防ぐため
@@ -22,9 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # PR のコードを checkout しない。secrets を持つこの実行で、PR が書き換えたスクリプトや依存が動くため
+      # PR のコードを checkout しない。PR の package-lock.json が壊れていると、npm ci が失敗して Worker が残るため
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
       # キャッシュを使わない。PR の実行が保存したキャッシュを、secrets を持つこの実行が読み込むため
