@@ -7,7 +7,7 @@ describe('initializeSmoothScroll', () => {
 
   beforeEach(() => {
     document.body.innerHTML = '';
-    // jsdom は scrollIntoView と matchMedia を提供しないためスタブを追加する
+    // 実際の scrollIntoView と matchMedia に任せない。スクロールの有無と、動きを減らす設定をテストが決めるため
     Element.prototype.scrollIntoView = vi.fn();
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
   });

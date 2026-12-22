@@ -18,21 +18,7 @@ import { Header } from '@/components/App/Header';
 import { SearchProvider } from '@/components/App/Search/SearchProvider';
 
 beforeAll(() => {
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-    configurable: true,
-    value(this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    },
-  });
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-    configurable: true,
-    value(this: HTMLDialogElement) {
-      this.removeAttribute('open');
-    },
-  });
-  Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: vi.fn() });
-  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
-  // jsdom は CSS の遷移を動かさず、getAnimations も持たない。閉じる遷移が無いものとして扱う
+  // 閉じる遷移を実際に待たない。遷移の長さだけテストが遅くなるため、遷移が無いものとして扱う
   Object.defineProperty(HTMLElement.prototype, 'getAnimations', { configurable: true, value: () => [] });
 });
 
@@ -42,7 +28,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  // Navigation を vi.mock で置き換えない。内部ファイルのパスに結びつくため。jsdom に無い window.matchMedia だけを置く
+  // Navigation を vi.mock で置き換えない。内部ファイルのパスに結びつくため。window.matchMedia だけを差し替え、テストの画面の幅で結果が変わらないようにする
   vi.stubGlobal(
     'matchMedia',
     vi.fn().mockReturnValue({

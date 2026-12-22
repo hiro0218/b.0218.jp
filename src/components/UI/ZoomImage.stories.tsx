@@ -82,24 +82,6 @@ export const ClickToZoom: Story = {
       naturalWidth: { value: 600, configurable: true },
     });
 
-    if (!HTMLDialogElement.prototype.showModal) {
-      Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-        configurable: true,
-        value() {
-          this.setAttribute('open', '');
-        },
-      });
-    }
-
-    if (!HTMLDialogElement.prototype.close) {
-      Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-        configurable: true,
-        value() {
-          this.removeAttribute('open');
-        },
-      });
-    }
-
     await act(async () => {
       await fireEvent.load(image);
     });

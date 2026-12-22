@@ -53,7 +53,7 @@ test('展開中にナビの項目を押した場合、閉じる', () => {
   const toggle = screen.getByRole('button', { name: 'ナビゲーションを開く' });
   fireEvent.click(toggle);
 
-  // 遷移を止める。jsdom は遷移を実装しておらず、押すと警告を出すため
+  // 遷移を止めずに押さない。テストのページ自体が移動するため
   const link = screen.getByRole('link', { name: 'tags' });
   link.addEventListener('click', (event) => event.preventDefault());
   fireEvent.click(link);
@@ -79,8 +79,7 @@ test('展開中にナビの外を操作した場合、閉じる', () => {
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
 });
 
-// inert を見る。jsdom は inert の要素への焦点を止めないため、焦点の移動では確かめられない。
-// Playwright の Chromium でも確かめられない。Chromium は display を保って閉じる間のパネルを、inert が無くても押させず焦点も入れないため（WebKit は入れる）
+// 焦点の移動でなく inert を見る。Chromium は display を保って閉じる間のパネルを、inert が無くても押させず焦点も入れないため（WebKit は入れる）
 test('モバイル幅でナビを閉じた場合、閉じる動きの間も項目が操作を受けないよう、ナビを inert にする', () => {
   render(<Navigation />);
   const toggle = screen.getByRole('button', { name: 'ナビゲーションを開く' });

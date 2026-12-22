@@ -1,4 +1,3 @@
-// @vitest-environment node
 import type { ListItem } from 'schema-dts';
 
 import type { Activities, Post } from '@/types/source';

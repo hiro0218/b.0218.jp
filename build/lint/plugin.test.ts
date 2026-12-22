@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { RuleTester } from 'oxlint/plugins-dev';
 import plugin from './plugin.mjs';
 

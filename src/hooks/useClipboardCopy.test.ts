@@ -3,8 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isCopyResultState, useClipboardCopy } from './useClipboardCopy';
 
-const originalClipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-
 function mockClipboard(writeText: (text: string) => Promise<void>) {
   const clipboard = { writeText: vi.fn(writeText) };
 
@@ -14,6 +12,11 @@ function mockClipboard(writeText: (text: string) => Promise<void>) {
   });
 
   return clipboard;
+}
+
+// Reflect.deleteProperty で消さない。clipboard は Navigator.prototype の getter なので、navigator から消しても残るため
+function hideClipboard() {
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
 }
 
 function renderCopyHook() {
@@ -30,17 +33,12 @@ async function copyOnce(result: { current: ReturnType<typeof useClipboardCopy> }
 
 describe('useClipboardCopy', () => {
   beforeEach(() => {
-    Reflect.deleteProperty(navigator, 'clipboard');
+    hideClipboard();
   });
 
   afterEach(() => {
     vi.useRealTimers();
-
-    if (originalClipboardDescriptor) {
-      Object.defineProperty(navigator, 'clipboard', originalClipboardDescriptor);
-    } else {
-      Reflect.deleteProperty(navigator, 'clipboard');
-    }
+    Reflect.deleteProperty(navigator, 'clipboard');
   });
 
   it('Clipboard API が使える場合、idle の状態と、呼び出し側が渡した操作名を返す', () => {
@@ -65,11 +63,8 @@ describe('useClipboardCopy', () => {
   });
 
   it.each([
-    ['navigator.clipboard プロパティが存在しない', () => {}],
-    [
-      'navigator.clipboard が undefined にセットされている',
-      () => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }),
-    ],
+    ['navigator.clipboard プロパティが存在しない', () => vi.stubGlobal('navigator', {})],
+    ['navigator.clipboard が undefined にセットされている', hideClipboard],
     [
       'navigator.clipboard は存在するが writeText が関数でない',
       () => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {} }),
@@ -89,7 +84,7 @@ describe('useClipboardCopy', () => {
     vi.useFakeTimers();
     mockClipboard(async () => undefined);
     const { result } = renderCopyHook();
-    Reflect.deleteProperty(navigator, 'clipboard');
+    hideClipboard();
 
     const copyResult = await copyOnce(result);
 

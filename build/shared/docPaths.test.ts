@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -10,9 +9,21 @@ const isIgnored = (file: string) => spawnSync('git', ['check-ignore', '-q', file
 const REPO_PATH = /`((?:src|build|docs|scripts|tests|\.github|\.claude)\/[^`\s]*)`/g;
 const MD_LINK = /\]\(([^)\s]+)\)/g;
 
-/** 実在しないリポジトリ内のパスを `文書: パス` の形で返す */
+// 追跡済みのファイルと、それを含むディレクトリ
+const tracked = new Set(
+  listFiles([], { untracked: false }).flatMap((file) => {
+    const segments = file.split('/');
+    return segments.map((_, i) => segments.slice(0, i + 1).join('/'));
+  }),
+);
+
+/**
+ * 文書が指すのに実在しないリポジトリ内のパスを `文書: パス` の形で返す。
+ * 追跡済みの文書が指す先は、作業ツリーにあるだけでは実在と数えない。未追跡のファイルは CI の checkout に無いため
+ */
 function findMissingPaths(): string[] {
   const missing: string[] = [];
+  const trackedDocs = new Set(listFiles(['*.md'], { untracked: false }));
   // 未追跡の .claude/skills は検査しない。手元に追加した外部のスキルで、書かれたパスがこのリポジトリを指すとは限らないため
   const docs = [
     ...listFiles(['*.md', ':!.claude/skills']),
@@ -43,13 +54,18 @@ function findMissingPaths(): string[] {
         .split('/')
         .filter((_, i, segments) => !segments.slice(0, i + 1).some((segment) => /[*{]/.test(segment)))
         .join('/');
-      if (!existsSync(path.join(ROOT, literal)) && !isIgnored(literal)) missing.push(`${doc}: ${candidate}`);
+      // isIgnored を先に呼ばない。候補ごとに git を起動するので、全件に呼ぶとテストの制限時間に近づく
+      if (tracked.has(literal.replace(/\/$/, ''))) continue;
+      const exists = existsSync(path.join(ROOT, literal));
+      if (exists && !trackedDocs.has(doc)) continue;
+      if (isIgnored(literal)) continue;
+      missing.push(exists ? `${doc}: ${candidate}(未追跡。文書と同じコミットに入れる)` : `${doc}: ${candidate}`);
     }
   }
 
   return [...new Set(missing)];
 }
 
-test('文書が指すリポジトリ内のパスは、すべて実在する(移動・削除したら文書も直す)', () => {
+test('文書が指すリポジトリ内のパスは、すべて実在する(移動・削除したら文書も直す。追跡済みの文書が指す先は追跡済みにする)', () => {
   expect(findMissingPaths()).toEqual([]);
 });

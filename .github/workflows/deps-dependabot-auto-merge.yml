@@ -2,8 +2,9 @@
 
 name: Dependabot Auto Merge
 
+# pull_request_target にしない。GitHub が公開リポジトリで既定で禁止していて、起動に失敗するため
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -65,6 +66,10 @@ jobs:
       - name: Enable auto-merge
         if: steps.evaluate.outputs.should_merge == 'true'
         env:
+          # Dependabot の PR には Actions の secrets が渡らないので、Dependabot の secrets にも登録する。
+          # GITHUB_TOKEN にしない。workflow を変える PR をマージする権限が無く、マージの push で develop の workflow も動かないため
           GH_TOKEN: ${{ secrets.BOT_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --merge "$PR_URL"
+        run: |
+          : "${GH_TOKEN:?Dependabot の secrets に BOT_TOKEN が無い}"
+          gh pr merge --auto --merge "$PR_URL"

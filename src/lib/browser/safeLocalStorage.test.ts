@@ -24,11 +24,7 @@ beforeEach(() => {
     mockStorage[key] = value;
   });
 
-  Object.defineProperty(window, 'localStorage', {
-    value: { getItem, setItem },
-    writable: true,
-    configurable: true,
-  });
+  vi.stubGlobal('localStorage', { getItem, setItem });
 });
 
 test('保存した値を取得する場合、パースした値を返す', () => {

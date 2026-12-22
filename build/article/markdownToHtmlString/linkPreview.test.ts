@@ -36,4 +36,49 @@ describe('parseOgp', () => {
   it('対象の meta と title がない場合、null を返す', () => {
     expect(parseOgp('<head><meta name="viewport" content="width=device-width"></head>')).toBeNull();
   });
+
+  it('body の中に meta と title がある場合、読まずに null を返す', () => {
+    const html = `
+      <html>
+        <head><meta charset="utf-8"></head>
+        <body><meta property="og:title" content="Body title"><svg><title>Icon</title></svg></body>
+      </html>
+    `;
+
+    expect(parseOgp(html)).toBeNull();
+  });
+
+  it('head の中に本文用の要素が混ざっている場合、その後の meta の値も返す', () => {
+    expect(parseOgp('<head><div></div><meta property="og:title" content="Example"></head>')).toEqual({
+      title: 'Example',
+    });
+  });
+
+  it('head のタグが省略されている場合、meta の値を返す', () => {
+    const html = '<!DOCTYPE html><title>Page title</title><meta property="og:description" content="Description">';
+
+    expect(parseOgp(html)).toEqual({ title: 'Page title', description: 'Description' });
+  });
+
+  it('同じ項目の meta が複数ある場合、先に出た値を返す', () => {
+    const html = `
+      <head>
+        <meta property="og:title" content="">
+        <meta name="twitter:title" content="First">
+        <meta property="og:title" content="Second">
+      </head>
+    `;
+
+    expect(parseOgp(html)).toEqual({ title: 'First' });
+  });
+
+  it('値に文字参照がある場合、文字に戻して返す', () => {
+    const html = '<head><title>A &amp; B</title><meta name="description" content="&quot;C&quot; &#x3042;"></head>';
+
+    expect(parseOgp(html)).toEqual({ title: 'A & B', description: '"C" あ' });
+  });
+
+  it('タグと属性の名前が大文字の場合、小文字と同じ値を返す', () => {
+    expect(parseOgp('<HEAD><META PROPERTY="og:title" CONTENT="Example"></HEAD>')).toEqual({ title: 'Example' });
+  });
 });

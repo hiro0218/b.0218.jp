@@ -101,6 +101,9 @@ jobs:
       - name: Create dist fixtures
         run: npm run dist:empty
 
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps --only-shell chromium
+
       - name: Vitest
         run: npm run coverage
 

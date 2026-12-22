@@ -41,7 +41,7 @@ const closeDialog = vi.fn(function (this: HTMLDialogElement) {
 });
 const scrollTo = vi.fn();
 const scrollIntoView = vi.fn();
-// jsdom は CSS の遷移を動かさず、getAnimations も持たない。閉じる遷移は、テストが決着させる Promise で表す
+// 閉じる遷移を実際に動かさない。終わる時点をテストが決められないため、テストが決着させる Promise で表す
 let runningAnimations: Pick<Animation, 'finished'>[] = [];
 
 beforeAll(() => {
@@ -532,7 +532,7 @@ test('記事のリンクを押した場合、引いた語を最近の検索へ�
   const { onRequestCloseAction } = renderDialog();
   typeQuery('css');
   const [link] = getOptions();
-  // 既定の動作を止めずに click しない。jsdom が未実装の画面遷移を起こすため
+  // 既定の動作を止めずに click しない。テストのページ自体が移動するため
   link.addEventListener('click', (event) => event.preventDefault());
 
   fireEvent.click(link);
@@ -640,7 +640,8 @@ test('選んだ行が一覧の下にはみ出す場合、一覧自体をスク�
   renderDialog();
   typeQuery('css');
   const list = screen.getByRole('listbox');
-  list.scrollTop = 100;
+  // 代入しない。この一覧はスクロールできる高さが無く、代入しても 0 のままになるため
+  vi.spyOn(list, 'scrollTop', 'get').mockReturnValue(100);
   stubRect(list, 0, 200);
   stubRect(getOptions()[0], 220, 260);
   scrollTo.mockClear();

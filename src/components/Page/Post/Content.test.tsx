@@ -10,6 +10,8 @@ vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 vi.mock('next/script', async () => {
   const { createElement } = await import('react');
   return {
+    // 外さない。next/script は CommonJS なので、Vite はこの印が無いと default を取り出さず、モックの全体を部品として渡す
+    __esModule: true,
     default: ({ src, strategy }: { src: string; strategy: string }) =>
       createElement('script', { 'data-strategy': strategy, src }),
   };

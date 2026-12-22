@@ -8,6 +8,29 @@ import { configDefaults, defineConfig } from 'vitest/config';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+const chromium = {
+  enabled: true,
+  headless: true,
+  provider: playwright({}),
+  instances: [{ browser: 'chromium' as const }],
+};
+
+// DOM を使うテスト。jsdom で動かさない。showModal・matchMedia・CSS の遷移などが無く、スタブが実際のブラウザと食い違っても気づけないため
+const DOM_TESTS = [
+  // 除く 3 つは DOM を使わず、React の要素か HTML の文字列を検査する
+  'src/**/!(HTMLParser.integration|ThirdPartyScripts|splitContentForAds).test.tsx',
+  'src/components/App/useHeaderVisibility.test.ts',
+  'src/hooks/useClipboardCopy.test.ts',
+  'src/lib/browser/smoothScroll.test.ts',
+];
+
+const sharedTestOptions = {
+  globals: true,
+  // vi.spyOn と vi.stubGlobal を各テストの前に戻すので、置き換えは beforeEach かテストの中で行う(トップレベルと beforeAll の置き換えは、最初のテストの前に消える)
+  restoreMocks: true,
+  unstubGlobals: true,
+};
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -33,17 +56,26 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          ...sharedTestOptions,
           name: 'unit',
-          globals: true,
-          environment: 'jsdom',
+          environment: 'node',
           // vmThreads・vmForks と isolate: false にはしない。どれも unit テストが落ちる
           pool: 'threads',
-          // vi.spyOn と vi.stubGlobal を各テストの前に戻すので、置き換えは beforeEach かテストの中で行う(トップレベルと beforeAll の置き換えは、最初のテストの前に消える)
-          restoreMocks: true,
-          unstubGlobals: true,
           include: ['**/*.test.{js,ts,jsx,tsx}'],
           // .claude/worktrees は別ブランチの作業ツリーで、自分の node_modules を持つため、拾うと React が二重になって落ちる
-          exclude: [...configDefaults.exclude, '.claude/**'],
+          exclude: [...configDefaults.exclude, '.claude/**', ...DOM_TESTS],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          ...sharedTestOptions,
+          name: 'browser',
+          // unit と同時に走らせない。CPU を取り合い、import に時間がかかるテストが 5 秒の上限を超えるため
+          sequence: { groupOrder: 1 },
+          include: DOM_TESTS,
+          setupFiles: ['./vitest.browser.setup.ts'],
+          browser: { ...chromium, screenshotFailures: false },
         },
       },
       {
@@ -52,12 +84,7 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: join(__dirname, '.storybook') })],
         test: {
           name: 'storybook',
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright({}),
-            instances: [{ browser: 'chromium' }],
-          },
+          browser: chromium,
         },
       },
     ],

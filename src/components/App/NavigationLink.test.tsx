@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { commands } from 'vitest/browser';
 
 let mockPathname = '/';
 
@@ -30,10 +30,11 @@ test('別の項目のページの場合、aria-current を付けない', () => {
 });
 
 // 共有の定数にせず、ファイルの文字列から読む。css のテンプレートに ${} を埋め込むと、その規則がクラスから落ちるため
-test('Footer の Nav は、項目の左右の余白の CSS 変数を上書きし、同じ変数の負の margin で先頭の項目をそろえる', () => {
-  const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
-  const variable = read('./NavigationLink.tsx').match(/padding-inline: var\((--[\w-]+), /)?.[1];
-  const footerNav = read('./Footer.tsx').match(/const Nav = styled\.nav`([^`]*)`/)?.[1];
+test('Footer の Nav は、項目の左右の余白の CSS 変数を上書きし、同じ変数の負の margin で先頭の項目をそろえる', async () => {
+  const navigationLinkSource = await commands.readFile('src/components/App/NavigationLink.tsx');
+  const footerSource = await commands.readFile('src/components/App/Footer.tsx');
+  const variable = navigationLinkSource.match(/padding-inline: var\((--[\w-]+), /)?.[1];
+  const footerNav = footerSource.match(/const Nav = styled\.nav`([^`]*)`/)?.[1];
 
   expect(variable).toBeDefined();
   expect(footerNav).toContain(`${variable}: `);

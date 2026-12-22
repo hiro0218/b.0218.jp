@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { type LinkPreviewCache, setCacheEntry } from '~/build/article/linkPreviewCache';
@@ -7,7 +6,7 @@ import { createMarkdownToPostHtmlString } from '~/build/article/markdownToHtmlSt
 // build 側の実変換（rehypeGfmAlert / rehype0218 の linkPreview）が生成した HTML を
 // runtime 側の parser に通し、埋め込みコンテンツ契約が両端で一致していることを検証する。
 // UI コンポーネント自体の見た目は他テストの対象のため、ここでは復元されたデータだけを見る。
-// jsdom で動かさない。build の変換が使う Shiki の wasm は、jsdom の Blob に無い Blob.prototype.stream() を呼ぶため
+// Chromium で動かさない。build の変換が node:fs などの Node の API を使うため
 vi.mock('@/components/UI/Alert', () => ({
   Alert: ({ html, type }: { html: string; type: string }) => (
     <div data-alert-type={type} data-testid="alert">

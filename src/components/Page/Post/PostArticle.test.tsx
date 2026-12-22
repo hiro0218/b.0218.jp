@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { commands } from 'vitest/browser';
 
 import { PostArticle } from './PostArticle';
 
-// CSS.supports を jsdom に頼らない。jsdom には無いため、各テストで差し替える
+// CSS.supports を実際の判定に任せない。Chromium は常に対応と答え、非対応の側を確かめられないため、各テストで差し替える
 function stubViewTimelineSupport(isSupported: boolean) {
   vi.stubGlobal('CSS', { supports: vi.fn(() => isSupported) });
 }
@@ -36,11 +36,10 @@ it('view-timeline に対応するブラウザの場合、スクロールを購�
   expect(container.querySelector<HTMLElement>('[aria-hidden="true"]')?.style.transform).toBe('');
 });
 
-// 共有の定数にせず、ファイルの文字列から読む。css のテンプレートに ${} を埋め込むと、その規則がクラスから落ちるため。
-// new URL の第 1 引数に文字列リテラルを直接書かない。Vite がアセットの URL に書き換え、file: でなくなるため
-it('CSS に任せるかの判定は、進捗バーの @supports と同じ条件で行う', () => {
-  const file = './PostArticle.tsx';
-  const condition = readFileSync(new URL(file, import.meta.url), 'utf8').match(/@supports (\([^{]+?) \{/)?.[1];
+// 共有の定数にせず、ファイルの文字列から読む。css のテンプレートに ${} を埋め込むと、その規則がクラスから落ちるため
+it('CSS に任せるかの判定は、進捗バーの @supports と同じ条件で行う', async () => {
+  const postArticleSource = await commands.readFile('src/components/Page/Post/PostArticle.tsx');
+  const condition = postArticleSource.match(/@supports (\([^{]+?) \{/)?.[1];
   stubViewTimelineSupport(true);
 
   render(<PostArticle>本文</PostArticle>);
