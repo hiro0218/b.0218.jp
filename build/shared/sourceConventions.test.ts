@@ -2,6 +2,7 @@
 import { lstatSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { unstable_readConfig } from 'wrangler';
 import { lineOf, listFiles, parseSource, readRepoFile, ROOT, TEST_OR_STORY } from './repoFiles';
 
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
@@ -526,6 +527,60 @@ test('CLAUDE.md と AGENTS.md は、.github/copilot-instructions.md へのシン
     'CLAUDE.md -> .github/copilot-instructions.md',
     'AGENTS.md -> .github/copilot-instructions.md',
   ]);
+});
+
+// wrangler が実際に解決する設定で比べる。env は routes を継承するため、wrangler.jsonc の字面だけでは判定できない
+test('wrangler の preview 環境は本番のルートを持たず、本番と同じアセットの設定を使う(PR のプレビューが b.0218.jp を奪わず、本番と同じ配信を確かめられるように)', () => {
+  const resolve = (env?: string) =>
+    unstable_readConfig({ config: path.join(ROOT, 'wrangler.jsonc'), env }, { hideWarnings: true });
+  const production = resolve();
+  const preview = resolve('preview');
+
+  expect(production.routes?.length).toBeGreaterThan(0);
+  expect({
+    routes: preview.routes,
+    workers_dev: preview.workers_dev,
+    assets: preview.assets,
+    compatibility_date: preview.compatibility_date,
+  }).toEqual({
+    routes: [],
+    workers_dev: true,
+    assets: production.assets,
+    compatibility_date: production.compatibility_date,
+  });
+});
+
+// --env を省いた deploy は最上位の routes を使う。プレビューで省くと、PR の Worker が b.0218.jp を奪う
+test('workflow の wrangler deploy は、本番が最上位の環境、プレビューが preview 環境を指定する', () => {
+  const found = listFiles(['.github/workflows'])
+    .filter((file) => /\.ya?ml$/.test(file))
+    .flatMap((file) =>
+      readRepoFile(file)
+        .split('\n')
+        .filter((line) => !line.trim().startsWith('#') && /wrangler deploy\b/.test(line))
+        .map((line) => `${file}: ${line.match(/--env[= ]("[^"]*"|\S+)/)?.[1] ?? '(指定なし)'}`),
+    )
+    .toSorted();
+
+  expect(found).toEqual(['.github/workflows/deploy.yml: ""', '.github/workflows/preview.yml: preview']);
+});
+
+// 食い違っても、削除側は「Worker が無い」を成功にするため、Worker が残ることに workflow の結果からは気づけない
+test('プレビューを作る workflow と削除する workflow は、Worker 名・concurrency・対象の PR の条件が同じ', () => {
+  const sharedLines = (lines: string[]) =>
+    lines
+      .filter((line) => /^\s*(if: github\.event\.pull_request|group:|cancel-in-progress:|WORKER_NAME:)/.test(line))
+      .map((line) => line.trim())
+      .toSorted();
+  // preview.yml は cwv など deploy 以外の job も concurrency を持つため、deploy の範囲だけを照合する。
+  // 並べ替えて比べる。deploy の `if:` と concurrency の並びが、削除側と異なるため
+  const previewLines = readRepoFile('.github/workflows/preview.yml').split('\n');
+  const start = previewLines.indexOf('  deploy:');
+  const nextJob = previewLines.findIndex((line, index) => index > start && /^ {2}[\w-]+:$/.test(line));
+  const deploy = sharedLines(previewLines.slice(start, nextJob === -1 ? undefined : nextJob));
+
+  expect(deploy).toHaveLength(4);
+  expect(sharedLines(readRepoFile('.github/workflows/preview-cleanup.yml').split('\n'))).toEqual(deploy);
 });
 
 // 拡張子が .html 1 つのファイルは、Cloudflare Workers が拡張子なしの URL へ転送する。所有権の確認は転送をたどらず、失敗する

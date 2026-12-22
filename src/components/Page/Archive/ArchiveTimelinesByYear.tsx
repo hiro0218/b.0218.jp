@@ -13,7 +13,20 @@ import { css } from '@/ui/styled';
 // hash 遷移後の focus リングが入力欄のように見えるのを防ぐ。
 const yearHeadingStyle = css`
   width: fit-content;
+  white-space: nowrap;
   scroll-margin-top: var(--sizes-header);
+`;
+
+// 文字に対して画面が狭いとき（320px で 32px の文字など）は件数とアイコンを縦に積む。横に並べると、折れない年と合わせた幅が画面を超えて横にスクロールするため
+const yearSideStyle = css`
+  display: flex;
+  gap: var(--spacing-100);
+  align-items: center;
+
+  @media (width <= 11rem) {
+    flex-direction: column;
+    align-items: flex-end;
+  }
 `;
 
 export function ArchiveTimelinesByYear({ archives, years }: { archives: ArchivesByYear; years: YearPostCount[] }) {
@@ -28,7 +41,7 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
             isBold
             tabIndex={-1}
             textSide={
-              <Stack align="center" direction="horizontal" gap={100}>
+              <div className={yearSideStyle}>
                 <span>{postCount} posts</span>
                 {/* グリフは PageScroll（ページトップへ）と同じにする。件数の横に置くため、違うグリフだと増減記号と誤読される */}
                 <IconLink
@@ -37,12 +50,11 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
                   href={`#${YEAR_INDEX_ANCHOR_ID}`}
                   // 先読みしない。行き先は表示中のページで、同じページのデータを取り直すため
                   prefetch={false}
-                  size="touch"
                   tooltip="年別アーカイブへ"
                 >
                   <CaretLineUpIcon height={ICON_SIZE_XS} width={ICON_SIZE_XS} />
                 </IconLink>
-              </Stack>
+              </div>
             }
           >
             {year}

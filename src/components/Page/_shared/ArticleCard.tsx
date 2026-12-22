@@ -30,16 +30,7 @@ type Props = {
  * コンテナクエリでレスポンシブに対応し、狭い幅ではタグが非表示になる。
  * @summary 記事一覧用カード（レスポンシブ対応）
  */
-export function ArticleCard({
-  link,
-  title,
-  date,
-  updated,
-  tags,
-  category,
-  titleTagName = 'h3',
-  prefetch = false,
-}: Props) {
+export function ArticleCard({ link, title, date, updated, tags, category, titleTagName = 'h3', prefetch }: Props) {
   const Title = titleTagName;
 
   return (
@@ -47,7 +38,8 @@ export function ArticleCard({
       <Header category={category}>
         <PostDate date={date} updated={updated} />
       </Header>
-      <Link className={anchorStyle} href={link} prefetch={prefetch}>
+      {/* Link に true を渡さない。静的書き出しでは .txt を付けない URL を取りに行き、返ってきた記事の HTML を RSC として抱えて遷移が止まるため */}
+      <Link className={anchorStyle} href={link} prefetch={prefetch ? undefined : false}>
         <Title className={titleStyle}>{title}</Title>
       </Link>
       {!!tags && <Tags tags={tags} />}
@@ -60,11 +52,11 @@ const containerStyle = css`
   /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の hover の色（tokens.md の「色の運用」）。灰にすると見た目が変わるので、移行するまで残す */
   --hover-color: var(--colors-accent-1100);
 
-  contain-intrinsic-size: 0 200px;
   padding: var(--container-space);
+  /* content-visibility: auto で画面外の描画を省かない。題名の行数でカードの高さが変わり、仮の高さ（contain-intrinsic-size）では合わない。
+     末尾へ跳んだときや戻ったときに、画面内で実際の高さへ変わり、下の一覧が動くため */
   contain: layout style;
   container-type: inline-size;
-  content-visibility: auto;
   background-color: var(--colors-white);
   border-radius: var(--radii-sm);
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
@@ -72,8 +64,7 @@ const containerStyle = css`
   transition: box-shadow var(--transition-slow);
 
   &:hover,
-  &:focus,
-  &:focus-within {
+  &:has(:focus-visible) {
     /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
     box-shadow: 0 0 0 var(--border-widths-thin) var(--hover-color);
   }
@@ -101,14 +92,13 @@ const anchorStyle = css`
   }
 
   &:hover,
-  &:focus,
-  &:focus-within {
+  &:focus-visible {
     & > * {
       color: var(--hover-color);
     }
   }
 
-  &:focus-within {
+  &:focus-visible {
     box-shadow: none;
   }
 `;

@@ -5,7 +5,8 @@ import { SEARCH_LABELS } from '@/components/App/Search/constants';
 import { SEARCH_ARIA_KEYSHORTCUTS } from '@/components/App/Search/keyboard';
 import { useSearchOpener } from '@/components/App/Search/SearchProvider';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
-import { stateLayerControl } from '@/ui/styled/components/stateLayerControl';
+import { cx } from '@/ui/styled';
+import { iconOnlyControl, stateLayerControl } from '@/ui/styled/components/stateLayerControl';
 
 export function SearchTrigger() {
   const { open, prefetch } = useSearchOpener();
@@ -15,7 +16,7 @@ export function SearchTrigger() {
       aria-haspopup="dialog"
       aria-keyshortcuts={SEARCH_ARIA_KEYSHORTCUTS}
       aria-label={SEARCH_LABELS.searchTitle}
-      className={stateLayerControl}
+      className={cx(stateLayerControl, iconOnlyControl)}
       onClick={open}
       onFocus={prefetch}
       onMouseEnter={prefetch}

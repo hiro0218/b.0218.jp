@@ -19,25 +19,6 @@ test('as="externalLink" の場合、新しいタブで開くための rel と ta
   expect(ref.current).toBe(link);
 });
 
-test.each([
-  [
-    'link',
-    <IconLink aria-label="操作" as="link" href="/a" key="link" size="touch">
-      icon
-    </IconLink>,
-  ],
-  [
-    'externalLink',
-    <IconLink aria-label="操作" as="externalLink" href="https://example.com" key="externalLink" size="touch">
-      icon
-    </IconLink>,
-  ],
-])('%s で size="touch" の場合、data-size="touch" を付ける', (_name, element) => {
-  render(element);
-
-  expect(screen.getByLabelText('操作').getAttribute('data-size')).toBe('touch');
-});
-
 test('className を渡した場合、hover の効果を持つ共通の class に追加する', () => {
   render(
     <IconLink aria-label="操作" as="link" className="custom" href="/a">

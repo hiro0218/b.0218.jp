@@ -1,6 +1,7 @@
 'use client';
 
 import { CaretLineUpIcon } from '@phosphor-icons/react';
+import { type AnimationEvent, useState } from 'react';
 import { useHeaderVisibility, useIsScrolledPast } from '@/components/App/useHeaderVisibility';
 import { Tooltip } from '@/components/UI/Tooltip';
 import { MAIN_CONTENT_ID } from '@/constants';
@@ -24,11 +25,22 @@ const scrollToTop = () => {
 export const PageScroll = () => {
   const isHeaderShown = useHeaderVisibility();
   const isScrolled = useIsScrolledPast(SHOW_AFTER_SCROLL_PX);
+  const [isFloating, setIsFloating] = useState(false);
+
+  const handleAnimationEnd = (event: AnimationEvent<HTMLButtonElement>) => {
+    if (event.animationName === 'floatingFade') setIsFloating(false);
+  };
 
   return (
     <Root data-is-shown={isHeaderShown && isScrolled}>
       <Tooltip position="top" text="ページトップへ">
-        <Button aria-label="ページトップへ" onClick={scrollToTop}>
+        <Button
+          aria-label="ページトップへ"
+          data-floating={isFloating}
+          onAnimationEnd={handleAnimationEnd}
+          onClick={scrollToTop}
+          onPointerEnter={() => setIsFloating(true)}
+        >
           <CaretLineUpIcon />
         </Button>
       </Tooltip>
@@ -97,7 +109,10 @@ const Button = styled.button`
 
   &:hover {
     background-color: var(--colors-gray-a-200);
+  }
 
+  /* :hover の間だけ動かさない。途中でポインタが外れると最初の位置へ跳び、乗せ直すたびに最初からやり直すため */
+  &[data-floating='true'] {
     @media (prefers-reduced-motion: no-preference) {
       svg {
         animation: floatingFade var(--durations-slow) var(--easings-ease-out-expo) 0s;

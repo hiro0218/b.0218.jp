@@ -120,7 +120,7 @@ const SearchInput = styled.input`
     appearance: none;
   }
 
-  &:focus {
+  &:focus-visible {
     outline: none;
   }
 `;

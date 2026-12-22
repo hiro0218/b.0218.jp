@@ -1,22 +1,9 @@
-import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { SITE_URL } from '@/constants';
 import { createSearchEngine, type SearchEngine } from './engine';
 import { SearchDialog } from './SearchDialog';
-
-// AnimationEvent は import より後に用意しない。React DOM が読み込み時にその有無で animationend の購読名を決めるが、jsdom には無いため
-vi.hoisted(() => {
-  class AnimationEventStub extends Event {
-    animationName: string;
-    constructor(type: string, init: EventInit & { animationName?: string } = {}) {
-      super(type, init);
-      this.animationName = init.animationName ?? '';
-    }
-  }
-  Object.defineProperty(globalThis, 'AnimationEvent', { configurable: true, value: AnimationEventStub });
-});
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -54,23 +41,18 @@ const closeDialog = vi.fn(function (this: HTMLDialogElement) {
 });
 const scrollTo = vi.fn();
 const scrollIntoView = vi.fn();
+// jsdom は CSS の遷移を動かさず、getAnimations も持たない。閉じる遷移は、テストが決着させる Promise で表す
+let runningAnimations: Pick<Animation, 'finished'>[] = [];
 
 beforeAll(() => {
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: showModal });
   Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value: closeDialog });
   Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo });
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
+  Object.defineProperty(HTMLElement.prototype, 'getAnimations', { configurable: true, value: () => runningAnimations });
 });
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
   loader.engine = engine;
   loader.loadSearchEngine.mockReset();
   loader.loadSearchEngine.mockResolvedValue(engine);
@@ -78,6 +60,7 @@ beforeEach(() => {
   for (const mock of [showModal, closeDialog, scrollTo, scrollIntoView]) mock.mockClear();
   localStorage.clear();
   sessionStorage.clear();
+  runningAnimations = [];
 });
 
 afterEach(() => {
@@ -857,56 +840,76 @@ test('閉じるボタンを押した場合、閉じる要求を出す', () => {
   expect(onRequestCloseAction).toHaveBeenCalledTimes(1);
 });
 
-test('cancel を止められず dialog が先に閉じた場合、閉じる途中を挟まず、閉じ終えたことを知らせる', () => {
+test('cancel を止められず dialog が先に閉じた場合も、閉じ終えを直接知らせず、閉じる要求を出す', () => {
   const { onRequestCloseAction, onClosedAction } = renderDialog();
+  getDialog().removeAttribute('open');
 
   fireEvent(getDialog(), new Event('close'));
 
-  expect(onClosedAction).toHaveBeenCalledTimes(1);
-  expect(onRequestCloseAction).not.toHaveBeenCalled();
-});
-
-test('閉じる途中の場合、閉じるアニメーションの印を付ける', () => {
-  renderDialog({ isClosing: true });
-
-  expect(getDialog().getAttribute('data-closing')).toBe('true');
-});
-
-test.each(['zoomOut', 'fadeOut'])(
-  '閉じるアニメーション（%s）が終わった場合、dialog を閉じて閉じ終えたことを知らせる',
-  (animationName) => {
-    const { onClosedAction } = renderDialog({ isClosing: true });
-
-    fireEvent.animationEnd(getDialog(), { animationName });
-
-    expect(closeDialog).toHaveBeenCalledTimes(1);
-    expect(onClosedAction).toHaveBeenCalledTimes(1);
-  },
-);
-
-test('開くアニメーションや、中の要素のアニメーションが終わっても、閉じない', () => {
-  const { onClosedAction } = renderDialog({ isClosing: true });
-
-  fireEvent.animationEnd(getDialog(), { animationName: 'zoomIn' });
-  fireEvent.animationEnd(getInput(), { animationName: 'zoomOut' });
-
-  expect(closeDialog).not.toHaveBeenCalled();
+  expect(onRequestCloseAction).toHaveBeenCalledTimes(1);
   expect(onClosedAction).not.toHaveBeenCalled();
 });
 
-// new URL の第 1 引数に文字列リテラルを直接書かない。Vite がアセットの URL に書き換え、file: でなくなるため
-const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
+function startClosingTransition() {
+  const transition = Promise.withResolvers<Animation>();
+  runningAnimations = [{ finished: transition.promise }];
 
-// EXIT_ANIMATIONS を export して比べない。CSS 側の名前は css のテンプレートの中にあり、文字列でしか読めないため
-const dialogSource = read('./SearchDialog.tsx');
+  return transition;
+}
 
-test('閉じる途中の dialog の animation の名前は、animationend で待つ名前とすべて一致する', () => {
-  const awaited = dialogSource.match(/const EXIT_ANIMATIONS = new Set\(\[([^\]]*)\]\)/)?.[1].match(/[\w-]+/g) ?? [];
-  const closing = [...dialogSource.matchAll(/&\[open\]\[data-closing='true'\] \{\s*animation: ([\w-]+)/g)].map(
-    ([, name]) => name,
+// renderDialog を使わない。rerender で isClosing だけを変えて、同じ dialog を描き直すため
+function createDialogElement({
+  isClosing,
+  onClosedAction = vi.fn(),
+  onRequestCloseAction = vi.fn(),
+}: Pick<ComponentProps<typeof SearchDialog>, 'isClosing'> &
+  Partial<Pick<ComponentProps<typeof SearchDialog>, 'onClosedAction' | 'onRequestCloseAction'>>) {
+  return (
+    <SearchDialog
+      isClosing={isClosing}
+      onClosedAction={onClosedAction}
+      onRequestCloseAction={onRequestCloseAction}
+      popularPosts={[{ slug: 'popular-1', title: '人気の記事' }]}
+    />
   );
+}
 
-  // どちらも空のまま一致して通るのを防ぐ
-  expect(closing.length).toBeGreaterThan(0);
-  expect(new Set(closing)).toEqual(new Set(awaited));
+test('閉じる途中になった場合、dialog をすぐ閉じ、閉じる遷移が終わってから閉じ終えたことを知らせる', async () => {
+  const transition = startClosingTransition();
+  const { onClosedAction } = renderDialog({ isClosing: true });
+
+  expect(closeDialog).toHaveBeenCalledTimes(1);
+  expect(onClosedAction).not.toHaveBeenCalled();
+
+  // Chrome は最後まで進んだ遷移も、display が none になった時点で AbortError として終える
+  await act(async () => transition.reject(new DOMException('', 'AbortError')));
+
+  expect(onClosedAction).toHaveBeenCalledTimes(1);
+});
+
+test('閉じる遷移の途中で開き直した場合、閉じ終えたことを知らせず、同じ dialog を開き直して入力欄に焦点を置く', async () => {
+  const transition = startClosingTransition();
+  const onClosedAction = vi.fn();
+  const { rerender } = render(createDialogElement({ isClosing: true, onClosedAction }));
+  const dialog = getDialog();
+  showModal.mockClear();
+
+  rerender(createDialogElement({ isClosing: false, onClosedAction }));
+  await act(async () => transition.reject(new DOMException('', 'AbortError')));
+
+  expect(onClosedAction).not.toHaveBeenCalled();
+  expect(getDialog()).toBe(dialog);
+  expect(showModal).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(getInput());
+});
+
+// close は close() のあとのタスクで届くため、その前に開き直すと、開いた dialog に届く
+test('閉じる途中に開き直したあとで、閉じたときの close が遅れて届いた場合、閉じる要求を出さない', () => {
+  const onRequestCloseAction = vi.fn();
+  const { rerender } = render(createDialogElement({ isClosing: true, onRequestCloseAction }));
+  rerender(createDialogElement({ isClosing: false, onRequestCloseAction }));
+
+  fireEvent(getDialog(), new Event('close'));
+
+  expect(onRequestCloseAction).not.toHaveBeenCalled();
 });

@@ -9,25 +9,24 @@ const MIN_IMAGE_SIZE = 100;
 /** base/index.css の ::view-transition-*(zoom-image) と対応する固定名。modal で同時に 1 つしか開かないため instance ごとの一意化は不要である */
 const VIEW_TRANSITION_NAME = 'zoom-image';
 
-type ZoomElements = {
-  sourceImg: HTMLImageElement;
-  dialog: HTMLDialogElement;
-  dialogImg: HTMLImageElement;
-};
-
 function naturalSizeOf(img: HTMLImageElement) {
   return { height: img.naturalHeight, width: img.naturalWidth };
 }
 
+type Zoom = 'open' | 'closed';
+
+/** 進行中の遷移。pending は、遷移の最中に受けた最後の開閉の操作で、遷移が終わってから反映する */
+type RunningTransition = { pending: Zoom | null; transition: ViewTransition };
+
 /**
  * from の画像の名前を to の画像へ移しながら、update で dialog を開閉する。名前は「old」と「new」のスナップショットを対応させる。
- * View Transitions API が無い環境では、update の直後に onSettled を呼ぶ
+ * View Transitions API が無い環境では、update の直後に onSettled を呼び、null を返す
  */
 function transitImage(from: HTMLImageElement, to: HTMLImageElement, update: () => void, onSettled: () => void) {
   if (!document.startViewTransition) {
     update();
     onSettled();
-    return;
+    return null;
   }
 
   from.style.viewTransitionName = VIEW_TRANSITION_NAME;
@@ -38,18 +37,19 @@ function transitImage(from: HTMLImageElement, to: HTMLImageElement, update: () =
     update();
   });
   void transition.finished.then(onSettled, onSettled);
+  return transition;
 }
 
 /**
- * showModal / close を try/catch で囲まない。dialog が DOM から外れた状態でしか投げず、この hook は
- * dialogRef が付いている間しか呼ばない。jsdom に dialog のメソッドが無い問題は、テスト側でスタブして解く。
+ * showModal / close を try/catch で囲まない。dialog が DOM から外れた状態でしか投げず、遷移の callback では
+ * ref を引き直し、取り外されていれば呼ばない。jsdom に dialog のメソッドが無い問題は、テスト側でスタブして解く。
  */
 export function useImageZoom(imgRef: RefObject<HTMLImageElement | null>) {
   const [imageSize, setImageSize] = useState<ReturnType<typeof naturalSizeOf> | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dialogImgRef = useRef<HTMLImageElement>(null);
-  const isTransitioning = useRef(false);
+  const running = useRef<RunningTransition | null>(null);
 
   const canZoom = imageSize !== null && (imageSize.width >= MIN_IMAGE_SIZE || imageSize.height >= MIN_IMAGE_SIZE);
 
@@ -67,47 +67,68 @@ export function useImageZoom(imgRef: RefObject<HTMLImageElement | null>) {
 
   // 開閉を示す ref を別に持たない。isOpen と dialog.open に続く 3 つ目の写しになり、書き込みの漏れで食い違う
   // canZoom を確かめない。トリガーと Dialog は canZoom のときだけ描画され、Dialog が無ければ下の ref の確認で止まる
-  const findElements = (): ZoomElements | null => {
+  const findElements = () => {
     const sourceImg = imgRef.current;
     const dialog = dialogRef.current;
     const dialogImg = dialogImgRef.current;
 
-    return !isTransitioning.current && sourceImg && dialog && dialogImg ? { sourceImg, dialog, dialogImg } : null;
+    return sourceImg && dialog && dialogImg ? { sourceImg, dialog, dialogImg } : null;
   };
 
-  // 遷移の後は、閉じた dialog に isOpen を合わせる。cancel を経ずに dialog が閉じられた場合（CloseWatcher の強制 close など）も同じ
-  const settle = ({ sourceImg, dialog, dialogImg }: ZoomElements) => {
-    isTransitioning.current = false;
-    sourceImg.style.viewTransitionName = '';
-    dialogImg.style.viewTransitionName = '';
-    if (!dialog.open) setIsOpen(false);
-  };
-
-  const transit = (elements: ZoomElements, from: HTMLImageElement, to: HTMLImageElement, update: () => void) => {
-    isTransitioning.current = true;
-    transitImage(from, to, update, () => settle(elements));
-  };
-
-  const open = () => {
-    const elements = findElements();
-    if (!elements || elements.dialog.open) return;
-
-    transit(elements, elements.sourceImg, elements.dialogImg, () => {
-      elements.dialog.showModal();
-      setIsOpen(true);
-    });
-  };
-
-  const close = () => {
-    const elements = findElements();
-    if (!elements) return;
-
-    if (!elements.dialog.open) {
-      settle(elements);
+  // 遷移の最中の操作で遷移を逆再生しない。逆再生しても dialog の open と modal は遷移の行き先のまま残り、
+  // 見た目の向きと、クリック・Esc を受ける側が食い違う（閉じかけて見えるのに背景がクリックを吸い、開きかけて見えるのに背後の本文が受ける）。
+  // 操作は捨てずに預かり、遷移が終わってから反映する
+  const zoomTo = (zoom: Zoom) => {
+    if (running.current) {
+      running.current = { ...running.current, pending: zoom };
       return;
     }
 
-    transit(elements, elements.dialogImg, elements.sourceImg, () => elements.dialog.close());
+    const elements = findElements();
+    if (!elements) return;
+
+    const { sourceImg, dialog, dialogImg } = elements;
+    // 行き先と同じなら遷移を始めず、isOpen だけを dialog に合わせる。cancel を経ずに dialog が閉じられた場合（CloseWatcher の強制 close など）も同じ
+    if (dialog.open === (zoom === 'open')) {
+      setIsOpen(dialog.open);
+      return;
+    }
+
+    const [from, to] = zoom === 'open' ? [sourceImg, dialogImg] : [dialogImg, sourceImg];
+    const transition = transitImage(
+      from,
+      to,
+      () => {
+        const current = findElements();
+        if (!current) return;
+
+        if (zoom === 'open') current.dialog.showModal();
+        else current.dialog.close();
+        setIsOpen(zoom === 'open');
+      },
+      settle,
+    );
+    running.current = transition && { pending: null, transition };
+  };
+
+  function settle() {
+    const pending = running.current?.pending ?? null;
+    running.current = null;
+
+    const elements = findElements();
+    if (!elements) return;
+
+    elements.sourceImg.style.viewTransitionName = '';
+    elements.dialogImg.style.viewTransitionName = '';
+    setIsOpen(elements.dialog.open);
+    if (pending) zoomTo(pending);
+  }
+
+  const open = () => zoomTo('open');
+  // ブラウザが閉じる場合は、進行中の遷移を最後まで流さない。流すと、閉じた dialog の画像へ向かう拡大が終わりまで再生される
+  const close = ({ forced = false }: { forced?: boolean } = {}) => {
+    if (forced) running.current?.transition.skipTransition();
+    zoomTo('closed');
   };
 
   return { dialogRef, dialogImgRef, imageSize, canZoom, isOpen, open, close, handleImageLoad };

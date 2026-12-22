@@ -2,6 +2,7 @@ import { Feed } from 'feed';
 import { AUTHOR_NAME, SCREEN_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/constants';
 import { getDescriptionText } from '@/lib/domain/json-ld';
 import { getPostBySlug } from '@/lib/source/post';
+import { getLastModifiedDate } from '@/lib/utils/date';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 import type { PostSummary } from '@/types/source';
 
@@ -40,7 +41,7 @@ export function createPostsRssFeed({
     language: 'ja',
     image: SCREEN_IMAGE,
     copyright: `© ${AUTHOR_NAME}`,
-    updated: latestPost ? new Date(latestPost.updated ?? latestPost.date) : new Date(0),
+    updated: latestPost ? new Date(getLastModifiedDate(latestPost.date, latestPost.updated)) : new Date(0),
     feedLinks: { rss: feedUrl },
     author: { name: AUTHOR_NAME, link: SITE_URL },
   });

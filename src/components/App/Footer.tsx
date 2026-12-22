@@ -83,11 +83,12 @@ const copyrightStyle = css`
 
 // 外部リンクの矢印（externalLinkMark の ↗）は、既定の間（0.15em）と文字 1 つ分の幅のままにしない。
 // RSS の文字が右へ約 13px ずれるため、間 8・幅 16 の箱に入れる
+// 右へ出す幅を 5vw までにする。padding は文字サイズに比例して広がるが、container-md の 90vw が右に残す隙間は 5vw で、超えた分だけ横にスクロールするため
 const rssStyle = css`
   --external-link-mark-gap: var(--spacing-100);
 
   padding-inline: var(--control-padding-inline);
-  margin-right: calc(var(--control-padding-inline) * -1);
+  margin-right: calc(min(var(--control-padding-inline), 5vw) * -1);
   font-family: var(--fonts-family-monospace);
   font-size: var(--font-sizes-sm);
 

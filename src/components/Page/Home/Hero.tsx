@@ -74,6 +74,7 @@ const Body = styled.div`
 // 肩書きを中央にそろえず、名前と文字の下端（ベースライン）をそろえる。中央にそろえると、大きな名前の中ほどに浮くため
 const Title = styled.h2`
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-100);
   align-items: baseline;
   font-size: var(--font-sizes-display);

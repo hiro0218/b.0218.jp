@@ -4,6 +4,7 @@ import { SITE_URL } from '@/constants';
 import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsWithCount } from '@/lib/source/tag';
 import { tagPermalink } from '@/lib/tag/navigation';
+import { getLastModifiedDate } from '@/lib/utils/date';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 import type { PostSummary } from '@/types/source';
 
@@ -26,10 +27,12 @@ function getSitemapPosts(): (PostSummary & { lastModified: string })[] {
   return posts.flatMap((summary) => {
     const full = getPostBySlug(summary.slug);
 
-    // Google は lastmod を再クロール判断に使うので、公開日より更新日を優先する。
-    return full?.noindex === true
-      ? []
-      : [{ ...summary, lastModified: full?.updated ?? summary.updated ?? full?.date ?? summary.date }];
+    if (full?.noindex === true) return [];
+
+    const date = full?.date ?? summary.date;
+
+    // Google は lastmod を再クロール判断に使うので、公開日より後の更新日があれば優先する。
+    return [{ ...summary, lastModified: getLastModifiedDate(date, full?.updated ?? summary.updated) }];
   });
 }
 

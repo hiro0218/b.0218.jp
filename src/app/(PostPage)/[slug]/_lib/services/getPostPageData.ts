@@ -7,6 +7,7 @@ import { formatPostSummary } from '@/lib/post/summary';
 import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsJson, getTagsWithCount } from '@/lib/source/tag';
 import { getSimilarTag } from '@/lib/tag/derived';
+import { getModifiedDate } from '@/lib/utils/date';
 import type { ArticleSummary, PopularityDetail, Post } from '@/types/source';
 
 const LIMIT_TAG_LIST = 10;
@@ -96,6 +97,8 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
   );
   const sameTagPosts = mostPopularTag ? getPostSummariesByTag(mostPopularTag.name, normalizedSlug) : [];
 
+  const modifiedTime = getModifiedDate(post.date, post.updated);
+
   return {
     post: {
       ...post,
@@ -103,7 +106,7 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
       tagsWithCount: postTags,
       meta: {
         publishedTime: post.date,
-        ...(post.updated && { modifiedTime: post.updated }),
+        ...(modifiedTime && { modifiedTime }),
       },
     },
     // 類似記事が無いときは、先頭のタグの記事で補う

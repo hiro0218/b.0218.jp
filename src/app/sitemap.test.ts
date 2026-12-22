@@ -52,10 +52,13 @@ const fullPosts = new Map<string, Post>([
 
 const tags: TagCounts[] = [{ name: 'test', count: 12 }];
 
-async function loadSitemap() {
+async function loadSitemap(summaries: PostSummary[] = posts) {
+  const bySlug = new Map(
+    summaries.map((summary) => [summary.slug, fullPosts.get(summary.slug) ?? { ...summary, content: '' }]),
+  );
   vi.doMock('@/lib/source/post', () => ({
-    getPostBySlug: (slug: string) => fullPosts.get(slug) ?? null,
-    getPostsListJson: () => posts,
+    getPostBySlug: (slug: string) => bySlug.get(slug) ?? null,
+    getPostsListJson: () => summaries,
   }));
   vi.doMock('@/lib/source/tag', () => ({
     getTagsWithCount: () => tags,
@@ -81,6 +84,26 @@ describe('sitemap', () => {
     expect(urls).not.toContain('https://b.0218.jp/hidden-post.html');
     expect(result.find((entry) => entry.url === 'https://b.0218.jp/')?.lastModified).toBe(publicPost.updated);
     expect(result.find((entry) => entry.url === 'https://b.0218.jp/tags/test')?.lastModified).toBe(publicPost.updated);
+  });
+
+  it.each([
+    ['前の日の場合、公開日', '2026-03-01T12:00:00.000Z', 'date'],
+    ['同じ日の前の時刻の場合、公開日', '2026-04-01T09:00:00.000Z', 'date'],
+    ['同じ日の後の時刻の場合、更新日', '2026-04-01T23:00:00.000Z', 'updated'],
+  ] as const)('更新日が公開日より%sを記事とトップとタグの lastModified に使う', async (_, updated, expected) => {
+    const post = {
+      title: 'Post',
+      slug: 'post',
+      date: '2026-04-01T12:00:00.000Z',
+      updated,
+      tags: ['test'],
+    } satisfies PostSummary;
+
+    const result = await loadSitemap([post]);
+
+    for (const url of ['/post.html', '/', '/tags/test']) {
+      expect(result.find((entry) => entry.url === `https://b.0218.jp${url}`)?.lastModified).toBe(post[expected]);
+    }
   });
 
   it('タグの 2 ページ目以降を sitemap に含める', async () => {

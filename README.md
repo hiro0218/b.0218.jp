@@ -226,6 +226,12 @@ The workflow reads these repository settings:
 | Secret   | `GA_PROPERTY_ID`, `GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` |
 | Variable | `NEXT_PUBLIC_GA_MEASUREMENT_ID`                                                               |
 
+#### Pull request previews
+
+Each pull request into `master` or `develop` gets its own Worker, `b-0218-jp-pr-<number>`. `.github/workflows/preview.yml` builds the site without Google Analytics and OGP images, deploys it with the `preview` environment in `wrangler.jsonc` on every push, and posts the `workers.dev` URL as a pull request comment. Closing the pull request, merged or not, runs `.github/workflows/preview-cleanup.yml`, which deletes the Worker. Pull requests from forks and from Dependabot get no preview, because those runs receive no Cloudflare secrets.
+
+The `preview` environment sets `routes` to `[]`, so a preview never takes over the `b.0218.jp` custom domain. `public/_headers` sends `X-Robots-Tag: noindex` on `*.workers.dev` hosts only, so search engines do not index the previews. Both workflows use the same `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets as the production deployment.
+
 ### Bundle analysis
 
 ```bash

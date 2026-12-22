@@ -19,7 +19,7 @@ type Props = {
  * 日付は呼び出し側が表示用（YYYY/MM/DD。getDateAndUpdatedToSimpleFormat）に整えた値を、そのまま出す。
  * @summary 記事タイムラインリスト
  */
-export const PostTimeline = ({ posts, prefetch = false, titleTagName = 'h3' }: Props) => {
+export const PostTimeline = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
   if (posts.length === 0) {
     return null;
   }
@@ -40,7 +40,8 @@ export const PostTimeline = ({ posts, prefetch = false, titleTagName = 'h3' }: P
               </Time>
               <Body className={timelineMainColumn}>
                 <Title className={titleStyle}>
-                  <Link className={titleAnchorStyle} data-item-link href={link} prefetch={prefetch}>
+                  {/* Link に true を渡さない。静的書き出しでは .txt を付けない URL を取りに行き、返ってきた記事の HTML を RSC として抱えて遷移が止まるため */}
+                  <Link className={titleAnchorStyle} data-item-link href={link} prefetch={prefetch ? undefined : false}>
                     {post.title}
                   </Link>
                 </Title>
@@ -64,8 +65,9 @@ const Root = styled.div`
 `;
 
 const List = styled.ol`
-  --resize-duration: 500ms;
   --timeline-item-padding-block: var(--spacing-400);
+  /* 5vw だけを変えない。container-md・container-lg の 90vw が右の端に残す隙間（5vw）の内に、行の面を収めて横にスクロールさせないため */
+  --timeline-item-padding-inline: min(var(--spacing-300), 5vw);
   position: relative;
   margin-top: calc(var(--timeline-item-padding-block) * -1);
   margin-bottom: calc(var(--timeline-item-padding-block) * -1);
@@ -84,11 +86,13 @@ const List = styled.ol`
     (width: anchor-size(width)) and selector(:has(*)) {
     anchor-scope: --post-timeline-item;
 
+    /* hover していない間は opacity: 0 で置いておかず、display: none で消す。置いておくと、最初の hover で面が先頭の行から滑ってくるため */
     &::after {
       position: absolute;
       top: anchor(top, 0);
       left: anchor(left, 0);
       z-index: 0;
+      display: none;
       width: anchor-size(width, 0);
       height: anchor-size(height, 0);
       position-anchor: --post-timeline-item;
@@ -96,21 +100,24 @@ const List = styled.ol`
       content: '';
       background-color: var(--colors-gray-a-75);
       border-radius: var(--radii-md);
-      opacity: 0;
-      transition: none;
     }
 
     &:has(a[data-item-link]:is(:hover, :focus-visible))::after {
-      opacity: 1;
+      display: block;
       transition:
-        top var(--resize-duration) var(--easings-ease-spring2),
-        left var(--resize-duration) var(--easings-ease-spring2),
-        width var(--resize-duration) var(--easings-ease-spring2),
-        height var(--resize-duration) var(--easings-ease-spring2),
-        transform var(--transition-fast),
+        top var(--transition-slow),
+        left var(--transition-slow),
+        width var(--transition-slow),
+        height var(--transition-slow),
         background-color var(--transition-fast),
         opacity var(--transition-fast);
-      will-change: transform;
+    }
+
+    /* :focus-visible では現れるときに薄くしない。Chrome は焦点を移す途中で、どの行にも焦点が無いスタイルを一度計算するため、Tab のたびに面が消えて現れ直し、点滅する */
+    &:has(a[data-item-link]:hover)::after {
+      @starting-style {
+        opacity: 0;
+      }
     }
 
     &:has(a[data-item-link]:active)::after {
@@ -120,7 +127,6 @@ const List = styled.ol`
     @media (prefers-reduced-motion: reduce) {
       &::after {
         transition: none !important;
-        will-change: auto;
       }
     }
   }
@@ -129,14 +135,13 @@ const List = styled.ol`
 const Item = styled.li`
   position: relative;
   row-gap: var(--spacing-75);
-  padding: var(--timeline-item-padding-block) var(--spacing-300);
-  margin-right: calc(var(--spacing-300) * -1);
-  margin-left: calc(var(--spacing-300) * -1);
+  padding: var(--timeline-item-padding-block) var(--timeline-item-padding-inline);
+  margin-right: calc(var(--timeline-item-padding-inline) * -1);
+  margin-left: calc(var(--timeline-item-padding-inline) * -1);
   border-radius: var(--radii-md);
   transition:
     background-color var(--transition-fast),
-    opacity var(--transition-fast),
-    transform var(--transition-fast);
+    opacity var(--transition-fast);
 
   @media (prefers-reduced-motion: reduce) {
     transition: background-color var(--transition-fast);
@@ -158,10 +163,6 @@ const Item = styled.li`
   @supports (anchor-scope: --post-timeline-item) and (position-anchor: --post-timeline-item) and (top: anchor(top)) and
     (width: anchor-size(width)) and selector(:has(*)) {
     z-index: var(--z-index-base);
-
-    &:first-child {
-      anchor-name: --post-timeline-item;
-    }
 
     &:has(a[data-item-link]:is(:hover, :focus-visible)) {
       anchor-name: --post-timeline-item;

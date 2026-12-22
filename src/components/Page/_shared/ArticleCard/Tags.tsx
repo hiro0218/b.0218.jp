@@ -30,10 +30,12 @@ const Root = styled.div`
   }
 `;
 
+// 折り返しを許す postTagAnchor のままにしない。1 行に並べて端を切る列で、タグが縮んで 2 行になるため
 const TagItem = styled.span`
   padding: var(--spacing-75) var(--spacing-100);
   font-size: var(--font-sizes-xs);
   line-height: var(--grid-line-height-sm);
+  white-space: nowrap;
   border-radius: var(--radii-sm);
 
   @media not all and (--isDesktop) {

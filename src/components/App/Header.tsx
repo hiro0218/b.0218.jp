@@ -39,7 +39,7 @@ const NavigationGroup = styled.div`
   display: flex;
   gap: var(--spacing-75);
   align-items: center;
-  margin-right: calc((var(--control-min-size) - var(--sizes-icon-xs)) / -2);
+  margin-right: calc((var(--sizes-touch-target) - var(--sizes-icon-xs)) / -2);
 
   /* ナビと検索の間は、ナビの項目どうし（文字の間 40）と同じ幅にしない。同じだと、別のまとまりと読めない */
   @media (--isDesktop) {

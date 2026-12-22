@@ -17,7 +17,7 @@ Props JSDoc は名前と型で自明なら書かない。次の場合だけ書�
 
 - ドメイン固有の意味: `type: AlertType` -> `/** 重要度と視覚表現が変わる */`
 - 動作が不明: `tooltip?: string` -> `/** ホバー時のツールチップ文字列。指定すると Tooltip でラップする */`
-- 単位情報: `size?: 'md' | 'touch'` -> `/** 一辺の長さ。'md'（既定）はタッチの画面 44px・マウスの画面 36px、'touch' は常に 44px（コンパクトな配置でのタッチターゲット） */`
+- 単位情報: `threshold: number` -> `/** threshold の単位は px */`
 - 使い分けガイド: `titleTagName` -> `/** 一覧ページでは h2、単体では h3 が典型 */`
 
 ストーリーの説明の書き方は [storybook.md](./storybook.md#descriptive-why) にある。

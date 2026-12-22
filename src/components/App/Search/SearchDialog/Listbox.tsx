@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
+import type { KeyboardEvent, RefObject } from 'react';
 import { SEARCH_LABELS } from '@/components/App/Search/constants';
 import { tokenizeQuery } from '@/components/App/Search/engine';
 import type { SearchMode, SearchOption } from '@/components/App/Search/types';
@@ -38,32 +38,6 @@ export function Listbox({
   onRecentSelect,
   onPostSelect,
 }: ListboxProps) {
-  const sizerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const root = listRef.current;
-    const sizer = sizerRef.current;
-    if (!root || !sizer) return;
-
-    // requestAnimationFrame の ID は 0 にならないので、初期値の 0 を cancelAnimationFrame に渡しても何も消さない
-    let frameId = 0;
-    const updateHeight = () => {
-      cancelAnimationFrame(frameId);
-      frameId = requestAnimationFrame(() => {
-        root.style.setProperty('--search-listbox-height', `${sizer.offsetHeight.toFixed(1)}px`);
-      });
-    };
-
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(sizer);
-    updateHeight();
-
-    return () => {
-      cancelAnimationFrame(frameId);
-      observer.disconnect();
-    };
-  }, [listRef]);
-
   const isSuggestions = mode === 'suggestions';
   // 候補（未入力）では query が空なので、強調する語も無い
   const tokens = tokenizeQuery(query);
@@ -115,55 +89,38 @@ export function Listbox({
       ref={listRef}
       role="listbox"
     >
-      <Sizer ref={sizerRef}>
-        {/* 最近の検索には見出しを出さず、名前だけ付ける。語の面の時計のアイコンで、最近の検索と分かるため */}
-        {recentRows.length > 0 ? (
-          <RecentGroup aria-label={SEARCH_LABELS.recentSearches} role="group">
-            {recentRows}
-          </RecentGroup>
-        ) : null}
-        {/* 「よく読まれている記事」を見出しなしで並べない。未入力で記事が並ぶと、画面から並ぶ理由が分からず、検索結果と取り違えるため */}
-        {postRows.length > 0 ? (
-          // role と aria-labelledby をオブジェクトに入れて展開しない。Panda が role を CSS の指定と取り違え、`role: group` の規則を出力するため
-          <PostGroup
-            aria-labelledby={isSuggestions ? popularHeadingId : undefined}
-            role={isSuggestions ? 'group' : undefined}
-          >
-            {isSuggestions ? (
-              <GroupHeading aria-hidden="true" id={popularHeadingId}>
-                {SEARCH_LABELS.popularPosts}
-              </GroupHeading>
-            ) : null}
-            {postRows}
-          </PostGroup>
-        ) : null}
-      </Sizer>
+      {/* 最近の検索には見出しを出さず、名前だけ付ける。語の面の時計のアイコンで、最近の検索と分かるため */}
+      {recentRows.length > 0 ? (
+        <RecentGroup aria-label={SEARCH_LABELS.recentSearches} role="group">
+          {recentRows}
+        </RecentGroup>
+      ) : null}
+      {/* 「よく読まれている記事」を見出しなしで並べない。未入力で記事が並ぶと、画面から並ぶ理由が分からず、検索結果と取り違えるため */}
+      {postRows.length > 0 ? (
+        // role と aria-labelledby をオブジェクトに入れて展開しない。Panda が role を CSS の指定と取り違え、`role: group` の規則を出力するため
+        <PostGroup
+          aria-labelledby={isSuggestions ? popularHeadingId : undefined}
+          role={isSuggestions ? 'group' : undefined}
+        >
+          {isSuggestions ? (
+            <GroupHeading aria-hidden="true" id={popularHeadingId}>
+              {SEARCH_LABELS.popularPosts}
+            </GroupHeading>
+          ) : null}
+          {postRows}
+        </PostGroup>
+      ) : null}
     </Root>
   );
 }
 
-// height に --search-listbox-height（内容の全高）をそのまま渡さない。max-height を超える分は見えないまま遷移が進むため。
-// max-height を外さない。--search-listbox-height を書く前は宣言ごと無効になり、height が auto に落ちるため
 const Root = styled.div`
-  height: min(var(--search-listbox-height), var(--search-content-max-height));
   max-height: var(--search-content-max-height);
+  padding: var(--spacing-100);
   overflow-x: clip;
   overflow-y: auto;
   scroll-padding-block: var(--spacing-100);
   scrollbar-width: thin;
-  transition: height var(--transition-slow);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-`;
-
-// 外側の余白を Root の padding にしない。height に入れる Sizer の高さは余白を含まず、
-// border-box では余白の分だけ内容が溢れて、件数が少ないときに最後の行の下が切れる
-const Sizer = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding: var(--spacing-100);
 `;
 
 const RecentGroup = styled.div`

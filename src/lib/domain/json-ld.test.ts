@@ -100,6 +100,19 @@ describe('getBlogPostingStructured', () => {
   });
 });
 
+describe('getBlogPostingStructured の dateModified', () => {
+  it.each([
+    ['後の日の場合、更新日', '2024-02-01T12:00:00.000Z', '2024-02-01T12:00:00.000Z'],
+    ['同じ日の後の時刻の場合、更新日', '2024-01-01T23:00:00.000Z', '2024-01-01T23:00:00.000Z'],
+    ['同じ日の前の時刻の場合、公開日', '2024-01-01T09:00:00.000Z', '2024-01-01T12:00:00.000Z'],
+    ['前の日の場合、公開日', '2023-12-01T12:00:00.000Z', '2024-01-01T12:00:00.000Z'],
+  ])('更新日が公開日より%sを返す', (_, updated, expected) => {
+    const post = { ...createPost(['CSS']), date: '2024-01-01T12:00:00.000Z', updated };
+
+    expect(getBlogPostingStructured(post).dateModified).toBe(expected);
+  });
+});
+
 describe('getOrganizationStructured', () => {
   it('description にサイトの説明を設定する', () => {
     expect(getOrganizationStructured()).toEqual(

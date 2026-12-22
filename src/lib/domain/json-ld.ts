@@ -22,7 +22,7 @@ import { getTagsWithCount } from '@/lib/source/tag';
 import { getPrimaryCategory } from '@/lib/tag/category';
 import { getTagCategoriesJson } from '@/lib/tag/derived';
 import { tagPermalink } from '@/lib/tag/navigation';
-import { convertToISO8601WithTimezone } from '@/lib/utils/date';
+import { convertToISO8601WithTimezone, getLastModifiedDate } from '@/lib/utils/date';
 import { getPermalink } from '@/lib/utils/url';
 import type {
   Activities,
@@ -171,7 +171,7 @@ export const getBlogPostingStructured = (post: Post, popularity?: PopularityDeta
     },
     headline: post.title,
     datePublished: convertToISO8601WithTimezone(post.date),
-    dateModified: convertToISO8601WithTimezone(post.updated || post.date),
+    dateModified: convertToISO8601WithTimezone(getLastModifiedDate(post.date, post.updated)),
     keywords: post.tags,
     author: AUTHOR_REF,
     description: getDescriptionText(post.content),

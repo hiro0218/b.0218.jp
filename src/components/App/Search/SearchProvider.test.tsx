@@ -161,6 +161,31 @@ test('開いている間は、/ キーを受け付けない', async () => {
   expect(wasNotPrevented).toBe(true);
 });
 
+test('閉じる途中に / キーを押した場合、閉じ終えるのを待たず、同じダイアログを開き直す', async () => {
+  renderProvider();
+  await openDialog();
+  fireEvent.click(screen.getByRole('button', { name: '閉じる要求' }));
+  const closingDialog = getDialog();
+
+  fireEvent.keyDown(document.body, { key: '/' });
+  await settleDialogImport();
+
+  expect(getDialog()).toBe(closingDialog);
+  expect(getDialog().getAttribute('data-closing')).toBe('false');
+});
+
+test('閉じる途中に開き直したあとに閉じ終えの知らせが届いた場合、開き直したダイアログを閉じない', async () => {
+  renderProvider();
+  await openDialog();
+  fireEvent.click(screen.getByRole('button', { name: '閉じる要求' }));
+  fireEvent.keyDown(document.body, { key: '/' });
+  await settleDialogImport();
+
+  fireEvent.click(screen.getByRole('button', { name: '閉じ終えた' }));
+
+  expect(getDialog().getAttribute('data-closing')).toBe('false');
+});
+
 test('閉じる要求を受けた場合、閉じる途中の間は描画を保ち、閉じ終えたら外す', async () => {
   renderProvider();
   await openDialog();

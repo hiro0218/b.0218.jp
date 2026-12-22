@@ -4,6 +4,8 @@ paths:
   - 'tests/**/*'
   - 'playwright.*.config.ts'
   - 'vitest.config.mts'
+  - 'DESIGN.md'
+  - 'docs/design-system/**/*.md'
 ---
 
 # テスト規則

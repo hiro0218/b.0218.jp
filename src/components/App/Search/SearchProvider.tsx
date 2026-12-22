@@ -28,6 +28,9 @@ const prefetch = () => {
 // 閉じているときは「閉じる途中」へ進めない。画面遷移のたびに呼ばれ、進めると、閉じたはずのダイアログが描画される
 const toClosing = (status: Status): Status => (status === 'open' ? 'closing' : status);
 
+// 閉じ終えの知らせで、開き直したダイアログを閉じない。知らせは開き直しより後に届くことがある
+const toClosed = (status: Status): Status => (status === 'closing' ? 'closed' : status);
+
 type SearchProviderProps = {
   /** 検索ダイアログを開いた直後（未入力）に候補として出す、よく読まれている記事 */
   popularPosts: PopularPost[];
@@ -64,7 +67,8 @@ export function SearchProvider({ popularPosts, children }: SearchProviderProps) 
 
   // listener を status ごとに登録し直さない。useEffectEvent で最新の status を読めるので、登録は 1 回で済む
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (status !== 'closed' || !isSearchShortcut(event) || isImeComposing(event)) return;
+    // 閉じる途中は受け付ける。閉じ終えるまで待たせず、閉じかけたダイアログをそのまま開き直す
+    if (status === 'open' || !isSearchShortcut(event) || isImeComposing(event)) return;
 
     const { target } = event;
     if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea'))) return;
@@ -84,7 +88,7 @@ export function SearchProvider({ popularPosts, children }: SearchProviderProps) 
       {LoadedDialog && status !== 'closed' ? (
         <LoadedDialog
           isClosing={status === 'closing'}
-          onClosedAction={() => setStatus('closed')}
+          onClosedAction={() => setStatus(toClosed)}
           onRequestCloseAction={() => setStatus(toClosing)}
           popularPosts={popularPosts}
         />

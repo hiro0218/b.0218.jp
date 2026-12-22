@@ -66,17 +66,3 @@ export const ForcedActive: Story = {
     'data-active': true,
   },
 };
-
-/**
- * 一辺を、画面によらず 44px とした派生。既定ではマウスの画面が 36px のため、コンパクトな行内でも最小タッチターゲットを常に確保したい場面で使う。
- * @summary touch サイズ（44px）
- */
-export const TouchSize: Story = {
-  name: 'touch サイズ',
-  args: {
-    'aria-label': '検索キーワードをクリア',
-    size: 'touch',
-    children: <MagnifyingGlassIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />,
-    onClick: fn(),
-  },
-};

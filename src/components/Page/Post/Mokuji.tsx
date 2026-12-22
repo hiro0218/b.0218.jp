@@ -63,6 +63,9 @@ export function PostMokuji({ refContent, className }: Props) {
     // 2 列目に置く配置では、初期値を閉じた状態としない。常時表示のサイドバーとして振る舞うため。
     // Root は pathname ごとに作り直すので、details はここで必ず閉じている
     details.open = isSideLayout();
+    // 再計算させずに data-ready を付けない。開いた状態と遷移の指定が同じ再計算に入り、読み手が操作していないのに目次が伸びるため
+    details.getBoundingClientRect();
+    details.setAttribute('data-ready', '');
 
     // インライン配置では scrollIntoView を呼ばない。ページ全体がスクロールしてしまうため
     const scrollFollowObserver = new MutationObserver(() => {
@@ -163,6 +166,11 @@ const Details = styled.details`
   border: 1px solid var(--colors-gray-a-100);
   border-radius: var(--radii-md);
   transition: background-color var(--transition-slow);
+
+  /* 初期値の開きを遷移させない。読み手が操作していないのに目次が伸びるため */
+  &:not([data-ready])::details-content {
+    transition: none;
+  }
 
   &:not([open]) {
     &:hover {

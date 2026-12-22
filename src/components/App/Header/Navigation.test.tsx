@@ -79,18 +79,49 @@ test('展開中にナビの外を操作した場合、閉じる', () => {
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
 });
 
+// inert を見る。jsdom は inert の要素への焦点を止めないため、焦点の移動では確かめられない。
+// Playwright の Chromium でも確かめられない。Chromium は display を保って閉じる間のパネルを、inert が無くても押させず焦点も入れないため（WebKit は入れる）
+test('モバイル幅でナビを閉じた場合、閉じる動きの間も項目が操作を受けないよう、ナビを inert にする', () => {
+  render(<Navigation />);
+  const toggle = screen.getByRole('button', { name: 'ナビゲーションを開く' });
+  fireEvent.click(toggle);
+  const nav = screen.getByRole('navigation', { name: 'ヘッダー' });
+  expect(nav.hasAttribute('inert')).toBe(false);
+
+  fireEvent.click(toggle);
+
+  expect(nav.hasAttribute('inert')).toBe(true);
+});
+
+test('デスクトップ幅の場合、開閉の状態によらず、ナビを inert にしない', () => {
+  vi.mocked(window.matchMedia).mockReturnValue(Object.assign(window.matchMedia(''), { matches: true }));
+
+  render(<Navigation />);
+
+  expect(screen.getByRole('navigation', { name: 'ヘッダー' }).hasAttribute('inert')).toBe(false);
+});
+
 test('展開中にデスクトップ幅になった場合、閉じる', () => {
-  const changeListeners: ((event: MediaQueryListEvent) => void)[] = [];
-  vi.mocked(window.matchMedia).mockReturnValueOnce({
-    matches: false,
-    addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => changeListeners.push(listener),
-    removeEventListener: vi.fn(),
-  } as unknown as MediaQueryList);
+  let isDesktop = false;
+  const changeListeners: (() => void)[] = [];
+  vi.mocked(window.matchMedia).mockImplementation(
+    () =>
+      ({
+        get matches() {
+          return isDesktop;
+        },
+        addEventListener: (_type: string, listener: () => void) => changeListeners.push(listener),
+        removeEventListener: vi.fn(),
+      }) as unknown as MediaQueryList,
+  );
   render(<Navigation />);
   const toggle = screen.getByRole('button', { name: 'ナビゲーションを開く' });
   fireEvent.click(toggle);
 
-  act(() => changeListeners[0]({ matches: true } as MediaQueryListEvent));
+  act(() => {
+    isDesktop = true;
+    for (const listener of changeListeners) listener();
+  });
 
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
 });

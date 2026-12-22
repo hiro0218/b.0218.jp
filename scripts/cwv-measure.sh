@@ -1,21 +1,28 @@
 #!/usr/bin/env bash
 # 代表ページの Core Web Vitals(LCP / CLS / FCP / TBT)を、モバイルとデスクトップの両方で Lighthouse で測り、
-# LHR(JSON)を出力ディレクトリへ置く。.github/workflows/cwv.yml から呼ぶ。事前に next build が済んでいること。
+# LHR(JSON)を出力ディレクトリへ置く。.github/workflows/cwv.yml から呼ぶ。
 #
-# 使い方: bash scripts/cwv-measure.sh <lighthouse の実行ファイル> <出力ディレクトリ> [<端末> [<分担>]]
+# 使い方: bash scripts/cwv-measure.sh <lighthouse の実行ファイル> <出力ディレクトリ> <測るサイトの URL> [<端末> [<分担>]]
+#   <測るサイトの URL>  .github/workflows/preview.yml がデプロイしたプレビューの URL(例: https://<名前>.<サブドメイン>.workers.dev)。末尾に / を付けない
 #   <端末>  mobile か desktop。省略すると両方測る
 #   <分担>  <番号>/<総数>(例: 1/2)。ページの連番を総数で割った余りで分け、番号の担当だけ測る。省略すると全ページ測る
 # job を並列に分けて待ち時間を縮めるための引数である。出力のファイル名はどの分担でも同じ連番を使うため、
 # 分担ごとの出力を 1 つのディレクトリへ集めても衝突せず、ファイル名の順が測定対象のページ順になる。
 #
-# 測る対象は next dev ではなく、ビルド済みの out/ を本番と同じ規則で配信する wrangler dev にする。
+# 測る対象は、next dev や CI 内で立てた wrangler dev ではなく、デプロイ済みのプレビューにする。
 # dev は未最適化の JS を配るため、同じページでも TBT が 2430ms(next start は 18ms)になり、PR 間の比較に使えない。
+# wrangler dev を CI 内で立てると、プレビューとは別にビルドが要り、PR で見る URL と測る対象がずれる。
 set -euo pipefail
 
 lighthouse_bin="${1:?Lighthouse の実行ファイルを指定してください}"
 out_dir="${2:?出力ディレクトリを指定してください}"
-only_form_factor="${3:-}"
-shard="${4:-1/1}"
+base="${3:?測るサイトの URL を指定してください}"
+only_form_factor="${4:-}"
+shard="${5:-1/1}"
+if [[ ! "$base" =~ ^https?://[^/]+$ ]]; then
+  echo "::error::測るサイトの URL は、パスと末尾の / を付けない https://<ホスト> の形にしてください: ${base}"
+  exit 1
+fi
 if [[ ! "$shard" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]] || (("${shard%/*}" > "${shard#*/}")); then
   echo "::error::分担は <番号>/<総数> の形で、番号は総数以下にしてください: ${shard}"
   exit 1
@@ -23,8 +30,6 @@ fi
 shard_index="${shard%/*}"
 shard_count="${shard#*/}"
 
-port=3101
-base="http://127.0.0.1:${port}"
 runs=3 # 中央値を取るため奇数にする。1 回だと外れ値がそのまま表に出る
 
 # CWV はモバイルとデスクトップを別々に評価する(web.dev)ため、両方測る。
@@ -80,12 +85,11 @@ for pattern in "${blocked_patterns[@]}"; do
   blocked_flags+=("--blocked-url-patterns=${pattern}")
 done
 
-# 配信サーバーを裏で起動し、応答するまで待つ。Lighthouse のログ置き場も含め、失敗したときも終了時に必ず片付ける。
+# --retry-connrefused だけにしない。デプロイ直後のホストは、接続拒否以外(名前が引けない、404 など)で応答しない場合があり、
+# --retry-all-errors なら、どの失敗でも応答するまで待てる。
 lh_log="$(mktemp)"
-./node_modules/.bin/wrangler dev --port "$port" --ip 127.0.0.1 &
-server_pid=$!
-trap 'rm -f "$lh_log"; kill "$server_pid"' EXIT
-curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-connrefused --output /dev/null "${base}/"
+trap 'rm -f "$lh_log"' EXIT
+curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null "${base}/"
 
 # 端末ごとにページごとに runs 回ずつ測る。ファイル名の連番はゼロ埋めする。集計側はファイル名の順に読み、
 # その順が表のページ順になるため。

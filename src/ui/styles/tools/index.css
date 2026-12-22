@@ -32,7 +32,7 @@
     opacity: 0;
     transform: scale(0.8);
     transition:
-      transform var(--durations-slow) var(--easings-ease-in-out-quint),
+      transform var(--transition-slow),
       opacity var(--durations-fast);
 
     @media (prefers-reduced-motion: reduce) {
@@ -40,18 +40,21 @@
     }
   }
 
+  /* :focus・:focus-within にしない。クリックやタップで焦点が残り、離れた後も面が消えないため */
   &:hover,
-  &:focus,
-  &:focus-within {
+  &:focus-visible {
     &::before {
       opacity: 1;
       transform: scale(1);
     }
   }
 
+  /* 色だけを変えない。タッチだけの端末には :hover が無く、面が透明のままになるため */
   &:active {
     &::before {
       background-color: var(--colors-gray-a-200);
+      opacity: 1;
+      transform: scale(1);
     }
   }
 

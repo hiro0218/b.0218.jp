@@ -1,4 +1,7 @@
 .post-content {
+  /* 640px 未満は 4 にしない。折り返す項目が多く、項目の境目が行の間と見分けにくいため */
+  --post-list-item-gap: var(--spacing-100);
+
   font-size: var(--font-sizes-post-content);
   line-height: var(--line-heights-article);
   color: var(--colors-gray-700);
@@ -9,6 +12,10 @@
   /* .post-content 自身に付けない。行の高さは長さとして子へ継承され、pre（14px）や表の行間が広がるため。 */
   & > :is(p, ul, ol, blockquote) {
     line-height: var(--grid-line-height-article);
+  }
+
+  @media (--isWide) {
+    --post-list-item-gap: var(--spacing-75);
   }
 
   /* コードブロック（pre）と表は、上の長さの行の高さを継承せず、単位なしの 2 に戻す。
@@ -76,7 +83,7 @@
     /* 着地した見出しの上の余白を 1em にしない。見出しの大きさ次第で 18〜30px となり、ヘッダーに重なるため */
     scroll-margin-top: calc(var(--sizes-header) + var(--spacing-300));
 
-    blockquote > &:first-of-type {
+    blockquote > &:first-child {
       margin-top: 0;
     }
 
@@ -99,7 +106,8 @@
       opacity: 0;
       transition: opacity var(--transition-slow);
 
-      &:focus-visible {
+      &:focus-visible,
+      &:active {
         opacity: 1;
       }
     }
@@ -178,7 +186,8 @@
       margin-block: 0;
     }
 
-    & > :is(p, div) + :is(p, div) {
+    /* 段落どうしだけに絞らない。段落とリストの間が 0 になり、1 つの段落に見えるため */
+    & > :not(:is(h2, h3, h4, h5, h6)) + :not(:is(h2, h3, h4, h5, h6)) {
       margin-top: var(--spacing-400);
     }
 
@@ -200,13 +209,13 @@
     }
   }
 
-  /* 入れ子の一覧の下に 8 を足さない。次の項目との間だけが 4 の倍の 8 になる。項目の間隔がそろわないため。 */
+  /* 入れ子の一覧の下に余白を足さない。次の項目との間だけが広くなり、項目の間隔がそろわないため。 */
   :where(li) > :is(ul, ol) {
-    margin-block-start: var(--spacing-75);
+    margin-block-start: var(--post-list-item-gap);
   }
 
   li {
-    margin-block-start: var(--spacing-75);
+    margin-block-start: var(--post-list-item-gap);
     letter-spacing: var(--letter-spacings-md);
 
     &:first-of-type {
@@ -216,6 +225,15 @@
     blockquote {
       margin-top: var(--spacing-100);
     }
+
+    /* 段落やコードを重ねた項目のあとを、項目どうしの間隔（--post-list-item-gap）のままにしない。項目の中の間隔（8）以下で、次の項目が中のコードに付いて見えるため */
+    &:has(> * + :is(p, div, blockquote)) + li {
+      margin-block-start: var(--spacing-300);
+    }
+  }
+
+  :is(li, td) > * + :is(p, div) {
+    margin-top: var(--spacing-100);
   }
 
   /* 読み込み完了までは背景色をプレースホルダーとして見せる。画像が全面を覆うため完了後は隠れる */
@@ -241,8 +259,13 @@
   }
 
   details {
-    & > :is(h2, h3, h4, h5, h6):first-of-type {
+    /* :first-of-type にしない（引用の中の見出しも同じ）。リストや表のあとに来る最初の見出しまで、前との間が 0 になるため */
+    & > summary + :is(h2, h3, h4, h5, h6) {
       margin-top: 0;
+    }
+
+    & > :not(:is(summary, h2, h3, h4, h5, h6)) + :not(:is(h2, h3, h4, h5, h6)) {
+      margin-top: var(--spacing-300);
     }
 
     summary {

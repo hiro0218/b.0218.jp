@@ -46,10 +46,8 @@ const Button = styled.button`
   right: var(--spacing-100);
   display: grid;
   place-items: center;
-  width: var(--spacing-500);
-  min-width: var(--tap-target);
-  height: var(--spacing-500);
-  min-height: var(--tap-target);
+  width: var(--sizes-touch-target);
+  height: var(--sizes-touch-target);
   color: var(--colors-gray-700);
   cursor: pointer;
   background-color: var(--colors-white);
@@ -57,7 +55,9 @@ const Button = styled.button`
   border: var(--border-widths-thin) solid var(--colors-gray-a-300);
   border-radius: var(--radii-sm);
   opacity: 0;
-  transition: background-color var(--transition-normal);
+  transition:
+    background-color var(--transition-normal),
+    opacity var(--transition-fast);
 
   &:hover {
     background-color: var(--colors-gray-50);
@@ -68,6 +68,8 @@ const Button = styled.button`
     outline-offset: var(--border-widths-medium);
     box-shadow: var(--focus-ring-shadow);
     opacity: 1;
+    /* 焦点で出すときはフェードさせない。キーボードの操作の結果を遅らせるため */
+    transition: background-color var(--transition-normal);
   }
 
   &[aria-disabled='true'] {

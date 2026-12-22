@@ -12,16 +12,6 @@ test('type を省略した場合、type="button" の button を描画する', ()
   expect(screen.getByRole('button', { name: '検索を開く' }).getAttribute('type')).toBe('button');
 });
 
-test('size="touch" の場合、data-size="touch" を付ける', () => {
-  render(
-    <IconButton aria-label="操作" size="touch">
-      icon
-    </IconButton>,
-  );
-
-  expect(screen.getByLabelText('操作').getAttribute('data-size')).toBe('touch');
-});
-
 test('className を渡した場合、hover の効果を持つ共通の class に追加する', () => {
   render(
     <IconButton aria-label="操作" className="custom">

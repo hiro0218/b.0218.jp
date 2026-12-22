@@ -12,8 +12,9 @@
   --spacing-section: var(--spacing-800);
 
   /* 押せる大きさは 3 つを使い分ける。タッチの画面は 44px 以上（--tap-target-inline だけ 32px）。
-     --tap-target は、マウスの画面で見た目の大きさのまま（目次の項目・コードのコピーなど）。
-     --control-min-size は、マウスの画面でも 36px を保つ（アイコンだけのボタン・タグの一覧のタグなど）。
+     --tap-target は、マウスの画面で見た目の大きさのまま（目次の項目・ドロップダウンの項目など）。
+     --control-min-size は、マウスの画面でも 36px を保つ（ナビの項目・タグの一覧のタグなど）。
+     アイコンだけのボタンとリンクには使わず、マウスの画面でも 44px にする（--sizes-touch-target）。
      --tap-target-inline は、行の中の小さなリンク（タグ）用で、マウスの画面は見た目のまま。auto は最小の大きさを課さない */
   --control-min-size: var(--sizes-touch-target);
   --tap-target: var(--sizes-touch-target);
@@ -149,6 +150,11 @@ a {
   outline-offset: var(--border-widths-medium);
 }
 
+/* scroll-padding-top にしない（目次の現在地がずれる）。[tabindex='-1'] を含めない（見出しの scroll-margin を上書きする）。上端付近へ Shift+Tab で戻ると、ブラウザはスクロールせず、焦点がヘッダーに重なる */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):where(:focus-visible) {
+  scroll-margin-top: calc(var(--sizes-header) + var(--spacing-100));
+}
+
 figure {
   text-align: center;
 
@@ -267,13 +273,14 @@ code {
 
 pre {
   display: block;
+  /* ブラウザ既定の上下 1em（14px）を残さない。記事のリスト項目や引用の中で、コードの前後だけが余白の段に無い値になるため */
+  margin: 0;
   overflow: auto;
   font-size: var(--font-sizes-sm);
   overflow-wrap: break-word;
   /* body の trim-start を継承させない。行頭の全角の括弧が詰まり、等幅の桁がずれるため。未対応のブラウザは、もとから詰めない */
   /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは、もとから詰めない */
   text-spacing-trim: space-all;
-  resize: horizontal;
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border: var(--border-widths-thin) solid var(--colors-gray-a-200);
   border-radius: var(--radii-sm);
@@ -288,6 +295,11 @@ pre {
     padding: var(--spacing-400);
     font-size: inherit;
     background-color: var(--colors-gray-a-50);
+  }
+
+  /* 指で操作する画面では幅を変えさせない。右下の角から始めたスクロールが幅の変更になり、ブロックが縮むため */
+  @media (pointer: fine) {
+    resize: horizontal;
   }
 }
 
@@ -422,25 +434,25 @@ del {
 }
 
 @supports (view-transition-name: none) {
-  @media not (prefers-reduced-motion: reduce) {
-    ::view-transition-old(cross-fade) {
-      animation: view-transition-hide var(--durations-slowest) var(--easings-ease-out-expo) forwards;
-    }
-
-    ::view-transition-new(cross-fade) {
-      opacity: 0;
-      animation: view-transition-show var(--durations-slowest) var(--easings-ease-out-expo) var(--durations-fast)
-        forwards;
-    }
+  /* ページ全体（root）を遷移に含めない。含めると、遷移の間はページ全体がクリックを受けず、すべて html に届いて捨てられる。
+     開く途中の背景のクリックも、閉じる途中の背後のクリックも効かない。背景の濃淡は ZoomImage の Dialog が CSS の transition で出す */
+  :root {
+    view-transition-name: none;
   }
 
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  /* old と new だけに指定しない。位置と大きさを動かす group がブラウザ既定の時間とカーブのままになり、移動と切り替えがずれるため */
+  ::view-transition-group(zoom-image),
   ::view-transition-old(zoom-image),
   ::view-transition-new(zoom-image) {
     animation-duration: var(--durations-slower);
     animation-timing-function: var(--easings-ease-out-quint);
   }
 
-  /* old と new だけを 0s にしない。group の位置と大きさの移動（既定 0.25s）が、動きを減らす設定でも残るため */
+  /* old と new だけを 0s にしない。group の位置と大きさの移動が、動きを減らす設定でも残るため */
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(zoom-image),
     ::view-transition-old(zoom-image),

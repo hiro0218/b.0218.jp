@@ -47,14 +47,18 @@ beforeEach(() => {
   Object.assign(document, { startViewTransition: undefined });
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
     configurable: true,
-    value() {
+    // 外れた dialog で投げるのは実ブラウザと同じ。スタブが黙って開くと、取り外し後の showModal を見逃す
+    value(this: HTMLDialogElement) {
+      if (!this.isConnected) throw new DOMException('dialog is not connected', 'InvalidStateError');
       this.setAttribute('open', '');
     },
   });
   Object.defineProperty(HTMLDialogElement.prototype, 'close', {
     configurable: true,
-    value() {
+    value(this: HTMLDialogElement) {
+      if (!this.open) return;
       this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
     },
   });
 });
@@ -119,6 +123,7 @@ function mockViewTransition() {
     after: TransitionNames | undefined;
     finish: () => Promise<void>;
     skip: () => Promise<void>;
+    skipTransition: ReturnType<typeof vi.fn>;
   }[] = [];
 
   document.startViewTransition = vi.fn((update: () => void) => {
@@ -136,6 +141,7 @@ function mockViewTransition() {
           finished.reject(new Error('transition skipped'));
           await finished.promise.catch(() => undefined);
         }),
+      skipTransition: vi.fn(),
     };
     calls.push(call);
     queueMicrotask(() => {
@@ -146,7 +152,7 @@ function mockViewTransition() {
     return {
       finished: finished.promise,
       ready: Promise.resolve(undefined),
-      skipTransition: vi.fn(),
+      skipTransition: call.skipTransition,
       updateCallbackDone: Promise.resolve(undefined),
     } as unknown as ViewTransition;
   });
@@ -359,7 +365,7 @@ it('dialog 自身で Tab を押した場合、閉じない', async () => {
 it('cancel を経ずに dialog だけが閉じていた場合、閉じる遷移を始め直さず、トリガーの開閉の状態だけを合わせる', async () => {
   const calls = mockViewTransition();
   const { trigger, dialog } = await openDialog();
-  // 開く遷移が終わるまで、閉じる操作は無視される。終わらせてから確かめる
+  // 開く遷移を終わらせてから確かめる。遷移の最中の閉じる操作は、遷移の終わりまで預けられ、確かめたい経路を通らない
   await calls[0].finish();
   dialog.removeAttribute('open');
 
@@ -413,19 +419,117 @@ it('View Transition の更新の callback より前に素早く 2 回押した�
   expect(calls).toHaveLength(1);
 });
 
-it('View Transition の最中に閉じる操作が重なった場合、新しい遷移を始めない', async () => {
+// 遷移を逆再生しない。逆再生しても dialog の open と modal は行き先のまま残り、見た目とクリック・Esc の受け手が食い違う。
+// 当たり判定を通した確認は tests/e2e/specs/zoomImage.spec.ts が持つ
+it('開く遷移の最中に閉じた場合、開き終えるまでは開いたままにし、開き終えてから閉じる遷移を始める', async () => {
+  const calls = mockViewTransition();
+  const { trigger, dialog } = await openDialog();
+
+  fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
+
+  expect(calls).toHaveLength(1);
+  expect(dialog.hasAttribute('open')).toBe(true);
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+  await calls[0].finish();
+
+  expect(calls).toHaveLength(2);
+  expect(calls[1].before).toEqual({ dialog: 'zoom-image', source: '' });
+
+  await calls[1].finish();
+
+  expect(dialog.hasAttribute('open')).toBe(false);
+  expect(readTransitionNames()).toEqual({ dialog: '', source: '' });
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+});
+
+// Chrome は 2 回目の Esc の cancel を cancelable でも cancelable でなくても送る。どちらもブラウザが dialog を閉じるが、
+// jsdom は閉じないので、open を外して再現する
+it.each([false, true])(
+  '開く遷移の最中の 2 回目の cancel(cancelable: %s)は止めず、開く遷移を打ち切ってトリガーを閉じた状態に戻す',
+  async (cancelable) => {
+    const calls = mockViewTransition();
+    const { trigger, dialog } = await openDialog();
+    fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
+    expect(calls[0].skipTransition).not.toHaveBeenCalled();
+
+    const notPrevented = fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable }));
+    dialog.removeAttribute('open');
+
+    expect(notPrevented).toBe(true);
+    expect(calls[0].skipTransition).toHaveBeenCalledOnce();
+
+    await calls[0].finish();
+
+    expect(calls).toHaveLength(1);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  },
+);
+
+it('cancel で閉じてから開き直した場合、次の最初の cancel は止める', async () => {
+  const { trigger, dialog } = await openDialog();
+  fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
+  expect(dialog.hasAttribute('open')).toBe(false);
+  fireEvent.click(trigger);
+  expect(dialog.hasAttribute('open')).toBe(true);
+
+  const notPrevented = fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
+
+  expect(notPrevented).toBe(false);
+  expect(dialog.hasAttribute('open')).toBe(false);
+});
+
+it('開く遷移の最中に何度閉じても、閉じる遷移は 1 回だけ始める', async () => {
   const calls = mockViewTransition();
   const { dialog } = await openDialog();
   const closeButton = within(dialog).getByRole('button', { name: '閉じる' });
 
   fireEvent.click(closeButton);
-  expect(calls).toHaveLength(1);
-  expect(dialog.hasAttribute('open')).toBe(true);
-
+  fireEvent.click(closeButton);
   await calls[0].finish();
-  fireEvent.click(closeButton);
-  fireEvent.click(closeButton);
+  await calls[1].finish();
+
   expect(calls).toHaveLength(2);
+  expect(dialog.hasAttribute('open')).toBe(false);
+});
+
+it('閉じる遷移の最中にトリガーを押した場合、押下を捨てず、閉じ終えてから開く遷移を始めて dialog を開く', async () => {
+  const calls = mockViewTransition();
+  const { trigger, dialog } = await openDialog();
+  await calls[0].finish();
+  fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
+  await act(async () => undefined);
+
+  fireEvent.click(trigger);
+
+  expect(calls).toHaveLength(2);
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+  await calls[1].finish();
+
+  expect(calls).toHaveLength(3);
+  expect(calls[2].before).toEqual({ dialog: '', source: 'zoom-image' });
+
+  await calls[2].finish();
+
+  expect(dialog.hasAttribute('open')).toBe(true);
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+});
+
+it('閉じる遷移の最中にトリガーを押し、終わる前に取り外された場合、外れた dialog を開こうとしない', async () => {
+  const calls = mockViewTransition();
+  const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
+  const { trigger, dialog } = await openDialog();
+  await calls[0].finish();
+  fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
+  await act(async () => undefined);
+  fireEvent.click(trigger);
+
+  cleanup();
+  await calls[1].finish();
+
+  expect(calls).toHaveLength(2);
+  expect(showModal).toHaveBeenCalledOnce();
 });
 
 it('View Transition が中断された場合も、名前を残さず、開閉の状態を実際の dialog に合わせる', async () => {

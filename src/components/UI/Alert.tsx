@@ -52,7 +52,8 @@ export function Alert({ type, html, hideLabel }: Props) {
 // 行の高さを記事本文の倍率（2 倍 = 28）から引き継がない。14px の文字には sm（縦グリッドで 24）が合うため
 const containerStyle = css`
   display: grid;
-  grid-template-columns: var(--sizes-icon-xs) 1fr;
+  /* 1fr だけにしない。列の下限が中身の最小幅になり、overflow-wrap: break-word のリンクの長い URL が、列と画面の幅を押し広げるため */
+  grid-template-columns: var(--sizes-icon-xs) minmax(0, 1fr);
   row-gap: var(--spacing-75);
   column-gap: var(--spacing-200);
   align-items: flex-start;

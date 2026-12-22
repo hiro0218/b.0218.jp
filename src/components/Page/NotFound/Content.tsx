@@ -78,4 +78,16 @@ const PrimaryAnchorStyle = css`
   &:hover {
     background-color: var(--colors-gray-700);
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* background-color と box-shadow を外さない。この宣言が a の既定の transition を置き換えるため */
+    transition:
+      background-color var(--transition-slow),
+      box-shadow var(--transition-slow),
+      transform var(--transition-fast);
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
 `;

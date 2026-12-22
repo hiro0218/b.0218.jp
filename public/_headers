@@ -12,3 +12,7 @@
 /tags/:tag/feed.xml
   ! Content-Type
   Content-Type: application/rss+xml; charset=utf-8
+
+# プレビューの Worker(*.workers.dev)を検索エンジンに登録させない。b.0218.jp と同じ内容が別の URL で重複して載るため
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

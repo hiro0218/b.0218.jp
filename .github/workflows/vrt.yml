@@ -37,7 +37,7 @@ jobs:
           submodules: true
 
       - name: Install Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
           cache: 'npm'
@@ -161,7 +161,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Comment PR with VRT result
-        uses: marocchino/sticky-pull-request-comment@v3.0.5
+        uses: marocchino/sticky-pull-request-comment@v4.0.0
         with:
           header: storybook-vrt
           message: |

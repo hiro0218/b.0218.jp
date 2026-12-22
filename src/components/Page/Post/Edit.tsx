@@ -33,7 +33,7 @@ export function PostEdit({ slug }: Props) {
 
 // 負の margin を aside 自身に付けない。部品のルートに外側の余白を持たせない（Zero Margin Principle）ため
 const insetStyle = css`
-  margin: calc((var(--control-min-size) - var(--sizes-icon-sm)) / -2);
+  margin: calc((var(--sizes-touch-target) - var(--sizes-icon-sm)) / -2);
 `;
 
 const anchorStyle = css`

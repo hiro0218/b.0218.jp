@@ -3,7 +3,7 @@
 import { XIcon } from '@phosphor-icons/react';
 import { useDialog } from '@react-aria/dialog';
 import { FocusScope } from '@react-aria/focus';
-import { type AnimationEvent, type MouseEvent, type SyntheticEvent, useId, useLayoutEffect, useRef } from 'react';
+import { type MouseEvent, type SyntheticEvent, useEffectEvent, useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { SEARCH_LABELS } from '@/components/App/Search/constants';
 import type { PopularPost } from '@/components/App/Search/types';
@@ -18,16 +18,13 @@ import { Summary } from './SearchDialog/Summary';
 import { truncateQuery } from './SearchDialog/truncateQuery';
 import { useSearch } from './SearchDialog/useSearch';
 
-// Dialog の CSS（data-closing の animation）と別の名前にしない。食い違うと、閉じるアニメーションの終わりを拾えず、ダイアログが閉じないまま残るため
-const EXIT_ANIMATIONS = new Set(['zoomOut', 'fadeOut']);
-
 type Props = {
   popularPosts: PopularPost[];
-  /** 閉じるアニメーションの最中。終わるまで、このダイアログを描画したままにする */
+  /** 閉じる途中。dialog はすぐに閉じ、閉じる遷移が終わるまで描画したままにする。false に戻すと、同じ dialog を開き直す */
   isClosing: boolean;
   /** 閉じる操作（Esc・戻る・背景・閉じるボタン・記事を開く）の要求。閉じる途中への移行は呼び出し側が行う */
   onRequestCloseAction: () => void;
-  /** 閉じ終えたとき。呼び出し側がこのダイアログを外す */
+  /** 閉じる遷移が終わったとき。呼び出し側がこのダイアログを外す */
   onClosedAction: () => void;
 };
 
@@ -48,6 +45,27 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
     dialogRef,
   );
 
+  const notifyClosed = useEffectEvent(onClosedAction);
+
+  // 閉じる遷移の終わりまで dialog を開いたままにしない。モーダルのままだと、その間の背後のクリックが背景に吸われ、検索ボタンも押せない。
+  // 終わりを animationend や時間で待たない。名前や時間の写しが CSS と食い違い、開き直しで遷移が逆向きになると来ないため
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !isClosing) return;
+
+    dialog.close();
+    let isReopened = false;
+    // Promise.all で待たない。Chrome は最後まで進んだ遷移も、display が none になった時点で取り消し（AbortError）として終えるため、知らせ損なう。
+    // 開き直しで取り消された遷移は、isReopened で見分ける
+    void Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)).then(() => {
+      if (!isReopened) notifyClosed();
+    });
+
+    return () => {
+      isReopened = true;
+    };
+  }, [isClosing]);
+
   // 焦点は、開く前には置かない。閉じた dialog（display: none）の中では focus() が何も起きない。
   // 焦点を showModal() に任せない。showModal() は木の順で最初に焦点を取れる要素へ移す。
   // 画面が低く外側の面がスクロールすると、Chrome はその箱を先に取り、入力欄に打てなくなる。
@@ -55,12 +73,12 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     const input = inputRef.current;
-    if (!dialog || !input) return;
+    if (!dialog || !input || isClosing) return;
     if (!dialog.open) dialog.showModal();
     input.focus({ preventScroll: true });
     // 復元した語を、末尾にカーソルを置いただけにしない。新しい語を打つと前回の語に続いて入り、先に消さないと検索し直せないため
     input.select();
-  }, []);
+  }, [isClosing]);
 
   const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
     if (event.target === event.currentTarget) {
@@ -76,13 +94,10 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
     search.close();
   };
 
-  // 中の要素の animationend には反応しない。animationend は中の要素のものも伝わってくるため。
-  // 固定の時間（150ms）のタイマーは使わない。CSS の --transition-normal の値の写しで、CSS を変えると食い違うため
-  const handleAnimationEnd = (event: AnimationEvent<HTMLDialogElement>) => {
-    if (event.target !== event.currentTarget || !EXIT_ANIMATIONS.has(event.animationName)) return;
-
-    event.currentTarget.close();
-    onClosedAction();
+  // 開いている dialog に届いた close を閉じる要求にしない。close は close() のあとのタスクで遅れて届き、
+  // 閉じる途中に開き直していると、開き直したダイアログをすぐ閉じてしまうため
+  const handleClose = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (!event.currentTarget.open) onRequestCloseAction();
   };
 
   const count = search.state.kind === 'results' ? search.state.results.length : null;
@@ -95,17 +110,14 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
   const hasList = search.rows.length > 0;
 
   return createPortal(
-    <FocusScope contain restoreFocus>
+    // 閉じる途中まで焦点を閉じ込めない。閉じ込めると、閉じる遷移の間に背後を押しても、焦点がダイアログへ引き戻される
+    <FocusScope contain={!isClosing} restoreFocus>
       <Dialog
         {...dialogProps}
-        data-closing={isClosing}
-        onAnimationEnd={handleAnimationEnd}
         onCancel={handleCancel}
         onClick={handleBackdropClick}
-        // animationend だけで閉じ終えを知らせない。cancel を止められないとき（連続した Esc など）は、dialog が先に閉じるため。
-        // 閉じる途中かどうかは判定しない。閉じ終えの通知は何度呼んでも同じで、animationend のあとに来る close と重なっても害がないため。
-        // 閉じる操作の要求（onRequestCloseAction）は呼ばない。閉じた dialog には閉じるアニメーションが掛からず、「閉じる途中」のまま止まるため
-        onClose={onClosedAction}
+        // 閉じ終えを直接知らせない。cancel を止められないとき（連続した Esc など）も、ほかの閉じ方と同じく閉じる遷移を見せてから外す
+        onClose={handleClose}
         ref={dialogRef}
       >
         <h2 className="sr-only" id={labelledId}>
@@ -172,6 +184,7 @@ const Dialog = styled.dialog`
   --search-content-max-height: 55dvh;
   --search-close-size: var(--sizes-touch-target);
   --search-close-overhang: var(--spacing-300);
+  --search-dialog-transition: var(--transition-normal);
 
   position: fixed;
   top: var(--search-dialog-top);
@@ -180,55 +193,65 @@ const Dialog = styled.dialog`
   padding: 0;
   margin-block: 0;
   overflow: visible;
+  pointer-events: none;
   background-color: transparent;
   border: none;
   isolation: isolate;
+  opacity: 0;
+  transform: scale3d(0.95, 0.95, 0.95);
+  /* keyframes で開閉しない。keyframes は最初のフレームから始まるため、開く途中に閉じると、一度開き切った姿へ跳んでから閉じる */
+  transition:
+    opacity var(--search-dialog-transition),
+    transform var(--search-dialog-transition),
+    overlay var(--search-dialog-transition) allow-discrete,
+    display var(--search-dialog-transition) allow-discrete;
 
   @media (max-height: 20rem) {
     --search-content-max-height: none;
   }
 
-  &:not([open]) {
-    visibility: hidden;
-    pointer-events: none;
-    opacity: 0;
-  }
-
   &[open] {
-    visibility: visible;
+    --search-dialog-transition: var(--transition-slow);
+
     pointer-events: auto;
     opacity: 1;
-    animation: zoomIn var(--transition-slow);
-  }
+    transform: scale3d(1, 1, 1);
 
-  &[open][data-closing='true'] {
-    animation: zoomOut var(--transition-normal) forwards;
+    @starting-style {
+      opacity: 0;
+      transform: scale3d(0.95, 0.95, 0.95);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &[open] {
-      animation: fadeIn var(--transition-normal);
-    }
+    transform: none;
+    transition:
+      opacity var(--search-dialog-transition),
+      overlay var(--search-dialog-transition) allow-discrete,
+      display var(--search-dialog-transition) allow-discrete;
 
-    &[open][data-closing='true'] {
-      animation: fadeOut var(--transition-normal) forwards;
+    &[open] {
+      transform: none;
     }
   }
 
-  &[open]::backdrop {
+  /* 閉じる途中の背景にクリックを受けさせない。dialog を閉じても、遷移の間は背景が画面を覆い、背後へのクリックを吸う */
+  &::backdrop {
+    pointer-events: none;
     cursor: pointer;
     background-color: var(--colors-overlay-backgrounds);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+  }
+
+  &[open]::backdrop {
+    pointer-events: auto;
     opacity: 1;
     transition: opacity var(--transition-slow);
 
     @starting-style {
       opacity: 0;
     }
-  }
-
-  &[open][data-closing='true']::backdrop {
-    opacity: 0;
-    transition: opacity var(--transition-normal);
   }
 `;
 
