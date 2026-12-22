@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { inspect } from 'node:util';
 import type { Element } from 'hast';
-import { JSDOM, VirtualConsole } from 'jsdom';
+import { htmlToDOM } from 'html-react-parser';
 import pLimit from 'p-limit';
 import { LINK_PREVIEW_CLASS_NAME, serializeLinkPreviewData } from '@/lib/domain/embeddedContent';
 import * as Log from '~/build/shared/logger';
@@ -31,11 +31,17 @@ const OGP_KEY_BY_META = new Map<string, keyof Ogp>([
   ['twitter:card', 'card'],
 ]);
 
-const virtualConsole = new VirtualConsole();
-virtualConsole.on('error', () => {
-  /* jsdom の console のエラーは出力しない */
-});
-const { DOMParser } = new JSDOM(`<!DOCTYPE html><body></body>`, { virtualConsole }).window;
+type HtmlNode = {
+  data?: string;
+  name?: string;
+  attribs?: Record<string, string>;
+  children?: readonly HtmlNode[];
+};
+
+/** body の中は読まない。本文に書かれた meta や、SVG の title を、ページの情報と誤るため */
+function collectHeadNodes(nodes: readonly HtmlNode[]): HtmlNode[] {
+  return nodes.flatMap((node) => (node.name === 'body' ? [] : [node, ...collectHeadNodes(node.children ?? [])]));
+}
 
 function logError(error: unknown, message: string): void {
   if (error instanceof TypeError) {
@@ -46,11 +52,11 @@ function logError(error: unknown, message: string): void {
   Log.error('Occurred unexpected error:', error instanceof Error ? String(error) : inspect(error), message);
 }
 
-function readMetaOgp(head: HTMLHeadElement): Ogp {
+function readMetaOgp(headNodes: readonly HtmlNode[]): Ogp {
   const ogp: Ogp = {};
-  for (const meta of head.querySelectorAll('meta')) {
-    const key = OGP_KEY_BY_META.get(meta.getAttribute('property') ?? meta.getAttribute('name') ?? '');
-    const content = meta.getAttribute('content');
+  for (const { attribs = {} } of headNodes.filter(({ name }) => name === 'meta')) {
+    const { content } = attribs;
+    const key = OGP_KEY_BY_META.get(attribs.property ?? attribs.name ?? '');
     if (key && content && ogp[key] === undefined) {
       ogp[key] = content;
     }
@@ -60,9 +66,11 @@ function readMetaOgp(head: HTMLHeadElement): Ogp {
 
 /** og:title と twitter:title が無ければ title 要素で補う。どの項目も取れなければ null を返す */
 export function parseOgp(html: string): Ogp | null {
-  const { head } = new DOMParser().parseFromString(html, 'text/html');
-  const ogp = readMetaOgp(head);
-  const title = ogp.title ?? head.querySelector('title')?.textContent?.trim();
+  // DOM を実装した jsdom で解析しない。meta と title を読むだけなのに、読み込みが記事の変換より遅くなることがあるため
+  const headNodes = collectHeadNodes(htmlToDOM(html));
+  const ogp = readMetaOgp(headNodes);
+  const titleElement = headNodes.find(({ name }) => name === 'title');
+  const title = ogp.title ?? titleElement?.children?.[0]?.data?.trim();
   if (title) {
     ogp.title = title;
   }
