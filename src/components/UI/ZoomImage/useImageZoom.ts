@@ -42,7 +42,7 @@ function transitImage(from: HTMLImageElement, to: HTMLImageElement, update: () =
 
 /**
  * showModal / close を try/catch で囲まない。dialog が DOM から外れた状態でしか投げず、遷移の callback では
- * ref を引き直し、取り外されていれば呼ばない。jsdom に dialog のメソッドが無い問題は、テスト側でスタブして解く。
+ * ref を引き直し、取り外されていれば呼ばない。
  */
 export function useImageZoom(imgRef: RefObject<HTMLImageElement | null>) {
   const [imageSize, setImageSize] = useState<ReturnType<typeof naturalSizeOf> | null>(null);

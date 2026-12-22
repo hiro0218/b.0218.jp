@@ -6,8 +6,6 @@ import { PostShare } from './Share';
 const PERMALINK = 'https://example.com/post.html';
 const SUCCESS_TOAST = '記事のURLをコピーしました！🎉シェアをお願いします！🙏';
 
-const originalClipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-
 function mockClipboard(writeText: (text: string) => Promise<void>) {
   const clipboard = { writeText: vi.fn(writeText) };
 
@@ -19,25 +17,27 @@ function mockClipboard(writeText: (text: string) => Promise<void>) {
   return clipboard;
 }
 
+// Reflect.deleteProperty で消さない。clipboard は Navigator.prototype の getter なので、navigator から消しても残るため
+function hideClipboard() {
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+}
+
 function renderShare() {
   return render(<PostShare title="記事のタイトル" url={PERMALINK} />);
 }
 
 describe('PostShare', () => {
   beforeEach(() => {
-    Reflect.deleteProperty(navigator, 'clipboard');
+    hideClipboard();
+    // 実行するブラウザの対応に任せない。navigator.share の有無は、OS とブラウザで変わるため
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
   });
 
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
     Reflect.deleteProperty(navigator, 'share');
-
-    if (originalClipboardDescriptor) {
-      Object.defineProperty(navigator, 'clipboard', originalClipboardDescriptor);
-    } else {
-      Reflect.deleteProperty(navigator, 'clipboard');
-    }
+    Reflect.deleteProperty(navigator, 'clipboard');
   });
 
   it('コピーに成功した場合、URL を書き込み、ボタンの名前を成功にして、トーストを出す', async () => {

@@ -3,30 +3,11 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-let failDialogLoad = false;
-
-// factory を async にしない。戻り値に呼び出し可能な then があると、Promise の then とみなされて TS1058 になる。
-// then は型に出さない。import() は実行時の getter だけを見る。
-vi.mock('./ZoomImage/Dialog', (importOriginal) =>
-  importOriginal<typeof import('./ZoomImage/Dialog')>().then((actual) => {
-    const namespace = { ...actual };
-    // oxlint-disable-next-line unicorn/no-thenable -- import() の拒否を再現するため、意図して then を持たせる（失敗させない間は undefined）
-    Object.defineProperty(namespace, 'then', {
-      configurable: true,
-      enumerable: true,
-      get() {
-        if (!failDialogLoad) return undefined;
-
-        return (_resolve: unknown, reject: (reason: Error) => void) => {
-          reject(new Error('chunk load failed'));
-        };
-      },
-    });
-    return namespace;
-  }),
-);
-
 import { ZoomImage } from './ZoomImage';
+
+// vi.mock の factory から then を返して import() を拒否させない。Vitest の browser mode は、元の module に無い名前の export を捨てるため。
+// 公開の API には import() を差し替える手段が無いので、Vitest が import() を包む内部の関数を差し替える
+const spyOnDynamicImport = () => vi.spyOn(Reflect.get(window, '__vitest_browser_runner__'), 'wrapDynamicImport');
 
 // 内部の hook・Dialog・TriggerButton を単体で描画しない。
 // 公開入口の ZoomImage だけ描画すれば、内部の分割や名前を変えても、振る舞い(DOM・ARIA・view-transition-name)が同じなら落ちない。
@@ -34,32 +15,20 @@ import { ZoomImage } from './ZoomImage';
 const ALT = '風景写真';
 const LARGE = { width: 640, height: 480 };
 
-// jsdom の版によっては showModal・close が無く、descriptor が undefined になる。その場合は value が undefined の定義で戻す
-const missing: PropertyDescriptor = { configurable: true, value: undefined };
-const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal') ?? missing;
-const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close') ?? missing;
-
 // hydration のテストで作った root を、各テストの末尾では片付けない。失敗したテストの root が次のテストへ残るため、afterEach で片付ける
 let unmountHydrated: (() => Promise<void>) | undefined;
 
 beforeEach(() => {
-  failDialogLoad = false;
   Object.assign(document, { startViewTransition: undefined });
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-    configurable: true,
+  vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
     // 外れた dialog で投げるのは実ブラウザと同じ。スタブが黙って開くと、取り外し後の showModal を見逃す
-    value(this: HTMLDialogElement) {
-      if (!this.isConnected) throw new DOMException('dialog is not connected', 'InvalidStateError');
-      this.setAttribute('open', '');
-    },
+    if (!this.isConnected) throw new DOMException('dialog is not connected', 'InvalidStateError');
+    this.setAttribute('open', '');
   });
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-    configurable: true,
-    value(this: HTMLDialogElement) {
-      if (!this.open) return;
-      this.removeAttribute('open');
-      this.dispatchEvent(new Event('close'));
-    },
+  vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (this: HTMLDialogElement) {
+    if (!this.open) return;
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
   });
 });
 
@@ -67,8 +36,6 @@ afterEach(async () => {
   await unmountHydrated?.();
   unmountHydrated = undefined;
   Object.assign(document, { startViewTransition: undefined });
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', originalShowModal);
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', originalClose);
   vi.restoreAllMocks();
   cleanup();
 });
@@ -290,7 +257,7 @@ it('dialog の読み込み中に取り外された場合、エラーを記録せ
 });
 
 it('dialog の取得に失敗した場合、開かず失敗を記録する', async () => {
-  failDialogLoad = true;
+  spyOnDynamicImport().mockRejectedValue(new Error('chunk load failed'));
   const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const trigger = await renderZoomable();
 
@@ -444,7 +411,7 @@ it('開く遷移の最中に閉じた場合、開き終えるまでは開いた�
 });
 
 // Chrome は 2 回目の Esc の cancel を cancelable でも cancelable でなくても送る。どちらもブラウザが dialog を閉じるが、
-// jsdom は閉じないので、open を外して再現する
+// テストが作ったイベントでは閉じないので、open を外して再現する
 it.each([false, true])(
   '開く遷移の最中の 2 回目の cancel(cancelable: %s)は止めず、開く遷移を打ち切ってトリガーを閉じた状態に戻す',
   async (cancelable) => {

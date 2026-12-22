@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { listFiles, readRepoFile } from './repoFiles';
 
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
@@ -23,7 +22,7 @@ const WITHOUT_SUBJECT = new Set([
   'build/shared/suppressions.test.ts',
   'build/shared/testGlobals.test.ts',
   'build/shared/testPlacement.test.ts',
-  // UI の全 story の play を jsdom で実行する
+  // UI の全 story の play を実行する
   'src/stories/storybook-interactions.test.tsx',
 ]);
 

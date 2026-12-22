@@ -43,14 +43,15 @@ if [ "$(cat "$tree/node_modules/.verify-commit" 2>/dev/null)" != "$installed" ];
   printf '%s' "$installed" >"$tree/node_modules/.verify-commit"
 fi
 
-# lint と test のジョブの run を、出てきた順に 1 回ずつ。npm ci は、node_modules を手元から複製するので実行しない
+# lint と test のジョブの run を、出てきた順に 1 回ずつ。npm ci は、node_modules を手元から複製するので実行しない。
+# playwright install も実行しない。ブラウザは手元の npm install（prepare）が入れたものを使う
 commands=$(awk '
   /^  [A-Za-z_-]+:$/ { job = $1 }
   (job == "lint:" || job == "test:") && /^ +(- )?run: / {
     sub(/^ +(- )?run: /, "")
     if (!seen[$0]++) print
   }
-' "$tree/$WORKFLOW" | grep -v '^npm ci')
+' "$tree/$WORKFLOW" | grep -v -e '^npm ci' -e '^npx playwright install')
 
 if [ -z "$commands" ]; then
   echo "verify-commit: $WORKFLOW の lint と test のジョブから run を読めない。何も検査していない" >&2

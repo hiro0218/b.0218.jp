@@ -11,9 +11,6 @@ vi.mock('./engineLoader', () => ({
   loadSearchEngine: engineLoader.loadSearchEngine,
 }));
 
-let shouldFailToLoad = false;
-let dialogImportCount = 0;
-
 type StubProps = {
   isClosing: boolean;
   popularPosts: unknown[];
@@ -34,19 +31,14 @@ function StubSearchDialog({ isClosing, popularPosts, onRequestCloseAction, onClo
   );
 }
 
-vi.mock('./SearchDialog', () => ({
-  SearchDialog: StubSearchDialog,
-  // oxlint-disable-next-line unicorn/no-thenable -- import() の拒否を再現するため、意図して then を持たせる（失敗させない間は undefined）
-  get then() {
-    dialogImportCount += 1;
-    if (!shouldFailToLoad) return undefined;
-
-    return (_resolve: unknown, reject: (reason: Error) => void) => reject(new Error('chunk load failed'));
-  },
-}));
+vi.mock('./SearchDialog', () => ({ SearchDialog: StubSearchDialog }));
 
 import { SearchProvider } from './SearchProvider';
 import { SearchTrigger } from './SearchTrigger';
+
+// vi.mock の factory から then を返して import() を拒否させない。Vitest の browser mode は、元の module に無い名前の export を捨てるため。
+// 公開の API には import() を差し替える手段が無いので、Vitest が import() を包む内部の関数を差し替える
+const spyOnDynamicImport = () => vi.spyOn(Reflect.get(window, '__vitest_browser_runner__'), 'wrapDynamicImport');
 
 async function settleDialogImport() {
   await act(async () => {
@@ -78,8 +70,6 @@ async function openDialog() {
 
 beforeEach(() => {
   navigation.pathname = '/';
-  shouldFailToLoad = false;
-  dialogImportCount = 0;
   engineLoader.loadSearchEngine.mockReset();
   engineLoader.loadSearchEngine.mockResolvedValue({});
 });
@@ -252,14 +242,14 @@ test('閉じている間に画面遷移した場合、次に開くときへ影�
 test('読み込みに失敗した場合、ログを残して閉じたままにし、ボタンと / キーから開き直せる', async () => {
   const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   renderProvider();
-  shouldFailToLoad = true;
+  const dynamicImport = spyOnDynamicImport().mockRejectedValue(new Error('chunk load failed'));
 
   await openDialog();
 
   expect(consoleError).toHaveBeenCalledWith('Failed to load SearchDialog:', expect.any(Error));
   expect(queryDialog()).toBeNull();
 
-  shouldFailToLoad = false;
+  dynamicImport.mockRestore();
   fireEvent.keyDown(document.body, { key: '/' });
   await settleDialogImport();
 
@@ -268,12 +258,12 @@ test('読み込みに失敗した場合、ログを残して閉じたままに�
 
 test('ボタンに hover した場合、ダイアログと検索データを先に読み始める', async () => {
   renderProvider();
-  expect(dialogImportCount).toBe(0);
+  const dynamicImport = spyOnDynamicImport();
 
   fireEvent.mouseEnter(getTrigger());
   await settleDialogImport();
 
-  expect(dialogImportCount).toBeGreaterThan(0);
+  expect(dynamicImport).toHaveBeenCalled();
   expect(engineLoader.loadSearchEngine).toHaveBeenCalled();
   expect(queryDialog()).toBeNull();
 });

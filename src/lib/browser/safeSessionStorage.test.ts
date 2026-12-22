@@ -29,17 +29,13 @@ describe('safeSessionStorage', () => {
       delete mockStorage[key];
     });
 
-    Object.defineProperty(window, 'sessionStorage', {
-      value: {
-        getItem,
-        setItem,
-        removeItem,
-        clear: vi.fn(() => {
-          for (const key of Object.keys(mockStorage)) delete mockStorage[key];
-        }),
-      },
-      writable: true,
-      configurable: true,
+    vi.stubGlobal('sessionStorage', {
+      getItem,
+      setItem,
+      removeItem,
+      clear: vi.fn(() => {
+        for (const key of Object.keys(mockStorage)) delete mockStorage[key];
+      }),
     });
   });
 
@@ -102,7 +98,7 @@ describe('safeSessionStorage', () => {
 
   describe('ストレージアクセス拒否時の動作（Safari プライベートモードなど）', () => {
     beforeEach(() => {
-      Object.defineProperty(window, 'sessionStorage', {
+      Object.defineProperty(globalThis, 'sessionStorage', {
         get: () => {
           throw new Error('Storage access denied');
         },

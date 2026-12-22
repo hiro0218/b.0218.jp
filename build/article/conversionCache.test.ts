@@ -1,5 +1,3 @@
-// @vitest-environment node
-// jsdom で動かさない。esbuild が import 時に `new TextEncoder().encode("") instanceof Uint8Array` を確かめ、jsdom では偽になって落ちるため。
 import { expect, test } from 'vitest';
 import { listPipelineSources } from './conversionCache';
 

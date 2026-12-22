@@ -1,4 +1,3 @@
-// @vitest-environment node
 import ts from 'typescript';
 import { lineOf, listFiles, objectLiteralDeclarations, parseSource } from './repoFiles';
 

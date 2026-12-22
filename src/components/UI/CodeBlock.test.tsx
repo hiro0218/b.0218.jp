@@ -1,13 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { commands } from 'vitest/browser';
 
 import { CodeBlock } from './CodeBlock';
-
-// new URL の第 1 引数に文字列リテラルを直接書かない。Vite がアセットの URL に書き換え、file: でなくなるため
-const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
-
-const originalClipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
 
 function mockClipboard(writeText: (text: string) => Promise<void>) {
   const clipboard = { writeText: vi.fn(writeText) };
@@ -18,6 +13,11 @@ function mockClipboard(writeText: (text: string) => Promise<void>) {
   });
 
   return clipboard;
+}
+
+// Reflect.deleteProperty で消さない。clipboard は Navigator.prototype の getter なので、navigator から消しても残るため
+function hideClipboard() {
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
 }
 
 function renderCodeBlock() {
@@ -43,17 +43,12 @@ function renderMultipleCodeBlocks() {
 
 describe('CodeBlock', () => {
   beforeEach(() => {
-    Reflect.deleteProperty(navigator, 'clipboard');
+    hideClipboard();
   });
 
   afterEach(() => {
     cleanup();
-
-    if (originalClipboardDescriptor) {
-      Object.defineProperty(navigator, 'clipboard', originalClipboardDescriptor);
-    } else {
-      Reflect.deleteProperty(navigator, 'clipboard');
-    }
+    Reflect.deleteProperty(navigator, 'clipboard');
   });
 
   it('初期状態ではコピー可能な button を描画する', () => {
@@ -145,16 +140,17 @@ describe('CodeBlock', () => {
   });
 
   // 共有の定数にせず、ファイルの文字列から読む。css のテンプレートに ${} を埋め込むと、その規則がクラスから落ちるため
-  it('本文 CSS が後ろの余白に使う属性を、外枠に付ける', () => {
-    const postContentCss = read('../../ui/styles/components/post-content/index.css');
+  it('本文 CSS が後ろの余白に使う属性を、外枠に付ける', async () => {
+    const postContentCss = await commands.readFile('src/ui/styles/components/post-content/index.css');
     const { container } = renderCodeBlock();
 
     expect(postContentCss).toContain('[data-code-block]');
     expect(container.firstElementChild?.hasAttribute('data-code-block')).toBe(true);
   });
 
-  it('hover で表示する規則が選ぶ data-slot を、コピーの button に付ける', () => {
-    const slot = read('./CodeBlock.tsx').match(/:hover > \[data-slot='([\w-]+)'\]/)?.[1];
+  it('hover で表示する規則が選ぶ data-slot を、コピーの button に付ける', async () => {
+    const codeBlockSource = await commands.readFile('src/components/UI/CodeBlock.tsx');
+    const slot = codeBlockSource.match(/:hover > \[data-slot='([\w-]+)'\]/)?.[1];
     mockClipboard(async () => undefined);
     renderCodeBlock();
 

@@ -1,4 +1,5 @@
-import { cleanup, render } from '@testing-library/react';
+import { htmlToDOM } from 'html-react-parser';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { GOOGLE_ADSENSE } from '@/constants';
@@ -27,23 +28,28 @@ vi.mock('@next/third-parties/google', async () => {
 });
 
 afterEach(() => {
-  cleanup();
   vi.unstubAllEnvs();
 });
 
-const preconnectHrefs = () =>
-  Array.from(document.head.querySelectorAll('link[rel="preconnect"]')).map((link) => link.getAttribute('href'));
+function renderScripts() {
+  const elements = htmlToDOM(renderToStaticMarkup(<ThirdPartyScripts />)).filter((node) => 'attribs' in node);
+  const preconnects = elements.filter(({ name, attribs }) => name === 'link' && attribs.rel === 'preconnect');
+  const scripts = elements.filter(({ name }) => name === 'script');
 
-const scriptNames = () => Array.from(document.querySelectorAll('script')).map((el) => el.getAttribute('src') ?? el.id);
+  return {
+    preconnectHrefs: preconnects.map(({ attribs }) => attribs.href),
+    scriptNames: scripts.map(({ attribs }) => attribs.src ?? attribs.id ?? ''),
+  };
+}
 
 it('本番の場合、計測と広告のスクリプト、5 ホストへの preconnect、publisher.js を出す', () => {
   env.isProduction = true;
   vi.stubEnv('NEXT_PUBLIC_GA_MEASUREMENT_ID', 'G-TEST');
 
-  render(<ThirdPartyScripts />);
+  const { preconnectHrefs, scriptNames } = renderScripts();
 
   // preconnect の順序は検査しない。順序は接続の速さに影響しないため、集合だけを見る
-  expect(new Set(preconnectHrefs())).toEqual(
+  expect(new Set(preconnectHrefs)).toEqual(
     new Set([
       'https://www.googletagmanager.com',
       'https://www.google.com',
@@ -53,7 +59,7 @@ it('本番の場合、計測と広告のスクリプト、5 ホストへの prec
     ]),
   );
   // script の順序も検査しない。ここでは Script を DOM へ直接出すモックで、本物の next/script が差し込む順序とは別のため
-  const scripts = scriptNames().map((name) => (name.startsWith('http') ? new URL(name).host : name));
+  const scripts = scriptNames.map((name) => (name.startsWith('http') ? new URL(name).host : name));
   expect(scripts.toSorted()).toEqual(
     [
       'ga:G-TEST',
@@ -68,9 +74,9 @@ it('本番の場合、計測と広告のスクリプト、5 ホストへの prec
 it('本番の場合、出版者 ID を広告のスクリプトにはそのまま、Funding Choices には ca- を除いた形で使う', () => {
   env.isProduction = true;
 
-  render(<ThirdPartyScripts />);
+  const { scriptNames } = renderScripts();
 
-  expect(scriptNames()).toEqual(
+  expect(scriptNames).toEqual(
     expect.arrayContaining([
       `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${GOOGLE_ADSENSE.CLIENT}`,
       `https://fundingchoicesmessages.google.com/i/${GOOGLE_ADSENSE.CLIENT.replace(/^ca-/, '')}?ers=1`,
@@ -82,8 +88,8 @@ it('本番以外の場合、publisher.js だけを出す', () => {
   env.isProduction = false;
   vi.stubEnv('NEXT_PUBLIC_GA_MEASUREMENT_ID', 'G-TEST');
 
-  render(<ThirdPartyScripts />);
+  const { preconnectHrefs, scriptNames } = renderScripts();
 
-  expect(preconnectHrefs()).toEqual([]);
-  expect(scriptNames()).toEqual(['https://news.google.com/swg/js/v1/publisher.js']);
+  expect(preconnectHrefs).toEqual([]);
+  expect(scriptNames).toEqual(['https://news.google.com/swg/js/v1/publisher.js']);
 });

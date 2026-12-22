@@ -1,4 +1,3 @@
-// @vitest-environment node
 import path from 'node:path';
 import ts from 'typescript';
 import { hasPublicEntry, listFiles, objectLiteralDeclarations, parseSource, TEST_OR_STORY } from './repoFiles';

@@ -182,11 +182,6 @@ const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
     reason: NO_ROLE,
   },
   {
-    file: 'src/components/Functional/ThirdPartyScripts.test.tsx',
-    selectors: ['link[rel="preconnect"]', 'script'],
-    reason: NO_ROLE,
-  },
-  {
     file: 'src/components/Page/_shared/HTMLParser.test.tsx',
     selectors: ['pre'],
     reason: NO_ROLE,

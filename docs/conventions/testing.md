@@ -9,14 +9,15 @@
 - AAA パターンを守る
 - テスト名は「〜の場合、〜を返す」（E2E は「〜の場合、〜する」）の形にする
 - 外部 API、ファイルシステム、時刻依存はモックする
+- DOM を使うテストは Chromium、それ以外は Node で動く。振り分けは `vitest.config.mts` の `DOM_TESTS` が決め、`src/` の `*.test.tsx` は既定で Chromium に入る。DOM を使う `*.test.ts` を足すときは `DOM_TESTS` に加える（加えないと Node で動き、`document is not defined` などで落ちる）
 
 ## 対話する部品のテスト
 
 開閉・焦点・キー操作を持つ部品は、振る舞いを決めるものでテストの置き場を分ける。
 
-- このリポジトリの JS が決める振る舞い（状態の遷移、タイマー、ARIA 属性の付与）は、部品の隣の `*.test.tsx`（Vitest、jsdom）で確かめる
+- このリポジトリの JS が決める振る舞い（状態の遷移、タイマー、ARIA 属性の付与）は、部品の隣の `*.test.tsx`（Vitest の browser mode、Chromium）で確かめる
 - ブラウザが決める振る舞い（top layer、Esc による cancel、モーダルの焦点の取り込みと復元、背景のクリック）は、Playwright の実入力で確かめる。サイトの画面で操作するものは `tests/e2e/specs/`、Storybook で描ける UI 部品は `tests/vrt/` の `*.interaction.spec.ts` に置く
-- jsdom の `HTMLDialogElement` には `showModal()` と `close()` が無い。スタブで通ったテストは、ブラウザの挙動を保証しない
+- `showModal()`・`close()`・`matchMedia()` などのブラウザの API をスタブに置き換えて通ったテストは、Chromium で動いていても、ブラウザの挙動を保証しない
 - キーボード操作と ARIA 属性の期待値は、WAI-ARIA Authoring Practices の該当パターンに合わせる。React Aria の挙動が異なる場合は React Aria を採り、テストに理由を書く
 - React Aria の内部の実装は、重ねてテストしない
 - ブラウザの API を使う部品は、サーバーでのレンダリングで例外が出ないことも確かめる

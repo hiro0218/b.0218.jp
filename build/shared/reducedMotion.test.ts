@@ -1,4 +1,3 @@
-// @vitest-environment node
 import postcss, { type AtRule, type Declaration, type Node, type Root } from 'postcss';
 import ts from 'typescript';
 import { lineOf, listFiles, parseSource, readRepoFile, TEST_OR_STORY } from './repoFiles';
