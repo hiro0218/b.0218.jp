@@ -22,8 +22,6 @@ const WITHOUT_SUBJECT = new Set([
   'build/shared/suppressions.test.ts',
   'build/shared/testGlobals.test.ts',
   'build/shared/testPlacement.test.ts',
-  // UI の全 story の play を実行する
-  'src/stories/storybook-interactions.test.tsx',
 ]);
 
 const files = listFiles().filter((file) => !file.startsWith('.claude/'));
