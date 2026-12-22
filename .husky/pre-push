@@ -1,0 +1,6 @@
+# push する各ブランチの先頭を、CI と同じ検査に通す。ブランチの削除(sha が 0 だけ)は検査しない
+while read -r _ sha _; do
+  case $sha in
+    *[!0]*) bash scripts/verify-commit.sh "$sha" || exit 1 ;;
+  esac
+done
