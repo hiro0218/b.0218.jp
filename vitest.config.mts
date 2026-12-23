@@ -8,6 +8,31 @@ import { configDefaults, defineConfig } from 'vitest/config';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+const DIST_JSON = /[\\/]dist[\\/]([\w-]+)\.json$/;
+const EMPTY_DIST_ID = '\0empty-dist:';
+
+// 手元の dist/ をテストに読ませない。CI の dist は EMPTY_DIST なので、本物の記事に頼ったテストや、EMPTY_DIST に足し忘れた JSON が CI でだけ落ちるため
+const emptyDist = {
+  name: 'empty-dist',
+  enforce: 'pre' as const,
+  resolveId(source: string) {
+    const name = source.startsWith(join(__dirname, 'dist')) ? DIST_JSON.exec(source)?.[1] : undefined;
+    return name && `${EMPTY_DIST_ID}${name}`;
+  },
+  load(id: string) {
+    if (!id.startsWith(EMPTY_DIST_ID)) return undefined;
+    const name = JSON.stringify(id.slice(EMPTY_DIST_ID.length));
+    // EMPTY_DIST をこの設定ファイルで import しない。Vite が、設定から .ts を読む形をやめる予定だと警告するため
+    return `
+      import { EMPTY_DIST } from ${JSON.stringify(join(__dirname, 'build/shared/distFiles.ts'))};
+      if (!Object.hasOwn(EMPTY_DIST, ${name})) {
+        throw new Error('dist/' + ${name} + '.json が EMPTY_DIST に無い。build/shared/distFiles.ts の DistFiles と EMPTY_DIST に足す');
+      }
+      export default EMPTY_DIST[${name}];
+    `;
+  },
+};
+
 const chromium = {
   enabled: true,
   headless: true,
@@ -34,7 +59,7 @@ const sharedTestOptions = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [emptyDist, react()],
   resolve: {
     alias: {
       '@': join(__dirname, 'src'),
@@ -63,6 +88,7 @@ export default defineConfig({
           environment: 'node',
           // vmThreads・vmForks と isolate: false にはしない。どれも unit テストが落ちる
           pool: 'threads',
+          setupFiles: ['./vitest.unit.setup.ts'],
           include: ['**/*.test.{js,ts,jsx,tsx}'],
           // .claude/worktrees は別ブランチの作業ツリーで、自分の node_modules を持つため、拾うと React が二重になって落ちる
           exclude: [...configDefaults.exclude, '.claude/**', ...DOM_TESTS],

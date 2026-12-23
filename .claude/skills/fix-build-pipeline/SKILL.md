@@ -8,6 +8,7 @@ description: build/ 配下のコード（prebuild.sh と、そこから実行す
 - `docs/architecture/domain-vocabulary.md`
 - `docs/conventions/testing.md`
 - `build/shared/dist.ts`
+- `build/shared/distFiles.ts`
 - `build/prebuild.sh`
 
 ## Steps

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { EMPTY_DIST } from './dist';
+import { EMPTY_DIST } from './distFiles';
 import * as Log from './logger';
 import { BUILD_PATHS } from './paths';
 

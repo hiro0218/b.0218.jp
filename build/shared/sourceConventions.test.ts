@@ -236,7 +236,7 @@ describe('dist の読み書き', () => {
       node.name.text.startsWith('dist')) ||
     (ts.isStringLiteralLike(node) && /^dist(\/|$)/.test(node.text));
 
-  test('build で dist/ を読み書きするのは build/shared/dist.ts だけ(DistFiles の型と EMPTY_DIST を 1 か所で保つため。ほかは readDist・writeDist を使う)', () => {
+  test('build で dist/ を読み書きするのは build/shared/dist.ts だけ(読み書きを DistFiles の型に通すため。ほかは readDist・writeDist を使う)', () => {
     const direct = locate(
       buildFiles.filter((file) => !DIRECT_DIST_ACCESS.has(file)),
       touchesDist,
