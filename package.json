@@ -125,7 +125,7 @@
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
-    "browserslist": "4.29.6",
+    "browserslist": "4.30.0",
     "dependency-cruiser": "18.9.1",
     "esbuild": "0.28.2",
     "esbuild-register": "3.6.0",
