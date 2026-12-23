@@ -31,3 +31,25 @@ new RuleTester().run('local/prefer-role-query', rule, {
     },
   ],
 });
+
+const page = '/repo/src/components/Page/Foo.tsx';
+
+new RuleTester().run('local/link-prefetch', plugin.rules['link-prefetch'], {
+  valid: [
+    { code: '<Link href="/archive" />', filename: page },
+    { code: '<Link href="/archive" prefetch={false} />', filename: page },
+    { code: '<Link href={link} prefetch={prefetch ? undefined : false} />', filename: page },
+    { code: '<Link href={`#${id}`} prefetch={false} />', filename: page },
+    { code: '<PostSection prefetch />', filename: page },
+    { code: '<IconLink as="externalLink" href="#top" />', filename: page },
+  ],
+  invalid: [
+    { code: '<Link href="/archive" prefetch />', filename: page, errors: 1 },
+    { code: '<Link href="/archive" prefetch={true} />', filename: page, errors: 1 },
+    { code: '<Link href={link} prefetch={prefetch} />', filename: page, errors: 1 },
+    { code: '<Link href={link} prefetch={prefetch ? true : false} />', filename: page, errors: 1 },
+    { code: '<Link href="#top" />', filename: page, errors: 1 },
+    { code: '<Link href={`#${id}`} />', filename: page, errors: 1 },
+    { code: '<IconLink as="link" href={`#${id}`} />', filename: page, errors: 1 },
+  ],
+});

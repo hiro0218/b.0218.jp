@@ -2,7 +2,11 @@ import type { RuleTester } from 'oxlint/plugins-dev';
 
 type Rule = Parameters<RuleTester['run']>[1];
 type Context = Parameters<NonNullable<Rule['create']>>[0];
-type CallExpression = Parameters<NonNullable<ReturnType<NonNullable<Rule['create']>>['CallExpression']>>[0];
+type Visitor = ReturnType<NonNullable<Rule['create']>>;
+type CallExpression = Parameters<NonNullable<Visitor['CallExpression']>>[0];
+type JsxTag = Parameters<NonNullable<Visitor['JSXOpeningElement']>>[0];
+type JsxAttribute = Extract<JsxTag['attributes'][number], { type: 'JSXAttribute' }>;
+type JsxValue = Extract<JsxAttribute['value'], { type: 'JSXExpressionContainer' }>['expression'];
 
 /** テストで、ロールと名前の代わりに DOM の検索で要素を探してよい呼び出し。`selectors` は第 1 引数で、文字列はその値、ほかは式のソースで書く */
 export type DomQueryAllowance = { file: string; selectors: string[]; reason: string };
@@ -88,7 +92,72 @@ const preferRoleQuery: Rule = {
   },
 };
 
+function jsxAttribute({ attributes }: JsxTag, name: string): JsxAttribute | undefined {
+  return attributes.find(
+    (attribute): attribute is JsxAttribute => attribute.type === 'JSXAttribute' && attribute.name.name === name,
+  );
+}
+
+/** 値が `false` と `undefined` のどちらかにしかならない式 */
+function neverPrefetchesFully(value: JsxValue): boolean {
+  if (value.type === 'ConditionalExpression') {
+    return neverPrefetchesFully(value.consequent) && neverPrefetchesFully(value.alternate);
+  }
+  return (
+    (value.type === 'Literal' && value.value === false) || (value.type === 'Identifier' && value.name === 'undefined')
+  );
+}
+
+function pointsToSamePage(value: JsxAttribute['value'] | undefined): boolean {
+  const target = value?.type === 'JSXExpressionContainer' ? value.expression : value;
+  if (target?.type === 'Literal') return typeof target.value === 'string' && target.value.startsWith('#');
+  return target?.type === 'TemplateLiteral' && target.quasis[0]?.value.raw.startsWith('#') === true;
+}
+
+function isNextLink(tag: JsxTag): boolean {
+  if (tag.name.type !== 'JSXIdentifier') return false;
+  if (tag.name.name === 'Link') return true;
+  const as = jsxAttribute(tag, 'as')?.value;
+  return tag.name.name === 'IconLink' && as?.type === 'Literal' && as.value === 'link';
+}
+
+const linkPrefetch: Rule = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'next/link の prefetch に true を渡さず、同じページの中へのリンクでは false にする' },
+  },
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        if (!isNextLink(node)) return;
+        const prefetch = jsxAttribute(node, 'prefetch');
+
+        if (!prefetch) {
+          if (!pointsToSamePage(jsxAttribute(node, 'href')?.value)) return;
+          context.report({
+            node,
+            message:
+              '# で始まる href には prefetch={false} を付ける。行き先は表示中のページで、同じページのデータを取り直すため',
+          });
+          return;
+        }
+
+        const { value } = prefetch;
+        if (value?.type === 'JSXExpressionContainer' && neverPrefetchesFully(value.expression)) return;
+        context.report({
+          node: prefetch,
+          message:
+            'prefetch には false か undefined だけを渡す。true は、静的書き出しでは記事の HTML を RSC として抱え、遷移が止まる。先読みするときは prefetch を省き、props で切り替えるときは prefetch={prefetch ? undefined : false} にする',
+        });
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'local' },
-  rules: { 'prefer-role-query': preferRoleQuery },
+  rules: {
+    'link-prefetch': linkPrefetch,
+    'prefer-role-query': preferRoleQuery,
+  },
 };

@@ -29,7 +29,8 @@ type AnchorProps = CommonProps &
 
 type LinkProps = AnchorProps & {
   as: 'link';
-  prefetch?: boolean;
+  /** 先読みするときは省く。true は、静的書き出しでは記事の HTML を RSC として抱え、遷移が止まる */
+  prefetch?: false;
 };
 
 type ExternalLinkProps = AnchorProps & {
