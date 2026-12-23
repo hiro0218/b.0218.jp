@@ -13,6 +13,8 @@ const chromium = {
   headless: true,
   provider: playwright({}),
   instances: [{ browser: 'chromium' as const }],
+  // 既定の import map で mock を配らない。並列に動かすと vi.mock が当たらず、本物のモジュールが読まれて時々落ちるため(vitest 5.1.2)
+  importMapMocks: false,
 };
 
 // DOM を使うテスト。jsdom で動かさない。showModal・matchMedia・CSS の遷移などが無く、スタブが実際のブラウザと食い違っても気づけないため
