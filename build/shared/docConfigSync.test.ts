@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import matter from 'gray-matter';
 
 import { isObject } from '@/lib/utils/isObject';
 import { METRICS } from '../../scripts/cwv-summary';
@@ -191,16 +192,17 @@ describe('package.json の版', () => {
     expect(ranged).toEqual([]);
   });
 
-  // 同じ版で公開され、依存の更新で一緒に上げる組。版を正とするのはこの一覧である。末尾が /* の名前は、その scope のパッケージすべてを指す
-  const SAME_VERSION_GROUPS: readonly (readonly string[])[] = [
-    ['next', '@next/third-parties'],
-    ['react', 'react-dom'],
-    ['@pandacss/dev', '@pandacss/types'],
-    ['storybook', '@storybook/*'],
-    ['vitest', '@vitest/coverage-v8'],
-    ['markuplint', '@markuplint/*'],
-    ['@playwright/test', 'playwright-chromium'],
-  ];
+  // 組の一覧をここに書かない。Dependabot が同じ PR で上げる組と食い違うと、片方だけ上がる PR が毎回落ちるため。末尾が /* の名前は、その scope のパッケージすべてを指す
+  const { data: dependabot } = matter(`---\n${read('.github/dependabot.yml')}\n---\n`);
+  const npm = dependabot.updates.find((update: Record<string, unknown>) => update['package-ecosystem'] === 'npm');
+  const groupNames = Object.keys(npm.groups);
+  const sameVersionNames = groupNames.filter((name) => name.startsWith('same-version-'));
+  const SAME_VERSION_GROUPS: string[][] = sameVersionNames.map((name) => npm.groups[name].patterns);
+
+  test('dependabot.yml の same-version- のグループは、ほかのグループより先に書く(依存は最初に当たったグループに入るため)', () => {
+    expect(sameVersionNames).not.toEqual([]);
+    expect(groupNames.slice(0, sameVersionNames.length)).toEqual(sameVersionNames);
+  });
 
   test('同じ版でそろえる組は、package.json で同じ版にそろっている', () => {
     const mismatched = SAME_VERSION_GROUPS.flatMap((group) => {

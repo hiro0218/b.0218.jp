@@ -27,6 +27,22 @@ updates:
     # fetch-metadata は PR 内で最も高い update-type と dependency-type を返すため、
     # まとめても自動マージの判定は変わらない。major と、minor 以上の本番依存は個別の PR にして確認する。
     groups:
+      # 同じ版でそろえる組。別々の PR にすると、片方だけ上がった版の組み合わせで検査が落ちる。組を足すのはここだけでよい(build/shared/docConfigSync.test.ts が読む)。
+      # npm-dev-minor-patch より後ろへ動かさない。依存は最初に当たったグループに入るため
+      same-version-next:
+        patterns: ['next', '@next/third-parties']
+      same-version-react:
+        patterns: ['react', 'react-dom']
+      same-version-pandacss:
+        patterns: ['@pandacss/*']
+      same-version-storybook:
+        patterns: ['storybook', '@storybook/*']
+      same-version-vitest:
+        patterns: ['vitest', '@vitest/*']
+      same-version-markuplint:
+        patterns: ['markuplint', '@markuplint/*']
+      same-version-playwright:
+        patterns: ['@playwright/test', 'playwright', 'playwright-chromium']
       npm-dev-minor-patch:
         dependency-type: 'development'
         update-types: ['minor', 'patch']
