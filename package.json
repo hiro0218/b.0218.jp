@@ -71,9 +71,6 @@
     "safari 26.2"
   ],
   "prettier": {
-    "plugins": [
-      "@prettier/plugin-oxc"
-    ],
     "printWidth": 120,
     "semi": true,
     "singleQuote": true,
@@ -111,7 +108,6 @@
     "@markuplint/jsx-parser": "5.9.0",
     "@markuplint/react-spec": "5.9.0",
     "@playwright/test": "1.65.2",
-    "@prettier/plugin-oxc": "0.2.4",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "@shikijs/rehype": "4.6.1",
     "@storybook/addon-a11y": "11.0.7",
