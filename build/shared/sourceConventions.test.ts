@@ -516,6 +516,16 @@ test('continue-on-error は vrt.yml の 1 か所にだけ置く(失敗した検�
   expect(found).toEqual(['.github/workflows/vrt.yml']);
 });
 
+test('workflow の起動に pull_request_target を使わない(GitHub が公開リポジトリで既定で禁止していて、起動に失敗するため。pull_request を使い、Dependabot の PR で要る secrets は Dependabot の secrets にも登録する)', () => {
+  const found = listFiles(['.github/workflows']).filter((file) =>
+    readRepoFile(file)
+      .split('\n')
+      .some((line) => /^[^#]*\bpull_request_target\b/.test(line)),
+  );
+
+  expect(found).toEqual([]);
+});
+
 test('CLAUDE.md と AGENTS.md は、.github/copilot-instructions.md へのシンボリックリンク(指示の実体を 1 つにするため)', () => {
   const targets = ['CLAUDE.md', 'AGENTS.md'].map((file) => {
     const full = path.join(ROOT, file);
