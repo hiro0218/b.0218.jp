@@ -139,7 +139,7 @@
     "gray-matter": "4.0.3",
     "hast-util-is-element": "3.0.0",
     "hast-util-sanitize": "5.0.2",
-    "hono": "4.13.23",
+    "hono": "4.13.28",
     "husky": "9.1.7",
     "image-size": "2.3.0",
     "knip": "6.53.0",
