@@ -53,3 +53,22 @@ new RuleTester().run('local/link-prefetch', plugin.rules['link-prefetch'], {
     { code: '<IconLink as="link" href={`#${id}`} />', filename: page, errors: 1 },
   ],
 });
+
+new RuleTester().run('local/no-url-substring', plugin.rules['no-url-substring'], {
+  valid: [
+    { code: "URL.parse(url)?.hostname === 'codepen.io';", filename: page },
+    { code: 'href.startsWith(`${SITE_URL}/`);', filename: page },
+    { code: "href.startsWith('https://b.0218.jp/');", filename: page },
+    { code: "href.startsWith('//');", filename: page },
+    { code: "file.includes('posts.json');", filename: page },
+    { code: 'hosts.includes(hostname);', filename: page },
+  ],
+  invalid: [
+    { code: "src.includes('//codepen.io');", filename: page, errors: 1 },
+    { code: "url.includes('webmention.io');", filename: page, errors: 1 },
+    { code: "url.indexOf('https://b.0218.jp/') === 0;", filename: page, errors: 1 },
+    { code: 'href.includes(SITE_URL);', filename: page, errors: 1 },
+    { code: 'href.startsWith(SITE_URL);', filename: page, errors: 1 },
+    { code: "href.startsWith('https://b.0218.jp');", filename: page, errors: 1 },
+  ],
+});

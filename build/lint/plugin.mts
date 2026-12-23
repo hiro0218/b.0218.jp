@@ -47,7 +47,7 @@ function calleeName({ callee }: CallExpression): string | undefined {
   return undefined;
 }
 
-function selectorOf(context: Context, { arguments: [first] }: CallExpression): string {
+function firstArgumentText(context: Context, { arguments: [first] }: CallExpression): string {
   if (!first) return '';
   if (first.type === 'Literal' && typeof first.value === 'string') return first.value;
   if (first.type === 'TemplateLiteral' && first.expressions.length === 0) return first.quasis[0]?.value.cooked ?? '';
@@ -69,7 +69,7 @@ const preferRoleQuery: Rule = {
       CallExpression(node) {
         const name = calleeName(node);
         if (!name || !DOM_QUERY.test(name)) return;
-        const selector = selectorOf(context, node);
+        const selector = firstArgumentText(context, node);
         if (allowed.has(selector)) {
           used.add(selector);
           return;
@@ -154,10 +154,42 @@ const linkPrefetch: Rule = {
   },
 };
 
+const SITE_CONSTANT = /^(SITE_URL|DOMAIN|AUTHOR_URL)$/;
+const HOST = String.raw`[\w-]+(\.[\w-]+)*\.(com|dev|gy|io|jp|me|net|org)`;
+const URL_PART = new RegExp(String.raw`^((https?:)?//${HOST}|${HOST}(/|$))`);
+// ホストの直後の / まで書いた前方一致は、別のホストに当たらない
+const ORIGIN_ONLY = new RegExp(String.raw`^(https?:)?//${HOST}$`);
+
+const noUrlSubstring: Rule = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'URL のホストを文字列の部分一致で判定しない' },
+  },
+  create(context) {
+    return {
+      CallExpression(node) {
+        const name = calleeName(node);
+        if (node.callee.type !== 'MemberExpression' || !name || !/^(includes|indexOf|startsWith)$/.test(name)) return;
+        const [target] = node.arguments;
+        const matchesOtherHost =
+          target?.type === 'Identifier'
+            ? SITE_CONSTANT.test(target.name)
+            : (name === 'startsWith' ? ORIGIN_ONLY : URL_PART).test(firstArgumentText(context, node));
+        if (!matchesOtherHost) return;
+        context.report({
+          node,
+          message: `${name} で URL のホストを判定しない。クエリや別のホスト(example.com.evil.test)にも当たる。URL.parse(url)?.hostname を === で比べ、build で自サイトかを調べるときは rehypeExternalLink の isSiteUrl を使う`,
+        });
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'local' },
   rules: {
     'link-prefetch': linkPrefetch,
+    'no-url-substring': noUrlSubstring,
     'prefer-role-query': preferRoleQuery,
   },
 };

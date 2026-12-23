@@ -57,12 +57,23 @@ describe('parser', () => {
     expect(within(anchor).getByRole('strong').textContent).toBe('強調');
   });
 
-  it('CodePen iframe の代替テキストを CodePen に書き換える', () => {
-    const html =
-      '<iframe src="https://codepen.io/foo/embed/x" title="t">See the Pen &#x3C;a href="https://codepen.io/foo/pen/x">title&#x3C;/a></iframe>';
-    renderParser(html);
-    expect(screen.getByTitle('t').textContent).toBe('CodePen');
-  });
+  it.each(['https://codepen.io/foo/embed/x', '//codepen.io/foo/embed/x'])(
+    'iframe の src が CodePen(%s)の場合、代替テキストを CodePen に書き換える',
+    (src) => {
+      renderParser(`<iframe src="${src}" title="t">See the Pen &#x3C;a>title&#x3C;/a></iframe>`);
+
+      expect(screen.getByTitle('t').textContent).toBe('CodePen');
+    },
+  );
+
+  it.each(['https://codepen.io.example.com/embed/x', 'https://example.com/?url=//codepen.io/foo'])(
+    'iframe の src が CodePen の URL を含むだけの別の URL(%s)の場合、代替テキストを書き換えない',
+    (src) => {
+      renderParser(`<iframe src="${src}" title="t">元の文</iframe>`);
+
+      expect(screen.getByTitle('t').textContent).toBe('元の文');
+    },
+  );
 });
 
 describe('Alert ハンドラ', () => {

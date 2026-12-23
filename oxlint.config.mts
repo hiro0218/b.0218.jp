@@ -511,6 +511,7 @@ export default defineConfig({
       jsPlugins: ['./build/lint/plugin.mts'],
       rules: {
         'local/link-prefetch': 'error',
+        'local/no-url-substring': 'error',
       },
     },
     // eslint-plugin-testing-library を jsPlugins で読まない。未導入で、依存が増えるため

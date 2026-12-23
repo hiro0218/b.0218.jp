@@ -13,7 +13,7 @@ function mockLikesEndpoint(children: unknown[]) {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : String(input);
-    if (url.includes('webmention.io')) {
+    if (URL.parse(url, location.href)?.hostname === 'webmention.io') {
       return { ok: true, json: async () => ({ type: 'feed', children }) } as Response;
     }
     return originalFetch(input, init);
