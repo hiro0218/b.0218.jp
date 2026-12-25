@@ -125,9 +125,8 @@ module.exports = {
           '(^|/)tsconfig[.]json$', // TypeScript config
           '(^|/)(babel|webpack|next|stylelint)[.]config[.](js|cjs|mjs|ts|json)$', // other configs
           '^src/app', // Next.js App Router
-          // panda.config.mts が import する6ファイル。解析対象 src 外からの参照のため orphan 判定される。
+          // panda.config.mts が import する5ファイル。解析対象 src 外からの参照のため orphan 判定される。
           // vars.ts 以外は自身も何かを import しており偶然 orphan を免れているだけなので、まとめて明示する。
-          '^src/ui/styled/global/css/data\\.ts$',
           '^src/ui/styled/global/css/shiki\\.ts$',
           '^src/ui/styled/global/vars\\.ts$',
           '^src/ui/styled/theme/keyframes\\.ts$',
@@ -302,36 +301,6 @@ module.exports = {
       conditionNames: ['import', 'require', 'node', 'default', 'types'],
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.d.ts'],
       mainFields: ['main', 'types', 'typings'],
-    },
-    reporterOptions: {
-      dot: {
-        collapsePattern: 'node_modules/(@[^/]+/[^/]+|[^/]+)',
-      },
-      archi: {
-        collapsePattern: '^(packages|src|lib|app|bin|test(s?)|spec(s?))/[^/]+|node_modules/(@[^/]+/[^/]+|[^/]+)',
-      },
-      text: {
-        highlightFocused: true,
-      },
-      markdown: {
-        showTitle: true,
-        title: '## dependency-cruiser 禁断の依存性チェック - 検索結果',
-
-        showSummary: true,
-        showSummaryHeader: true,
-        summaryHeader: '### 概要',
-        showStatsSummary: true,
-        showRulesSummary: true,
-        showDetails: true,
-        includeIgnoredInDetails: true,
-        showDetailsHeader: true,
-        detailsHeader: '### すべての違反',
-        collapseDetails: true,
-        collapsedMessage: '違反が見つかりました - クリックして拡大',
-        noViolationsMessage: '違反は見つかりませんでした。',
-
-        showFooter: false,
-      },
     },
   },
 };

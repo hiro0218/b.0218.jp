@@ -1,6 +1,5 @@
 import { defineConfig } from '@pandacss/dev';
 import pkg from './package.json' with { type: 'json' };
-import { dataCss } from './src/ui/styled/global/css/data';
 import { shikiCss } from './src/ui/styled/global/css/shiki';
 import globalVars from './src/ui/styled/global/vars';
 import { keyframes } from './src/ui/styled/theme/keyframes';
@@ -38,10 +37,7 @@ export default defineConfig({
 
   globalVars,
 
-  globalCss: {
-    ...dataCss,
-    ...shikiCss,
-  },
+  globalCss: shikiCss,
 
   theme: {
     tokens,

@@ -185,9 +185,6 @@
   "overrides": {
     "react-stately": "$react-stately"
   },
-  "engines": {
-    "vscode": "^1.104.0"
-  },
   "nextBundleAnalysis": {
     "budget": 358400,
     "budgetPercentIncreaseRed": 20,
