@@ -1,15 +1,4 @@
-import type { CSSProperties } from 'react';
 import { css } from '@/ui/styled';
-
-export type FlexAlign = Extract<
-  CSSProperties['alignItems'],
-  'flex-start' | 'center' | 'flex-end' | 'stretch' | 'baseline'
->;
-
-export type FlexJustify = Extract<
-  CSSProperties['justifyContent'],
-  'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'
->;
 
 /**
  * Flexbox基本スタイル（display: flex）
@@ -24,17 +13,8 @@ export const flexBaseStyle = css`
 `;
 
 export const alignClasses = {
-  'flex-start': css`
-    align-items: flex-start;
-  `,
   center: css`
     align-items: center;
-  `,
-  'flex-end': css`
-    align-items: flex-end;
-  `,
-  stretch: css`
-    align-items: stretch;
   `,
   baseline: css`
     align-items: baseline;
@@ -42,23 +22,8 @@ export const alignClasses = {
 } as const;
 
 export const justifyClasses = {
-  'flex-start': css`
-    justify-content: flex-start;
-  `,
-  center: css`
-    justify-content: center;
-  `,
-  'flex-end': css`
-    justify-content: flex-end;
-  `,
   'space-between': css`
     justify-content: space-between;
-  `,
-  'space-around': css`
-    justify-content: space-around;
-  `,
-  'space-evenly': css`
-    justify-content: space-evenly;
   `,
 } as const;
 

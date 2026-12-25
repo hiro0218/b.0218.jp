@@ -1,6 +1,5 @@
 import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { cx } from '@/ui/styled';
-import type { FlexAlign, FlexJustify } from '@/ui/styled/atomic/flex';
 import { alignClasses, directionClasses, flexBaseStyle, justifyClasses } from '@/ui/styled/atomic/flex';
 import { gapClasses } from '@/ui/styled/atomic/spacing';
 import type { SpaceGap } from '@/ui/styled/theme/tokens/spacing';
@@ -10,8 +9,8 @@ type Props<T extends ElementType = 'div'> = {
   /** `gap={0}` は、詰めたレイアウトにする場面でだけ明示して使う */
   gap?: SpaceGap | 0;
   direction?: 'vertical' | 'horizontal';
-  align?: FlexAlign;
-  justify?: FlexJustify;
+  align?: keyof typeof alignClasses;
+  justify?: keyof typeof justifyClasses;
 } & Omit<ComponentPropsWithoutRef<T>, 'as' | 'gap' | 'direction' | 'align' | 'justify'>;
 
 /**
