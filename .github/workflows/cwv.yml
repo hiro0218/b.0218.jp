@@ -144,7 +144,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Comment PR with Core Web Vitals
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           # header は隠しマーカーとして本文の末尾に付く(<!-- Sticky Pull Request Commentcore-web-vitals -->)。
           # 同じ PR で何度実行しても、このマーカーを持つ既存のコメントを更新し、新しいコメントは増やさない。
