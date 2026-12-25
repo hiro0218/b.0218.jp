@@ -17,14 +17,12 @@
 import fs from 'fs';
 import { gzipSizeSync } from 'gzip-size';
 import path from 'path';
-import { getBuildOutputDirectory, getOptions, safeReadJSON, safeWriteFile } from '../utils.js';
+import { BUILD_OUTPUT_DIRECTORY, safeReadJSON, safeWriteFile } from '../utils.js';
 
 const SCRIPT_TAG = /<script\b[^>]*\bsrc="\/_next\/([^"]+)"[^>]*>/g;
 
-export function runReport({ cwd = process.cwd(), options = getOptions(cwd), logger = console } = {}) {
-  const BuildOutputDirectory = getBuildOutputDirectory(options);
-
-  const nextMetaRoot = path.join(cwd, BuildOutputDirectory);
+export function runReport() {
+  const nextMetaRoot = path.join(process.cwd(), BUILD_OUTPUT_DIRECTORY);
   try {
     fs.accessSync(nextMetaRoot, fs.constants.R_OK);
   } catch (_err) {
@@ -64,12 +62,12 @@ export function runReport({ cwd = process.cwd(), options = getOptions(cwd), logg
   const globalScripts = [...scriptsByRoute.values()].reduce((common, scripts) =>
     common.filter((script) => scripts.includes(script)),
   );
-  const globalBundleSizes = getScriptSizes(globalScripts, nextMetaRoot, memoryCache, logger);
+  const globalBundleSizes = getScriptSizes(globalScripts, nextMetaRoot, memoryCache);
 
   const allPageSizes = {};
   for (const [route, scripts] of scriptsByRoute) {
     const ownScripts = scripts.filter((script) => !globalScripts.includes(script));
-    allPageSizes[route] = getScriptSizes(ownScripts, nextMetaRoot, memoryCache, logger);
+    allPageSizes[route] = getScriptSizes(ownScripts, nextMetaRoot, memoryCache);
   }
 
   const rawData = JSON.stringify({
@@ -77,20 +75,18 @@ export function runReport({ cwd = process.cwd(), options = getOptions(cwd), logg
     __global: globalBundleSizes,
   });
 
-  logger.log('\n=== Bundle Analysis Results ===');
-  logger.log(
+  console.log('\n=== Bundle Analysis Results ===');
+  console.log(
     `Global bundle: ${formatBytes(globalBundleSizes.raw)} (raw), ${formatBytes(globalBundleSizes.gzip)} (gzip)`,
   );
-  logger.log(`  - scripts shared by every page: ${globalScripts.length}`);
-  logger.log(`Routes analyzed: ${scriptsByRoute.size}`);
-  logger.log('================================\n');
+  console.log(`  - scripts shared by every page: ${globalScripts.length}`);
+  console.log(`Routes analyzed: ${scriptsByRoute.size}`);
+  console.log('================================\n');
 
   const outputPath = path.join(nextMetaRoot, 'analyze/__bundle_analysis.json');
   safeWriteFile(outputPath, rawData);
 
-  logger.log('Bundle analysis saved to:', outputPath);
-
-  return { outputPath, rawData };
+  console.log('Bundle analysis saved to:', outputPath);
 }
 
 /**
@@ -113,10 +109,10 @@ function extractScripts(html) {
   return [...scripts];
 }
 
-function getScriptSizes(scriptPaths, nextMetaRoot, memoryCache, logger) {
+function getScriptSizes(scriptPaths, nextMetaRoot, memoryCache) {
   const res = scriptPaths.reduce(
     (acc, scriptPath) => {
-      const [rawSize, gzipSize] = getScriptSize(scriptPath, nextMetaRoot, memoryCache, logger);
+      const [rawSize, gzipSize] = getScriptSize(scriptPath, nextMetaRoot, memoryCache);
       acc.raw += rawSize;
       acc.gzip += gzipSize;
       return acc;
@@ -132,10 +128,9 @@ function getScriptSizes(scriptPaths, nextMetaRoot, memoryCache, logger) {
  * @param {string} scriptPath - Relative path to the script file from Next.js build output
  * @param {string} nextMetaRoot - Next.js build output root
  * @param {Map<string, [number, number]>} memoryCache - サイズキャッシュ
- * @param {Console} logger - ロガー
  * @returns {[number, number]} Tuple of [rawSize, gzipSize] in bytes
  */
-function getScriptSize(scriptPath, nextMetaRoot, memoryCache, logger) {
+function getScriptSize(scriptPath, nextMetaRoot, memoryCache) {
   const encoding = 'utf8';
   const p = path.join(nextMetaRoot, scriptPath);
 
@@ -154,10 +149,10 @@ function getScriptSize(scriptPath, nextMetaRoot, memoryCache, logger) {
       gzipSize = gzipSizeSync(textContent);
       memoryCache.set(p, [rawSize, gzipSize]);
     } catch (err) {
-      logger.error('❌ Error processing file');
-      logger.error(`   Full path: ${p}`);
-      logger.error(`   Relative path: ${scriptPath}`);
-      logger.error(`   Error: ${err.message}`);
+      console.error('❌ Error processing file');
+      console.error(`   Full path: ${p}`);
+      console.error(`   Relative path: ${scriptPath}`);
+      console.error(`   Error: ${err.message}`);
       rawSize = 0;
       gzipSize = 0;
     }
@@ -166,7 +161,7 @@ function getScriptSize(scriptPath, nextMetaRoot, memoryCache, logger) {
   return [rawSize, gzipSize];
 }
 
-export function formatBytes(bytes) {
+function formatBytes(bytes) {
   if (bytes === 0) return '0 Bytes';
   const k = 1024;
   const sizes = ['Bytes', 'KB', 'MB', 'GB'];
