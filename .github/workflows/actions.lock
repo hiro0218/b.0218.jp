@@ -11,7 +11,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'dawidd6/action-download-artifact@v24'
         - 'kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546'
-        - 'marocchino/sticky-pull-request-comment@v4.0.0'
+        - 'marocchino/sticky-pull-request-comment@v4.0.2'
     '.github/workflows/cwv.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -19,7 +19,7 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'kesin11/actions-timeline@v4.0.0'
-        - 'marocchino/sticky-pull-request-comment@v4.0.0'
+        - 'marocchino/sticky-pull-request-comment@v4.0.2'
     '.github/workflows/deploy.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -43,7 +43,7 @@ workflows:
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'marocchino/sticky-pull-request-comment@v4.0.0'
+        - 'marocchino/sticky-pull-request-comment@v4.0.2'
     '.github/workflows/scheduled-npm-dependencies-update.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
@@ -57,7 +57,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'dawidd6/action-download-artifact@v24'
         - 'kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546'
-        - 'marocchino/sticky-pull-request-comment@v4.0.0'
+        - 'marocchino/sticky-pull-request-comment@v4.0.2'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -121,9 +121,9 @@ dependencies:
         commit: 'sha1-d547cc51bd6e8016ac50219eeb29a9eb385a2546'
         owner_id: 1324862
         repo_id: 681708168
-    'marocchino/sticky-pull-request-comment@v4.0.0':
-        ref: 'v4.0.0'
-        commit: 'sha1-ce9fea08e4be7d9049893dc16adce10d344b6b2c'
+    'marocchino/sticky-pull-request-comment@v4.0.2':
+        ref: 'v4.0.2'
+        commit: 'sha1-c3e6139e1aa911ef0265c0fbefdcf036f68acdfe'
         owner_id: 128431
         repo_id: 223043916
     'peter-evans/create-pull-request@v8.1.3':
