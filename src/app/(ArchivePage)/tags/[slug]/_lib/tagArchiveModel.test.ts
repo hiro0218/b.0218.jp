@@ -3,7 +3,6 @@ import {
   createTagArchiveMetadataModel,
   createTagArchivePageModel,
   createTagArchivePaginationStaticParams,
-  getTagArchivePageHref,
   parseTagPageSegment,
 } from './tagArchiveModel';
 
@@ -28,7 +27,7 @@ describe('parseTagPageSegment', () => {
 
 describe('createTagArchiveMetadataModel', () => {
   it('1ページ目の場合、タグの canonical URL を返す', () => {
-    expect(createTagArchiveMetadataModel({ routeSlug: 'TypeScript', tag: 'TypeScript' })).toEqual({
+    expect(createTagArchiveMetadataModel({ tag: 'TypeScript' })).toEqual({
       title: 'TypeScript',
       description: 'TypeScriptの記事一覧',
       canonicalUrl: 'https://b.0218.jp/tags/TypeScript',
@@ -36,11 +35,20 @@ describe('createTagArchiveMetadataModel', () => {
   });
 
   it('2ページ目以降の場合、ページ番号つきの canonical URL を返す', () => {
-    expect(createTagArchiveMetadataModel({ routeSlug: 'TypeScript', tag: 'TypeScript', currentPage: 2 })).toEqual({
+    expect(createTagArchiveMetadataModel({ tag: 'TypeScript', currentPage: 2 })).toEqual({
       title: 'TypeScript（2ページ目）',
       description: 'TypeScriptの記事一覧（2ページ目）',
       canonicalUrl: 'https://b.0218.jp/tags/TypeScript/2',
     });
+  });
+
+  it('タグ名に空白や日本語がある場合、サイトマップと同じエンコード済みの canonical URL を返す', () => {
+    expect(createTagArchiveMetadataModel({ tag: 'Claude Code' }).canonicalUrl).toBe(
+      'https://b.0218.jp/tags/Claude%20Code',
+    );
+    expect(createTagArchiveMetadataModel({ tag: '日本語', currentPage: 2 }).canonicalUrl).toBe(
+      'https://b.0218.jp/tags/%E6%97%A5%E6%9C%AC%E8%AA%9E/2',
+    );
   });
 });
 
@@ -54,25 +62,9 @@ describe('createTagArchivePaginationStaticParams', () => {
   });
 });
 
-describe('getTagArchivePageHref', () => {
-  it('1ページ目の場合、ページ番号を付けないタグページの URL を返す', () => {
-    expect(getTagArchivePageHref('/tags/TypeScript', 1)).toBe('/tags/TypeScript');
-  });
-
-  it('2ページ目以降の場合、タグページの URL の後ろにページ番号を付ける', () => {
-    expect(getTagArchivePageHref('/tags/TypeScript', 2)).toBe('/tags/TypeScript/2');
-  });
-
-  it('基準の URL が / で終わる場合、/ を重ねずにページ番号を付ける', () => {
-    expect(getTagArchivePageHref('/tags/TypeScript/', 3)).toBe('/tags/TypeScript/3');
-    expect(getTagArchivePageHref('/tags/TypeScript/', 1)).toBe('/tags/TypeScript');
-  });
-});
-
 describe('createTagArchivePageModel', () => {
   it('1ページ目の場合、先頭の記事と全ページ数を返す', () => {
     const model = createTagArchivePageModel({
-      routeSlug: 'TypeScript',
       tag: 'TypeScript',
       posts,
       currentPage: 1,
@@ -95,7 +87,6 @@ describe('createTagArchivePageModel', () => {
 
   it('2ページ目の場合、該当ページの記事と全ページ数を返す', () => {
     const model = createTagArchivePageModel({
-      routeSlug: 'TypeScript',
       tag: 'TypeScript',
       posts,
       currentPage: 2,
@@ -108,7 +99,6 @@ describe('createTagArchivePageModel', () => {
   it('範囲外ページの場合、null を返す', () => {
     expect(
       createTagArchivePageModel({
-        routeSlug: 'TypeScript',
         tag: 'TypeScript',
         posts,
         currentPage: 3,

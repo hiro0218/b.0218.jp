@@ -4,7 +4,6 @@ import {
   createTagArchiveMetadataModel,
   createTagArchivePageModel,
   createTagArchivePaginationStaticParams,
-  getTagArchivePageHref,
   getTagArchivePageSuffix,
   type StaticTagPageParam,
 } from '@/app/(ArchivePage)/tags/[slug]/_lib/tagArchiveModel';
@@ -53,7 +52,7 @@ export function getTagPaginationStaticParams(): StaticTagPageParam[] {
 
 export function getTagArchiveMetadata({ slug, currentPage = 1 }: TagArchivePageProps): Metadata {
   const name = tagFromUrlPath(slug);
-  const metadata = createTagArchiveMetadataModel({ routeSlug: slug, tag: name, currentPage });
+  const metadata = createTagArchiveMetadataModel({ tag: name, currentPage });
 
   return getMetadata({
     title: metadata.title,
@@ -73,8 +72,7 @@ export function getTagArchiveMetadata({ slug, currentPage = 1 }: TagArchivePageP
 export function TagArchivePage({ slug, currentPage = 1 }: TagArchivePageProps) {
   const name = tagFromUrlPath(slug);
   const posts = getTagPosts(name) ?? notFound();
-  const model = createTagArchivePageModel({ routeSlug: slug, tag: name, posts, currentPage }) ?? notFound();
-  const basePath = tagPath(name);
+  const model = createTagArchivePageModel({ tag: name, posts, currentPage }) ?? notFound();
 
   return (
     <>
@@ -87,7 +85,7 @@ export function TagArchivePage({ slug, currentPage = 1 }: TagArchivePageProps) {
           <PostSection layout="timeline" posts={model.posts} />
           <ArchivePagination
             currentPage={currentPage}
-            getPageHref={(page) => getTagArchivePageHref(basePath, page)}
+            getPageHref={(page) => tagPath(name, page)}
             totalPages={model.totalPages}
           />
         </Stack>

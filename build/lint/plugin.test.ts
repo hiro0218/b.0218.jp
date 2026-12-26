@@ -72,3 +72,21 @@ new RuleTester().run('local/no-url-substring', plugin.rules['no-url-substring'],
     { code: "href.startsWith('https://b.0218.jp');", filename: page, errors: 1 },
   ],
 });
+
+new RuleTester().run('local/tag-path', plugin.rules['tag-path'], {
+  valid: [
+    { code: 'const href = tagPath(name, page);', filename: page },
+    { code: "const href = '/tags';", filename: page },
+    { code: 'const href = `${tagPath(name)}#posts`;', filename: page },
+    { code: "const isTagPage = pathname.startsWith('/tags/');", filename: page },
+    { code: 'const file = `dist/tags-${name}.json`;', filename: page },
+  ],
+  invalid: [
+    { code: 'const url = `${SITE_URL}/tags/${slug}`;', filename: page, errors: 1 },
+    { code: 'const url = `/tags/${slug}/feed.xml`;', filename: page, errors: 1 },
+    { code: 'const url = `${tagPermalink(name)}${pagePath}`;', filename: page, errors: 1 },
+    { code: 'const url = `${tagPath(name)}/${page}`;', filename: page, errors: 1 },
+    { code: "const url = '/tags/' + slug;", filename: page, errors: 1 },
+    { code: "const url = SITE_URL + '/tags/' + slug;", filename: page, errors: 1 },
+  ],
+});

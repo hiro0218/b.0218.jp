@@ -72,8 +72,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // 2 ページ目以降も独立 URL なので、1 ページ目と同じ lastmod で列挙する。
   const tagList: MetadataRoute.Sitemap = tags.flatMap(({ name, count }) =>
-    ['', ...createTagArchivePaginationStaticParams(name, count).map(({ page }) => `/${page}`)].map((pagePath) => ({
-      url: `${tagPermalink(name)}${pagePath}`,
+    [1, ...createTagArchivePaginationStaticParams(name, count).map(({ page }) => Number(page))].map((page) => ({
+      url: tagPermalink(name, page),
       lastModified: latestTagPostDateMap.get(name),
       changeFrequency: 'weekly' as const,
       priority: 0.5,

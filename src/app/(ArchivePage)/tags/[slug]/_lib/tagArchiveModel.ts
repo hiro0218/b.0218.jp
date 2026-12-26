@@ -1,4 +1,4 @@
-import { SITE_URL } from '@/constants';
+import { tagPermalink } from '@/lib/tag/navigation';
 import type { ArticleSummary } from '@/types/source';
 
 const TAG_ARCHIVE_ITEMS_PER_PAGE = 10;
@@ -16,12 +16,6 @@ export function getTagArchivePageSuffix(currentPage: number): string {
   return currentPage > 1 ? `（${currentPage}ページ目）` : '';
 }
 
-export function getTagArchivePageHref(basePath: string, page: number): string {
-  const normalizedBasePath = basePath.endsWith('/') && basePath !== '/' ? basePath.slice(0, -1) : basePath;
-
-  return page <= 1 ? normalizedBasePath : `${normalizedBasePath}/${page}`;
-}
-
 export function parseTagPageSegment(page: string): number | null {
   const pageNumber = Number(page);
 
@@ -29,22 +23,14 @@ export function parseTagPageSegment(page: string): number | null {
   return Number.isInteger(pageNumber) && pageNumber >= 2 ? pageNumber : null;
 }
 
-export function createTagArchiveMetadataModel({
-  routeSlug,
-  tag,
-  currentPage = 1,
-}: {
-  routeSlug: string;
-  tag: string;
-  currentPage?: number;
-}) {
+export function createTagArchiveMetadataModel({ tag, currentPage = 1 }: { tag: string; currentPage?: number }) {
   const suffix = getTagArchivePageSuffix(currentPage);
 
   return {
     // 主題はタグ名。英語の "Tag:" / "Page N" は本文言語とずれ、title link の差し替え対象になる。
     title: `${tag}${suffix}`,
     description: `${tag}の記事一覧${suffix}`,
-    canonicalUrl: `${SITE_URL}${getTagArchivePageHref(`/tags/${routeSlug}`, currentPage)}`,
+    canonicalUrl: tagPermalink(tag, currentPage),
   };
 }
 
@@ -57,12 +43,10 @@ export function createTagArchivePaginationStaticParams(routeSlug: string, totalI
 }
 
 export function createTagArchivePageModel({
-  routeSlug,
   tag,
   posts,
   currentPage,
 }: {
-  routeSlug: string;
   tag: string;
   posts: ArticleSummary[];
   currentPage: number;
@@ -77,7 +61,7 @@ export function createTagArchivePageModel({
 
   return {
     posts: posts.slice(startIndex, startIndex + TAG_ARCHIVE_ITEMS_PER_PAGE),
-    metadata: createTagArchiveMetadataModel({ routeSlug, tag, currentPage }),
+    metadata: createTagArchiveMetadataModel({ tag, currentPage }),
     totalPages,
   };
 }

@@ -185,11 +185,44 @@ const noUrlSubstring: Rule = {
   },
 };
 
+const TAG_PATH_MESSAGE =
+  'タグページの URL を手で組み立てない。タグ名をエンコードし忘れると、canonical とサイトマップの URL が食い違う。@/lib/tag/navigation の tagPath・tagPermalink・tagFeedPath・tagFeedPermalink にタグ名とページ番号を渡す';
+
+const tagPath: Rule = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'タグページの URL を /tags/ と値の連結で組み立てない' },
+  },
+  create(context) {
+    return {
+      TemplateLiteral(node) {
+        const joinsTagName = node.quasis.some(({ tail, value }) => !tail && value.raw.endsWith('/tags/'));
+        // `${tagPath(name)}/${page}` のように、作った URL の後ろへパスを足す形
+        const extendsTagPath = node.expressions.some((expression, index) => {
+          const next = node.quasis[index + 1];
+          return (
+            expression.type === 'CallExpression' &&
+            /^tag(Path|Permalink)$/.test(calleeName(expression) ?? '') &&
+            (next?.value.raw.startsWith('/') || (next?.value.raw === '' && !next.tail))
+          );
+        });
+        if (joinsTagName || extendsTagPath) context.report({ node, message: TAG_PATH_MESSAGE });
+      },
+      BinaryExpression(node) {
+        const { left, operator } = node;
+        if (operator !== '+' || !/\/tags\/['"`]$/.test(context.sourceCode.getText(left))) return;
+        context.report({ node, message: TAG_PATH_MESSAGE });
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'local' },
   rules: {
     'link-prefetch': linkPrefetch,
     'no-url-substring': noUrlSubstring,
     'prefer-role-query': preferRoleQuery,
+    'tag-path': tagPath,
   },
 };

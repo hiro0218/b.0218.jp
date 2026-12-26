@@ -14,11 +14,23 @@ describe('tagPath', () => {
   it('日本語の表示名を URL エンコードしてパスを作る', () => {
     expect(tagPath('日本語')).toBe('/tags/%E6%97%A5%E6%9C%AC%E8%AA%9E');
   });
+
+  it('2 ページ目以降の場合、ページ番号を付けたパスを返す', () => {
+    expect(tagPath('typescript', 2)).toBe('/tags/typescript/2');
+  });
+
+  it('1 ページ目の場合、ページ番号を付けないパスを返す', () => {
+    expect(tagPath('typescript', 1)).toBe('/tags/typescript');
+  });
 });
 
 describe('tagPermalink', () => {
   it('タグページの絶対 URL を作る', () => {
     expect(tagPermalink('C++')).toBe(`${SITE_URL}/tags/C%2B%2B`);
+  });
+
+  it('2 ページ目以降の場合、ページ番号を付けた絶対 URL を返す', () => {
+    expect(tagPermalink('C++', 2)).toBe(`${SITE_URL}/tags/C%2B%2B/2`);
   });
 });
 

@@ -514,6 +514,14 @@ export default defineConfig({
         'local/no-url-substring': 'error',
       },
     },
+    {
+      files: ['src/**/*.{ts,tsx}', 'build/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.{ts,tsx}', 'src/lib/tag/navigation.ts'],
+      jsPlugins: ['./build/lint/plugin.mts'],
+      rules: {
+        'local/tag-path': 'error',
+      },
+    },
     // eslint-plugin-testing-library を jsPlugins で読まない。未導入で、依存が増えるため
     {
       files: ['**/*.test.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
