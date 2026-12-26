@@ -22,6 +22,8 @@ const WITHOUT_SUBJECT = new Set([
   'build/shared/suppressions.test.ts',
   'build/shared/testGlobals.test.ts',
   'build/shared/testPlacement.test.ts',
+  // src の部品の props・トークンと、public/ の全ファイルが使われているかを検査する
+  'build/shared/unusedCode.test.ts',
 ]);
 
 const files = listFiles().filter((file) => !file.startsWith('.claude/'));
