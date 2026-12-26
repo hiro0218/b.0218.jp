@@ -1,6 +1,6 @@
 'use client';
 
-import { MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { SEARCH_LABELS } from '@/components/App/Search/constants';
 import { SEARCH_ARIA_KEYSHORTCUTS } from '@/components/App/Search/keyboard';
 import { useSearchOpener } from '@/components/App/Search/SearchProvider';

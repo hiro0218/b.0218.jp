@@ -1,4 +1,4 @@
-import { CaretLineUpIcon } from '@phosphor-icons/react/ssr';
+import { CaretLineUpIcon } from '@phosphor-icons/react/dist/ssr/CaretLineUp';
 import { PostTimeline } from '@/components/Page/_shared/PostTimeline';
 import { YEAR_INDEX_ANCHOR_ID, type YearPostCount, yearAnchorId } from '@/components/Page/Archive/Chart';
 import { Heading } from '@/components/UI/Heading';

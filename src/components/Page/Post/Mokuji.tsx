@@ -1,6 +1,7 @@
 'use client';
 
-import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react/ssr';
+import { CaretDownIcon } from '@phosphor-icons/react/dist/ssr/CaretDown';
+import { CaretUpIcon } from '@phosphor-icons/react/dist/ssr/CaretUp';
 import { Mokuji, type MokujiOption } from 'mokuji.js';
 import { usePathname } from 'next/navigation';
 import { type RefObject, useEffect, useRef } from 'react';

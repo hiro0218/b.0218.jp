@@ -119,16 +119,3 @@ export const AlignCenter: Story = {
     ),
   },
 };
-
-/**
- * 主操作を右端に固定する派生。ダイアログのフッターやツールバーで、副ボタン → 主ボタンの流れに使う。
- *
- * @summary 右端寄せのアクション群
- */
-export const JustifyEnd: Story = {
-  name: '右寄せ',
-  args: {
-    direction: 'horizontal',
-    justify: 'flex-end',
-  },
-};

@@ -62,23 +62,3 @@ export const Wide: Story = {
     ),
   },
 };
-
-/**
- * `<nav>` として描画する派生。サイト内のナビゲーション領域として意味づける。
- *
- * @summary nav ランドマーク化
- */
-export const AsNav: Story = {
-  name: 'nav 要素',
-  args: {
-    as: 'nav',
-    gap: 300,
-    children: (
-      <>
-        <DemoBox compact>ホーム</DemoBox>
-        <DemoBox color="var(--colors-green-200)">記事</DemoBox>
-        <DemoBox color="var(--colors-red-200)">タグ</DemoBox>
-      </>
-    ),
-  },
-};

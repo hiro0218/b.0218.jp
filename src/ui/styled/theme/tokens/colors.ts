@@ -49,8 +49,6 @@ type ColorTokens = {
   blue: ColorScale<RegularColorScale>;
   gray: ColorScale<GrayScale>;
   green: ColorScale<RegularColorScale>;
-  orange: ColorScale<RegularColorScale>;
-  pink: ColorScale<RegularColorScale>;
   purple: ColorScale<RegularColorScale>;
   red: ColorScale<RegularColorScale>;
   yellow: ColorScale<RegularColorScale>;
@@ -58,11 +56,9 @@ type ColorTokens = {
   black: ColorToken;
 
   grass: ColorScale<RegularColorScale>;
-  sky: ColorScale<RegularColorScale>;
   accent: ColorScale<RegularColorScale>;
 
   grayA: ColorScale<TransparentScale>;
-  whiteA: ColorScale<TransparentScale>;
 
   grayDark: ColorScale<GrayScale>;
   grayDarkA: ColorScale<TransparentScale>;
@@ -123,19 +119,15 @@ const colorTokens: ColorTokens = {
   blue: createSolidColorScale('blue', REGULAR_COLOR_SCALES),
   gray: createSolidColorScale('gray', GRAY_SCALES),
   green: createSolidColorScale('green', REGULAR_COLOR_SCALES),
-  orange: createSolidColorScale('orange', REGULAR_COLOR_SCALES),
-  pink: createSolidColorScale('pink', REGULAR_COLOR_SCALES),
   purple: createSolidColorScale('purple', REGULAR_COLOR_SCALES),
   red: createSolidColorScale('red', REGULAR_COLOR_SCALES),
   yellow: createSolidColorScale('yellow', REGULAR_COLOR_SCALES),
   white: { value: colorPalette.white.value },
   black: { value: colorPalette.black.value },
   grass: createSolidColorScale('green', REGULAR_COLOR_SCALES),
-  sky: createSolidColorScale('cyan', REGULAR_COLOR_SCALES),
   accent: createSolidColorScale('blue', REGULAR_COLOR_SCALES),
 
   grayA: createTransparentColorScale('transparent-black'),
-  whiteA: createTransparentColorScale('transparent-white'),
 
   grayDark: createDarkColorScale('gray'),
   grayDarkA: createTransparentColorScale('transparent-white'),

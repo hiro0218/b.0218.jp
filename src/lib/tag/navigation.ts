@@ -1,12 +1,14 @@
 import { SITE_URL } from '@/constants';
 import { tagUrlPath } from '@/lib/tag/url';
 
-export function tagPath(name: string): `/tags/${string}` {
-  return `/tags/${tagUrlPath(name)}`;
+/** 1 ページ目は番号を付けず、同じ内容の URL を 2 つ作らない */
+export function tagPath(name: string, page = 1): `/tags/${string}` {
+  const path = `/tags/${tagUrlPath(name)}` as const;
+  return page <= 1 ? path : `${path}/${page}`;
 }
 
-export function tagPermalink(name: string): string {
-  return `${SITE_URL}${tagPath(name)}`;
+export function tagPermalink(name: string, page = 1): string {
+  return `${SITE_URL}${tagPath(name, page)}`;
 }
 
 export function tagFeedPath(name: string): `/tags/${string}/feed.xml` {

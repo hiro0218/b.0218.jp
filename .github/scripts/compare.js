@@ -7,8 +7,7 @@
 import { runCompare } from './lib/compare-core.js'
 
 try {
-  const { output } = runCompare();
-  console.log(output);
+  console.log(runCompare());
 } catch (err) {
   console.error(`Error: ${err.message}`);
   console.error(err.stack);

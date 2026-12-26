@@ -1,6 +1,6 @@
 'use client';
 
-import { XIcon } from '@phosphor-icons/react';
+import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { useDialog } from '@react-aria/dialog';
 import { FocusScope } from '@react-aria/focus';
 import { type MouseEvent, type SyntheticEvent, useEffectEvent, useId, useLayoutEffect, useRef } from 'react';

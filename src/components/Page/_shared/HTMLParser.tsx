@@ -11,6 +11,7 @@ import { Alert } from '@/components/UI/Alert';
 import { CodeBlock } from '@/components/UI/CodeBlock';
 import { LinkPreview } from '@/components/UI/LinkPreview';
 import { ZoomImage } from '@/components/UI/ZoomImage';
+import { SITE_URL } from '@/constants';
 import {
   GFM_ALERT_CLASS_NAME,
   LINK_PREVIEW_CLASS_NAME,
@@ -52,11 +53,13 @@ function isTextNode(node: unknown): node is { type: 'text'; data: string } {
  * CodePen の iframe の firstChild のテキストを書き換える。ハイドレーション時のエスケープ文字の不一致を防ぐため
  */
 function normalizeCodePen(domNode: Element): void {
-  const firstChild = domNode.children[0];
+  if (domNode.name !== 'iframe') return;
 
-  if (domNode.name === 'iframe' && domNode.attribs.src?.includes('//codepen.io') && isTextNode(firstChild)) {
-    firstChild.data = 'CodePen';
-  }
+  const firstChild = domNode.children[0];
+  // 基準の URL を省かない。記事の iframe には、//codepen.io で始まる scheme の無い src があるため
+  const host = URL.parse(domNode.attribs.src ?? '', SITE_URL)?.hostname;
+
+  if (host === 'codepen.io' && isTextNode(firstChild)) firstChild.data = 'CodePen';
 }
 
 function replaceEmbeddedContent(domNode: Element): ReactElement | undefined {

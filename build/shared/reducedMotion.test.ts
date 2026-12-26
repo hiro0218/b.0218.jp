@@ -1,8 +1,14 @@
 import postcss, { type AtRule, type Declaration, type Node, type Root } from 'postcss';
 import ts from 'typescript';
-import { lineOf, listFiles, parseSource, readRepoFile, TEST_OR_STORY } from './repoFiles';
-
-const KEYFRAMES_FILE = 'src/ui/styled/theme/keyframes.ts';
+import {
+  defineKeyframesArguments,
+  keyText,
+  lineOf,
+  listFiles,
+  parseSource,
+  readRepoFile,
+  TEST_OR_STORY,
+} from './repoFiles';
 
 // WCAG 2.3.3 の motion animation から外れる、色と不透明度の変化。表示の切り替えだけの値も動きを作らない
 const NON_MOTION = new Set([
@@ -78,10 +84,6 @@ function parseStyles(file: string): StyleRoot[] {
 
 const roots = new Map(files.map((file) => [file, parseStyles(file)]));
 
-function keyText(name: ts.PropertyName): string {
-  return ts.isStringLiteral(name) ? name.text : name.getText();
-}
-
 function objectValuedEntries(object: ts.ObjectLiteralExpression): [string, ts.ObjectLiteralExpression][] {
   return object.properties.flatMap((property) =>
     ts.isPropertyAssignment(property) && ts.isObjectLiteralExpression(property.initializer)
@@ -90,23 +92,10 @@ function objectValuedEntries(object: ts.ObjectLiteralExpression): [string, ts.Ob
   );
 }
 
-function defineKeyframesArguments(source: ts.SourceFile): ts.ObjectLiteralExpression[] {
-  const result: ts.ObjectLiteralExpression[] = [];
-  const visit = (node: ts.Node) => {
-    if (ts.isCallExpression(node) && node.expression.getText() === 'defineKeyframes') {
-      const [definitions] = node.arguments;
-      if (definitions && ts.isObjectLiteralExpression(definitions)) result.push(definitions);
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return result;
-}
-
 /** 各 keyframes の各コマが変える property。Panda の defineKeyframes と、CSS の @keyframes から集める */
 function collectKeyframes(): Map<string, Set<string>> {
   const result = new Map<string, Set<string>>();
-  for (const definitions of defineKeyframesArguments(parseSource(KEYFRAMES_FILE))) {
+  for (const definitions of defineKeyframesArguments()) {
     for (const [name, frames] of objectValuedEntries(definitions)) {
       const properties = objectValuedEntries(frames).flatMap(([, frame]) =>
         frame.properties.flatMap((property) =>

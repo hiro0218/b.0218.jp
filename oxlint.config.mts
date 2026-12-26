@@ -25,6 +25,8 @@ const NEXT_FONT = {
   group: ['next/font', 'next/font/*'],
   message: 'Web フォントは読み込みません。端末にある書体を使い、書体はトークン（--fonts-*）から選びます',
 };
+const ICON_BARREL =
+  'アイコンは個別の入口 @phosphor-icons/react/dist/{csr,ssr}/<名前> から import してください。全アイコンを読み込むと、テストが遅くなるためです';
 // 採らないと決めた API。理由は各 message に書く
 const REJECTED_APIS: Array<RestrictedPath> = [
   { name: 'react-aria', message: 'React Aria の hook は個別パッケージ @react-aria/* から import してください' },
@@ -34,6 +36,9 @@ const REJECTED_APIS: Array<RestrictedPath> = [
     importNames: ['useImperativeHandle'],
     message: 'useImperativeHandle は使いません。親が hook を持つか、Provider と use<名前>() で公開してください',
   },
+  { name: '@phosphor-icons/react', message: ICON_BARREL },
+  { name: '@phosphor-icons/react/ssr', message: ICON_BARREL },
+  { name: '@phosphor-icons/react/dist/ssr', message: ICON_BARREL },
 ];
 const LEGACY_DIALOG_APIS: Array<RestrictedPath> = [
   {
@@ -503,6 +508,23 @@ export default defineConfig({
       excludeFiles: ['**/*.test.{ts,tsx}'],
       rules: {
         'typescript/no-unsafe-type-assertion': 'error',
+      },
+    },
+    {
+      files: ['src/**/*.{ts,tsx}', 'build/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.{ts,tsx}'],
+      jsPlugins: ['./build/lint/plugin.mts'],
+      rules: {
+        'local/link-prefetch': 'error',
+        'local/no-url-substring': 'error',
+      },
+    },
+    {
+      files: ['src/**/*.{ts,tsx}', 'build/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.{ts,tsx}', 'src/lib/tag/navigation.ts'],
+      jsPlugins: ['./build/lint/plugin.mts'],
+      rules: {
+        'local/tag-path': 'error',
       },
     },
     // eslint-plugin-testing-library を jsPlugins で読まない。未導入で、依存が増えるため

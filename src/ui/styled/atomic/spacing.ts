@@ -1,6 +1,7 @@
 import { css } from '@/ui/styled';
 import type { SpaceGap } from '@/ui/styled/theme/tokens/spacing';
 
+/** 余白は data 属性にせず、この gapClasses で扱う。 */
 export const gapClasses = {
   0: css`
     gap: 0;

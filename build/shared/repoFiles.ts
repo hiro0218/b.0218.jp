@@ -61,3 +61,21 @@ export function hasPublicEntry(
 ): boolean {
   return extensions.some((extension) => exists(`${dir}${extension}`));
 }
+
+export function keyText(name: ts.PropertyName): string {
+  return ts.isStringLiteral(name) ? name.text : name.getText();
+}
+
+/** keyframes.ts の `defineKeyframes` に渡すオブジェクト */
+export function defineKeyframesArguments(): ts.ObjectLiteralExpression[] {
+  const result: ts.ObjectLiteralExpression[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && node.expression.getText() === 'defineKeyframes') {
+      const [definitions] = node.arguments;
+      if (definitions && ts.isObjectLiteralExpression(definitions)) result.push(definitions);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(parseSource('src/ui/styled/theme/keyframes.ts'));
+  return result;
+}

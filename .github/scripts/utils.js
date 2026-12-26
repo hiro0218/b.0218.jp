@@ -6,8 +6,10 @@
 import path from 'path'
 import fs from 'fs'
 
-export const getOptions = (pathPrefix = process.cwd()) => {
-  const pkgPath = path.join(pathPrefix, 'package.json')
+export const BUILD_OUTPUT_DIRECTORY = '.next'
+
+export const getOptions = () => {
+  const pkgPath = path.join(process.cwd(), 'package.json')
 
   try {
     if (!fs.existsSync(pkgPath)) {
@@ -22,18 +24,11 @@ export const getOptions = (pathPrefix = process.cwd()) => {
 
     return { ...pkg.nextBundleAnalysis, name: pkg.name }
   } catch (err) {
-    if (err.code === 'ENOENT') {
-      throw new Error(`package.json not found at: ${pkgPath}`)
-    }
     if (err instanceof SyntaxError) {
       throw new Error(`Invalid JSON in package.json: ${err.message}`)
     }
     throw err
   }
-}
-
-export const getBuildOutputDirectory = (options) => {
-  return options.buildOutputDirectory || '.next'
 }
 
 export function safeReadJSON(filePath) {
@@ -53,14 +48,7 @@ export function safeReadJSON(filePath) {
   }
 }
 
-export function ensureDirectory(dirPath) {
-  if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true })
-  }
-}
-
 export function safeWriteFile(filePath, content) {
-  const dir = path.dirname(filePath)
-  ensureDirectory(dir)
+  fs.mkdirSync(path.dirname(filePath), { recursive: true })
   fs.writeFileSync(filePath, content, 'utf8')
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { CopyIcon } from '@phosphor-icons/react';
+import { CopyIcon } from '@phosphor-icons/react/dist/csr/Copy';
 import type { MouseEvent } from 'react';
 
 import { CopyFeedbackIcon } from '@/components/UI/CopyFeedbackIcon';

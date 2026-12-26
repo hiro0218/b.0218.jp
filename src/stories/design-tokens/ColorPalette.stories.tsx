@@ -65,21 +65,15 @@ const ColorGroup = ({ title, scales }: { title: string; scales: Swatch[] }) => (
   </Stack>
 );
 
-const SOLID_COLORS = ['gray', 'blue', 'green', 'red', 'orange', 'yellow', 'purple', 'pink'] as const;
+const SOLID_COLORS = ['gray', 'blue', 'green', 'red', 'yellow', 'purple'] as const;
 
 const ALIAS_COLORS = [
   { key: 'accent', title: 'Accent (= Blue)' },
   { key: 'grass', title: 'Grass (= Green)' },
-  { key: 'sky', title: 'Sky (= Cyan)' },
-] as const;
-
-const TRANSPARENT_COLORS = [
-  { key: 'grayA', title: 'grayA (transparent-black)' },
-  { key: 'whiteA', title: 'whiteA (transparent-white)' },
 ] as const;
 
 /**
- * 不透明な基本スケール（Gray / Blue / Green / Red / Orange / Yellow / Purple / Pink）。背景・テキスト・ボーダーなどコア用途で参照する。
+ * 不透明な基本スケール（Gray / Blue / Green / Red / Yellow / Purple）。背景・テキスト・ボーダーなどコア用途で参照する。
  *
  * @summary Solid スケール
  */
@@ -95,7 +89,7 @@ export const Solid: Story = {
 };
 
 /**
- * Solid スケールの role 別エイリアス（Accent / Grass / Sky）。Solid の具体色を意味で隠したい箇所で参照する。
+ * Solid スケールの role 別エイリアス（Accent / Grass）。Solid の具体色を意味で隠したい箇所で参照する。
  *
  * @summary Alias（意味エイリアス）
  */
@@ -111,19 +105,13 @@ export const Alias: Story = {
 };
 
 /**
- * 透明度スケール（grayA / whiteA）。背面コンテンツを透過させる overlay / chip 背景などで使う。
+ * 透明度スケール（grayA）。背面コンテンツを透過させる overlay / chip 背景などで使う。
  *
  * @summary Transparent スケール
  */
 export const Transparent: Story = {
   name: '透明度（Transparent）',
-  render: () => (
-    <Stack gap={400}>
-      {TRANSPARENT_COLORS.map(({ key, title }) => (
-        <ColorGroup key={key} scales={scaleEntries(key)} title={title} />
-      ))}
-    </Stack>
-  ),
+  render: () => <ColorGroup scales={scaleEntries('grayA')} title="grayA (transparent-black)" />,
 };
 
 /**

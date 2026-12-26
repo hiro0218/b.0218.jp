@@ -161,7 +161,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Comment PR with VRT result
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           header: storybook-vrt
           message: |

@@ -1,4 +1,5 @@
-import { EMPTY_DIST, writeDist } from './dist';
+import { writeDist } from './dist';
+import { EMPTY_DIST } from './distFiles';
 import * as Log from './logger';
 
 const isDistName = (name: string): name is keyof typeof EMPTY_DIST => Object.hasOwn(EMPTY_DIST, name);

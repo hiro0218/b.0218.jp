@@ -1,5 +1,6 @@
 'use client';
-import { ListIcon, XIcon } from '@phosphor-icons/react';
+import { ListIcon } from '@phosphor-icons/react/dist/csr/List';
+import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { NavigationLink } from '@/components/App/NavigationLink';
 import { NAVIGATION_LINKS } from '@/components/App/navigationLinks';

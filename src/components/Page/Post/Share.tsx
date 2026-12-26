@@ -1,6 +1,8 @@
 'use client';
 
-import { LinkIcon, ShareNetworkIcon, XLogoIcon } from '@phosphor-icons/react';
+import { LinkIcon } from '@phosphor-icons/react/dist/csr/Link';
+import { ShareNetworkIcon } from '@phosphor-icons/react/dist/csr/ShareNetwork';
+import { XLogoIcon } from '@phosphor-icons/react/dist/csr/XLogo';
 
 import { useId, useSyncExternalStore } from 'react';
 import { CopyFeedbackIcon } from '@/components/UI/CopyFeedbackIcon';

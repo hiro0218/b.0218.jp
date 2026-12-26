@@ -8,11 +8,38 @@ import { configDefaults, defineConfig } from 'vitest/config';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+const DIST_JSON = /[\\/]dist[\\/]([\w-]+)\.json$/;
+const EMPTY_DIST_ID = '\0empty-dist:';
+
+// 手元の dist/ をテストに読ませない。CI の dist は EMPTY_DIST なので、本物の記事に頼ったテストや、EMPTY_DIST に足し忘れた JSON が CI でだけ落ちるため
+const emptyDist = {
+  name: 'empty-dist',
+  enforce: 'pre' as const,
+  resolveId(source: string) {
+    const name = source.startsWith(join(__dirname, 'dist')) ? DIST_JSON.exec(source)?.[1] : undefined;
+    return name && `${EMPTY_DIST_ID}${name}`;
+  },
+  load(id: string) {
+    if (!id.startsWith(EMPTY_DIST_ID)) return undefined;
+    const name = JSON.stringify(id.slice(EMPTY_DIST_ID.length));
+    // EMPTY_DIST をこの設定ファイルで import しない。Vite が、設定から .ts を読む形をやめる予定だと警告するため
+    return `
+      import { EMPTY_DIST } from ${JSON.stringify(join(__dirname, 'build/shared/distFiles.ts'))};
+      if (!Object.hasOwn(EMPTY_DIST, ${name})) {
+        throw new Error('dist/' + ${name} + '.json が EMPTY_DIST に無い。build/shared/distFiles.ts の DistFiles と EMPTY_DIST に足す');
+      }
+      export default EMPTY_DIST[${name}];
+    `;
+  },
+};
+
 const chromium = {
   enabled: true,
   headless: true,
   provider: playwright({}),
   instances: [{ browser: 'chromium' as const }],
+  // 既定の import map で mock を配らない。並列に動かすと vi.mock が当たらず、本物のモジュールが読まれて時々落ちるため(vitest 5.1.2)
+  importMapMocks: false,
 };
 
 // DOM を使うテスト。jsdom で動かさない。showModal・matchMedia・CSS の遷移などが無く、スタブが実際のブラウザと食い違っても気づけないため
@@ -32,13 +59,15 @@ const sharedTestOptions = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [emptyDist, react()],
   resolve: {
     alias: {
       '@': join(__dirname, 'src'),
       '~': join(__dirname, ''),
     },
   },
+  // アイコンを事前バンドルに入れない。アイコンごとの入口が 1 つずつ別の依存になり、足した直後の実行で Vite がページを読み込み直して、テストが落ちるため
+  optimizeDeps: { exclude: ['@phosphor-icons/react'] },
   test: {
     coverage: {
       provider: 'v8',
@@ -61,6 +90,7 @@ export default defineConfig({
           environment: 'node',
           // vmThreads・vmForks と isolate: false にはしない。どれも unit テストが落ちる
           pool: 'threads',
+          setupFiles: ['./vitest.unit.setup.ts'],
           include: ['**/*.test.{js,ts,jsx,tsx}'],
           // .claude/worktrees は別ブランチの作業ツリーで、自分の node_modules を持つため、拾うと React が二重になって落ちる
           exclude: [...configDefaults.exclude, '.claude/**', ...DOM_TESTS],

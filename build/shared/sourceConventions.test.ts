@@ -236,7 +236,7 @@ describe('dist の読み書き', () => {
       node.name.text.startsWith('dist')) ||
     (ts.isStringLiteralLike(node) && /^dist(\/|$)/.test(node.text));
 
-  test('build で dist/ を読み書きするのは build/shared/dist.ts だけ(DistFiles の型と EMPTY_DIST を 1 か所で保つため。ほかは readDist・writeDist を使う)', () => {
+  test('build で dist/ を読み書きするのは build/shared/dist.ts だけ(読み書きを DistFiles の型に通すため。ほかは readDist・writeDist を使う)', () => {
     const direct = locate(
       buildFiles.filter((file) => !DIRECT_DIST_ACCESS.has(file)),
       touchesDist,
@@ -514,6 +514,24 @@ test('continue-on-error は vrt.yml の 1 か所にだけ置く(失敗した検�
     );
 
   expect(found).toEqual(['.github/workflows/vrt.yml']);
+});
+
+test('workflow の起動に pull_request_target を使わない(GitHub が公開リポジトリで既定で禁止していて、起動に失敗するため。pull_request を使い、Dependabot の PR で要る secrets は Dependabot の secrets にも登録する)', () => {
+  const found = listFiles(['.github/workflows']).filter((file) =>
+    readRepoFile(file)
+      .split('\n')
+      .some((line) => /^[^#]*\bpull_request_target\b/.test(line)),
+  );
+
+  expect(found).toEqual([]);
+});
+
+test('workflow は、最上位に permissions を書く(書かないと GITHUB_TOKEN がリポジトリの既定の書き込み権限を持つため。使う権限だけを書き、write-all にしない)', () => {
+  const missing = listFiles(['.github/workflows'])
+    .filter((file) => /\.ya?ml$/.test(file))
+    .filter((file) => !/^permissions:(?!\s*write-all)/m.test(readRepoFile(file)));
+
+  expect(missing).toEqual([]);
 });
 
 test('CLAUDE.md と AGENTS.md は、.github/copilot-instructions.md へのシンボリックリンク(指示の実体を 1 つにするため)', () => {

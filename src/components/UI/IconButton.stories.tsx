@@ -1,4 +1,6 @@
-import { MagnifyingGlassIcon, ShareNetworkIcon, TrayArrowDownIcon } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
+import { ShareNetworkIcon } from '@phosphor-icons/react/dist/csr/ShareNetwork';
+import { TrayArrowDownIcon } from '@phosphor-icons/react/dist/csr/TrayArrowDown';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 

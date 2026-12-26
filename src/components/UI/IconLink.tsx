@@ -13,8 +13,6 @@ type CommonProps = {
   'aria-label': string;
   children: ReactNode;
   tooltip?: string;
-  /** メニュー展開中などに hover overlay を強制表示する */
-  'data-active'?: boolean;
   /** state-based color など、配置先固有の追加スタイル */
   className?: string;
 };
@@ -29,7 +27,8 @@ type AnchorProps = CommonProps &
 
 type LinkProps = AnchorProps & {
   as: 'link';
-  prefetch?: boolean;
+  /** 先読みするときは省く。true は、静的書き出しでは記事の HTML を RSC として抱え、遷移が止まる */
+  prefetch?: false;
 };
 
 type ExternalLinkProps = AnchorProps & {
@@ -41,7 +40,7 @@ export type IconLinkProps = LinkProps | ExternalLinkProps;
 
 /**
  * アイコン 1 つを内包する円形のリンク。`as` で内部リンク（Next.js の Link）と外部リンク（新しいタブで開く `<a>`）を切り替える。
- * hover / キーボードの焦点 / 押下 / `data-active='true'` で半透明グレーのオーバーレイがスケールアニメーションで現れる。
+ * hover / キーボードの焦点 / 押下で半透明グレーのオーバーレイがスケールアニメーションで現れる。
  * @summary 円形アイコンリンク（内部リンク / 外部リンク）
  */
 export function IconLink({ tooltip, className, ...element }: IconLinkProps) {

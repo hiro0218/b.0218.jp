@@ -1,4 +1,5 @@
-import { MagnifyingGlassIcon, ShareNetworkIcon } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
+import { ShareNetworkIcon } from '@phosphor-icons/react/dist/csr/ShareNetwork';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { IconLink } from '@/components/UI/IconLink';
