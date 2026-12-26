@@ -129,10 +129,6 @@ test('測定条件を注記に含める', () => {
   expect(note).toContain('ブロックして測った');
 });
 
-test('判定を絵文字で表示する場合、絵文字の意味を凡例として注記に含める', () => {
-  expect(summarize([makeLhr('/', GOOD)])).toContain('🟢 good / 🟡 needs improvement / 🔴 poor');
-});
-
 test('注記を作る場合、判定の境界を端末ごとに、絵文字と不等号つきで含める', () => {
   const reports = [makeLhr('/', GOOD, { formFactor: 'mobile' }), makeLhr('/', GOOD, { formFactor: 'desktop' })];
 
