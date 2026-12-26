@@ -9,6 +9,7 @@ import { isProduction } from '@/lib/config/environment';
 export function ThirdPartyScripts() {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
+  // 外部の URL を読む Script を afterInteractive（既定）にしない。next/script が優先度 High の preload を HTML に出し、初回描画に要る CSS と回線を取り合うため
   return (
     <>
       {isProduction ? (
@@ -27,12 +28,12 @@ export function ThirdPartyScripts() {
             async
             crossOrigin="anonymous"
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${GOOGLE_ADSENSE.CLIENT}`}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
           <link crossOrigin="anonymous" href="https://fundingchoicesmessages.google.com" rel="preconnect" />
           <Script
             src={`https://fundingchoicesmessages.google.com/i/${GOOGLE_ADSENSE.CLIENT.replace('ca-', '')}?ers=1`}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
           <Script id="googlefc-present" strategy="afterInteractive">{`(function() {
         function signalGooglefcPresent() {
@@ -53,7 +54,7 @@ export function ThirdPartyScripts() {
         </>
       ) : null}
       {/* publisher.js を外さない。Page/Post/Share.tsx の google-add-preferred-source-btn の要素を、このスクリプトがボタンに置き換えるため */}
-      <Script async src="https://news.google.com/swg/js/v1/publisher.js" />
+      <Script async src="https://news.google.com/swg/js/v1/publisher.js" strategy="lazyOnload" />
     </>
   );
 }
