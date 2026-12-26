@@ -1,4 +1,6 @@
-import { CheckIcon, ProhibitIcon, XIcon } from '@phosphor-icons/react/ssr';
+import { CheckIcon } from '@phosphor-icons/react/dist/ssr/Check';
+import { ProhibitIcon } from '@phosphor-icons/react/dist/ssr/Prohibit';
+import { XIcon } from '@phosphor-icons/react/dist/ssr/X';
 import type { ReactNode } from 'react';
 import { IconSwap } from '@/components/UI/IconSwap';
 import { type ClipboardCopyState, isCopyResultState } from '@/hooks/useClipboardCopy';

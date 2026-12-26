@@ -1,4 +1,4 @@
-import { HashIcon } from '@phosphor-icons/react';
+import { HashIcon } from '@phosphor-icons/react/dist/csr/Hash';
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { convertPostSlugToPath } from '@/lib/utils/url';

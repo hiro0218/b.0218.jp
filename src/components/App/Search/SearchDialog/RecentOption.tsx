@@ -1,4 +1,4 @@
-import { ClockCounterClockwiseIcon } from '@phosphor-icons/react';
+import { ClockCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
 import { cx } from '@/ui/styled';
 import { optionStyle, recentChipStyle } from './options.styles';

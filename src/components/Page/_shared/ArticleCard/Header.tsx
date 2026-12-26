@@ -1,4 +1,6 @@
-import { CodeIcon, DesktopIcon, FilesIcon } from '@phosphor-icons/react/ssr';
+import { CodeIcon } from '@phosphor-icons/react/dist/ssr/Code';
+import { DesktopIcon } from '@phosphor-icons/react/dist/ssr/Desktop';
+import { FilesIcon } from '@phosphor-icons/react/dist/ssr/Files';
 
 import type { CSSProperties, ReactNode } from 'react';
 

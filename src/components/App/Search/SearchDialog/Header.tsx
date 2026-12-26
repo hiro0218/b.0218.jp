@@ -1,6 +1,6 @@
 'use client';
 
-import { MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { useTextField } from '@react-aria/textfield';
 import { mergeProps } from '@react-aria/utils';
 import type { KeyboardEvent, RefObject } from 'react';

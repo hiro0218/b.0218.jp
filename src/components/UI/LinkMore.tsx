@@ -1,4 +1,4 @@
-import { CaretRightIcon } from '@phosphor-icons/react/ssr';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';

@@ -66,6 +66,8 @@ export default defineConfig({
       '~': join(__dirname, ''),
     },
   },
+  // アイコンを事前バンドルに入れない。アイコンごとの入口が 1 つずつ別の依存になり、足した直後の実行で Vite がページを読み込み直して、テストが落ちるため
+  optimizeDeps: { exclude: ['@phosphor-icons/react'] },
   test: {
     coverage: {
       provider: 'v8',

@@ -1,4 +1,8 @@
-import { InfoIcon, LightbulbIcon, WarningCircleIcon, WarningIcon, WarningOctagonIcon } from '@phosphor-icons/react/ssr';
+import { InfoIcon } from '@phosphor-icons/react/dist/ssr/Info';
+import { LightbulbIcon } from '@phosphor-icons/react/dist/ssr/Lightbulb';
+import { WarningIcon } from '@phosphor-icons/react/dist/ssr/Warning';
+import { WarningCircleIcon } from '@phosphor-icons/react/dist/ssr/WarningCircle';
+import { WarningOctagonIcon } from '@phosphor-icons/react/dist/ssr/WarningOctagon';
 import { css } from '@/ui/styled';
 
 export type AlertType = 'note' | 'tip' | 'important' | 'warning' | 'caution';

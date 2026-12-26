@@ -1,6 +1,6 @@
 'use client';
 
-import { CaretLineUpIcon } from '@phosphor-icons/react';
+import { CaretLineUpIcon } from '@phosphor-icons/react/dist/csr/CaretLineUp';
 import { type AnimationEvent, useState } from 'react';
 import { useHeaderVisibility, useIsScrolledPast } from '@/components/App/useHeaderVisibility';
 import { Tooltip } from '@/components/UI/Tooltip';

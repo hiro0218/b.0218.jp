@@ -1,4 +1,4 @@
-import { CopyIcon } from '@phosphor-icons/react';
+import { CopyIcon } from '@phosphor-icons/react/dist/csr/Copy';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { CopyFeedbackIcon } from '@/components/UI/CopyFeedbackIcon';
