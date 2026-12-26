@@ -69,6 +69,14 @@ test('ページは渡された並びの順に表へ出す', () => {
   expect(table.indexOf('| `/` |')).toBeLessThan(table.indexOf('| `/archive` |'));
 });
 
+test('表の見出しを作る場合、各指標名を web.dev の解説へのリンクにする', () => {
+  const table = summarize([makeLhr('/', GOOD)]);
+
+  expect(table).toContain(
+    '| ページ | [LCP](https://web.dev/articles/lcp?hl=ja) | [CLS](https://web.dev/articles/cls?hl=ja) | [FCP](https://web.dev/articles/fcp?hl=ja) | [TBT](https://web.dev/articles/tbt?hl=ja) |',
+  );
+});
+
 test('SP と PC がある場合、測定順によらず SP、PC の順に表を出す', () => {
   // PC を先に測った入力にしておく
   const reports = [

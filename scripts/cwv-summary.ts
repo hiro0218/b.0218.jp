@@ -32,6 +32,7 @@ export const METRICS = [
   {
     id: 'largest-contentful-paint',
     label: 'LCP',
+    url: 'https://web.dev/articles/lcp?hl=ja',
     good: 2500,
     poor: 4000,
     format: formatSeconds,
@@ -39,6 +40,7 @@ export const METRICS = [
   {
     id: 'cumulative-layout-shift',
     label: 'CLS',
+    url: 'https://web.dev/articles/cls?hl=ja',
     good: 0.1,
     poor: 0.25,
     format: (value: number) => value.toFixed(3),
@@ -46,6 +48,7 @@ export const METRICS = [
   {
     id: 'first-contentful-paint',
     label: 'FCP',
+    url: 'https://web.dev/articles/fcp?hl=ja',
     good: 1500,
     poor: 3000,
     format: formatSeconds,
@@ -53,6 +56,7 @@ export const METRICS = [
   {
     id: 'total-blocking-time',
     label: 'TBT',
+    url: 'https://web.dev/articles/tbt?hl=ja',
     good: 200,
     poor: 600,
     desktop: { good: 150, poor: 350 },
@@ -107,7 +111,8 @@ function renderSection(formFactor: string, reports: Lhr[]): string[] {
   return [
     `### ${FORM_FACTORS[formFactor]}`,
     '',
-    `| ページ | ${METRICS.map((metric) => metric.label).join(' | ')} |`,
+    // 別タブで開く指定(<a target="_blank">)にしない。GitHub が PR コメントの HTML から target 属性を取り除くため。
+    `| ページ | ${METRICS.map((metric) => `[${metric.label}](${metric.url})`).join(' | ')} |`,
     `| --- | ${METRICS.map(() => '---').join(' | ')} |`,
     ...rows,
     '',
