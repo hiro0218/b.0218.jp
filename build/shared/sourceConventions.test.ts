@@ -526,6 +526,14 @@ test('workflow の起動に pull_request_target を使わない(GitHub が公開
   expect(found).toEqual([]);
 });
 
+test('workflow は、最上位に permissions を書く(書かないと GITHUB_TOKEN がリポジトリの既定の書き込み権限を持つため。使う権限だけを書き、write-all にしない)', () => {
+  const missing = listFiles(['.github/workflows'])
+    .filter((file) => /\.ya?ml$/.test(file))
+    .filter((file) => !/^permissions:(?!\s*write-all)/m.test(readRepoFile(file)));
+
+  expect(missing).toEqual([]);
+});
+
 test('CLAUDE.md と AGENTS.md は、.github/copilot-instructions.md へのシンボリックリンク(指示の実体を 1 つにするため)', () => {
   const targets = ['CLAUDE.md', 'AGENTS.md'].map((file) => {
     const full = path.join(ROOT, file);
