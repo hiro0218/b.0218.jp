@@ -192,6 +192,12 @@ describe('package.json の版', () => {
     expect(ranged).toEqual([]);
   });
 
+  test('@types/node のメジャーは、.node-version の Node とそろえる(動かす Node に無い API が、型検査を通るため)', () => {
+    const [nodeMajor] = read('.node-version').trim().split('.');
+
+    expect(versions['@types/node']).toMatch(new RegExp(`^${nodeMajor}\\.`));
+  });
+
   // 組の一覧をここに書かない。Dependabot が同じ PR で上げる組と食い違うと、片方だけ上がる PR が毎回落ちるため。末尾が /* の名前は、その scope のパッケージすべてを指す
   const { data: dependabot } = matter(`---\n${read('.github/dependabot.yml')}\n---\n`);
   const npm = dependabot.updates.find((update: Record<string, unknown>) => update['package-ecosystem'] === 'npm');

@@ -23,6 +23,10 @@ updates:
     open-pull-requests-limit: 10
     cooldown:
       default-days: 7
+    # 使う Node(.node-version)より新しいメジャーの型は入れない。Node を上げるときに手で一緒に上げる(build/shared/docConfigSync.test.ts が確かめる)。
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     # 自動マージの条件(deps-dependabot-auto-merge.yml)の区切りに合わせて、PR の数を減らす。
     # fetch-metadata は PR 内で最も高い update-type と dependency-type を返すため、
     # まとめても自動マージの判定は変わらない。major と、minor 以上の本番依存は個別の PR にして確認する。
