@@ -1,5 +1,4 @@
 import { cache } from 'react';
-import { TAG_VIEW_LIMIT } from '@/constants';
 import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostsPopular, getSimilarPosts as getSimilarPostsIndex } from '@/lib/post/derived';
 import { getRecentPosts } from '@/lib/post/list';
@@ -7,6 +6,7 @@ import { formatPostSummary } from '@/lib/post/summary';
 import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsJson, getTagsWithCount } from '@/lib/source/tag';
 import { getSimilarTag } from '@/lib/tag/derived';
+import { isRoutableTagCount } from '@/lib/tag/routing';
 import { getModifiedDate } from '@/lib/utils/date';
 import type { ArticleSummary, PopularityDetail, Post } from '@/types/source';
 
@@ -69,7 +69,7 @@ function getSimilarTags(tag: string | undefined): PostPageTag[] {
 
   return Object.keys(similarTagsIndex[tag] ?? {})
     .map((name) => ({ name, count: tagsIndex[name]?.length ?? 0, isNavigable: true }))
-    .filter((similarTag) => similarTag.count >= TAG_VIEW_LIMIT)
+    .filter((similarTag) => isRoutableTagCount(similarTag.count))
     .toSorted((a, b) => b.count - a.count)
     .slice(0, LIMIT_TAG_LIST);
 }
@@ -117,7 +117,7 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
   const postTags = post.tags
     .map((tag) => tagsWithCountByName.get(tag))
     .filter((tag) => tag !== undefined)
-    .map((tag) => ({ ...tag, isNavigable: tag.count >= TAG_VIEW_LIMIT }));
+    .map((tag) => ({ ...tag, isNavigable: isRoutableTagCount(tag.count) }));
   const [tag] = post.tags;
   const { similarPost, sameTagPosts, mostPopularTag, recentPosts } = getFooterPosts(normalizedSlug, tag, postTags);
 

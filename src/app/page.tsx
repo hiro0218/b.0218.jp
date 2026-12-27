@@ -5,10 +5,11 @@ import { PostSection } from '@/components/Page/_shared/PostSection';
 import { TagSection } from '@/components/Page/_shared/TagSection';
 import { HomeHero } from '@/components/Page/Home/Hero';
 import { SectionInner } from '@/components/UI/Layout/SectionInner';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, TAG_VIEW_LIMIT } from '@/constants';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/constants';
 import { getOrganizationStructured, getWebSiteStructured } from '@/lib/domain/json-ld';
 import { getFilteredPosts, getPopularPost, getRecentPosts, isIgnoredPostTag } from '@/lib/post/list';
 import { getTagsWithCount } from '@/lib/source/tag';
+import { isRoutableTagCount } from '@/lib/tag/routing';
 
 const POPULAR_POST_DISPLAY_LIMIT = 6;
 
@@ -19,7 +20,7 @@ const popularPosts = getPopularPost(filteredPosts, POPULAR_POST_DISPLAY_LIMIT);
 const tags = tagsWithCount
   .filter(({ name, count }) => !isIgnoredPostTag(name) && count >= 10)
   .slice(0, 25)
-  .map((tag) => ({ ...tag, isNavigable: tag.count >= TAG_VIEW_LIMIT }));
+  .map((tag) => ({ ...tag, isNavigable: isRoutableTagCount(tag.count) }));
 
 export const metadata: Metadata = {
   title: {
