@@ -142,9 +142,10 @@ for (const { name, path, getPanel, getTrigger } of PANELS) {
       await expect(panel).toBeVisible();
     });
 
-    test('動きを減らす設定で開閉した場合、大きさを変えない', async ({ page }) => {
+    test('動きを減らす設定で開閉した場合、大きさを変えず、濃淡だけを変える', async ({ page }) => {
       await page.goto(path);
       await waitForHydration(page);
+      await slowDownMotion(page);
       const panel = getPanel(page);
       await startRecordingPanel(panel);
 
@@ -154,7 +155,7 @@ for (const { name, path, getPanel, getTrigger } of PANELS) {
       await expect(panel).toBeHidden();
       const samples = await readShownSamples(page);
 
-      expect(samples.length).toBeGreaterThan(0);
+      expect(samples.some(isPartlyFaded)).toBe(true);
       expect(samples.filter(({ scale }) => Math.abs(scale - 1) > SCALE_TOLERANCE)).toEqual([]);
     });
   });

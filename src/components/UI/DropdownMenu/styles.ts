@@ -48,10 +48,6 @@ export const Content = styled.div`
     border-radius: var(--radii-sm);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    --disclosure-panel-transition: 0s;
-  }
-
   /*
    * 対応ブラウザではトリガーに紐づけて viewport 基準で配置し、はみ出す場合は左右・上下を自動で反転する。
    * 未対応ブラウザは上の absolute 配置のまま。

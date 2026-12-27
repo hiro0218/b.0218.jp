@@ -5,7 +5,7 @@ import { css } from '@/ui/styled';
  * - 閉じている間は `inert` を付ける。付け忘れたパネルは閉じない
  * - 狭い画面幅だけで開閉するパネルは、サーバーで `inert` を付けられない。JavaScript が動くまでの間は、付ける側の CSS で隠す
  * - `data-expanded` に開閉の真偽を渡すと、開閉が動く。属性ごと外している間は、動かずに切り替わる（まだ開いていないときや、常に見せる画面幅のとき）
- * - 長さと緩急は、`transition` を書き直さず、`--disclosure-panel-transition: var(--transition-slow)` の形で変える。縮む基準点は `transform-origin` で変える
+ * - 縮む基準点は、付ける側の `transform-origin` で変える
  */
 export const disclosurePanel = css`
   /* keyframes で開閉しない。開く途中に閉じると、最初のフレームへ跳んでから閉じるため。
@@ -15,9 +15,9 @@ export const disclosurePanel = css`
     --disclosure-panel-closed-scale: 0.95;
 
     transition:
-      opacity var(--disclosure-panel-transition, var(--transition-normal)),
-      scale var(--disclosure-panel-transition, var(--transition-normal)),
-      display var(--disclosure-panel-transition, var(--transition-normal));
+      opacity var(--transition-normal),
+      scale var(--transition-normal),
+      display var(--transition-normal);
     transition-behavior: allow-discrete;
 
     @media (prefers-reduced-motion: reduce) {
