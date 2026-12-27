@@ -7,8 +7,13 @@ import {
   getActivitiesStructured,
   getBlogPostingImage,
   getBlogPostingStructured,
+  getBreadcrumbStructured,
   getOrganizationStructured,
 } from './json-ld';
+
+vi.mock('@/lib/tag/routing', () => ({
+  getRoutableTags: () => [{ name: 'routable', count: 3 }],
+}));
 
 const createPost = (tags: string[]): Post => ({
   slug: 'example',
@@ -63,6 +68,29 @@ describe('getDescriptionText', () => {
 
   it('上限の位置にサロゲートペアがある場合、文字を分けずに切って返す', () => {
     expect(getDescriptionText(`<p>${'あ'.repeat(159)}𠮷い</p>`)).toBe(`${'あ'.repeat(159)}𠮷`);
+  });
+});
+
+describe('getBreadcrumbStructured', () => {
+  const crumbsOf = (tags: string[]) =>
+    (getBreadcrumbStructured(createPost(tags)).itemListElement as ListItem[]).map(({ name, item }) => ({ name, item }));
+
+  it('先頭のタグにタグ別ページがある場合、そのタグを中間の階層にする', () => {
+    expect(crumbsOf(['routable', 'other']).slice(1)).toEqual([
+      { name: 'routable', item: 'https://b.0218.jp/tags/routable' },
+      { name: 'Example', item: undefined },
+    ]);
+  });
+
+  it('先頭のタグにタグ別ページが無い場合、ページのある次のタグを中間の階層にする', () => {
+    expect(crumbsOf(['few', 'routable']).slice(1)).toEqual([
+      { name: 'routable', item: 'https://b.0218.jp/tags/routable' },
+      { name: 'Example', item: undefined },
+    ]);
+  });
+
+  it('どのタグにもタグ別ページが無い場合、タグを階層にしない', () => {
+    expect(crumbsOf(['few']).slice(1)).toEqual([{ name: 'Example', item: undefined }]);
   });
 });
 

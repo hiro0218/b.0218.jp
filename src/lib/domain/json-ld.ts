@@ -22,6 +22,7 @@ import { getTagsWithCount } from '@/lib/source/tag';
 import { getPrimaryCategory } from '@/lib/tag/category';
 import { getTagCategoriesJson } from '@/lib/tag/derived';
 import { tagPermalink } from '@/lib/tag/navigation';
+import { getRoutableTags } from '@/lib/tag/routing';
 import { convertToISO8601WithTimezone, getLastModifiedDate } from '@/lib/utils/date';
 import { getPermalink } from '@/lib/utils/url';
 import type {
@@ -199,10 +200,13 @@ export const getBlogPostingStructured = (post: Post, popularity?: PopularityDeta
 };
 
 export const getBreadcrumbStructured = (post: Post): WithContext<BreadcrumbList> => {
-  // 先頭のタグだけを中間の階層にする
+  // タグ別ページのある最初のタグだけを中間の階層にする。ページの無いタグを階層にしない。item が 404 の URL を指すため
   const crumbs = [
     { name: SITE_NAME, item: SITE_URL },
-    ...post.tags.slice(0, 1).map((tag) => ({ name: tag, item: tagPermalink(tag) })),
+    ...post.tags
+      .filter((tag) => getRoutableTags().some(({ name }) => name === tag))
+      .slice(0, 1)
+      .map((tag) => ({ name: tag, item: tagPermalink(tag) })),
     { name: post.title },
   ];
 
