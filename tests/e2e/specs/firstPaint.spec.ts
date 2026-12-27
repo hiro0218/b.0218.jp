@@ -18,6 +18,11 @@ test('HOME を開いた場合、外部のスクリプトを先読みせず、初
   expect(unexpected).toEqual([]);
 });
 
+// ブラウザで描き直す Suspense は、HTML に template を残す。React がそれを body から取り除くと、全要素のスタイルが計算し直される
+test('HOME を開いた場合、ブラウザで描き直す Suspense を body の直下に置かない', async ({ page }) => {
+  await expect(page.locator('body > template')).toHaveCount(0);
+});
+
 test('HOME を開いた場合、CSS を別のファイルとして取得せず、HTML だけでスタイルを適用する', async ({ page }) => {
   await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
   await expect(page.locator('.skip-link')).toHaveCSS('position', 'absolute');
