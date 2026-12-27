@@ -34,11 +34,16 @@ it('labelClassName を渡した場合、リンクはタグ名を包む span に�
 it('labelClassName を渡した場合、リンクでないタグは span 自身にクラスを付ける', () => {
   render(<PostTag labelClassName="p-category" size="chip" tags={[{ name: 'go' }]} />);
 
-  // aria-hidden のタグはロールで探せないので、文字で探す
+  // リンクでないタグはロールを持たないので、文字で探す
   const tag = screen.getByText('go');
   expect(tag.tagName).toBe('SPAN');
   expect(tag.classList.contains('p-category')).toBe(true);
-  expect(tag.getAttribute('aria-hidden')).toBe('true');
+});
+
+it('リンクでないタグの場合、タグ名を支援技術から隠さない', () => {
+  render(<PostTag size="chip" tags={[{ name: 'go' }]} />);
+
+  expect(screen.getByText('go').closest('[aria-hidden="true"]')).toBeNull();
 });
 
 it('size が chip と pill で違う場合、タグに付くクラスが変わる', () => {
