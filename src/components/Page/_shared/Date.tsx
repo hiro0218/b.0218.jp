@@ -26,9 +26,8 @@ export function PostDate({ date, publishedClassName, updated, updatedClassName }
       </time>
       {!!hasModified && (
         <Stack direction="horizontal" gap={75}>
-          <span aria-hidden="true" className="sr-only">
-            更新:
-          </span>
+          {/* aria-hidden を付けない。取り消し線は読み上げで伝わらないので、付けると日付が 2 つ並んで読まれ、どちらが更新日か分からないため */}
+          <span className="sr-only">更新:</span>
           <time className={cx(updatedClassName, updatedStyle)} dateTime={updated}>
             {updated}
           </time>
