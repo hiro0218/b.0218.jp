@@ -6,6 +6,7 @@ import { css } from '@/ui/styled';
  * - 狭い画面幅だけで開閉するパネルは、サーバーで `inert` を付けられない。JavaScript が動くまでの間は、付ける側の CSS で隠す
  * - `data-expanded` に開閉の真偽を渡すと、開閉が動く。属性ごと外している間は、動かずに切り替わる（まだ開いていないときや、常に見せる画面幅のとき）
  * - 縮む基準点は、付ける側の `transform-origin` で変える
+ * - 付ける側の `position-try-fallbacks` が開くときに反転すると、Firefox では濃淡が出ない。反転しなくて済む向きを基本にする
  */
 export const disclosurePanel = css`
   /* keyframes で開閉しない。開く途中に閉じると、最初のフレームへ跳んでから閉じるため。
