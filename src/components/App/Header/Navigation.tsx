@@ -8,6 +8,7 @@ import { BREAKPOINT } from '@/constants';
 import { useDisclosure } from '@/hooks/useDisclosure';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
 import { css, cx, styled } from '@/ui/styled';
+import { followingSurface } from '@/ui/styled/components/followingSurface';
 import { iconOnlyControl, stateLayerControl } from '@/ui/styled/components/stateLayerControl';
 
 const NAVIGATION_ID = 'header-navigation';
@@ -58,6 +59,7 @@ export function Navigation() {
           閉じる動きの間（display を保つ間）に項目へ焦点が入るため。デスクトップでは常に表示するので inert にしない */}
       <Nav
         aria-label="ヘッダー"
+        className={followingSurface}
         data-expanded={hasOpened ? isExpanded : undefined}
         id={NAVIGATION_ID}
         inert={!isExpanded && !isDesktop}
@@ -86,16 +88,17 @@ const toggleStyle = css`
 
 const Nav = styled.nav`
   display: none;
+  gap: var(--navigation-link-gap);
 
   /* 開いたナビは、枠線や影を使わず、面（gray-75）で本文と区別する。
      配置の指定を [data-expanded='true'] の中に置かない。閉じる動きの間に static へ戻り、ヘッダーの行の中へ落ちるため */
   @media not all and (--isDesktop) {
+    --navigation-link-gap: var(--spacing-75);
     position: absolute;
     top: calc(100% + var(--spacing-200));
     right: 0;
     z-index: var(--z-index-base);
     flex-direction: column;
-    gap: var(--spacing-75);
     min-width: 160px;
 
     /* ページをスクロールして、ヘッダーごとパネルを隠す形にしない。開いたまま下の項目を選べず、隠れると閉じる操作もできないため。
@@ -145,8 +148,9 @@ const Nav = styled.nav`
   }
 
   @media (--isDesktop) {
+    --navigation-link-gap: var(--spacing-100);
+    position: relative;
     display: inline-flex;
-    gap: var(--spacing-100);
     align-items: center;
   }
 `;
