@@ -12,6 +12,13 @@ const MAX_JUMP = 0.3;
 // 幅から求める倍率の誤差。offsetWidth は整数に丸められるため
 const SCALE_TOLERANCE = 0.005;
 
+const POST_DROPDOWN = {
+  name: '記事のドロップダウン',
+  path: '/20170420164222.html',
+  getPanel: (page: Page) => page.locator('aside [data-expanded]'),
+  getTrigger: (page: Page) => page.getByRole('button', { name: 'Feedback' }),
+};
+
 const PANELS = [
   {
     name: 'モバイル幅のナビ',
@@ -19,12 +26,7 @@ const PANELS = [
     getPanel: (page: Page) => page.getByRole('navigation', { name: 'ヘッダー', includeHidden: true }),
     getTrigger: (page: Page) => page.getByRole('button', { name: /^ナビゲーションを(開く|閉じる)$/ }),
   },
-  {
-    name: '記事のドロップダウン',
-    path: '/20170420164222.html',
-    getPanel: (page: Page) => page.locator('aside [data-expanded]'),
-    getTrigger: (page: Page) => page.getByRole('button', { name: 'Feedback' }),
-  },
+  POST_DROPDOWN,
 ];
 
 async function slowDownMotion(page: Page) {
@@ -174,12 +176,11 @@ test.describe('JavaScript が動く前', () => {
 // 反転（position-try-fallbacks）に頼って左端をそろえない。Firefox は、開くときに反転した要素の @starting-style が効かず、濃淡が出ないため。
 // CI は Chromium だけなので、濃淡そのものではなく、反転を外しても位置が変わらないことを確かめる
 test('記事のドロップダウンを開いた場合、反転を使わずにボタンの左端へそろえる', async ({ page }) => {
-  await page.goto('/20170420164222.html');
+  await page.goto(POST_DROPDOWN.path);
   await waitForHydration(page);
-  const panel = page.locator('aside [data-expanded]');
-  const trigger = page.getByRole('button', { name: 'Feedback' });
-  await page.addStyleTag({ content: 'aside [data-expanded] { position-try-fallbacks: none !important; }' });
-  await trigger.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  const panel = POST_DROPDOWN.getPanel(page);
+  const trigger = POST_DROPDOWN.getTrigger(page);
+  await page.addStyleTag({ content: '[data-expanded] { position-try-fallbacks: none !important; }' });
 
   await trigger.click();
 
