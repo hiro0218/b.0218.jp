@@ -39,6 +39,11 @@ export const Content = styled.div`
   /* 反転後の向きは CSS から判定できないため、向きに依存しない中央を起点にする。 */
   transform-origin: center;
 
+  &[data-align='start'] {
+    right: auto;
+    left: 0;
+  }
+
   & > a {
     display: flex;
     align-items: center;
@@ -63,5 +68,11 @@ export const Content = styled.div`
     position-area: bottom span-left;
     position-anchor: --dropdown-trigger;
     position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+
+    /* inset: auto を省かない。未対応ブラウザ向けの left: 0 が、同じ詳細度のまま残るため */
+    &[data-align='start'] {
+      inset: auto;
+      position-area: bottom span-right;
+    }
   }
 `;

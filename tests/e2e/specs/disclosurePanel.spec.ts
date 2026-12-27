@@ -170,3 +170,20 @@ test.describe('JavaScript が動く前', () => {
     await expect(page.getByRole('navigation', { name: 'ヘッダー', includeHidden: true })).toBeHidden();
   });
 });
+
+// 反転（position-try-fallbacks）に頼って左端をそろえない。Firefox は、開くときに反転した要素の @starting-style が効かず、濃淡が出ないため。
+// CI は Chromium だけなので、濃淡そのものではなく、反転を外しても位置が変わらないことを確かめる
+test('記事のドロップダウンを開いた場合、反転を使わずにボタンの左端へそろえる', async ({ page }) => {
+  await page.goto('/20170420164222.html');
+  await waitForHydration(page);
+  const panel = page.locator('aside [data-expanded]');
+  const trigger = page.getByRole('button', { name: 'Feedback' });
+  await page.addStyleTag({ content: 'aside [data-expanded] { position-try-fallbacks: none !important; }' });
+  await trigger.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+
+  await trigger.click();
+
+  const panelBox = await panel.boundingBox();
+  const triggerBox = await trigger.boundingBox();
+  expect(panelBox?.x).toBeCloseTo(triggerBox?.x ?? Number.NaN, 0);
+});

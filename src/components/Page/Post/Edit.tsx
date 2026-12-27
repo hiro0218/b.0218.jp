@@ -18,7 +18,11 @@ export function PostEdit({ slug }: Props) {
   return (
     <aside>
       <div className={insetStyle}>
-        <DropdownMenu title={<GitHubLogo height={ICON_SIZE_SM} width={ICON_SIZE_SM} />} triggerLabel="Feedback">
+        <DropdownMenu
+          align="start"
+          title={<GitHubLogo height={ICON_SIZE_SM} width={ICON_SIZE_SM} />}
+          triggerLabel="Feedback"
+        >
           <a className={cx(externalLinkMark, anchorStyle)} href={editUrl} rel="noreferrer" target="_blank">
             Edit on GitHub
           </a>

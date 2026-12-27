@@ -14,6 +14,11 @@ export type DropdownMenuProps = {
   title: ReactNode;
   /** トリガーの aria-label。アイコン主体のトリガーで操作意図を読み上げできるよう必須にする */
   triggerLabel: string;
+  /**
+   * パネルをトリガーのどちらの端にそろえるか。画面からはみ出すときは反転する。
+   * 画面の左寄りに置くトリガーでは start にする。反転に頼ると、Firefox で開く濃淡が出ない
+   */
+  align?: 'start' | 'end';
   /** メニュー内のリンク要素 */
   children: ReactNode;
 };
@@ -23,7 +28,7 @@ export type DropdownMenuProps = {
  * React Aria の useMenuItem を div に当てて <a> を包む構造にしない。この構造では、menuitem 上の Enter でリンクが開かない。
  * @summary クリック開閉ドロップダウンメニュー（disclosure パターン）
  */
-export function DropdownMenu({ title, triggerLabel, children }: DropdownMenuProps) {
+export function DropdownMenu({ title, triggerLabel, align = 'end', children }: DropdownMenuProps) {
   const { isExpanded, rootProps, triggerRef, collapseToTrigger, toggle } = useDisclosure();
   const panelId = useId();
 
@@ -50,6 +55,7 @@ export function DropdownMenu({ title, triggerLabel, children }: DropdownMenuProp
       </IconButton>
       <Content
         className={disclosurePanel}
+        data-align={align}
         data-expanded={isExpanded}
         id={panelId}
         inert={!isExpanded}
