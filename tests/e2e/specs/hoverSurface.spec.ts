@@ -19,7 +19,7 @@ const CASES: { name: string; path: string; locate: (page: Page) => Locator; clic
     // 2 回押して閉じる。メニューを開いている間は、面を出したままにするため
     name: 'メニューのアイコンボタン',
     path: POST,
-    locate: (page) => page.getByRole('button', { name: 'Feedback' }),
+    locate: (page) => page.getByRole('button', { name: 'GitHub のメニューを開く' }),
     clicks: 2,
   },
 ];

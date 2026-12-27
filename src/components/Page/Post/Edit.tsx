@@ -21,7 +21,7 @@ export function PostEdit({ slug }: Props) {
         <DropdownMenu
           align="start"
           title={<GitHubLogo height={ICON_SIZE_SM} width={ICON_SIZE_SM} />}
-          triggerLabel="Feedback"
+          triggerLabel="GitHub のメニューを開く"
         >
           <a className={cx(externalLinkMark, anchorStyle)} href={editUrl} rel="noreferrer" target="_blank">
             Edit on GitHub

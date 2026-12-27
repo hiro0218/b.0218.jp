@@ -16,7 +16,7 @@ const POST_DROPDOWN = {
   name: '記事のドロップダウン',
   path: '/20170420164222.html',
   getPanel: (page: Page) => page.locator('aside [data-expanded]'),
-  getTrigger: (page: Page) => page.getByRole('button', { name: 'Feedback' }),
+  getTrigger: (page: Page) => page.getByRole('button', { name: 'GitHub のメニューを開く' }),
 };
 
 const PANELS = [
