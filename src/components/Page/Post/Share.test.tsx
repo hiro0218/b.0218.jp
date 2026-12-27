@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PostShare } from './Share';
 
 const PERMALINK = 'https://example.com/post.html';
-const SUCCESS_TOAST = '記事のURLをコピーしました！🎉シェアをお願いします！🙏';
+const SUCCESS_TOAST = '記事のURLをコピーしました';
 
 function mockClipboard(writeText: (text: string) => Promise<void>) {
   const clipboard = { writeText: vi.fn(writeText) };
@@ -99,7 +99,7 @@ describe('PostShare', () => {
     Object.defineProperty(navigator, 'share', { configurable: true, value: share });
     renderShare();
 
-    fireEvent.click(screen.getByRole('button', { name: 'その他：共有' }));
+    fireEvent.click(screen.getByRole('button', { name: '共有メニューを開く' }));
 
     expect(share).toHaveBeenCalledWith({ title: '記事のタイトル', url: PERMALINK, text: '記事のタイトル' });
   });
@@ -107,7 +107,7 @@ describe('PostShare', () => {
   it('Web Share API が使えない場合、共有ボタンを無効にする', () => {
     renderShare();
 
-    expect((screen.getByRole('button', { name: '共有に未対応' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: '共有メニューを開く' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('Google のニュースのボタンは、publisher.js が置き換える目印の要素として描画する', () => {
