@@ -126,14 +126,14 @@ test('dialog は見出しと説明で名前づけされる', () => {
   expect(screen.getByRole('dialog', { name: '記事検索' }).getAttribute('aria-describedby')).toBeTruthy();
 });
 
-test('未入力の場合、最近の検索と、よく読まれている記事を並べ、何も選ばない', () => {
+test('未入力の場合、最近の検索と、定番記事を並べ、何も選ばない', () => {
   localStorage.setItem(RECENT_KEY, JSON.stringify(['Next.js']));
   renderDialog();
 
   const listbox = screen.getByRole('listbox', { name: '検索の候補' });
 
   expect(within(listbox).getByRole('group', { name: '最近の検索' })).toBeDefined();
-  expect(within(listbox).getByRole('group', { name: 'よく読まれている記事' })).toBeDefined();
+  expect(within(listbox).getByRole('group', { name: '定番記事' })).toBeDefined();
   expect(getOptionTexts()).toEqual(['Next.js', '人気の記事']);
   expect(getOptions().map((option) => option.getAttribute('aria-selected'))).toEqual(['false', 'false']);
   expect(getInput().hasAttribute('aria-activedescendant')).toBe(false);
@@ -479,7 +479,7 @@ test('↑ は、行を選んでいるときだけ入力欄の既定の動作を�
   expect(fireEvent.keyDown(getInput(), { key: 'ArrowUp' })).toBe(false);
 });
 
-test('最近の検索とよく読まれている記事の境目でも、↓ で次の行へ 1 つずつ移る', () => {
+test('最近の検索と定番記事の境目でも、↓ で次の行へ 1 つずつ移る', () => {
   localStorage.setItem(RECENT_KEY, JSON.stringify(['css']));
   renderDialog();
 
@@ -516,7 +516,7 @@ test('選択中の記事で Enter を押した場合、引いた語を最近の�
   expect(JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')).toEqual(['css']);
 });
 
-test('未入力でよく読まれている記事を Enter で開いた場合、語は残さず、閉じる要求を出して記事へ移動する', () => {
+test('未入力で定番記事を Enter で開いた場合、語は残さず、閉じる要求を出して記事へ移動する', () => {
   const { onRequestCloseAction } = renderDialog();
   fireEvent.keyDown(getInput(), { key: 'ArrowDown' });
 

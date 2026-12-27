@@ -2,7 +2,7 @@ import type { Post } from '@/types/source';
 
 export type PopularPost = Pick<Post, 'slug' | 'title'>;
 
-/** 検索語が空のときは suggestions（最近の検索・よく読まれている記事）、あれば results（検索結果） */
+/** 検索語が空のときは suggestions（最近の検索・定番記事）、あれば results（検索結果） */
 export type SearchMode = 'suggestions' | 'results';
 
 /** 一覧（listbox）の 1 行。並びの添字が、↑↓ で移るフォーカスの位置と一致する */

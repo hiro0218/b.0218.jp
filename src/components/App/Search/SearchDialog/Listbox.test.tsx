@@ -46,12 +46,12 @@ function getMarkedTexts() {
     .map((mark) => mark.textContent);
 }
 
-test('候補の場合、最近の検索と、見出しつきのよく読まれている記事を 1 つの一覧に並べる', () => {
+test('候補の場合、最近の検索と、見出しつきの定番記事を 1 つの一覧に並べる', () => {
   renderList({ mode: 'suggestions', rows: [recentOption, popularOption] });
 
   const listbox = screen.getByRole('listbox', { name: '検索の候補' });
   const recentGroup = within(listbox).getByRole('group', { name: '最近の検索' });
-  const popularGroup = within(listbox).getByRole('group', { name: 'よく読まれている記事' });
+  const popularGroup = within(listbox).getByRole('group', { name: '定番記事' });
 
   expect(within(recentGroup).getByRole('option', { name: 'Next.js' })).toBeDefined();
   expect(within(popularGroup).getByRole('option', { name: '人気の記事' })).toBeDefined();
