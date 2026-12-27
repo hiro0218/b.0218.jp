@@ -8,7 +8,7 @@ import {
 } from '../helpers/searchDialog';
 
 const POST_URL = /\.html$/;
-const DIALOG_DESCRIPTION = '記事タイトルまたはタグから検索することができます';
+const DIALOG_DESCRIPTION = '記事タイトルまたはタグから検索できます';
 
 // body を違反にしない。モーダルの外へ焦点が出ると、ブラウザの UI へ移り、文書の焦点は body になるため
 const FOCUS_OUTSIDE_DIALOG = ':focus:not(body, dialog[open], dialog[open] *)';

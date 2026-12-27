@@ -1,6 +1,6 @@
 export const SEARCH_LABELS = {
   searchTitle: '記事検索',
-  searchDescription: '記事タイトルまたはタグから検索することができます',
+  searchDescription: '記事タイトルまたはタグから検索できます',
   searchPlaceholder: '記事タイトルまたはタグを検索',
   searchResults: '検索結果',
   searchSuggestions: '検索の候補',
