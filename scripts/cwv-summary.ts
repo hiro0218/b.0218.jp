@@ -1,7 +1,7 @@
 // Lighthouse が出力した LHR(JSON)を、端末(SP・PC)ごと・ページごとの中央値の表にして、
 // PR コメント用の Markdown にする。
 // scripts/cwv-measure.sh が出力したディレクトリを読む。使い方:
-//   node --require esbuild-register scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>
+//   node scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -170,10 +170,10 @@ export function summarize(reports: Lhr[]): string {
 
 // CLI として実行されたときだけ、ディレクトリ内の JSON を LHR として読み、結果を標準出力へ出す。
 // テストから import されたときは実行しない。
-if (require.main === module) {
+// require.main で判定しない。Node で直接実行すると ES module として読まれ、require が無いため。
+if (import.meta.main) {
   const dir = process.argv[2];
-  if (!dir)
-    throw new Error('使い方: node --require esbuild-register scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>');
+  if (!dir) throw new Error('使い方: node scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>');
 
   // ファイル名の連番(例: mobile-03-1.json)は scripts/cwv-measure.sh が全ページに通しで振るため、名前順がページ順になる。
   const reports = readdirSync(dir)

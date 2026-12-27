@@ -2,12 +2,14 @@
 # 代表ページの Core Web Vitals(LCP / CLS / FCP / TBT)を、モバイルとデスクトップの両方で Lighthouse で測り、
 # LHR(JSON)を出力ディレクトリへ置く。.github/workflows/cwv.yml から呼ぶ。
 #
-# 使い方: bash scripts/cwv-measure.sh <lighthouse の実行ファイル> <出力ディレクトリ> <測るサイトの URL> [<端末> [<分担>]]
+# 使い方: bash scripts/cwv-measure.sh <lighthouse の実行ファイル> <出力ディレクトリ> <測るサイトの URL> [<分担>]
 #   <測るサイトの URL>  .github/workflows/preview.yml がデプロイしたプレビューの URL(例: https://<名前>.<サブドメイン>.workers.dev)。末尾に / を付けない
-#   <端末>  mobile か desktop。省略すると両方測る
-#   <分担>  <番号>/<総数>(例: 1/2)。ページの連番を総数で割った余りで分け、番号の担当だけ測る。省略すると全ページ測る
-# job を並列に分けて待ち時間を縮めるための引数である。出力のファイル名はどの分担でも同じ連番を使うため、
-# 分担ごとの出力を 1 つのディレクトリへ集めても衝突せず、ファイル名の順が測定対象のページ順になる。
+#   <分担>  <番号>/<総数>(例: 1/12)。端末・ページ・回を通した測定の連番を総数で割った余りで分け、番号の担当だけ測る。省略すると全部測る
+# job を並列に分けて待ち時間を縮めるための引数である。分担はページ単位にせず、1 回の測定を単位にする。
+# ページ単位だと、同じページの 3 回が同じ実行機に集まり、遅い実行機に当たると中央値もずれるため
+# (CI の実行機の速さは job 間で最大 1.7 倍違い、同じ job の中ではほぼ変わらない)。
+# 出力のファイル名は端末・ページ・回から決まるため、分担ごとの出力を 1 つのディレクトリへ集めても衝突せず、
+# ファイル名の順が測定対象のページ順になる。
 #
 # 測る対象は、next dev や CI 内で立てた wrangler dev ではなく、デプロイ済みのプレビューにする。
 # dev は未最適化の JS を配るため、同じページでも TBT が 2430ms(next start は 18ms)になり、PR 間の比較に使えない。
@@ -17,8 +19,7 @@ set -euo pipefail
 lighthouse_bin="${1:?Lighthouse の実行ファイルを指定してください}"
 out_dir="${2:?出力ディレクトリを指定してください}"
 base="${3:?測るサイトの URL を指定してください}"
-only_form_factor="${4:-}"
-shard="${5:-1/1}"
+shard="${4:-1/1}"
 if [[ ! "$base" =~ ^https?://[^/]+$ ]]; then
   echo "::error::測るサイトの URL は、パスと末尾の / を付けない https://<ホスト> の形にしてください: ${base}"
   exit 1
@@ -35,11 +36,6 @@ runs=3 # 中央値を取るため奇数にする。1 回だと外れ値がその
 # CWV はモバイルとデスクトップを別々に評価する(web.dev)ため、両方測る。
 # desktop は Lighthouse の desktop プリセット(画面・回線・CPU の設定がデスクトップ用)で測る。
 form_factors=(mobile desktop)
-
-if [ -n "$only_form_factor" ] && [[ " ${form_factors[*]} " != *" ${only_form_factor} "* ]]; then
-  echo "::error::cwv-measure.sh が対応していない端末です: ${only_form_factor}"
-  exit 1
-fi
 
 # src/app のルートテンプレート 9 種類から 1 件ずつ選び、記事だけは HTML サイズが最大のものも加える。
 # prerender 済みの全ページは測りきれないため、型ごとの代表で見る。
@@ -105,11 +101,8 @@ curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors 
 # 開くのは自前のページだけで、この job は書き込み権限も秘密情報も持たないため問題ない
 # (記事の一部は CodePen の埋め込みと webmention.io の取得を含み、これらは止めていない)。
 mkdir -p "$out_dir"
+unit=0
 for form_factor in "${form_factors[@]}"; do
-  if [ -n "$only_form_factor" ] && [ "$only_form_factor" != "$form_factor" ]; then
-    continue
-  fi
-
   # mobile は Lighthouse の既定と同じ値を明示する。配列を空にしないため
   # (bash 3.2 は set -u のとき、空の配列の展開に失敗する)。
   # 未知の端末は mobile として測らず、ここで止める(form_factors に足したら、ここにも足す)。
@@ -125,11 +118,11 @@ for form_factor in "${form_factors[@]}"; do
   index=0
   for path in "${paths[@]}"; do
     index=$((index + 1))
-    # 連番は分担に関係なく全ページで振る(ファイル名の衝突を避け、集めたあとにページ順を保つため)
-    if (((index - 1) % shard_count != shard_index - 1)); then
-      continue
-    fi
     for run in $(seq 1 "$runs"); do
+      unit=$((unit + 1))
+      if (((unit - 1) % shard_count != shard_index - 1)); then
+        continue
+      fi
       "$lighthouse_bin" "${base}${path}" \
         --only-categories=performance \
         --output=json \

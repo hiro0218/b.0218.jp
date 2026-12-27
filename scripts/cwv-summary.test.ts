@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { type Lhr, summarize } from './cwv-summary';
 
@@ -163,4 +167,26 @@ test('境界が未定義の formFactor のレポートの場合、その名前�
   const report = makeLhr('/', GOOD, { formFactor: 'tablet' });
 
   expect(() => summarize([report])).toThrow('tablet');
+});
+
+// import して summarize を呼ぶだけにしない。CI は依存を入れずに node で直接実行するため、
+// Node が型を取り除けない構文や、実行の判定の誤りは、import では見つからない。
+// scripts/ のまま実行しない。手元の node_modules が見つかり、依存を足した誤りを見逃すため
+test('node で直接実行した場合、ディレクトリの LHR を集計した表を標準出力へ出す', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cwv-summary-'));
+  const script = join(dir, 'cwv-summary.ts');
+  const report = makeLhr('/', GOOD);
+
+  try {
+    copyFileSync(join(import.meta.dirname, 'cwv-summary.ts'), script);
+    writeFileSync(join(dir, 'mobile-01-1.json'), JSON.stringify(report));
+    const output = execFileSync(process.execPath, [script, dir], {
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
+
+    expect(output).toBe(summarize([report]));
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 });
