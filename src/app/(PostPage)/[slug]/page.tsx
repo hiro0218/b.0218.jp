@@ -116,7 +116,8 @@ export default async function Page({ params }: { params: Params }) {
               as="aside"
               heading={`「${mostPopularTag.name}」タグの記事`}
               headingLevel="h2"
-              href={tagPath(mostPopularTag.name)}
+              // タグページの無いタグには「すべて見る」を出さない。リンク先が 404 になるため
+              href={mostPopularTag.isNavigable ? tagPath(mostPopularTag.name) : undefined}
               posts={sameTagPosts}
               prefetch={false}
             />

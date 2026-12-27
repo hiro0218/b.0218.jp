@@ -37,7 +37,7 @@ interface PostPageData {
   recentPosts: ArticleSummary[];
   sameTagPosts: ArticleSummary[];
   /** 「同じタグの記事」の区画に使うタグ。記事のタグを件数の多い順に見て、上の区画に出していない記事を持つ最初のタグ */
-  mostPopularTag?: { name: string; count: number };
+  mostPopularTag?: PostPageTag;
   popularity?: PopularityDetail;
 }
 

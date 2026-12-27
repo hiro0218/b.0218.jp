@@ -239,7 +239,7 @@ describe('getPostPageData', () => {
   it('mostPopularTag は post の tags の中で count が最大のタグを選ぶ', () => {
     const data = getPostPageData(POST_MULTI_TAG.slug);
 
-    expect(data?.mostPopularTag?.name).toBe('react');
+    expect(data?.mostPopularTag).toEqual({ name: 'react', count: 5, isNavigable: true });
     expect(data?.sameTagPosts.map((post) => post.slug)).not.toContain(POST_MULTI_TAG.slug);
   });
 
@@ -269,7 +269,8 @@ describe('getPostPageData', () => {
     const data = getPostPageData(POST_TAG_USED_UP.slug);
 
     expect(data?.similarPost.map((post) => post.slug)).toEqual(['alpha-mate-1', 'alpha-mate-2']);
-    expect(data?.mostPopularTag?.name).toBe('beta');
+    // beta にはタグページが無い（count が TAG_VIEW_LIMIT 未満）
+    expect(data?.mostPopularTag).toEqual({ name: 'beta', count: 2, isNavigable: false });
     expect(data?.sameTagPosts.map((post) => post.slug)).toEqual(['beta-mate']);
   });
 
