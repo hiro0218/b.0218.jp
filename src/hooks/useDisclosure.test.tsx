@@ -78,6 +78,21 @@ test('開いている間に焦点が領域の中で移った場合、閉じな�
   expect(trigger.getAttribute('aria-expanded')).toBe('true');
 });
 
+test('開いている間に焦点が領域を含む要素へ移った場合、閉じない', () => {
+  // Safari はボタンやリンクを押しても焦点を当てず、焦点を受けられる祖先（<main tabindex="-1">）へ移す
+  render(
+    <main tabIndex={-1}>
+      <Disclosure />
+    </main>,
+  );
+  const trigger = screen.getByRole('button', { name: '開く' });
+  fireEvent.click(trigger);
+
+  act(() => screen.getByRole('main').focus());
+
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+});
+
 test('開いている間に移動先のない焦点の喪失が起きた場合、閉じない', () => {
   render(<Disclosure />);
   const trigger = screen.getByRole('button', { name: '開く' });
