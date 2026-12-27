@@ -118,6 +118,7 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
         onClick={handleBackdropClick}
         // 閉じ終えを直接知らせない。cancel を止められないとき（連続した Esc など）も、ほかの閉じ方と同じく閉じる遷移を見せてから外す
         onClose={handleClose}
+        onFocus={search.handleFocus}
         ref={dialogRef}
       >
         <h2 className="sr-only" id={labelledId}>

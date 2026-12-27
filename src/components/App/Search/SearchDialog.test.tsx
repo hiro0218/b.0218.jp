@@ -214,7 +214,7 @@ test('空白だけにした場合、検索を取り消して候補へ戻す', ()
   expect(sessionStorage.getItem(STATE_KEY)).toBeNull();
 });
 
-test('何も選んでいない状態で Enter を押した場合、待たずに入力欄の語で検索する', () => {
+test('何も選んでいない状態で Enter を押した場合、待たずに入力欄の語で検索して先頭の行を選び、記事は開かない', () => {
   vi.useFakeTimers();
   renderDialog();
 
@@ -222,7 +222,39 @@ test('何も選んでいない状態で Enter を押した場合、待たずに�
   fireEvent.keyDown(getInput(), { key: 'Enter' });
 
   expect(getOptionTexts()).toEqual(['CSS の基礎', 'React と CSS の設計']);
+  expect(getSelectedId()).toBe('search-result-css-basics');
+  expect(screen.getByText('Enter')).toBeDefined();
   expect(router.push).not.toHaveBeenCalled();
+});
+
+test('結果が出ていて何も選んでいない状態で Enter を 2 回押した場合、先頭の記事を開く', () => {
+  vi.useFakeTimers();
+  renderDialog();
+  typeQuery('css');
+
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+  expect(router.push).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+  expect(router.push).toHaveBeenCalledWith('/css-basics.html');
+});
+
+test('行を選んだまま焦点がほかのボタンへ移った場合、選択と Enter の案内を隠し、入力欄へ戻ると同じ行を選び直す', () => {
+  vi.useFakeTimers();
+  renderDialog();
+  typeQuery('css');
+  fireEvent.keyDown(getInput(), { key: 'End' });
+
+  act(() => screen.getByRole('button', { name: 'キーワードを消す' }).focus());
+
+  expect(getSelectedId()).toBeNull();
+  expect(getOptions().map((option) => option.getAttribute('aria-selected'))).toEqual(['false', 'false']);
+  expect(screen.queryByText('Enter')).toBeNull();
+
+  act(() => getInput().focus());
+
+  expect(getSelectedId()).toBe('search-result-react-css');
+  expect(screen.getByText('Enter')).toBeDefined();
 });
 
 test('0 件の場合、一致する記事が無いことと Google 検索を結果の場所に出し、フッターは出さない', () => {
@@ -438,6 +470,30 @@ test('Home・End で先頭・末尾の行を選ぶ', () => {
 
   fireEvent.keyDown(getInput(), { key: 'Home' });
   expect(getSelectedId()).toBe('search-result-p1');
+});
+
+test('PageDown・PageUp で 10 行ずつ進み、端で止まる。何も選んでいない状態の PageUp は何もしない', () => {
+  renderDialog({
+    popularPosts: Array.from({ length: 25 }, (_, index) => ({ slug: `p${index}`, title: `記事 ${index}` })),
+  });
+
+  expect(fireEvent.keyDown(getInput(), { key: 'PageUp' })).toBe(true);
+  expect(getSelectedId()).toBeNull();
+
+  fireEvent.keyDown(getInput(), { key: 'Home' });
+  fireEvent.keyDown(getInput(), { key: 'PageDown' });
+  expect(getSelectedId()).toBe('search-result-p10');
+
+  fireEvent.keyDown(getInput(), { key: 'PageDown' });
+  fireEvent.keyDown(getInput(), { key: 'PageDown' });
+  expect(getSelectedId()).toBe('search-result-p24');
+
+  fireEvent.keyDown(getInput(), { key: 'PageUp' });
+  expect(getSelectedId()).toBe('search-result-p14');
+
+  fireEvent.keyDown(getInput(), { key: 'PageUp' });
+  fireEvent.keyDown(getInput(), { key: 'PageUp' });
+  expect(getSelectedId()).toBe('search-result-p0');
 });
 
 test('選んでいる行から ↑ を押した場合、1 つ前の行を選ぶ', () => {
