@@ -27,7 +27,8 @@ export function NotFoundContent({ posts }: Props) {
         </Stack>
       </Stack>
       <Stack className={LatestPostContainerStyle} gap={300}>
-        <PostSection posts={posts.slice(0, 4)} />
+        {/* 4 件に絞らない。カードは広い画面で 3 列に並び、4 件だと 1 枚だけ次の行に余るため */}
+        <PostSection posts={posts} />
       </Stack>
     </div>
   );
