@@ -4,7 +4,7 @@
 #
 # 使い方: bash scripts/cwv-measure.sh <lighthouse の実行ファイル> <出力ディレクトリ> <測るサイトの URL> [<分担>]
 #   <測るサイトの URL>  .github/workflows/preview.yml がデプロイしたプレビューの URL(例: https://<名前>.<サブドメイン>.workers.dev)。末尾に / を付けない
-#   <分担>  <番号>/<総数>(例: 1/12)。端末・ページ・回を通した測定の連番を総数で割った余りで分け、番号の担当だけ測る。省略すると全部測る
+#   <分担>  <番号>/<総数>(例: 1/12)。回・端末・ページを通した測定の連番を総数で割った余りで分け、番号の担当だけ測る。省略すると全部測る
 # job を並列に分けて待ち時間を縮めるための引数である。分担はページ単位にせず、1 回の測定を単位にする。
 # ページ単位だと、同じページの 3 回が同じ実行機に集まり、遅い実行機に当たると中央値もずれるため
 # (CI の実行機の速さは job 間で最大 1.7 倍違い、同じ job の中ではほぼ変わらない)。
@@ -35,7 +35,8 @@ runs=3 # 中央値を取るため奇数にする。1 回だと外れ値がその
 
 # CWV はモバイルとデスクトップを別々に評価する(web.dev)ため、両方測る。
 # desktop は Lighthouse の desktop プリセット(画面・回線・CPU の設定がデスクトップ用)で測る。
-form_factors=(mobile desktop)
+# mobile を先にしない。job の先頭で延びる TBT(下の測定ループを参照)が、mobile では判定を変えるため。desktop は延びても good に収まる。
+form_factors=(desktop mobile)
 
 # src/app のルートテンプレート 9 種類から 1 件ずつ選び、記事だけは HTML サイズが最大のものも加える。
 # prerender 済みの全ページは測りきれないため、型ごとの代表で見る。
@@ -53,6 +54,18 @@ paths=(
   /about
   /privacy
 )
+
+# 同じページの測定は、1 巡の測定数ずつ離れた連番になる。その間隔の倍数が分担の総数で割り切れると、別の回が同じ job に入り、
+# 分担の総数が 1 巡の測定数より多いと、同じページの複数の回が job の先頭に当たる。どちらも中央値がずれるだけで、結果からは気づけない。
+units_per_round=$((${#form_factors[@]} * ${#paths[@]}))
+if ((shard_count > 1)); then
+  for distance in $(seq 1 $((runs - 1))); do
+    if ((shard_count > units_per_round || distance * units_per_round % shard_count == 0)); then
+      echo "::error::分担の総数 ${shard_count} では、同じページの ${runs} 回を別々の job で測れません。1 巡の測定数は ${units_per_round} です。.github/workflows/cwv.yml の分担の数を変えてください"
+      exit 1
+    fi
+  done
+fi
 
 # 外部の広告・計測スクリプトの通信を止める。通したままだと LCP が数秒単位で揺れる
 # (/archive は 8 回中 4 回が 8.5 秒、残りが 2.4 秒に割れ、3 回の中央値でも吸収できない)。
@@ -87,8 +100,9 @@ lh_log="$(mktemp)"
 trap 'rm -f "$lh_log"' EXIT
 curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null "${base}/"
 
-# 端末ごとにページごとに runs 回ずつ測る。ファイル名の連番はゼロ埋めする。集計側はファイル名の順に読み、
-# その順が表のページ順になるため。
+# 同じページを runs 回続けて測らない。job の先頭の 1 回は TBT が数倍に延び、続けて測ると、分担したときに同じページの全部の回が
+# それぞれの job の先頭に当たって、延びた値が中央値に出る(/ の mobile で、約 60ms が 783ms になった)。
+# ファイル名の連番はゼロ埋めする。集計側はファイル名の順に読み、その順が表のページ順になるため。
 #
 # Lighthouse は進捗(LH:status)を 1 回あたり約 150 行 stderr に出し、60 回で 8,800 行を超える。
 # 成功時は捨て、失敗したときだけ全文を出す。--quiet は失敗の原因まで消すため使わない。
@@ -102,23 +116,23 @@ curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors 
 # (記事の一部は CodePen の埋め込みと webmention.io の取得を含み、これらは止めていない)。
 mkdir -p "$out_dir"
 unit=0
-for form_factor in "${form_factors[@]}"; do
-  # mobile は Lighthouse の既定と同じ値を明示する。配列を空にしないため
-  # (bash 3.2 は set -u のとき、空の配列の展開に失敗する)。
-  # 未知の端末は mobile として測らず、ここで止める(form_factors に足したら、ここにも足す)。
-  case "$form_factor" in
-    mobile) device_flags=(--form-factor=mobile) ;;
-    desktop) device_flags=(--preset=desktop) ;;
-    *)
-      echo "::error::cwv-measure.sh が対応していない端末です: ${form_factor}。device_flags をここに足す"
-      exit 1
-      ;;
-  esac
+for run in $(seq 1 "$runs"); do
+  for form_factor in "${form_factors[@]}"; do
+    # mobile は Lighthouse の既定と同じ値を明示する。配列を空にしないため
+    # (bash 3.2 は set -u のとき、空の配列の展開に失敗する)。
+    # 未知の端末は mobile として測らず、ここで止める(form_factors に足したら、ここにも足す)。
+    case "$form_factor" in
+      mobile) device_flags=(--form-factor=mobile) ;;
+      desktop) device_flags=(--preset=desktop) ;;
+      *)
+        echo "::error::cwv-measure.sh が対応していない端末です: ${form_factor}。device_flags をここに足す"
+        exit 1
+        ;;
+    esac
 
-  index=0
-  for path in "${paths[@]}"; do
-    index=$((index + 1))
-    for run in $(seq 1 "$runs"); do
+    index=0
+    for path in "${paths[@]}"; do
+      index=$((index + 1))
       unit=$((unit + 1))
       if (((unit - 1) % shard_count != shard_index - 1)); then
         continue
