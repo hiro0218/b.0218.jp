@@ -70,7 +70,16 @@ const POST_UPDATED_LATER_SAME_DAY: Post = {
   tags: ['react'],
 };
 
+const POST_TAG_USED_UP: Post = {
+  slug: 'post-tag-used-up',
+  title: 'Post Tag Used Up',
+  date: '2024-01-10',
+  content: '<p>body</p>',
+  tags: ['alpha', 'beta'],
+};
+
 const POSTS_BY_SLUG: Record<string, Post> = {
+  [POST_TAG_USED_UP.slug]: POST_TAG_USED_UP,
   [POST_UPDATED_BEFORE_DATE.slug]: POST_UPDATED_BEFORE_DATE,
   [POST_UPDATED_LATER_SAME_DAY.slug]: POST_UPDATED_LATER_SAME_DAY,
   [POST_WITH_SIMILAR.slug]: POST_WITH_SIMILAR,
@@ -91,6 +100,10 @@ const POSTS_LIST: PostSummary[] = [
   { slug: 'react-mate-2', title: 'React Mate 2', date: '2024-01-09', tags: ['react'] },
   { slug: 'post-lonely-tag', title: 'Post Lonely Tag', date: '2024-01-04', tags: ['onlytag'] },
   { slug: 'post-with-updated', title: 'Post With Updated', date: '2024-01-05', updated: '2024-02-01', tags: ['react'] },
+  { slug: 'post-tag-used-up', title: 'Post Tag Used Up', date: '2024-01-10', tags: ['alpha', 'beta'] },
+  { slug: 'alpha-mate-1', title: 'Alpha Mate 1', date: '2024-01-11', tags: ['alpha'] },
+  { slug: 'alpha-mate-2', title: 'Alpha Mate 2', date: '2024-01-12', tags: ['alpha'] },
+  { slug: 'beta-mate', title: 'Beta Mate', date: '2024-01-13', tags: ['beta'] },
 ];
 
 const TAGS_INDEX: TagIndex = {
@@ -98,6 +111,8 @@ const TAGS_INDEX: TagIndex = {
   rust: ['post-without-similar', 'post-multi-tag', 'rust-mate-1', 'rust-mate-2'],
   go: ['post-multi-tag'],
   onlytag: ['post-lonely-tag'],
+  alpha: ['post-tag-used-up', 'alpha-mate-1', 'alpha-mate-2'],
+  beta: ['post-tag-used-up', 'beta-mate'],
 };
 
 const TAGS_WITH_COUNT: TagCounts[] = [
@@ -105,6 +120,8 @@ const TAGS_WITH_COUNT: TagCounts[] = [
   { name: 'rust', count: 4 },
   { name: 'go', count: 1 },
   { name: 'onlytag', count: 1 },
+  { name: 'alpha', count: 3 },
+  { name: 'beta', count: 2 },
 ];
 
 const SIMILAR_POSTS_INDEX: PostSimilarityIndex = {
@@ -120,7 +137,12 @@ const POPULARITY_SCORES: PostPopularityScores = {
   'post-with-similar': { total: 100, ga: 80, hatena: 20 } satisfies PopularityDetail,
 };
 
-const RECENT_POSTS: ArticleSummary[] = [{ title: 'Recent', slug: 'recent-1', date: '2024/02/02', tags: ['x'] }];
+const RECENT_POSTS: ArticleSummary[] = [
+  { title: 'Recent', slug: 'recent-1', date: '2024/02/02', tags: ['x'] },
+  { title: 'React Mate 2', slug: 'react-mate-2', date: '2024/01/09', tags: ['react'] },
+  { title: 'Related Similar', slug: 'related-by-similarity', date: '2024/01/05', tags: ['react'] },
+  { title: 'Post With Similar', slug: 'post-with-similar', date: '2024/01/01', tags: ['react'] },
+];
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>();
@@ -147,7 +169,8 @@ vi.mock('@/lib/tag/derived', () => ({
 }));
 
 vi.mock('@/lib/post/list', () => ({
-  getRecentPosts: () => RECENT_POSTS,
+  getRecentPosts: (excludedSlugs?: ReadonlySet<string>) =>
+    RECENT_POSTS.filter((post) => !excludedSlugs?.has(post.slug)),
 }));
 
 const { getPostPageData } = await import('./getPostPageData');
@@ -218,6 +241,36 @@ describe('getPostPageData', () => {
 
     expect(data?.mostPopularTag?.name).toBe('react');
     expect(data?.sameTagPosts.map((post) => post.slug)).not.toContain(POST_MULTI_TAG.slug);
+  });
+
+  it('同じタグの記事が関連記事にもある場合、sameTagPosts から除く', () => {
+    const data = getPostPageData(POST_WITH_SIMILAR.slug);
+
+    expect(data?.similarPost.map((post) => post.slug)).toEqual(['related-by-similarity']);
+    expect(data?.sameTagPosts.map((post) => post.slug)).toEqual(['post-multi-tag', 'react-mate-1', 'react-mate-2']);
+  });
+
+  it('類似記事を先頭タグの記事で補った場合、同じ記事を sameTagPosts に重ねて出さない', () => {
+    const data = getPostPageData(POST_WITHOUT_SIMILAR.slug);
+
+    const similarSlugs = data?.similarPost.map((post) => post.slug) ?? [];
+    const sameTagSlugs = data?.sameTagPosts.map((post) => post.slug) ?? [];
+    expect(similarSlugs.length).toBeGreaterThan(0);
+    expect(sameTagSlugs.filter((slug) => similarSlugs.includes(slug))).toEqual([]);
+  });
+
+  it('最新の記事が表示中の記事か上の区画の記事の場合、recentPosts から除く', () => {
+    const data = getPostPageData(POST_WITH_SIMILAR.slug);
+
+    expect(data?.recentPosts.map((post) => post.slug)).toEqual(['recent-1']);
+  });
+
+  it('count が最大のタグの記事を関連記事が使い切った場合、次に count が大きいタグの記事を sameTagPosts に出す', () => {
+    const data = getPostPageData(POST_TAG_USED_UP.slug);
+
+    expect(data?.similarPost.map((post) => post.slug)).toEqual(['alpha-mate-1', 'alpha-mate-2']);
+    expect(data?.mostPopularTag?.name).toBe('beta');
+    expect(data?.sameTagPosts.map((post) => post.slug)).toEqual(['beta-mate']);
   });
 
   it('mostPopularTag の同タグ記事が自分のみの場合、mostPopularTag は undefined となり sameTagPosts は空になる', () => {

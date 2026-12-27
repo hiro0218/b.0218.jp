@@ -38,11 +38,16 @@ export const getPopularPost = (posts: PostSummary[], displayLimit: number): Post
     .map(formatPostSummary);
 };
 
-// モジュールロード時点の即時評価だと vi.mock で dist 依存を差し替える前に実行され
-// テスト不能だった。呼び出し時まで評価を遅延しメモ化する (SSG はビルド時に一度しか
-// 呼ばないため、遅延化しても結果は同一)。
-let recentPostsCache: PostSummary[] | undefined;
-export const getRecentPosts = (): PostSummary[] => {
-  recentPostsCache ??= getFilteredPosts().slice(0, RECENT_POST_DISPLAY_LIMIT).map(formatPostSummary);
-  return recentPostsCache;
-};
+const NO_EXCLUDED_SLUGS: ReadonlySet<string> = new Set();
+
+/**
+ * 新しい順に 6 件を返す。excludedSlugs の記事は、件数を切る前に除く。切った後に除くと、除いた数だけ件数が減るため。
+ * 結果はメモ化しない。getFilteredPosts がメモ化済みで、ここで行うのは 6 件を取り出して整形する処理だけのため。
+ */
+export const getRecentPosts = (excludedSlugs: ReadonlySet<string> = NO_EXCLUDED_SLUGS): PostSummary[] =>
+  getFilteredPosts()
+    .values()
+    .filter((post) => !excludedSlugs.has(post.slug))
+    .take(RECENT_POST_DISPLAY_LIMIT)
+    .map(formatPostSummary)
+    .toArray();
