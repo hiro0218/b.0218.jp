@@ -34,6 +34,9 @@ const nextConfig = {
   },
 
   experimental: {
+    // CI の Core Web Vitals に差が出ないことを理由に外さない。Lighthouse の模擬計測は CSS を取りに行く往復時間を数えず、
+    // 回線を実際に絞る計測（--throttling-method=devtools）では、外すとモバイルの FCP と LCP が 1 秒以上遅くなるため
+    inlineCss: true,
     scrollRestoration: false,
     ...getStaticGenerationConfig(),
     optimizePackageImports: [

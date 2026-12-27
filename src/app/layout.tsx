@@ -97,9 +97,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </AppLayout>
         </SearchProvider>
         <BrowserEffects />
-        <Suspense>
-          <ClientSideScrollRestorer />
-        </Suspense>
+        {/* div を外して Suspense を body の直下に置かない。hydration のときに React が境界の印を body から取り除き、全要素のスタイルが計算し直されるため */}
+        <div hidden>
+          <Suspense>
+            <ClientSideScrollRestorer />
+          </Suspense>
+        </div>
         <ThirdPartyScripts />
       </body>
     </html>

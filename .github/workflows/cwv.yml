@@ -23,80 +23,65 @@ permissions:
 
 jobs:
   cwv:
-    name: cwv (${{ matrix.form_factor }} ${{ matrix.shard_index }}/${{ matrix.shard_count }})
+    name: cwv (${{ matrix.shard_index }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
-    # 端末 2 つ × ページ 2 分担の 4 job に分けて並列に測る。直列では計測だけで 401 秒かかり、PR の待ち時間を決めていた。
     # 1 つの job に Lighthouse を並行して走らせる案は採らない。CPU を奪い合い、TBT と LCP の値が揺れるため。
+    # 12 より増やさない。同じ PR の e2e などと合わせて、アカウントの同時実行の上限(無料プランは 20 job)に近づき、待たされる job が出るため。
     timeout-minutes: 15
     strategy:
       matrix:
-        form_factor: [mobile, desktop]
-        shard_index: [1, 2]
-        shard_count: [2]
+        shard_index: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
-      - uses: Kesin11/actions-timeline@v4.0.0
-
       # 測る対象はデプロイ済みのプレビューなので、ビルドも node_modules も要らない。submodules(_article)も取らない。
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-
+      # setup-node を使わない。.node-version の版が実行環境に無く、ダウンロードと展開に 4〜7 秒かかるため。
+      # Lighthouse も集計のスクリプトも、ubuntu-latest に入っている Node で動く。
       # Lighthouse は package.json に入れず、この計測だけで使う。バージョンはここで固定する。
       - name: Install Lighthouse
         run: npm install --prefix "$RUNNER_TEMP/lighthouse" --no-audit --no-fund --ignore-scripts lighthouse@13.5.0
 
       - name: Measure Core Web Vitals
         env:
-          FORM_FACTOR: ${{ matrix.form_factor }}
-          SHARD: ${{ matrix.shard_index }}/${{ matrix.shard_count }}
+          SHARD: ${{ matrix.shard_index }}/${{ strategy.job-total }}
           URL: ${{ inputs.url }}
-        run: bash scripts/cwv-measure.sh "$RUNNER_TEMP/lighthouse/node_modules/.bin/lighthouse" cwv-reports "$URL" "$FORM_FACTOR" "$SHARD"
+        run: bash scripts/cwv-measure.sh "$RUNNER_TEMP/lighthouse/node_modules/.bin/lighthouse" cwv-reports "$URL" "$SHARD"
 
       # 集計用の job が受け取るための中間成果物。集計後の cwv-reports-<番号> が、人が見る成果物である。
       - name: Upload Lighthouse shard reports
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: cwv-shard-${{ github.run_id }}-${{ matrix.form_factor }}-${{ matrix.shard_index }}
+          name: cwv-shard-${{ github.run_id }}-${{ matrix.shard_index }}
           path: cwv-reports
           retention-days: 1
           if-no-files-found: ignore
 
-  cwv-summary:
+  # 集計と投稿を別の job に分けない。job を足すたびに、実行機の割り当て待ちと準備で 10〜25 秒延びるため。
+  # この job は書き込み権限を持つため、依存パッケージを入れない(集計のスクリプトは Node の標準機能だけで動く)。
+  cwv-report:
     runs-on: ubuntu-latest
     needs: cwv
-    if: success()
+    # 新しい push に置き換えられた実行(preview.yml の呼び出しの concurrency による cancel)は投稿しない。
+    # 呼び出しの cancel で、この呼び出し先の !cancelled() が false になるかは未確認なため、cwv の結果も見る。
+    # 失敗は投稿して、古い成功表を残さない。ただし job の timeout が cancelled になる場合は、投稿されず古い表が残りうる。
+    if: ${{ !cancelled() && needs.cwv.result != 'cancelled' }}
     timeout-minutes: 5
-    outputs:
-      body: ${{ steps.summary.outputs.body }}
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
+      # 計測の job には付けない。後処理に 3〜4 秒かかり、その間この job の開始が遅れるため
+      - uses: Kesin11/actions-timeline@v4.0.0
+
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-          cache: 'npm'
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        name: Install dependencies
-        run: npm ci --ignore-scripts
-
       - name: Download Lighthouse shard reports
+        if: needs.cwv.result == 'success'
         uses: actions/download-artifact@v8.0.2
         with:
           pattern: cwv-shard-${{ github.run_id }}-*
@@ -105,8 +90,9 @@ jobs:
 
       - name: Summarize
         id: summary
+        if: needs.cwv.result == 'success'
         run: |
-          node --require esbuild-register scripts/cwv-summary.ts cwv-reports > cwv-summary.md
+          node scripts/cwv-summary.ts cwv-reports > cwv-summary.md
           {
             echo '## Core Web Vitals'
             echo
@@ -122,28 +108,8 @@ jobs:
             echo "${delimiter}"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Upload Lighthouse reports
-        id: artifact
-        if: always()
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: cwv-reports-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
-          path: cwv-reports
-          retention-days: 14
-          if-no-files-found: ignore
-
-  cwv-comment:
-    runs-on: ubuntu-latest
-    needs: [cwv, cwv-summary]
-    # 新しい push に置き換えられた実行(preview.yml の呼び出しの concurrency による cancel)は投稿しない。
-    # 呼び出しの cancel で、この呼び出し先の !cancelled() が false になるかは未確認なため、各 job の結果も見る。
-    # 失敗は投稿して、古い成功表を残さない。ただし job の timeout が cancelled になる場合は、投稿されず古い表が残りうる。
-    if: github.event_name == 'pull_request' && !cancelled() && needs.cwv.result != 'cancelled' && needs.cwv-summary.result != 'cancelled'
-    timeout-minutes: 5
-    permissions:
-      pull-requests: write
-    steps:
       - name: Comment PR with Core Web Vitals
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           # header は隠しマーカーとして本文の末尾に付く(<!-- Sticky Pull Request Commentcore-web-vitals -->)。
@@ -153,4 +119,13 @@ jobs:
           message: |
             ## Core Web Vitals
 
-            ${{ needs.cwv-summary.outputs.body || '計測に失敗しました。実行ログで原因を確認してください。' }}
+            ${{ steps.summary.outputs.body || '計測に失敗しました。実行ログで原因を確認してください。' }}
+
+      - name: Upload Lighthouse reports
+        if: ${{ !cancelled() && needs.cwv.result == 'success' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: cwv-reports-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+          path: cwv-reports
+          retention-days: 14
+          if-no-files-found: ignore

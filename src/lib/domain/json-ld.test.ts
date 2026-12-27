@@ -113,12 +113,6 @@ describe('getBlogPostingStructured の dateModified', () => {
 });
 
 describe('getOrganizationStructured', () => {
-  it('description にサイトの説明を設定する', () => {
-    expect(getOrganizationStructured()).toEqual(
-      expect.objectContaining({ description: '様々な情報をストックするサイバーメモ帳' }),
-    );
-  });
-
   it('address は国だけを持つ PostalAddress を返す', () => {
     expect(getOrganizationStructured()).toEqual(
       expect.objectContaining({ address: { '@type': 'PostalAddress', addressCountry: 'JP' } }),

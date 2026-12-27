@@ -19,9 +19,10 @@ export const postLayoutFrame = css`
 /**
  * display: grid の SectionInner に重ねて使う。
  * AppLayout に記事ページかを渡さない。フッターの配置を AppLayout と Footer で二重に持ち、全ページの AppLayout の分岐が増えるため。
+ * main と footer は AppLayout の兄弟として置く。親子や順序を変えると、この規則が当たらなくなる。
  */
 export const postLayoutFooter = css`
-  :root:has([data-post-layout]) & {
+  main:has([data-post-layout]) ~ footer & {
     width: var(--sizes-container-lg);
     max-width: none;
 

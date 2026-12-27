@@ -1,7 +1,7 @@
 // Lighthouse が出力した LHR(JSON)を、端末(SP・PC)ごと・ページごとの中央値の表にして、
 // PR コメント用の Markdown にする。
 // scripts/cwv-measure.sh が出力したディレクトリを読む。使い方:
-//   node --require esbuild-register scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>
+//   node scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -32,6 +32,7 @@ export const METRICS = [
   {
     id: 'largest-contentful-paint',
     label: 'LCP',
+    url: 'https://web.dev/articles/lcp?hl=ja',
     good: 2500,
     poor: 4000,
     format: formatSeconds,
@@ -39,6 +40,7 @@ export const METRICS = [
   {
     id: 'cumulative-layout-shift',
     label: 'CLS',
+    url: 'https://web.dev/articles/cls?hl=ja',
     good: 0.1,
     poor: 0.25,
     format: (value: number) => value.toFixed(3),
@@ -46,6 +48,7 @@ export const METRICS = [
   {
     id: 'first-contentful-paint',
     label: 'FCP',
+    url: 'https://web.dev/articles/fcp?hl=ja',
     good: 1500,
     poor: 3000,
     format: formatSeconds,
@@ -53,6 +56,7 @@ export const METRICS = [
   {
     id: 'total-blocking-time',
     label: 'TBT',
+    url: 'https://web.dev/articles/tbt?hl=ja',
     good: 200,
     poor: 600,
     desktop: { good: 150, poor: 350 },
@@ -107,7 +111,8 @@ function renderSection(formFactor: string, reports: Lhr[]): string[] {
   return [
     `### ${FORM_FACTORS[formFactor]}`,
     '',
-    `| ページ | ${METRICS.map((metric) => metric.label).join(' | ')} |`,
+    // 別タブで開く指定(<a target="_blank">)にしない。GitHub が PR コメントの HTML から target 属性を取り除くため。
+    `| ページ | ${METRICS.map((metric) => `[${metric.label}](${metric.url})`).join(' | ')} |`,
     `| --- | ${METRICS.map(() => '---').join(' | ')} |`,
     ...rows,
     '',
@@ -165,10 +170,10 @@ export function summarize(reports: Lhr[]): string {
 
 // CLI として実行されたときだけ、ディレクトリ内の JSON を LHR として読み、結果を標準出力へ出す。
 // テストから import されたときは実行しない。
-if (require.main === module) {
+// require.main で判定しない。Node で直接実行すると ES module として読まれ、require が無いため。
+if (import.meta.main) {
   const dir = process.argv[2];
-  if (!dir)
-    throw new Error('使い方: node --require esbuild-register scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>');
+  if (!dir) throw new Error('使い方: node scripts/cwv-summary.ts <LHR の JSON があるディレクトリ>');
 
   // ファイル名の連番(例: mobile-03-1.json)は scripts/cwv-measure.sh が全ページに通しで振るため、名前順がページ順になる。
   const reports = readdirSync(dir)

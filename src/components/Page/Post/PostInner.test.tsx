@@ -6,7 +6,7 @@ import { PostInner } from './PostInner';
 
 test('記事ページの枠は、フッターが記事ページかを判定する属性を出す', async () => {
   const postLayoutSource = await commands.readFile('src/ui/styled/components/postLayout.ts');
-  const selector = postLayoutSource.match(/:root:has\(\[([\w-]+)\]\)/)?.[1];
+  const selector = postLayoutSource.match(/:has\(\[([\w-]+)\]\)/)?.[1];
 
   const { container } = render(<PostInner>本文</PostInner>);
 

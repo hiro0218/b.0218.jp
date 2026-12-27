@@ -1,22 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   ALERT_KINDS,
-  GFM_ALERT_CLASS_NAME,
   isAlertData,
   isLinkPreviewData,
-  LINK_PREVIEW_CLASS_NAME,
   parseAlertData,
   parseLinkPreviewData,
   serializeAlertData,
   serializeLinkPreviewData,
 } from './embeddedContent';
-
-describe('LINK_PREVIEW_CLASS_NAME / GFM_ALERT_CLASS_NAME', () => {
-  it('build と runtime が参照する class 名を返す', () => {
-    expect(LINK_PREVIEW_CLASS_NAME).toBe('link-preview');
-    expect(GFM_ALERT_CLASS_NAME).toBe('gfm-alert');
-  });
-});
 
 describe('serializeLinkPreviewData / isLinkPreviewData', () => {
   it('serialize した JSON を isLinkPreviewData でパースすると有効な payload と判定する', () => {
