@@ -20,7 +20,14 @@ const NOT_ADOPTED_VALUE_REASONS = {
   'text-indent': '「※」の注釈を扱う部品が無いため',
   'text-transform': `大文字のユーティリティは${NO_DECORATION}`,
 };
-const MANUAL_BREAK = '手動で改行を決める見出しが部品に無いため。記事の本文の改行は _article の側で決める';
+// 入れ子の & は展開せずに調べるので、base CSS の body の中の :is(&):has(dialog[open]) には当たらない。
+// その規則が /archive の読み込みで全要素の再計算を起こさないことは、トレースで確かめた
+const NOT_ADOPTED_SELECTORS = {
+  '/(^|[\\s>+~,(])(:root|html|body|\\*)([.#:[][^\\s>+~,]*)?:has\\(/':
+    ':has() を文書全体に付けています。main や部品など、範囲の狭い要素に付けてください。HTML の読み込み中に要素が挿入されるたびに、全要素のスタイルが計算し直されるためです',
+  '/\\.-w?br\\b/':
+    '手動の改行指定は採らない指定です。手動で改行を決める見出しが部品に無いため。記事の本文の改行は _article の側で決める',
+};
 
 /** `table` のキー（文字列か、/ で囲んだ正規表現）のうち、`name` に当たるものの値 */
 function reasonFor(table, name) {
@@ -294,8 +301,8 @@ module.exports = {
       },
     ],
     'selector-disallowed-list': [
-      ['/\\.-w?br\\b/'],
-      { message: (selector) => `"${selector}" の手動の改行指定は採らない指定です。${MANUAL_BREAK}` },
+      Object.keys(NOT_ADOPTED_SELECTORS),
+      { message: (selector) => `"${selector}": ${reasonFor(NOT_ADOPTED_SELECTORS, selector)}` },
     ],
     'rule-selector-property-disallowed-list': [
       Object.fromEntries(FIXED_PROPERTIES.map(({ selector, properties }) => [String(selector), properties])),
