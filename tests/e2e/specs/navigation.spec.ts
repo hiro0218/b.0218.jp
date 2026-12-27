@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+import { waitForHydration } from '../helpers/hydration';
+
+// サーバーで描いたナビが、読み込み後もデスクトップ幅で押せることを確かめる。閉じたナビを inert にする条件を誤ると、デスクトップの常に見えている項目まで押せなくなる
+test('デスクトップ幅の場合、ナビの項目を押すとそのページへ移動する', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('navigation', { name: 'ヘッダー' }).getByRole('link', { name: 'tags' }).click();
+
+  await expect(page).toHaveURL(/\/tags$/);
+});
+
+// 縮めたあとの非表示だけを確かめない。閉じたパネルが現れて消えても、遷移が終われば通るため、display の遷移の開始を記録する。
+// 利用者が閉じたときの記録も確かめる。記録の仕組みが壊れても、縮めた側の確認は通るため
+test('モバイル幅で開いたあとデスクトップ幅から縮めた場合、閉じたナビを動かさずに隠す', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await waitForHydration(page);
+  const nav = page.getByRole('navigation', { name: 'ヘッダー', includeHidden: true });
+  const toggle = page.getByRole('button', { name: /^ナビゲーションを(開く|閉じる)$/, includeHidden: true });
+  await toggle.click();
+  await page.setViewportSize({ width: 1200, height: 844 });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await nav.evaluate((element) => {
+    element.addEventListener('transitionrun', (event) => {
+      if (event.target === element && (event as TransitionEvent).propertyName === 'display') {
+        element.setAttribute('data-closing-motion', 'true');
+      }
+    });
+  });
+
+  await page.setViewportSize({ width: 800, height: 844 });
+  // transitionrun は、次の描画を待ってから届く
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+  await expect(nav).toBeHidden();
+  await expect(nav).not.toHaveAttribute('data-closing-motion');
+
+  await toggle.click();
+  await expect(nav).toBeVisible();
+  await toggle.click();
+
+  await expect(nav).toHaveAttribute('data-closing-motion', 'true');
+});
