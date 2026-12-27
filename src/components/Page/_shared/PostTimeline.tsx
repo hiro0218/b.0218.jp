@@ -133,6 +133,8 @@ const List = styled.ol`
 `;
 
 const Item = styled.li`
+  /* content-visibility: auto で画面外の描画を省かない。題名とタグの折り返しで行の高さが変わり、仮の高さ（contain-intrinsic-size）では合わない。
+     年別リンクの着地点と、記事から戻ったときの位置がずれるため */
   position: relative;
   row-gap: var(--spacing-75);
   padding: var(--timeline-item-padding-block) var(--timeline-item-padding-inline);
