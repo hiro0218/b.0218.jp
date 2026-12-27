@@ -8,6 +8,7 @@ import { BREAKPOINT } from '@/constants';
 import { useDisclosure } from '@/hooks/useDisclosure';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
 import { css, cx, styled } from '@/ui/styled';
+import { disclosurePanel } from '@/ui/styled/components/disclosurePanel';
 import { followingSurface } from '@/ui/styled/components/followingSurface';
 import { iconOnlyControl, stateLayerControl } from '@/ui/styled/components/stateLayerControl';
 
@@ -59,7 +60,7 @@ export function Navigation() {
           閉じる動きの間（display を保つ間）に項目へ焦点が入るため。デスクトップでは常に表示するので inert にしない */}
       <Nav
         aria-label="ヘッダー"
-        className={followingSurface}
+        className={cx(followingSurface, disclosurePanel)}
         data-expanded={hasOpened ? isExpanded : undefined}
         id={NAVIGATION_ID}
         inert={!isExpanded && !isDesktop}
@@ -87,11 +88,11 @@ const toggleStyle = css`
 `;
 
 const Nav = styled.nav`
-  display: none;
+  display: flex;
   gap: var(--navigation-link-gap);
 
   /* 開いたナビは、枠線や影を使わず、面（gray-75）で本文と区別する。
-     配置の指定を [data-expanded='true'] の中に置かない。閉じる動きの間に static へ戻り、ヘッダーの行の中へ落ちるため */
+     配置の指定を、開いている間（[data-expanded='true']）に絞らない。閉じる動きの間に static へ戻り、ヘッダーの行の中へ落ちるため */
   @media not all and (--isDesktop) {
     --navigation-link-gap: var(--spacing-75);
     position: absolute;
@@ -109,48 +110,22 @@ const Nav = styled.nav`
     overscroll-behavior: contain;
     background-color: var(--colors-gray-75);
     border-radius: var(--radii-md);
-    opacity: 0;
-    transform: scale(0.95);
     transform-origin: top right;
-
-    /* keyframes で開閉しない。開く途中に閉じると、最初のフレームへ跳んでから閉じるため。
-       transition を属性の外に置かない。開いていないナビも、デスクトップ幅から縮めると動くため。
-       transition-behavior は shorthand の後に置く（先に置くと shorthand が normal に戻す）。
-       Firefox は display の遷移に未対応で、閉じるときは動かずに消える */
-    &[data-expanded='true'],
-    &[data-expanded='false'] {
-      transition:
-        opacity var(--transition-normal),
-        transform var(--transition-normal),
-        display var(--transition-normal);
-      transition-behavior: allow-discrete;
-
-      @media (prefers-reduced-motion: reduce) {
-        transform: none;
-        transition-property: opacity, display;
-      }
-    }
 
     > a {
       justify-content: flex-start;
     }
 
-    &[data-expanded='true'] {
-      display: flex;
-      opacity: 1;
-      transform: scale(1);
-
-      @starting-style {
-        opacity: 0;
-        transform: scale(0.95);
-      }
+    /* inert（disclosurePanel）だけで隠さない。サーバーは画面幅を知らず、inert を付けられないため、読み込みの途中に一瞬現れる。
+       [data-expanded='false'] まで隠さない。inert を付け忘れても隠れて見え、気づけないため */
+    &:not([data-expanded='true'], [data-expanded='false']) {
+      display: none;
     }
   }
 
   @media (--isDesktop) {
     --navigation-link-gap: var(--spacing-100);
     position: relative;
-    display: inline-flex;
     align-items: center;
   }
 `;

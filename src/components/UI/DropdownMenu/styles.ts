@@ -26,13 +26,6 @@ export const Content = styled.div`
   right: 0;
   z-index: var(--z-index-base);
 
-  /*
-   * 閉じている間はボックスごと消す(visibility ではなく display)。Chrome はボックスが残る限り、
-   * 一度選んだ反転の向きを開閉をまたいで記憶するため
-   * (position-try-fallbacks: none への切り替えでは記憶は消えない。Chrome 153 で確認)。
-   * Anchor Positioning 未対応ブラウザの absolute 配置でも同じにして、開閉状態の作り方を 1 通りにする。
-   */
-  display: none;
   min-width: max-content;
   height: fit-content;
   padding: var(--spacing-75);
@@ -42,35 +35,9 @@ export const Content = styled.div`
   border-radius: var(--radii-sm);
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   box-shadow: var(--shadows-md);
-  opacity: 0;
-  transform: scale(0.95);
 
   /* 反転後の向きは CSS から判定できないため、向きに依存しない中央を起点にする。 */
   transform-origin: center;
-
-  /*
-   * 閉じるときは display: none になる前にフェードさせるため display も離散遷移させる。
-   * transition-behavior は shorthand の後に置く(先に置くと shorthand が normal に戻す)。
-   * Firefox は display の離散遷移に未対応なので閉じる側だけ即時に消える。
-   */
-  transition:
-    opacity var(--transition-normal),
-    transform var(--transition-normal),
-    display var(--transition-normal);
-  transition-behavior: allow-discrete;
-
-  &[data-expanded='true'] {
-    display: block;
-    opacity: 1;
-    transform: scale(1);
-
-    /* display: none から現れる最初のフレームの値。ここから上の opacity / transform へ遷移する。
-       表示状態を keyframes + forwards で作ると、閉じる側の transition が始まらないため通常の宣言にする */
-    @starting-style {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-  }
 
   & > a {
     display: flex;
@@ -82,7 +49,7 @@ export const Content = styled.div`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition: none;
+    --disclosure-panel-transition: 0s;
   }
 
   /*

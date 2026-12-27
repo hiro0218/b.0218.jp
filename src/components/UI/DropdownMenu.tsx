@@ -5,6 +5,7 @@ import { useId } from 'react';
 
 import { IconButton } from '@/components/UI/IconButton';
 import { useDisclosure } from '@/hooks/useDisclosure';
+import { disclosurePanel } from '@/ui/styled/components/disclosurePanel';
 
 import { Content, Root, triggerAnchorStyle } from './DropdownMenu/styles';
 
@@ -48,10 +49,10 @@ export function DropdownMenu({ title, triggerLabel, children }: DropdownMenuProp
         {title}
       </IconButton>
       <Content
+        className={disclosurePanel}
         data-expanded={isExpanded}
         id={panelId}
-        // 閉じるフェード中もボックスが残るので、その間に操作・フォーカスされないようにする
-        inert={isExpanded ? undefined : true}
+        inert={!isExpanded}
         onClick={handlePanelClick}
       >
         {children}
