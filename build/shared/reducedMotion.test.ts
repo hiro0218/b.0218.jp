@@ -53,10 +53,6 @@ const PAIRED_BY_IMPORTANT = new Map([
     'src/components/UI/IconSwap.tsx: transition: opacity var(--icon-swap-duration) var(--icon-swap-ease), transform var(--icon-swap-duration) var(--icon-swap-ease)',
     'Root の `> [data-icon]` が IconSlot を指して止める',
   ],
-  [
-    'src/components/Page/_shared/PostTimeline.tsx: transition: top var(--transition-slow), left var(--transition-slow), width var(--transition-slow), height var(--transition-slow), background-color var(--transition-fast), opacity var(--transition-fast)',
-    'hover の `::after` を、状態を問わない `&::after` が止める',
-  ],
 ]);
 
 const files = listFiles(['src']).filter((file) => /\.(css|ts|tsx)$/.test(file) && !TEST_OR_STORY.test(file));
