@@ -11,7 +11,8 @@ import { getModifiedDate } from '@/lib/utils/date';
 import type { ArticleSummary, PopularityDetail, Post } from '@/types/source';
 
 const LIMIT_TAG_LIST = 10;
-const RELATED_POSTS_LIMIT = 4;
+// 4 件にしない。カードは幅によって 1〜3 列に並び、4 件だと 3 列で 1 枚だけ次の行に余るため。6 件はどの列数でも割り切れる
+const RELATED_POSTS_LIMIT = 6;
 const HTML_SUFFIX_PATTERN = /\.html$/;
 
 type PostPageTag = {
