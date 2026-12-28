@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "prebuild": "bash build/prebuild.sh",
-    "build": "TZ='Asia/Tokyo' next build",
+    "build": "TZ='Asia/Tokyo' UV_THREADPOOL_SIZE=64 next build",
     "build:analyzer": "next analyze",
     "build:article": "TZ='Asia/Tokyo' NODE_OPTIONS='--disable-warning=ExperimentalWarning' node --require esbuild-register ./build/article",
     "build:ogp": "node --require esbuild-register ./build/ogp/index.ts",
