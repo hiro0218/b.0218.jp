@@ -180,7 +180,7 @@
     "unified": "11.0.5",
     "unist-util-visit": "5.2.0",
     "vitest": "5.1.2",
-    "wrangler": "4.176.0"
+    "wrangler": "4.176.1"
   },
   "overrides": {
     "react-stately": "$react-stately"
