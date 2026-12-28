@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import type { ComponentProps } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { SITE_URL } from '@/constants';
+import { SEARCH_LABELS } from './constants';
 import { createSearchEngine, type SearchEngine } from './engine';
 import { SearchDialog } from './SearchDialog';
 
@@ -387,7 +388,7 @@ test('エンジンの読み込み待ち中に入力を消した場合、古い�
   expect(search).not.toHaveBeenCalled();
 });
 
-test('エンジンの読み込みに失敗した場合、ログを残して結果を待ったままにし、次の入力でやり直す', async () => {
+test('エンジンの読み込みに失敗した場合、ログを残して失敗を表示し、次の入力でやり直す', async () => {
   vi.useFakeTimers();
   const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   loader.engine = null;
@@ -995,3 +996,20 @@ test.each(['shiftKey', 'metaKey', 'ctrlKey', 'altKey'])(
     expect(getSelectedId()).toBeNull();
   },
 );
+
+test('読み込みに失敗したあと Enter を押した場合、同じ語で読み込み直す', async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  loader.engine = null;
+  loader.loadSearchEngine.mockRejectedValueOnce(new Error('network error'));
+  renderDialog();
+  typeQuery('css');
+  await act(async () => {});
+  expect(screen.getByRole('status').textContent).toBe(SEARCH_LABELS.searchFailed);
+
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+  await act(async () => {});
+
+  expect(loader.loadSearchEngine).toHaveBeenCalledTimes(2);
+  expect(getOptionTexts()).toEqual(['CSS の基礎', 'React と CSS の設計']);
+});

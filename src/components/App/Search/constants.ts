@@ -10,4 +10,5 @@ export const SEARCH_LABELS = {
   clearQuery: 'キーワードを消す',
   closeDialog: '検索を閉じる',
   siteSearch: 'サイト内検索',
+  searchFailed: '検索データを読み込めませんでした。Enter キーでもう一度試せます。',
 } as const;

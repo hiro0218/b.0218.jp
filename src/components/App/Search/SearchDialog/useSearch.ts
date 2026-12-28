@@ -67,10 +67,11 @@ function rememberQuery(query: string) {
   setLocalStorage(RECENT_SEARCHES_KEY, next);
 }
 
-/** 未入力のときは候補、エンジンの読み込みを待っている間は loading。読み込みに失敗したら loading のまま次の入力を待つ */
+/** 未入力のときは候補、エンジンの読み込みを待っている間は loading、読み込みに失敗したら error */
 type SearchState =
   | { kind: 'suggestions' }
   | { kind: 'loading'; query: string }
+  | { kind: 'error'; query: string }
   | { kind: 'results'; query: string; results: SearchResult[] };
 
 function toSearchState(query: string): SearchState {
@@ -190,7 +191,10 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
       .then((engine) => {
         if (!isStale) setState({ kind: 'results', query: pendingQuery, results: engine.search(pendingQuery) });
       })
-      .catch((error) => console.error('Failed to load search engine:', error));
+      .catch((error) => {
+        console.error('Failed to load search engine:', error);
+        if (!isStale) setState({ kind: 'error', query: pendingQuery });
+      });
 
     return () => {
       isStale = true;
