@@ -4,9 +4,12 @@
  */
 
 import { filesize as originalFilesize } from 'filesize';
+import fs from 'fs';
 import path from 'path';
 import { DETAILS_GLOBAL_BUNDLE, renderDetailsPageChanges } from '../templates.js';
-import { BUILD_OUTPUT_DIRECTORY, getOptions, safeReadJSON, safeWriteFile } from '../utils.js';
+import { BUILD_OUTPUT_DIRECTORY, getOptions, readGraph, safeReadJSON, safeWriteFile } from '../utils.js';
+import { buildAlerts, deriveState } from './alert.js';
+import { ALERT_MARKER, renderNotice, renderSummary } from './alert-notice.js';
 
 // Override default filesize options to display a non-breakable space as a spacer.
 const filesize = (bytes) => originalFilesize(bytes, { spacer: ' ' });
@@ -15,7 +18,7 @@ const filesize = (bytes) => originalFilesize(bytes, { spacer: ' ' });
 const TRIVIAL_CHANGE_THRESHOLD = 0.01;
 
 export function runCompare() {
-  const { name: packageName, budget, budgetPercentIncreaseRed } = getOptions();
+  const { name: packageName, budget, budgetPercentIncreaseRed, alertIncreaseBytes: threshold } = getOptions();
   const analyzeDirectory = path.join(process.cwd(), BUILD_OUTPUT_DIRECTORY, 'analyze');
 
   const currentBundlePath = path.join(analyzeDirectory, '__bundle_analysis.json');
@@ -26,8 +29,15 @@ export function runCompare() {
   }
 
   const baseBundle = safeReadJSON(path.join(analyzeDirectory, 'base/bundle/__bundle_analysis.json'));
+  const alerts = baseBundle && buildAlerts({ base: baseBundle, head: currentBundle, graph: readGraph(), threshold });
+
+  const previousCommentPath = path.join(analyzeDirectory, 'previous-comment.md');
+  const wasAlerted =
+    fs.existsSync(previousCommentPath) && fs.readFileSync(previousCommentPath, 'utf8').includes(ALERT_MARKER);
+  const notice = { state: deriveState({ alerts, wasAlerted }), alerts, threshold };
 
   const output = buildReport({
+    notice: renderNotice(notice),
     currentBundle,
     baseBundle,
     packageName,
@@ -36,6 +46,7 @@ export function runCompare() {
   });
 
   safeWriteFile(path.join(analyzeDirectory, '__bundle_analysis_comment.txt'), output.trim());
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, renderSummary(notice));
 
   return output;
 }
@@ -43,6 +54,7 @@ export function runCompare() {
 /**
  * バンドル比較レポート本文を生成する
  * @param {object} params - レポート生成パラメータ
+ * @param {string} params.notice - 見出しの直後に入れる、初期 JS の増加についての Markdown
  * @param {object} params.currentBundle - 現在のバンドル解析データ
  * @param {object|null} params.baseBundle - 比較対象のバンドル解析データ。無ければ null
  * @param {string} params.packageName - パッケージ名
@@ -50,8 +62,8 @@ export function runCompare() {
  * @param {number} params.budgetPercentIncreaseRed - 赤判定の増加率
  * @returns {string} Markdown本文
  */
-function buildReport({ currentBundle, baseBundle, packageName, budget, budgetPercentIncreaseRed }) {
-  const heading = `## 📦 Next.js Bundle Analysis for ${packageName}\n\n`;
+function buildReport({ notice, currentBundle, baseBundle, packageName, budget, budgetPercentIncreaseRed }) {
+  const heading = `## 📦 Next.js Bundle Analysis for ${packageName}\n\n${notice}`;
 
   if (!baseBundle) return `${heading}Base bundle not available; skipped comparison.`;
 
