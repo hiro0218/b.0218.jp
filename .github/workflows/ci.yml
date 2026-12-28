@@ -76,9 +76,9 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: build-output
+          # .next を丸ごと入れない。e2e は out を配信し、バンドル分析は out と prerender-manifest.json だけを読む。.next/server(約 580 MB)は out と同じ内容で、どのジョブも読まない
           path: |
-            .next
-            !.next/cache
+            .next/prerender-manifest.json
             out
           retention-days: 1
           include-hidden-files: true

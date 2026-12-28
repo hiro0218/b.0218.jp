@@ -21,6 +21,9 @@ import { BUILD_OUTPUT_DIRECTORY, safeReadJSON, safeWriteFile } from '../utils.js
 
 const SCRIPT_TAG = /<script\b[^>]*\bsrc="\/_next\/([^"]+)"[^>]*>/g;
 
+// HTML と JS を .next/server/app と .next/static から読まない。同じファイルが out にあり、.next から読むと CI の成果物に .next/server(約 580 MB)を入れる必要があるため
+const EXPORT_DIRECTORY = 'out';
+
 export function runReport() {
   const nextMetaRoot = path.join(process.cwd(), BUILD_OUTPUT_DIRECTORY);
   try {
@@ -38,6 +41,8 @@ export function runReport() {
     throw new Error(`prerender-manifest.json not found at ${prerenderManifestPath}`);
   }
 
+  const exportRoot = path.join(process.cwd(), EXPORT_DIRECTORY);
+  const scriptRoot = path.join(exportRoot, '_next');
   const memoryCache = new Map();
 
   // ルートの全ページを読まない。同じルートのページは同じ JS を読むため、最初の 1 ページだけを読む
@@ -50,24 +55,24 @@ export function runReport() {
     }
 
     const fileName = routePath === '/' ? 'index' : routePath.slice(1);
-    const html = fs.readFileSync(path.join(nextMetaRoot, 'server/app', `${fileName}.html`), 'utf8');
+    const html = fs.readFileSync(path.join(exportRoot, `${fileName}.html`), 'utf8');
     scriptsByRoute.set(route.srcRoute, extractScripts(html));
   }
 
   if (scriptsByRoute.size === 0) {
-    throw new Error(`No prerendered page found in ${path.join(nextMetaRoot, 'server/app')}`);
+    throw new Error(`No prerendered page found in ${exportRoot}`);
   }
 
   // 全ルートの HTML が共通して読む JS が、グローバルのバンドル
   const globalScripts = [...scriptsByRoute.values()].reduce((common, scripts) =>
     common.filter((script) => scripts.includes(script)),
   );
-  const globalBundleSizes = getScriptSizes(globalScripts, nextMetaRoot, memoryCache);
+  const globalBundleSizes = getScriptSizes(globalScripts, scriptRoot, memoryCache);
 
   const allPageSizes = {};
   for (const [route, scripts] of scriptsByRoute) {
     const ownScripts = scripts.filter((script) => !globalScripts.includes(script));
-    allPageSizes[route] = getScriptSizes(ownScripts, nextMetaRoot, memoryCache);
+    allPageSizes[route] = getScriptSizes(ownScripts, scriptRoot, memoryCache);
   }
 
   const rawData = JSON.stringify({
@@ -90,7 +95,7 @@ export function runReport() {
 }
 
 /**
- * HTML が初回に読み込む JS の、ビルド出力からの相対パスを返す
+ * HTML が初回に読み込む JS の、_next からの相対パスを返す
  * 外部のスクリプト（広告・計測など）は、ビルドの成果物ではないので含めない
  * @param {string} html - 静的 HTML
  * @returns {string[]} 例: static/chunks/xxxx.js
@@ -109,10 +114,10 @@ function extractScripts(html) {
   return [...scripts];
 }
 
-function getScriptSizes(scriptPaths, nextMetaRoot, memoryCache) {
+function getScriptSizes(scriptPaths, scriptRoot, memoryCache) {
   const res = scriptPaths.reduce(
     (acc, scriptPath) => {
-      const [rawSize, gzipSize] = getScriptSize(scriptPath, nextMetaRoot, memoryCache);
+      const [rawSize, gzipSize] = getScriptSize(scriptPath, scriptRoot, memoryCache);
       acc.raw += rawSize;
       acc.gzip += gzipSize;
       return acc;
@@ -125,14 +130,14 @@ function getScriptSizes(scriptPaths, nextMetaRoot, memoryCache) {
 /**
  * Calculates the raw and gzipped size of a single script file
  * Uses an in-memory cache to avoid re-calculating sizes for the same file
- * @param {string} scriptPath - Relative path to the script file from Next.js build output
- * @param {string} nextMetaRoot - Next.js build output root
+ * @param {string} scriptPath - Relative path to the script file from the exported _next directory
+ * @param {string} scriptRoot - The exported _next directory
  * @param {Map<string, [number, number]>} memoryCache - サイズキャッシュ
  * @returns {[number, number]} Tuple of [rawSize, gzipSize] in bytes
  */
-function getScriptSize(scriptPath, nextMetaRoot, memoryCache) {
+function getScriptSize(scriptPath, scriptRoot, memoryCache) {
   const encoding = 'utf8';
-  const p = path.join(nextMetaRoot, scriptPath);
+  const p = path.join(scriptRoot, scriptPath);
 
   let rawSize, gzipSize;
   if (memoryCache.has(p)) {
