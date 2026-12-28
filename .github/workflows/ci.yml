@@ -188,22 +188,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # node_modules を用意しない。.github/scripts の依存だけで動くため
       - name: Install Node.js
         uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
-          cache: 'npm'
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        name: Install dependencies
-        run: npm ci --ignore-scripts
+          package-manager-cache: false
 
       - parallel:
           - name: Install bundle analysis scripts dependencies
