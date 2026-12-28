@@ -970,3 +970,28 @@ test('閉じる途中に開き直したあとで、閉じたときの close が�
 
   expect(onRequestCloseAction).not.toHaveBeenCalled();
 });
+
+test('検索の実行を待つ間に ↓ と Enter を押した場合、入力した語の結果を開く', () => {
+  vi.useFakeTimers();
+  renderDialog();
+
+  fireEvent.change(getInput(), { target: { value: 'next.js' } });
+  fireEvent.keyDown(getInput(), { key: 'ArrowDown' });
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+
+  expect(router.push).toHaveBeenCalledWith('/nextjs.html');
+});
+
+test.each(['shiftKey', 'metaKey', 'ctrlKey', 'altKey'])(
+  '%s を伴う移動キーの場合、行を選ばず入力欄の動作に任せる',
+  (modifier) => {
+    vi.useFakeTimers();
+    renderDialog();
+    typeQuery('css');
+
+    const isNotPrevented = fireEvent.keyDown(getInput(), { key: 'Home', [modifier]: true });
+
+    expect(isNotPrevented).toBe(true);
+    expect(getSelectedId()).toBeNull();
+  },
+);
