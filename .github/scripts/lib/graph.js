@@ -6,6 +6,7 @@
  */
 
 const CLIENT_OUTPUT = '[client-fs]/_next/';
+const SCHEMA_VERSION = 1;
 
 /**
  * @param {string} jsonl - `next analyze export` の出力(JSON Lines)
@@ -16,7 +17,12 @@ export function parseGraph(jsonl) {
     .split('\n')
     .filter(Boolean)
     .map((line) => JSON.parse(line));
-  const { module = [], route = [], part = [] } = Object.groupBy(records, ({ type }) => type);
+  const { meta = [], module = [], route = [], part = [] } = Object.groupBy(records, ({ type }) => type);
+
+  // 知らない版を読み進めない。項目の形が違うと、経路の探索が途中で例外になり、比較のコメントごと出なくなるため
+  if (records.length > 0 && meta[0]?.schema_version !== SCHEMA_VERSION) {
+    throw new Error(`Unsupported schema_version: ${meta[0]?.schema_version}`);
+  }
 
   return {
     entries: new Map(route.map((record) => [record.route, record.entries.flatMap(listClientModules)])),

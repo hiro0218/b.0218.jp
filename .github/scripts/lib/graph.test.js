@@ -27,7 +27,15 @@ const route = (name, bootstrap, references) => ({
     },
   ],
 });
-const graphOf = (...records) => parseGraph(`${records.map((record) => JSON.stringify(record)).join('\n')}\n`);
+const meta = (schema_version = 1) => ({ type: 'meta', schema_version });
+const toJsonl = (...records) => `${records.map((record) => JSON.stringify(record)).join('\n')}\n`;
+const graphOf = (...records) => parseGraph(toJsonl(meta(), ...records));
+
+test('知らない版のグラフの場合、読まずに例外を投げる', () => {
+  const jsonl = toJsonl(meta(2), part('/', '[client-fs]/_next/static/chunks/a.js', 'src/a.ts', 100));
+
+  expect(() => parseGraph(jsonl)).toThrow('schema_version');
+});
 
 test('ルートが初回に読み込むチャンクのモジュールだけを、パスごとに合計して返す', () => {
   const graph = graphOf(
