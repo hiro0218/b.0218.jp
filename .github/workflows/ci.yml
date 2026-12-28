@@ -32,22 +32,8 @@ jobs:
           persist-credentials: false
           submodules: true
 
-      - name: Install Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-          package-manager-cache: false
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        name: Install dependencies
-        run: npm ci --ignore-scripts
+      - name: Set up Node.js and node_modules
+        uses: $/.github/actions/setup-node-modules
 
       - parallel:
           - name: Generate Panda CSS
@@ -101,22 +87,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-          package-manager-cache: false
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        name: Install dependencies
-        run: npm ci --ignore-scripts
+      - name: Set up Node.js and node_modules
+        uses: $/.github/actions/setup-node-modules
 
       - parallel:
           - name: Download build artifact
