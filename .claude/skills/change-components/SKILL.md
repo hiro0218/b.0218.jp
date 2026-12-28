@@ -1,6 +1,6 @@
 ---
 name: change-components
-description: コンポーネントを追加・改名する。「コンポーネントを追加して」「部品を作って」「〜を UI に切り出して」「〜を改名して」「〜を Page 層へ移して」「story を足して」と言われたときに使う。対象は src/components/ 配下と、その story。
+description: src/components/ 配下の部品と、その story を足す・改名する・別の層へ移すときに使う。既存の実装を部品へ切り出す依頼、story だけを足す依頼、部品の命名を見直す依頼、改名するかどうかの検討も範囲である。依頼から src/components/ 配下か story が対象と見込めれば、コードを読む前に呼ぶ。
 ---
 
 # コンポーネントを追加・改名する
