@@ -17,8 +17,8 @@ describe('initializeSmoothScroll', () => {
     cleanup = undefined;
   });
 
-  const clickLink = () => {
-    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+  const clickLink = (init?: MouseEventInit) => {
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
     screen.getByRole('link').dispatchEvent(event);
     return event;
   };
@@ -116,6 +116,38 @@ describe('initializeSmoothScroll', () => {
     clickLink();
 
     expect(scrollSpy.mock.calls).toEqual([[{ behavior: 'smooth' }], [{ behavior: 'instant' }]]);
+  });
+
+  it.each([
+    ['Cmd', { metaKey: true }],
+    ['Ctrl', { ctrlKey: true }],
+    ['Shift', { shiftKey: true }],
+    ['Alt', { altKey: true }],
+    ['中ボタン', { button: 1 }],
+  ])('%s を伴うクリックの場合、ブラウザの動作に任せる', (_, init) => {
+    document.body.innerHTML = `
+      <a id="link" href="#section">Section</a>
+      <h2 id="section">Section</h2>
+    `;
+    const pushStateSpy = vi.spyOn(history, 'pushState');
+
+    cleanup = initializeSmoothScroll(runImmediately);
+    const event = clickLink(init);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(pushStateSpy).not.toHaveBeenCalled();
+  });
+
+  it('target="_blank" のリンクの場合、ブラウザの動作に任せる', () => {
+    document.body.innerHTML = `
+      <a id="link" href="#section" target="_blank">Section</a>
+      <h2 id="section">Section</h2>
+    `;
+
+    cleanup = initializeSmoothScroll(runImmediately);
+    const event = clickLink();
+
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('存在しない id の場合は preventDefault しない', () => {
