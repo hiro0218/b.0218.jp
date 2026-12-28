@@ -58,6 +58,9 @@ const focusOnTarget = (element: HTMLElement): void => {
   );
 };
 
+const isModifiedClick = (event: MouseEvent): boolean =>
+  event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
 /** URL を更新したあとに実行したい処理を受け取り、ルーターの再描画が確定してから実行する */
 type RunAfterUrlUpdate = (task: () => void) => void;
 
@@ -69,11 +72,14 @@ type RunAfterUrlUpdate = (task: () => void) => void;
 const createClickHandler =
   (runAfterUrlUpdate: RunAfterUrlUpdate) =>
   (event: MouseEvent): void => {
+    // 修飾キーや左以外のボタンのクリックを横取りしない。新しいタブやウィンドウで開けなくなるため
+    if (isModifiedClick(event)) return;
+
     const eventTarget = event.target;
     if (!(eventTarget instanceof Element)) return;
 
     const element = eventTarget.closest<HTMLAnchorElement>('a[href*="#"]');
-    if (!element || !isSamePageLink(element)) return;
+    if (!element || element.target === '_blank' || !isSamePageLink(element)) return;
 
     const hash = element.hash;
     const target = getTarget(hash);

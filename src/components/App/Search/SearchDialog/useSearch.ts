@@ -67,10 +67,11 @@ function rememberQuery(query: string) {
   setLocalStorage(RECENT_SEARCHES_KEY, next);
 }
 
-/** 未入力のときは候補、エンジンの読み込みを待っている間は loading。読み込みに失敗したら loading のまま次の入力を待つ */
+/** 未入力のときは候補、エンジンの読み込みを待っている間は loading、読み込みに失敗したら error */
 type SearchState =
   | { kind: 'suggestions' }
   | { kind: 'loading'; query: string }
+  | { kind: 'error'; query: string }
   | { kind: 'results'; query: string; results: SearchResult[] };
 
 function toSearchState(query: string): SearchState {
@@ -94,8 +95,8 @@ const ROW_MOVES = new Map<string, RowMove>([
   ['End', (_current, last) => last],
 ]);
 
-const findNextIndex = (key: string, current: number, count: number): number | null =>
-  ROW_MOVES.get(key)?.(current, count - 1) ?? null;
+const hasModifierKey = (event: KeyboardEvent): boolean =>
+  event.shiftKey || event.metaKey || event.ctrlKey || event.altKey;
 
 const toRecentOption = (query: string, index: number): SearchOption => ({
   kind: 'recent',
@@ -145,6 +146,15 @@ function useShownIndex(
   return { shownIndex: isFocusOutside ? -1 : focusedIndex, handleFocus };
 }
 
+// rows の順を、描画の順（最近の検索 → 記事）と変えない。変えると、↑↓ で移る順が見た目の順とずれる
+function toRows(state: SearchState, recentQueries: string[], popularPosts: PopularPost[]): SearchOption[] {
+  if (state.kind === 'suggestions') {
+    return [...recentQueries.map(toRecentOption), ...popularPosts.map(toPostOption)];
+  }
+
+  return state.kind === 'results' ? state.results.map(toPostOption) : [];
+}
+
 type UseSearchOptions = {
   popularPosts: PopularPost[];
   inputRef: RefObject<HTMLInputElement | null>;
@@ -171,11 +181,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
   const results = state.kind === 'results' ? state.results : null;
   const pendingQuery = state.kind === 'loading' ? state.query : null;
   const mode: SearchMode = state.kind === 'suggestions' ? 'suggestions' : 'results';
-  // rows の順を、描画の順（最近の検索 → 記事）と変えない。変えると、↑↓ で移る順が見た目の順とずれる
-  const rows: SearchOption[] =
-    mode === 'suggestions'
-      ? [...recentQueries.map(toRecentOption), ...popularPosts.map(toPostOption)]
-      : (results ?? []).map(toPostOption);
+  const rows = toRows(state, recentQueries, popularPosts);
 
   useEffect(() => {
     if (pendingQuery === null) return;
@@ -185,7 +191,10 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
       .then((engine) => {
         if (!isStale) setState({ kind: 'results', query: pendingQuery, results: engine.search(pendingQuery) });
       })
-      .catch((error) => console.error('Failed to load search engine:', error));
+      .catch((error) => {
+        console.error('Failed to load search engine:', error);
+        if (!isStale) setState({ kind: 'error', query: pendingQuery });
+      });
 
     return () => {
       isStale = true;
@@ -224,6 +233,8 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     // 読み込み待ち（loading）では先頭を選ばない。結果が届いた時点で、押していない Enter の分まで先頭が選ばれるため
     setFocusedIndex(selectsFirst && next.kind === 'results' ? 0 : -1);
     if (trimmed === '') removeSessionStorage(SEARCH_STATE_KEY);
+
+    return next;
   };
 
   const changeInput = (value: string) => {
@@ -292,6 +303,22 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     }
   };
 
+  const moveSelection = (event: KeyboardEvent<HTMLElement>) => {
+    // 修飾キーを伴う操作を行の移動にしない。Shift+Home などの文字の選択ができなくなるため
+    const move = hasModifierKey(event) ? undefined : ROW_MOVES.get(event.key);
+    if (!move) return;
+
+    // 検索の実行を待つ間は、表示中の古い行を動かさない。打った語と関係のない行を Enter が開くため
+    const isPending = inputValue.trim() !== query;
+    const targetRows = isPending ? toRows(commit(inputValue), recentQueries, popularPosts) : rows;
+    const nextIndex = move(isPending ? -1 : focusedIndex, targetRows.length - 1);
+    // 行が無いときは preventDefault しない。0 件のときに、入力欄の Home・End（カーソルの移動）まで止めると、語を直せなくなるため
+    if (nextIndex === null || targetRows.length === 0) return;
+
+    event.preventDefault();
+    setFocusedIndex(nextIndex);
+  };
+
   // キー操作を入力欄だけに付けない。クリックで焦点が行へ移ることがあり、そのときにキー操作を受けられなくなる
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (isImeComposing(event.nativeEvent)) {
@@ -312,12 +339,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
       return;
     }
 
-    const nextIndex = findNextIndex(event.key, focusedIndex, rows.length);
-    // 行が無いときは preventDefault しない。0 件のときに、入力欄の Home・End（カーソルの移動）まで止めると、語を直せなくなるため
-    if (nextIndex === null || rows.length === 0) return;
-
-    event.preventDefault();
-    setFocusedIndex(nextIndex);
+    moveSelection(event);
   };
 
   return {

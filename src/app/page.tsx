@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { feedAlternateTypes } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
 import { pageSections } from '@/components/Page/_shared/pageSections';
 import { PostSection } from '@/components/Page/_shared/PostSection';
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: SITE_URL,
+    types: feedAlternateTypes,
   },
 };
 

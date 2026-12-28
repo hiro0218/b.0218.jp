@@ -2,7 +2,7 @@ import '@/ui/styles/globals.css';
 
 import type { Metadata, Viewport } from 'next/types';
 import { Suspense } from 'react';
-import { openGraph } from '@/app/_metadata';
+import { feedAlternateTypes, openGraph, twitterDefaults } from '@/app/_metadata';
 import { Footer } from '@/components/App/Footer';
 import { Header } from '@/components/App/Header';
 import { AppLayout } from '@/components/App/Layout/AppLayout';
@@ -17,7 +17,6 @@ import {
   DOMAIN,
   MAIN_CONTENT_ID,
   SITE_DESCRIPTION,
-  SITE_FEED_PATH,
   SITE_NAME,
   SITE_URL,
   URL,
@@ -51,16 +50,10 @@ export const metadata: Metadata = {
     },
   ],
   alternates: {
-    types: {
-      'application/rss+xml': SITE_FEED_PATH,
-    },
+    types: feedAlternateTypes,
   },
   openGraph: openGraph,
-  twitter: {
-    card: 'summary',
-    site: '@hiro0218',
-    creator: '@hiro0218',
-  },
+  twitter: twitterDefaults,
   formatDetection: {
     telephone: false,
   },

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next/types';
-import { SCREEN_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/constants';
+import { SCREEN_IMAGE, SITE_DESCRIPTION, SITE_FEED_PATH, SITE_NAME, SITE_URL, X_ACCOUNT } from '@/constants';
 
 export const openGraph: Metadata['openGraph'] = {
   type: 'website',
@@ -14,6 +14,15 @@ export const openGraph: Metadata['openGraph'] = {
     },
   ],
 };
+
+// Next.js は alternates・twitter を、ページの指定で丸ごと置き換える（layout の値と混ぜない）。指定するページは、次の値を含める
+export const feedAlternateTypes = { 'application/rss+xml': SITE_FEED_PATH };
+
+export const twitterDefaults = {
+  card: 'summary',
+  site: `@${X_ACCOUNT}`,
+  creator: `@${X_ACCOUNT}`,
+} satisfies Metadata['twitter'];
 
 type GetMetadataProps = Pick<Metadata, 'alternates' | 'openGraph' | 'twitter' | 'robots' | 'other'> & {
   title: string;
@@ -41,6 +50,7 @@ export const getMetadata = ({
     description,
     alternates: {
       canonical: url,
+      types: feedAlternateTypes,
       ...alternates,
     },
     openGraph: {
@@ -50,7 +60,7 @@ export const getMetadata = ({
       description,
       ...customOpenGraph,
     },
-    twitter,
+    twitter: { ...twitterDefaults, ...twitter },
     robots,
     other,
   };

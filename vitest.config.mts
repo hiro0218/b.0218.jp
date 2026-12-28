@@ -93,7 +93,8 @@ export default defineConfig({
           setupFiles: ['./vitest.unit.setup.ts'],
           include: ['**/*.test.{js,ts,jsx,tsx}'],
           // .claude/worktrees は別ブランチの作業ツリーで、自分の node_modules を持つため、拾うと React が二重になって落ちる
-          exclude: [...configDefaults.exclude, '.claude/**', ...DOM_TESTS],
+          // _article は別リポジトリ（サブモジュール）のテストで、Vitest は suite を見つけられずに失敗する
+          exclude: [...configDefaults.exclude, '.claude/**', '_article/**', ...DOM_TESTS],
         },
       },
       {
