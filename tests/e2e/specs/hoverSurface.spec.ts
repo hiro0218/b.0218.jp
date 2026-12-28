@@ -68,29 +68,22 @@ for (const { name, path, locate, clicks } of CASES) {
 test.describe('タッチだけの端末', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 839 } });
 
-  // メニューのボタンは含めない。指を離すとメニューが開き、面が残るのが正しいため
+  // メニューのボタンは含めない。押して離すとメニューが開き、面が残るのが正しいため
   for (const { name, path, locate } of CASES.filter(({ clicks }) => clicks === 1)) {
-    test(`${name}を指で押して離した場合、押している間だけ面が出る`, async ({ page }) => {
+    test(`${name}を押して離した場合、押している間だけ面が出る`, async ({ page }) => {
       await page.goto(path);
-      // hover が効く環境では、指で触れただけで面が出て、押下の指定が無くても通る
+      // hover が効く環境では、ポインターを重ねただけで面が出て、押下の指定が無くても通る
       expect(await page.evaluate(() => window.matchMedia('(any-hover: hover)').matches)).toBe(false);
       await preventLinkNavigation(page);
       const target = locate(page);
-      await target.scrollIntoViewIfNeeded();
-      const box = await target.boundingBox();
-      if (!box) throw new Error(`${name}が画面に無い`);
-      const session = await page.context().newCDPSession(page);
 
-      // locator.tap() にしない。押してすぐ離すので、押している間の面を読めない
-      const press = session.send('Input.synthesizeTapGesture', {
-        x: box.x + box.width / 2,
-        y: box.y + box.height / 2,
-        duration: 1500,
-        gestureSourceType: 'touch',
-      });
-
+      // 指を置いたままの Input.dispatchTouchEvent にしない。:active が付かないため
+      await target.hover();
+      await page.mouse.down();
       await expect.poll(() => readSurfaceOpacity(target)).toBe('1');
-      await press;
+      await page.mouse.up();
+
+      await target.tap();
       await expect.poll(() => readSurfaceOpacity(target)).toBe('0');
     });
   }

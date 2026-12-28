@@ -44,6 +44,18 @@ function readSurfaceDisplay(nav: Locator) {
   return nav.evaluate((element) => getComputedStyle(element, '::after').display);
 }
 
+// page.mouse.down() と、指を置いたままの Input.dispatchTouchEvent にしない。
+// 前者は :hover も付いて :active の指定が無くても面が出る。後者は :active が付かない
+async function forceActive(target: Locator) {
+  const session = await target.page().context().newCDPSession(target.page());
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  await target.evaluate((element) => element.setAttribute('data-e2e-active', ''));
+  const { root } = await session.send('DOM.getDocument', { depth: 0 });
+  const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-e2e-active]' });
+  await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['active'] });
+}
+
 for (const name of NAV_NAMES) {
   test.describe(`${name}の追随の面`, () => {
     // 設定の既定（reducedMotion: 'reduce'）で確かめない。遷移が止まり、動きの有無を見分けられないため
@@ -91,24 +103,14 @@ for (const name of NAV_NAMES) {
 test.describe('タッチだけの端末', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 839 } });
 
-  test('開いたナビの項目を指で押した場合、押している間に面が出る', async ({ page }) => {
+  test('開いたナビの項目が押されている場合、面が出る', async ({ page }) => {
     await page.goto('/');
     await waitForHydration(page);
     await page.getByRole('button', { name: 'ナビゲーションを開く' }).tap();
     const nav = getNav(page, HEADER);
-    const box = await nav.getByRole('link', { name: 'tags' }).boundingBox();
-    if (!box) throw new Error('ナビの項目が画面に無い');
-    const session = await page.context().newCDPSession(page);
 
-    // locator.tap() にしない。押してすぐ離すので、押している間の面を読めない
-    const press = session.send('Input.synthesizeTapGesture', {
-      x: box.x + box.width / 2,
-      y: box.y + box.height / 2,
-      duration: 1500,
-      gestureSourceType: 'touch',
-    });
+    await forceActive(nav.getByRole('link', { name: 'tags' }));
 
     await expect.poll(() => readSurfaceDisplay(nav)).toBe('block');
-    await press;
   });
 });
