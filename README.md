@@ -238,6 +238,8 @@ The `preview` environment sets `routes` to `[]`, so a preview never takes over t
 npm run build:analyzer
 ```
 
+Every pull request gets a comment that compares the first-load JavaScript of each route with the base branch. When a route grows by more than `alertIncreaseBytes` in the `nextBundleAnalysis` field of `package.json` (bytes after gzip), the comment starts with a warning that lists the routes, the packages or files behind the growth, how they are imported, and how to reduce it. The warning does not fail CI.
+
 ---
 
 ## Repository Stats

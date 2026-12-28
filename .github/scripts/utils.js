@@ -5,6 +5,7 @@
 
 import path from 'path'
 import fs from 'fs'
+import { parseGraph } from './lib/graph.js'
 
 export const BUILD_OUTPUT_DIRECTORY = '.next'
 
@@ -45,6 +46,18 @@ export function safeReadJSON(filePath) {
       return null
     }
     throw err
+  }
+}
+
+export function readGraph() {
+  const graphPath = path.join(process.cwd(), BUILD_OUTPUT_DIRECTORY, 'analyze/graph.jsonl')
+
+  try {
+    return parseGraph(fs.readFileSync(graphPath, 'utf8'))
+  } catch (err) {
+    // 例外にしない。原因を示すための補助なので、書き出しの失敗や Next.js の形式の変更で CI を落とさないため
+    console.warn(`Warning: Module graph is not available: ${err.message}`)
+    return parseGraph('')
   }
 }
 
