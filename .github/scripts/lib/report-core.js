@@ -17,7 +17,8 @@
 import fs from 'fs';
 import { gzipSizeSync } from 'gzip-size';
 import path from 'path';
-import { BUILD_OUTPUT_DIRECTORY, safeReadJSON, safeWriteFile } from '../utils.js';
+import { BUILD_OUTPUT_DIRECTORY, readGraph, safeReadJSON, safeWriteFile } from '../utils.js';
+import { measureModules } from './graph.js';
 
 const SCRIPT_TAG = /<script\b[^>]*\bsrc="\/_next\/([^"]+)"[^>]*>/g;
 
@@ -69,10 +70,14 @@ export function runReport() {
   );
   const globalBundleSizes = getScriptSizes(globalScripts, scriptRoot, memoryCache);
 
+  const graph = readGraph();
   const allPageSizes = {};
   for (const [route, scripts] of scriptsByRoute) {
     const ownScripts = scripts.filter((script) => !globalScripts.includes(script));
-    allPageSizes[route] = getScriptSizes(ownScripts, scriptRoot, memoryCache);
+    allPageSizes[route] = {
+      ...getScriptSizes(ownScripts, scriptRoot, memoryCache),
+      modules: measureModules(graph, route, scripts),
+    };
   }
 
   const rawData = JSON.stringify({
