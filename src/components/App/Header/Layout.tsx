@@ -65,7 +65,8 @@ const Header = styled.header`
     opacity: 1;
     transform: translateY(0);
 
-    &[data-is-hide='true'] {
+    /* 中に焦点（:focus-visible）があるあいだは隠さない。隠したままロゴ・ナビ・検索へ Tab で入ると、焦点の位置が画面に出ないため */
+    &[data-is-hide='true']:not(:has(:focus-visible)) {
       opacity: 0;
       transform: translateY(-100%);
     }

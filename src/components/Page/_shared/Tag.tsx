@@ -82,7 +82,7 @@ export function PostTag({ tags, size, labelClassName }: PostTagProps) {
             )}
           </Link>
         ) : (
-          <span aria-hidden="true" className={cx(tagClassName, labelClassName)} key={name}>
+          <span className={cx(tagClassName, labelClassName)} key={name}>
             {name}
           </span>
         );

@@ -26,6 +26,7 @@ export const LinkPreview = ({ link, card, thumbnail, title, domain, description 
       <Body className="p-link-preview-body">
         <BodyTitle className={textEllipsis}>{decodedTitle}</BodyTitle>
         {description ? <BodyDescription data-line-clamp="1">{description}</BodyDescription> : null}
+        {/* ドメインの行を消さない。この行で外部リンクだと分かるので、externalLinkMark の ↗ を付けていないため */}
         <BodyUrl className={textEllipsis}>{domain}</BodyUrl>
       </Body>
       {thumbnail ? (

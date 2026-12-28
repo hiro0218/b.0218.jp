@@ -1,5 +1,14 @@
 import { useRouter } from 'next/navigation';
-import { type KeyboardEvent, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { SearchResult } from '@/components/App/Search/engine';
 import { getLoadedSearchEngine, loadSearchEngine } from '@/components/App/Search/engineLoader';
 import { isImeComposing } from '@/components/App/Search/keyboard';
@@ -19,6 +28,9 @@ const SEARCH_STATE_EXPIRY_MS = 30 * 60 * 1000;
 
 const RECENT_SEARCHES_KEY = 'recent-searches';
 const MAX_RECENT_SEARCHES = 5;
+
+/** PageUp・PageDown で送る行数 */
+const PAGE_ROWS = 10;
 
 function readSavedQuery(): string {
   const saved = getSessionStorage(SEARCH_STATE_KEY);
@@ -55,10 +67,11 @@ function rememberQuery(query: string) {
   setLocalStorage(RECENT_SEARCHES_KEY, next);
 }
 
-/** 未入力のときは候補、エンジンの読み込みを待っている間は loading。読み込みに失敗したら loading のまま次の入力を待つ */
+/** 未入力のときは候補、エンジンの読み込みを待っている間は loading、読み込みに失敗したら error */
 type SearchState =
   | { kind: 'suggestions' }
   | { kind: 'loading'; query: string }
+  | { kind: 'error'; query: string }
   | { kind: 'results'; query: string; results: SearchResult[] };
 
 function toSearchState(query: string): SearchState {
@@ -68,22 +81,22 @@ function toSearchState(query: string): SearchState {
   return engine ? { kind: 'results', query, results: engine.search(query) } : { kind: 'loading', query };
 }
 
-function findNextIndex(key: string, current: number, count: number): number | null {
-  switch (key) {
-    case 'ArrowDown':
-      // 末尾の ↓ で先頭へ戻らない。↓ を押し続けたとき、末尾で止まらずに先頭へ飛ぶと、一覧の終わりが分からなくなるため
-      return Math.min(current + 1, count - 1);
-    case 'ArrowUp':
-      // 何も選んでいないときの ↑ は、入力欄のカーソル移動に任せる。先頭の ↑ は、選択を外して入力欄へ戻す
-      return current >= 0 ? current - 1 : null;
-    case 'Home':
-      return 0;
-    case 'End':
-      return count - 1;
-    default:
-      return null;
-  }
-}
+type RowMove = (current: number, last: number) => number | null;
+
+const ROW_MOVES = new Map<string, RowMove>([
+  // 末尾の ↓ で先頭へ戻らない。↓ を押し続けたとき、末尾で止まらずに先頭へ飛ぶと、一覧の終わりが分からなくなるため
+  ['ArrowDown', (current, last) => Math.min(current + 1, last)],
+  // 何も選んでいないときの ↑ は、入力欄のカーソル移動に任せる。先頭の ↑ は、選択を外して入力欄へ戻す
+  ['ArrowUp', (current) => (current >= 0 ? current - 1 : null)],
+  ['PageDown', (current, last) => Math.min(current + PAGE_ROWS, last)],
+  // 何も選んでいないときの PageUp は、↑ と同じく何もしない
+  ['PageUp', (current) => (current >= 0 ? Math.max(current - PAGE_ROWS, 0) : null)],
+  ['Home', () => 0],
+  ['End', (_current, last) => last],
+]);
+
+const hasModifierKey = (event: KeyboardEvent): boolean =>
+  event.shiftKey || event.metaKey || event.ctrlKey || event.altKey;
 
 const toRecentOption = (query: string, index: number): SearchOption => ({
   kind: 'recent',
@@ -114,6 +127,34 @@ function scrollRowIntoView(list: HTMLElement, row: HTMLElement) {
   row.scrollIntoView({ block: 'nearest' });
 }
 
+/**
+ * 画面に見せる選択。焦点が入力欄と一覧の外（消すボタン・Google 検索・閉じるボタン）にあるあいだは、選択を見せない。
+ * Enter がそのボタンを押すのに、行の選択表示と「Enter 開く」の案内が残り、行が開くように見えるため。
+ * 選択そのものは消さない。Shift+Tab で入力欄へ戻ったとき、選んでいた行から続けられるようにする
+ */
+function useShownIndex(
+  focusedIndex: number,
+  inputRef: RefObject<HTMLInputElement | null>,
+  listRef: RefObject<HTMLDivElement | null>,
+) {
+  const [isFocusOutside, setIsFocusOutside] = useState(false);
+
+  const handleFocus = ({ target }: FocusEvent<HTMLElement>) => {
+    setIsFocusOutside(target !== inputRef.current && !listRef.current?.contains(target));
+  };
+
+  return { shownIndex: isFocusOutside ? -1 : focusedIndex, handleFocus };
+}
+
+// rows の順を、描画の順（最近の検索 → 記事）と変えない。変えると、↑↓ で移る順が見た目の順とずれる
+function toRows(state: SearchState, recentQueries: string[], popularPosts: PopularPost[]): SearchOption[] {
+  if (state.kind === 'suggestions') {
+    return [...recentQueries.map(toRecentOption), ...popularPosts.map(toPostOption)];
+  }
+
+  return state.kind === 'results' ? state.results.map(toPostOption) : [];
+}
+
 type UseSearchOptions = {
   popularPosts: PopularPost[];
   inputRef: RefObject<HTMLInputElement | null>;
@@ -134,16 +175,13 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
   const [inputValue, setInputValue] = useState(restoredQuery);
   const [state, setState] = useState(() => toSearchState(restoredQuery));
   const [focusedIndex, setFocusedIndex] = useState(-1);
+  const { shownIndex, handleFocus } = useShownIndex(focusedIndex, inputRef, listRef);
 
   const query = state.kind === 'suggestions' ? '' : state.query;
   const results = state.kind === 'results' ? state.results : null;
   const pendingQuery = state.kind === 'loading' ? state.query : null;
   const mode: SearchMode = state.kind === 'suggestions' ? 'suggestions' : 'results';
-  // rows の順を、描画の順（最近の検索 → 記事）と変えない。変えると、↑↓ で移る順が見た目の順とずれる
-  const rows: SearchOption[] =
-    mode === 'suggestions'
-      ? [...recentQueries.map(toRecentOption), ...popularPosts.map(toPostOption)]
-      : (results ?? []).map(toPostOption);
+  const rows = toRows(state, recentQueries, popularPosts);
 
   useEffect(() => {
     if (pendingQuery === null) return;
@@ -153,7 +191,10 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
       .then((engine) => {
         if (!isStale) setState({ kind: 'results', query: pendingQuery, results: engine.search(pendingQuery) });
       })
-      .catch((error) => console.error('Failed to load search engine:', error));
+      .catch((error) => {
+        console.error('Failed to load search engine:', error);
+        if (!isStale) setState({ kind: 'error', query: pendingQuery });
+      });
 
     return () => {
       isStale = true;
@@ -164,7 +205,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     if (query !== '') setSessionStorage(SEARCH_STATE_KEY, { query, timestamp: Date.now() });
   }, [query]);
 
-  // 結果の先頭を自動で選ばない。自動で選ぶと、入力の途中で入れ替わる結果の先頭を、Enter が開いてしまうため。↓ を押したときに初めて結果へ入る。
+  // 結果の先頭を自動で選ばない。自動で選ぶと、入力の途中で入れ替わる結果の先頭を、Enter が開いてしまうため。↓ か Enter を押したときに初めて結果へ入る。
   // results を依存配列から外さない。何も選んでいないまま結果が入れ替わっても、一覧を先頭へ戻す契機にしているため
   useLayoutEffect(() => {
     listRef.current?.scrollTo({ top: 0, behavior: 'auto' });
@@ -183,13 +224,17 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     scrollRowIntoView(listRef.current, row);
   }, [focusedIndex, inputRef]);
 
-  const commit = (value: string) => {
+  const commit = (value: string, { selectsFirst = false } = {}) => {
     const trimmed = value.trim();
+    const next = toSearchState(trimmed);
 
     timeout.cancel();
-    setState(toSearchState(trimmed));
-    setFocusedIndex(-1);
+    setState(next);
+    // 読み込み待ち（loading）では先頭を選ばない。結果が届いた時点で、押していない Enter の分まで先頭が選ばれるため
+    setFocusedIndex(selectsFirst && next.kind === 'results' ? 0 : -1);
     if (trimmed === '') removeSessionStorage(SEARCH_STATE_KEY);
+
+    return next;
   };
 
   const changeInput = (value: string) => {
@@ -230,8 +275,10 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
   };
 
   const activateRow = (row: SearchOption | undefined) => {
+    // 何も選んでいない Enter で、記事を開かない。待ち時間（DEBOUNCE_MS）の前後で、まだ見ていない結果の先頭が開くかどうかが変わるため。
+    // 検索して先頭の行を選ぶところまでにし、次の Enter で開く
     if (!row) {
-      commit(inputValue);
+      commit(inputValue, { selectsFirst: true });
       return;
     }
 
@@ -256,6 +303,22 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     }
   };
 
+  const moveSelection = (event: KeyboardEvent<HTMLElement>) => {
+    // 修飾キーを伴う操作を行の移動にしない。Shift+Home などの文字の選択ができなくなるため
+    const move = hasModifierKey(event) ? undefined : ROW_MOVES.get(event.key);
+    if (!move) return;
+
+    // 検索の実行を待つ間は、表示中の古い行を動かさない。打った語と関係のない行を Enter が開くため
+    const isPending = inputValue.trim() !== query;
+    const targetRows = isPending ? toRows(commit(inputValue), recentQueries, popularPosts) : rows;
+    const nextIndex = move(isPending ? -1 : focusedIndex, targetRows.length - 1);
+    // 行が無いときは preventDefault しない。0 件のときに、入力欄の Home・End（カーソルの移動）まで止めると、語を直せなくなるため
+    if (nextIndex === null || targetRows.length === 0) return;
+
+    event.preventDefault();
+    setFocusedIndex(nextIndex);
+  };
+
   // キー操作を入力欄だけに付けない。クリックで焦点が行へ移ることがあり、そのときにキー操作を受けられなくなる
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (isImeComposing(event.nativeEvent)) {
@@ -276,12 +339,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
       return;
     }
 
-    const nextIndex = findNextIndex(event.key, focusedIndex, rows.length);
-    // 行が無いときは preventDefault しない。0 件のときに、入力欄の Home・End（カーソルの移動）まで止めると、語を直せなくなるため
-    if (nextIndex === null || rows.length === 0) return;
-
-    event.preventDefault();
-    setFocusedIndex(nextIndex);
+    moveSelection(event);
   };
 
   return {
@@ -289,14 +347,15 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     mode,
     query,
     rows,
-    focusedIndex,
-    activeDescendantId: rows[focusedIndex]?.id,
+    focusedIndex: shownIndex,
+    activeDescendantId: rows[shownIndex]?.id,
     inputValue,
     listId,
     listRef,
     changeInput,
     clear: () => replaceInput(''),
     close,
+    handleFocus,
     handleKeyDown,
     searchRecent: replaceInput,
     selectPost,

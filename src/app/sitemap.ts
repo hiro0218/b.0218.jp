@@ -2,14 +2,15 @@ import type { MetadataRoute } from 'next';
 import { createTagArchivePaginationStaticParams } from '@/app/(ArchivePage)/tags/[slug]/_lib/tagArchiveModel';
 import { SITE_URL } from '@/constants';
 import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
-import { getTagsWithCount } from '@/lib/source/tag';
 import { tagPermalink } from '@/lib/tag/navigation';
+import { getRoutableTags } from '@/lib/tag/routing';
 import { getLastModifiedDate } from '@/lib/utils/date';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 import type { PostSummary } from '@/types/source';
 
 const posts = getPostsListJson();
-const tags = getTagsWithCount();
+// 全タグ（getTagsWithCount）を載せない。件数の少ないタグにはタグ別ページが無く、sitemap が 404 の URL を知らせるため
+const tags = getRoutableTags();
 
 export const dynamic = 'force-static';
 

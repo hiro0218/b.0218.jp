@@ -28,14 +28,12 @@ const getServerSnapshot = () => false;
 
 export function PostShare({ title, url }: Props) {
   const labelledbyId = useId();
-  const { showToast, hideToast, message, isVisible } = useToast(
-    '記事のURLをコピーしました！🎉シェアをお願いします！🙏',
-  );
+  const { showToast, hideToast, message, isVisible } = useToast('記事のURLをコピーしました');
 
   return (
     <aside aria-labelledby={labelledbyId}>
       <h2 className="sr-only" id={labelledbyId}>
-        このページをシェアする
+        このページを共有する
       </h2>
       <Controls>
         <Stack className={insetStyle} direction="horizontal" gap={100}>
@@ -68,7 +66,7 @@ export function PostShare({ title, url }: Props) {
 
 function WebShareButton({ title, url }: Props) {
   const isShareSupported = useSyncExternalStore(emptySubscribe, getNavigatorShareSnapshot, getServerSnapshot);
-  const label = isShareSupported ? 'その他：共有' : '共有に未対応';
+  const label = '共有メニューを開く';
 
   // 未対応のときに押されることは無い。ボタンが disabled になるため
   const onClick = () => {

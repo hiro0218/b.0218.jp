@@ -98,7 +98,13 @@ done
 # --retry-all-errors なら、どの失敗でも応答するまで待てる。
 lh_log="$(mktemp)"
 trap 'rm -f "$lh_log"' EXIT
-curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null "${base}/"
+# トップの応答だけで測り始めない。デプロイの直後は、トップが応答しても、ほかのページが 404 を返すことがあるため。
+for path in "${paths[@]}"; do
+  curl --head --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null "${base}${path}" || {
+    echo "::error::${path} が応答しません。ページを削除・改名した場合は scripts/cwv-measure.sh の paths を見直してください"
+    exit 1
+  }
+done
 
 # 同じページを runs 回続けて測らない。job の先頭の 1 回は TBT が数倍に延び、続けて測ると、分担したときに同じページの全部の回が
 # それぞれの job の先頭に当たって、延びた値が中央値に出る(/ の mobile で、約 60ms が 783ms になった)。

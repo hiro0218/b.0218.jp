@@ -1,0 +1,21 @@
+name: 'Set up Node.js and node_modules'
+description: '.node-version の Node.js を入れ、lockfile どおりの node_modules をキャッシュか npm ci で用意する'
+
+runs:
+  using: composite
+  steps:
+    # npm のキャッシュ(約 300 MB)を使わない。node_modules のキャッシュと同じく lockfile が変わると外れるので、npm ci を実行するときには残っておらず、復元と保存の時間だけがかかるため
+    - uses: actions/setup-node@v7.2.0
+      with:
+        node-version-file: '.node-version'
+        package-manager-cache: false
+
+    - id: cache-node-modules
+      uses: actions/cache@v6.1.0
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
+
+    - if: steps.cache-node-modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci --ignore-scripts

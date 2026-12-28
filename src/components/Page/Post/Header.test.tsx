@@ -43,7 +43,7 @@ it('リンクのタグの場合、タグ名を p-category の span で包み、r
 it('リンクでないタグの場合、span 自身に p-category を付ける', () => {
   render(<PostHeader {...baseProps} tagsWithCount={[{ name: 'go', count: 1, isNavigable: false }]} />);
 
-  // aria-hidden のタグはロールで探せないので、文字で探す
+  // リンクでないタグはロールを持たないので、文字で探す
   const tag = screen.getByText('go');
   expect(tag.tagName).toBe('SPAN');
   expect(tag.classList.contains('p-category')).toBe(true);

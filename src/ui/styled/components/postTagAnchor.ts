@@ -8,23 +8,29 @@ export const postTagAnchor = css`
   justify-content: center;
   color: var(--colors-gray-700);
   text-align: center;
-  background-color: var(--colors-gray-a-100);
 
-  /* リンクでないタグ（span）の文字色を gray-500 で弱めない。面の上で 2.49:1 になり、文字が読めないため */
+  /* リンクでないタグの文字色を gray-500 で弱めない。地の上で約 3:1 になり、4.5:1 に届かないため */
   &:is(span) {
-    user-select: none;
+    /* 面を持たないので、左の padding を付けない。付けると、文字が上下の行の左端からずれるため。右は残し、隣のタグとの間を空ける。
+       使う側の padding より詳細度が高いので、CSS の出力順に左右されない */
+    padding-inline-start: 0;
   }
 
-  &:hover {
-    background-color: var(--colors-gray-a-200);
-  }
-
-  &:active {
-    background-color: var(--colors-gray-a-300);
-  }
-
-  &:is(span):hover {
-    cursor: not-allowed;
+  /* 面はリンクにだけ付ける。リンクでないタグ（span）にも付けると、押せるタグと見分けられないため */
+  &:is(a) {
     background-color: var(--colors-gray-a-100);
+
+    /* 文字だけのタグが続くときは、右を空ける。空けないと、面の端から次の文字までが、文字だけのタグどうしの間隔より狭くなるため */
+    &:has(+ span) {
+      margin-inline-end: var(--spacing-100);
+    }
+
+    &:hover {
+      background-color: var(--colors-gray-a-200);
+    }
+
+    &:active {
+      background-color: var(--colors-gray-a-300);
+    }
   }
 `;

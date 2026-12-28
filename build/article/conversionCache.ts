@@ -42,8 +42,8 @@ function stableStringify(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** 変換の出力を決めるファイルを返す */
-export function listPipelineSources(): string[] {
+/** 変換の出力を決めるファイルと、npm パッケージの版を返す */
+export function listPipelineSources(): ReturnType<typeof listSources> {
   return listSources(PIPELINE_ENTRY_POINTS);
 }
 

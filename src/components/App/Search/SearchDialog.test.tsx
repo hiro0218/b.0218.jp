@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import type { ComponentProps } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { SITE_URL } from '@/constants';
+import { SEARCH_LABELS } from './constants';
 import { createSearchEngine, type SearchEngine } from './engine';
 import { SearchDialog } from './SearchDialog';
 
@@ -126,14 +127,14 @@ test('dialog は見出しと説明で名前づけされる', () => {
   expect(screen.getByRole('dialog', { name: '記事検索' }).getAttribute('aria-describedby')).toBeTruthy();
 });
 
-test('未入力の場合、最近の検索と、よく読まれている記事を並べ、何も選ばない', () => {
+test('未入力の場合、最近の検索と、定番記事を並べ、何も選ばない', () => {
   localStorage.setItem(RECENT_KEY, JSON.stringify(['Next.js']));
   renderDialog();
 
   const listbox = screen.getByRole('listbox', { name: '検索の候補' });
 
   expect(within(listbox).getByRole('group', { name: '最近の検索' })).toBeDefined();
-  expect(within(listbox).getByRole('group', { name: 'よく読まれている記事' })).toBeDefined();
+  expect(within(listbox).getByRole('group', { name: '定番記事' })).toBeDefined();
   expect(getOptionTexts()).toEqual(['Next.js', '人気の記事']);
   expect(getOptions().map((option) => option.getAttribute('aria-selected'))).toEqual(['false', 'false']);
   expect(getInput().hasAttribute('aria-activedescendant')).toBe(false);
@@ -214,7 +215,7 @@ test('空白だけにした場合、検索を取り消して候補へ戻す', ()
   expect(sessionStorage.getItem(STATE_KEY)).toBeNull();
 });
 
-test('何も選んでいない状態で Enter を押した場合、待たずに入力欄の語で検索する', () => {
+test('何も選んでいない状態で Enter を押した場合、待たずに入力欄の語で検索して先頭の行を選び、記事は開かない', () => {
   vi.useFakeTimers();
   renderDialog();
 
@@ -222,7 +223,39 @@ test('何も選んでいない状態で Enter を押した場合、待たずに�
   fireEvent.keyDown(getInput(), { key: 'Enter' });
 
   expect(getOptionTexts()).toEqual(['CSS の基礎', 'React と CSS の設計']);
+  expect(getSelectedId()).toBe('search-result-css-basics');
+  expect(screen.getByText('Enter')).toBeDefined();
   expect(router.push).not.toHaveBeenCalled();
+});
+
+test('結果が出ていて何も選んでいない状態で Enter を 2 回押した場合、先頭の記事を開く', () => {
+  vi.useFakeTimers();
+  renderDialog();
+  typeQuery('css');
+
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+  expect(router.push).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+  expect(router.push).toHaveBeenCalledWith('/css-basics.html');
+});
+
+test('行を選んだまま焦点がほかのボタンへ移った場合、選択と Enter の案内を隠し、入力欄へ戻ると同じ行を選び直す', () => {
+  vi.useFakeTimers();
+  renderDialog();
+  typeQuery('css');
+  fireEvent.keyDown(getInput(), { key: 'End' });
+
+  act(() => screen.getByRole('button', { name: 'キーワードを消す' }).focus());
+
+  expect(getSelectedId()).toBeNull();
+  expect(getOptions().map((option) => option.getAttribute('aria-selected'))).toEqual(['false', 'false']);
+  expect(screen.queryByText('Enter')).toBeNull();
+
+  act(() => getInput().focus());
+
+  expect(getSelectedId()).toBe('search-result-react-css');
+  expect(screen.getByText('Enter')).toBeDefined();
 });
 
 test('0 件の場合、一致する記事が無いことと Google 検索を結果の場所に出し、フッターは出さない', () => {
@@ -355,7 +388,7 @@ test('エンジンの読み込み待ち中に入力を消した場合、古い�
   expect(search).not.toHaveBeenCalled();
 });
 
-test('エンジンの読み込みに失敗した場合、ログを残して結果を待ったままにし、次の入力でやり直す', async () => {
+test('エンジンの読み込みに失敗した場合、ログを残して失敗を表示し、次の入力でやり直す', async () => {
   vi.useFakeTimers();
   const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   loader.engine = null;
@@ -440,6 +473,30 @@ test('Home・End で先頭・末尾の行を選ぶ', () => {
   expect(getSelectedId()).toBe('search-result-p1');
 });
 
+test('PageDown・PageUp で 10 行ずつ進み、端で止まる。何も選んでいない状態の PageUp は何もしない', () => {
+  renderDialog({
+    popularPosts: Array.from({ length: 25 }, (_, index) => ({ slug: `p${index}`, title: `記事 ${index}` })),
+  });
+
+  expect(fireEvent.keyDown(getInput(), { key: 'PageUp' })).toBe(true);
+  expect(getSelectedId()).toBeNull();
+
+  fireEvent.keyDown(getInput(), { key: 'Home' });
+  fireEvent.keyDown(getInput(), { key: 'PageDown' });
+  expect(getSelectedId()).toBe('search-result-p10');
+
+  fireEvent.keyDown(getInput(), { key: 'PageDown' });
+  fireEvent.keyDown(getInput(), { key: 'PageDown' });
+  expect(getSelectedId()).toBe('search-result-p24');
+
+  fireEvent.keyDown(getInput(), { key: 'PageUp' });
+  expect(getSelectedId()).toBe('search-result-p14');
+
+  fireEvent.keyDown(getInput(), { key: 'PageUp' });
+  fireEvent.keyDown(getInput(), { key: 'PageUp' });
+  expect(getSelectedId()).toBe('search-result-p0');
+});
+
 test('選んでいる行から ↑ を押した場合、1 つ前の行を選ぶ', () => {
   renderDialog({
     popularPosts: [
@@ -479,7 +536,7 @@ test('↑ は、行を選んでいるときだけ入力欄の既定の動作を�
   expect(fireEvent.keyDown(getInput(), { key: 'ArrowUp' })).toBe(false);
 });
 
-test('最近の検索とよく読まれている記事の境目でも、↓ で次の行へ 1 つずつ移る', () => {
+test('最近の検索と定番記事の境目でも、↓ で次の行へ 1 つずつ移る', () => {
   localStorage.setItem(RECENT_KEY, JSON.stringify(['css']));
   renderDialog();
 
@@ -516,7 +573,7 @@ test('選択中の記事で Enter を押した場合、引いた語を最近の�
   expect(JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')).toEqual(['css']);
 });
 
-test('未入力でよく読まれている記事を Enter で開いた場合、語は残さず、閉じる要求を出して記事へ移動する', () => {
+test('未入力で定番記事を Enter で開いた場合、語は残さず、閉じる要求を出して記事へ移動する', () => {
   const { onRequestCloseAction } = renderDialog();
   fireEvent.keyDown(getInput(), { key: 'ArrowDown' });
 
@@ -913,4 +970,46 @@ test('閉じる途中に開き直したあとで、閉じたときの close が�
   fireEvent(getDialog(), new Event('close'));
 
   expect(onRequestCloseAction).not.toHaveBeenCalled();
+});
+
+test('検索の実行を待つ間に ↓ と Enter を押した場合、入力した語の結果を開く', () => {
+  vi.useFakeTimers();
+  renderDialog();
+
+  fireEvent.change(getInput(), { target: { value: 'next.js' } });
+  fireEvent.keyDown(getInput(), { key: 'ArrowDown' });
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+
+  expect(router.push).toHaveBeenCalledWith('/nextjs.html');
+});
+
+test.each(['shiftKey', 'metaKey', 'ctrlKey', 'altKey'])(
+  '%s を伴う移動キーの場合、行を選ばず入力欄の動作に任せる',
+  (modifier) => {
+    vi.useFakeTimers();
+    renderDialog();
+    typeQuery('css');
+
+    const isNotPrevented = fireEvent.keyDown(getInput(), { key: 'Home', [modifier]: true });
+
+    expect(isNotPrevented).toBe(true);
+    expect(getSelectedId()).toBeNull();
+  },
+);
+
+test('読み込みに失敗したあと Enter を押した場合、同じ語で読み込み直す', async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  loader.engine = null;
+  loader.loadSearchEngine.mockRejectedValueOnce(new Error('network error'));
+  renderDialog();
+  typeQuery('css');
+  await act(async () => {});
+  expect(screen.getByRole('status').textContent).toBe(SEARCH_LABELS.searchFailed);
+
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+  await act(async () => {});
+
+  expect(loader.loadSearchEngine).toHaveBeenCalledTimes(2);
+  expect(getOptionTexts()).toEqual(['CSS の基礎', 'React と CSS の設計']);
 });

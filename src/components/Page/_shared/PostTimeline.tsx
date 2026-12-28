@@ -3,9 +3,12 @@ import { PostTag } from '@/components/Page/_shared/Tag';
 import { timelineGrid, timelineMainColumn, timelineSideColumn } from '@/components/Page/_shared/timelineGrid';
 import type { HeadingLevel } from '@/components/UI/Heading';
 import { Cluster } from '@/components/UI/Layout/Cluster';
+import { toDateTimeAttribute } from '@/lib/utils/date';
 import { convertPostSlugToPath } from '@/lib/utils/url';
 import type { ArticleSummary } from '@/types/source';
-import { css, styled } from '@/ui/styled';
+import { css, cx, styled } from '@/ui/styled';
+import { followingSurface } from '@/ui/styled/components/followingSurface';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 type Props = {
   posts: ArticleSummary[];
@@ -28,14 +31,14 @@ export const PostTimeline = ({ posts, prefetch, titleTagName = 'h3' }: Props) =>
 
   return (
     <Root>
-      <List>
+      <List className={followingSurface}>
         {posts.map((post) => {
           const link = convertPostSlugToPath(post.slug);
           const tags = post.tags ?? [];
 
           return (
-            <Item className={timelineGrid} key={post.slug}>
-              <Time className={timelineSideColumn} dateTime={post.date}>
+            <Item className={cx(timelineGrid, stateLayer)} key={post.slug}>
+              <Time className={timelineSideColumn} dateTime={toDateTimeAttribute(post.date)}>
                 {post.date}
               </Time>
               <Body className={timelineMainColumn}>
@@ -72,63 +75,11 @@ const List = styled.ol`
   margin-top: calc(var(--timeline-item-padding-block) * -1);
   margin-bottom: calc(var(--timeline-item-padding-block) * -1);
   container-type: inline-size;
-  isolation: isolate;
   transition: opacity var(--transition-slow);
 
-  /* 他の行の不透明度を 0.6・0.8 にしない。文字は不透明度の分だけ地（#f8f8f8）に近づき、タグ（面 #e2e2e2 の上の gray-700）が 4.5:1 を割る。
-     0.8 は 3.89:1 で、0.87 以上なら 4.5:1 を保てる */
+  /* 他の行の不透明度を 0.8 未満にしない。地（#f8f8f8）に近づいた日付とタグ（gray-700）が 4.5:1 を割るため */
   &:has(a[data-item-link]:hover) > li:not(:has(a[data-item-link]:hover)) {
     opacity: 0.9;
-  }
-
-  /* 未対応環境は li 自身の hover 背景を使い、対応環境だけ追随背景へ切り替える */
-  @supports (anchor-scope: --post-timeline-item) and (position-anchor: --post-timeline-item) and (top: anchor(top)) and
-    (width: anchor-size(width)) and selector(:has(*)) {
-    anchor-scope: --post-timeline-item;
-
-    /* hover していない間は opacity: 0 で置いておかず、display: none で消す。置いておくと、最初の hover で面が先頭の行から滑ってくるため */
-    &::after {
-      position: absolute;
-      top: anchor(top, 0);
-      left: anchor(left, 0);
-      z-index: 0;
-      display: none;
-      width: anchor-size(width, 0);
-      height: anchor-size(height, 0);
-      position-anchor: --post-timeline-item;
-      pointer-events: none;
-      content: '';
-      background-color: var(--colors-gray-a-75);
-      border-radius: var(--radii-md);
-    }
-
-    &:has(a[data-item-link]:is(:hover, :focus-visible))::after {
-      display: block;
-      transition:
-        top var(--transition-slow),
-        left var(--transition-slow),
-        width var(--transition-slow),
-        height var(--transition-slow),
-        background-color var(--transition-fast),
-        opacity var(--transition-fast);
-    }
-
-    /* :focus-visible では現れるときに薄くしない。Chrome は焦点を移す途中で、どの行にも焦点が無いスタイルを一度計算するため、Tab のたびに面が消えて現れ直し、点滅する */
-    &:has(a[data-item-link]:hover)::after {
-      @starting-style {
-        opacity: 0;
-      }
-    }
-
-    &:has(a[data-item-link]:active)::after {
-      background-color: var(--colors-gray-a-300);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      &::after {
-        transition: none !important;
-      }
-    }
   }
 `;
 
@@ -141,44 +92,15 @@ const Item = styled.li`
   margin-right: calc(var(--timeline-item-padding-inline) * -1);
   margin-left: calc(var(--timeline-item-padding-inline) * -1);
   border-radius: var(--radii-md);
-  transition:
-    background-color var(--transition-fast),
-    opacity var(--transition-fast);
+  transition: opacity var(--transition-fast);
 
   @media (prefers-reduced-motion: reduce) {
-    transition: background-color var(--transition-fast);
-  }
-
-  &:has(a[data-item-link]:hover) {
-    background-color: var(--colors-gray-a-75);
-  }
-
-  &:has(a[data-item-link]:active) {
-    background-color: var(--colors-gray-a-300);
+    transition: none;
   }
 
   &:has(a[data-item-link]:focus-visible) {
     outline: var(--border-widths-medium) solid var(--colors-focus-ring);
     outline-offset: var(--border-widths-medium);
-  }
-
-  @supports (anchor-scope: --post-timeline-item) and (position-anchor: --post-timeline-item) and (top: anchor(top)) and
-    (width: anchor-size(width)) and selector(:has(*)) {
-    z-index: var(--z-index-base);
-
-    &:has(a[data-item-link]:is(:hover, :focus-visible)) {
-      anchor-name: --post-timeline-item;
-      background-color: transparent;
-    }
-
-    &:has(a[data-item-link]:active) {
-      background-color: transparent;
-    }
-
-    /* hover 中は、hover した行以外を追随の基準にしない。キーボードの焦点が別の行に残っていると、hover を無視してその行へ追随するため */
-    ol:has(a[data-item-link]:hover) > &:not(:has(a[data-item-link]:hover)) {
-      anchor-name: none;
-    }
   }
 
   @container (min-width: 40rem) {

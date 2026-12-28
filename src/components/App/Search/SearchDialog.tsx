@@ -101,9 +101,11 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
   };
 
   const count = search.state.kind === 'results' ? search.state.results.length : null;
+  const hasFailed = search.state.kind === 'error';
   // 結果を待っている間（loading）と、未入力のとき（候補を出していて、検索結果は無い）は、「0 件」と読み上げない
-  const statusMessage =
+  const resultMessage =
     count === null ? '' : `${count}件の検索結果が見つかりました。「${truncateQuery(search.query)}」の検索結果です。`;
+  const statusMessage = hasFailed ? SEARCH_LABELS.searchFailed : resultMessage;
   // 0 件のときは、フッター（キー操作の案内）を出さない。選ぶ行が無いため。
   // 結果を待っている間（loading）は、次の手（Google 検索）を出さない。0 件と決まっていないため
   const hasNoResults = count === 0;
@@ -118,6 +120,7 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
         onClick={handleBackdropClick}
         // 閉じ終えを直接知らせない。cancel を止められないとき（連続した Esc など）も、ほかの閉じ方と同じく閉じる遷移を見せてから外す
         onClose={handleClose}
+        onFocus={search.handleFocus}
         ref={dialogRef}
       >
         <h2 className="sr-only" id={labelledId}>
@@ -142,7 +145,7 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
               {statusMessage}
             </div>
 
-            {search.mode === 'results' ? <Summary count={count} query={search.query} /> : null}
+            {search.mode === 'results' ? <Summary count={count} hasFailed={hasFailed} query={search.query} /> : null}
 
             {hasList ? (
               <Listbox

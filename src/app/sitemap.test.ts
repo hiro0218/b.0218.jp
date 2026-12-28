@@ -50,7 +50,10 @@ const fullPosts = new Map<string, Post>([
   ],
 ]);
 
-const tags: TagCounts[] = [{ name: 'test', count: 12 }];
+const tags: TagCounts[] = [
+  { name: 'test', count: 12 },
+  { name: 'few', count: 2 },
+];
 
 async function loadSitemap(summaries: PostSummary[] = posts) {
   const bySlug = new Map(
@@ -104,6 +107,12 @@ describe('sitemap', () => {
     for (const url of ['/post.html', '/', '/tags/test']) {
       expect(result.find((entry) => entry.url === `https://b.0218.jp${url}`)?.lastModified).toBe(post[expected]);
     }
+  });
+
+  it('タグ別ページの無いタグの場合、sitemap に含めない', async () => {
+    const result = await loadSitemap();
+
+    expect(result.map((entry) => entry.url)).not.toContain('https://b.0218.jp/tags/few');
   });
 
   it('タグの 2 ページ目以降を sitemap に含める', async () => {

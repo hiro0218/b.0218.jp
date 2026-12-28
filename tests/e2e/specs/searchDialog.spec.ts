@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { waitForHydration } from '../helpers/hydration';
 import {
   getSearchInput,
   openSearchDialogByTrigger,
@@ -7,7 +8,7 @@ import {
 } from '../helpers/searchDialog';
 
 const POST_URL = /\.html$/;
-const DIALOG_DESCRIPTION = '記事タイトルまたはタグから検索することができます';
+const DIALOG_DESCRIPTION = '記事タイトルまたはタグから検索できます';
 
 // body を違反にしない。モーダルの外へ焦点が出ると、ブラウザの UI へ移り、文書の焦点は body になるため
 const FOCUS_OUTSIDE_DIALOG = ':focus:not(body, dialog[open], dialog[open] *)';
@@ -183,7 +184,7 @@ test('候補の記事を選んだ場合、記事へ移動し、検索ダイア�
   await expect(dialog).toBeHidden();
 });
 
-// 設定の既定(reducedMotion: 'reduce')だけで確かめない。閉じる動きが fadeOut になり、zoomOut の終わりで閉じる経路を通らないため
+// 設定の既定(reducedMotion: 'reduce')だけで確かめない。拡大縮小の遷移が外れ、すべての遷移の終わりを待って外す経路の一部を通らないため
 test('動きを減らす設定が無い場合も、Esc を押すと検索ダイアログを閉じる', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
@@ -193,4 +194,92 @@ test('動きを減らす設定が無い場合も、Esc を押すと検索ダイ�
 
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: SEARCH_DIALOG_NAME })).toBeFocused();
+});
+
+// 閉じる操作（Esc で起きる cancel）を Playwright から送らない。送るまでの遅れで、開き切ったあとに閉じる場合と見分けられなくなるため、ページの中で時刻を決めて送る。
+// dialog をロールで探さない。開く前には無く、ページの中で毎フレーム読むため。body の直下へ portal で置かれる
+test('開く途中に Esc で閉じた場合、開き切った姿へ跳ばずに、その時点の濃さから閉じていく', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await waitForHydration(page);
+  const sampling = page.locator('body').evaluate(
+    (body) =>
+      new Promise<{ before: number; after: number[] }>((resolve) => {
+        let openedAt: number | null = null;
+        let before = Number.NaN;
+        const after: number[] = [];
+        const sample = () => {
+          const dialog = [...body.children].find((child) => child instanceof HTMLDialogElement);
+          if (dialog instanceof HTMLDialogElement && dialog.open && openedAt === null) openedAt = performance.now();
+          const opacity = dialog ? Number(getComputedStyle(dialog).opacity) : 0;
+          if (openedAt !== null && Number.isNaN(before) && performance.now() - openedAt > 50) {
+            before = opacity;
+            dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
+          } else if (!Number.isNaN(before)) {
+            after.push(opacity);
+          }
+          if (!Number.isNaN(before) && after.length >= 15) {
+            resolve({ before, after });
+            return;
+          }
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+
+  await page.getByRole('button', { name: SEARCH_DIALOG_NAME }).click();
+  const { before, after } = await sampling;
+
+  expect(before).toBeLessThan(1);
+  expect(Math.max(...after)).toBeLessThanOrEqual(before);
+  await expect(page.getByRole('dialog', { name: SEARCH_DIALOG_NAME })).toBeHidden();
+});
+
+// locator.click で押さない。押せるようになるまで待つため、閉じ終えてから押した場合と見分けられない
+test('閉じる途中に検索ボタンを押した場合、押下は背景に吸われず、検索ダイアログを開き直す', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: SEARCH_DIALOG_NAME });
+  const dialog = await openSearchDialogByTrigger(page);
+  const box = await trigger.boundingBox();
+  if (!box) throw new Error('検索ボタンの位置を取れない');
+
+  await page.keyboard.press('Escape');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+  await expect(dialog).toBeVisible();
+  await expect(getSearchInput(dialog)).toBeFocused();
+});
+
+// 設定の既定(reducedMotion: 'reduce')だけで確かめない。高さを動かす遷移があっても、その設定では止まり、遅れを見分けられないため
+test('入力で結果の件数が変わった場合、一覧の高さは遅れずに結果の高さになる', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const dialog = await openSearchDialogByTrigger(page);
+  await expect(dialog.getByRole('listbox')).toBeVisible();
+
+  const sampling = dialog.getByRole('listbox').evaluate(
+    (listbox) =>
+      new Promise<{ boxHeight: number; contentHeight: number }[]>((resolve) => {
+        const samples: { boxHeight: number; contentHeight: number }[] = [];
+        const startedAt = performance.now();
+        const sample = () => {
+          const maxHeight = Number.parseFloat(getComputedStyle(listbox).maxHeight);
+          samples.push({ boxHeight: listbox.clientHeight, contentHeight: Math.min(listbox.scrollHeight, maxHeight) });
+          if (performance.now() - startedAt > 800) {
+            resolve(samples);
+            return;
+          }
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+  await getSearchInput(dialog).pressSequentially('n');
+  const samples = await sampling;
+
+  await expect(dialog.getByRole('listbox', { name: '検索結果' })).toBeVisible();
+  expect(new Set(samples.map(({ contentHeight }) => contentHeight)).size).toBeGreaterThan(1);
+  expect(samples.filter(({ boxHeight, contentHeight }) => boxHeight < contentHeight - 1)).toEqual([]);
 });

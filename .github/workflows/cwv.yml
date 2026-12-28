@@ -54,7 +54,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: cwv-shard-${{ github.run_id }}-${{ matrix.shard_index }}
+          # 再実行(run_attempt)をまたいで同じ名前にしない。download-artifact の pattern は同じ名前から ID が最大の 1 つを選ぶが、
+          # ID は作成順に並ばず、前の回の途中で止まった成果物が選ばれて測定回数が欠けるため。
+          name: cwv-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard_index }}
           path: cwv-reports
           retention-days: 1
           if-no-files-found: ignore
@@ -85,13 +87,18 @@ jobs:
         uses: actions/download-artifact@v8.0.2
         with:
           pattern: cwv-shard-${{ github.run_id }}-*
-          merge-multiple: true
-          path: cwv-reports
+          path: cwv-shards
 
       - name: Summarize
         id: summary
         if: needs.cwv.result == 'success'
         run: |
+          # merge-multiple で 1 つの場所へ集めない。展開の順が決まらず、前の回の測定が後の回を上書きしうるため。
+          # 全回を対象にするのは、失敗した job だけの再実行では、成功した分担の成果物が前の回にしか無いため。
+          mkdir -p cwv-reports
+          for dir in $(printf '%s\n' cwv-shards/*/ | sort -V); do
+            cp "$dir"*.json cwv-reports/
+          done
           node scripts/cwv-summary.ts cwv-reports > cwv-summary.md
           {
             echo '## Core Web Vitals'

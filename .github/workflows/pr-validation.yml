@@ -35,19 +35,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-          cache: 'npm'
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: npm ci --ignore-scripts
+      - name: Set up Node.js and node_modules
+        uses: $/.github/actions/setup-node-modules
 
       - name: Generate Panda CSS
         run: npx panda codegen
@@ -81,19 +70,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-          cache: 'npm'
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: npm ci --ignore-scripts
+      - name: Set up Node.js and node_modules
+        uses: $/.github/actions/setup-node-modules
 
       - name: Generate Panda CSS
         run: npx panda codegen
@@ -115,19 +93,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-          cache: 'npm'
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: npm ci --ignore-scripts
+      - name: Set up Node.js and node_modules
+        uses: $/.github/actions/setup-node-modules
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium

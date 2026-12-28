@@ -6,6 +6,7 @@ import { Stack } from '@/components/UI/Layout/Stack';
 import { AUTHOR_NAME, SITE_FEED_PATH } from '@/constants';
 import { css, cx, styled } from '@/ui/styled';
 import { externalLinkMark } from '@/ui/styled/components/externalLinkMark';
+import { followingSurface } from '@/ui/styled/components/followingSurface';
 import { postLayoutFooter } from '@/ui/styled/components/postLayout';
 import { stateLayerControl } from '@/ui/styled/components/stateLayerControl';
 
@@ -16,7 +17,7 @@ export function Footer() {
         <LogoOuter>
           <Logo />
         </LogoOuter>
-        <Nav aria-label="フッターナビゲーション">
+        <Nav aria-label="フッターナビゲーション" className={followingSurface}>
           {NAVIGATION_LINKS.map(({ title, href }) => (
             <NavigationLink href={href} key={href}>
               {title}
@@ -62,9 +63,11 @@ const LogoOuter = styled.div`
 // @media (--isWide)（viewport 640px）は使わない。項目の余白は、viewport でなく配置先（本文幅）の幅に追従させるため
 const Nav = styled.nav`
   --navigation-link-padding: var(--spacing-100);
+  --navigation-link-gap: var(--spacing-75);
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-75);
+  gap: var(--navigation-link-gap);
   align-items: center;
   margin-left: calc(var(--navigation-link-padding) * -1);
 

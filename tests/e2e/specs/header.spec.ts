@@ -33,6 +33,21 @@ test.describe('固定ヘッダー', () => {
     await expect(page.getByRole('banner')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   });
 
+  test('下へ読み進めて隠れたヘッダーへ Tab で入った場合、ヘッダーを出し直す', async ({ page }) => {
+    await page.goto(POST);
+    await waitForHydration(page);
+    const header = page.getByRole('banner');
+
+    await page.evaluate((y) => window.scrollTo(0, y), 2400);
+    await expect(header).not.toBeInViewport();
+    // 1 回目はスキップリンク、2 回目がヘッダーの先頭のリンク
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+
+    await expect(header.getByRole('link').first()).toBeFocused();
+    await expect(header).toBeInViewport({ ratio: 1 });
+  });
+
   test('ヘッダーの位置にあるリンクへ Shift+Tab で戻った場合、リンクをヘッダーの下に隠さない', async ({ page }) => {
     await page.goto('/popular');
     await waitForHydration(page);

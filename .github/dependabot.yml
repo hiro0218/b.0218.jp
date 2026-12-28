@@ -3,7 +3,8 @@
 version: 2
 updates:
   - package-ecosystem: 'github-actions'
-    directory: '/'
+    # '/' は .github/workflows しか探さない。.github/actions を省くと、共通の action が使う版だけ更新されずに残る
+    directories: ['/', '/.github/actions/*']
     # npm と同じく develop 宛てにする。必須チェックの ruleset を develop に集約するため。
     target-branch: 'develop'
     schedule:

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "prebuild": "bash build/prebuild.sh",
-    "build": "TZ='Asia/Tokyo' next build",
+    "build": "TZ='Asia/Tokyo' UV_THREADPOOL_SIZE=64 next build",
     "build:analyzer": "next analyze",
     "build:article": "TZ='Asia/Tokyo' NODE_OPTIONS='--disable-warning=ExperimentalWarning' node --require esbuild-register ./build/article",
     "build:ogp": "node --require esbuild-register ./build/ogp/index.ts",
@@ -166,7 +166,7 @@
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
     "schema-dts": "2.1.0",
-    "secretlint": "15.3.0",
+    "secretlint": "15.4.0",
     "storybook": "11.1.0",
     "stylelint": "17.16.0",
     "stylelint-browser-compat": "1.0.0-beta.200",
@@ -187,6 +187,7 @@
   },
   "nextBundleAnalysis": {
     "budget": 358400,
-    "budgetPercentIncreaseRed": 20
+    "budgetPercentIncreaseRed": 20,
+    "alertIncreaseBytes": 10240
   }
 }

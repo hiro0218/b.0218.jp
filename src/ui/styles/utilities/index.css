@@ -35,3 +35,11 @@
     background-color: var(--colors-gray-1000);
   }
 }
+
+/* 強制カラーモードの hover を、面の色だけで示さない。背景色が置き換わり、面が出ないため。
+   base の層に移さない。部品の text-decoration: none（utilities の層）に負けて、下線が出なくなるため */
+@media (forced-colors: active) {
+  a:any-link:hover {
+    text-decoration-line: underline;
+  }
+}

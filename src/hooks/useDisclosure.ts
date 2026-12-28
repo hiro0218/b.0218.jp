@@ -35,9 +35,12 @@ export function useDisclosure() {
 
   // relatedTarget が無いときは閉じない。ウィンドウの切り替えでは戻ったときに開いた状態を保ち、フォーカスできない場所のクリックは useInteractOutside が受け持つため
   // collapseToTrigger を使わない。Tab でパネルを抜けた焦点をトリガーへ戻すと、次の Tab が同じ領域へ戻り、先へ進めなくなるため
+  // 移動先が領域の祖先のときも閉じない。Safari はボタンやリンクを押すと焦点を <main tabindex="-1"> などの祖先へ移すので、
+  // 閉じるとトリガーの 2 回目の操作が開き直しになり、パネル内のリンクのクリックが届かない。領域の外の操作は useInteractOutside が受け持つ
   const handleBlur = (event: FocusEvent<HTMLElement>) => {
     if (!(event.relatedTarget instanceof Node)) return;
     if (event.currentTarget.contains(event.relatedTarget)) return;
+    if (event.relatedTarget.contains(event.currentTarget)) return;
 
     collapse();
   };

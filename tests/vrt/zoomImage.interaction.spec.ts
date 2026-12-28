@@ -16,7 +16,7 @@ async function openDialog(page: Page) {
 
   const dialog = page.getByRole('dialog', { name: ALT });
   await expect(dialog).toBeVisible();
-  // 表示の確認だけで次の操作へ進まない。開く遷移の最中の閉じる操作は無視される(useImageZoom の isTransitioning)ため、遷移が名前を外すまで待つ
+  // 表示の確認だけで次の操作へ進まない。開く遷移の最中の閉じる操作は預かられて遷移の後に反映され(useImageZoom の zoomTo)、開き切ってから閉じる経路を通らないため、遷移が名前を外すまで待つ
   await expect(dialog.locator('img')).toHaveCSS('view-transition-name', 'none');
 
   return dialog;

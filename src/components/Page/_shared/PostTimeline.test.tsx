@@ -4,10 +4,10 @@ import { PostTimeline } from './PostTimeline';
 
 const posts = [{ slug: 'sample-post', title: 'サンプルの記事', date: '2026/02/28' }];
 
-test('time 要素の dateTime に、元の日付をそのまま渡す', () => {
+test('表示用の日付を受けた場合、time 要素の dateTime を YYYY-MM-DD にする', () => {
   render(<PostTimeline posts={posts} />);
 
-  expect(screen.getByText('2026/02/28').getAttribute('datetime')).toBe('2026/02/28');
+  expect(screen.getByText('2026/02/28').getAttribute('datetime')).toBe('2026-02-28');
 });
 
 test('タグのある記事の場合、タグをリンクにせず文字だけで並べる', () => {

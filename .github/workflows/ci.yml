@@ -32,22 +32,8 @@ jobs:
           persist-credentials: false
           submodules: true
 
-      - name: Install Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-          cache: 'npm'
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        name: Install dependencies
-        run: npm ci --ignore-scripts
+      - name: Set up Node.js and node_modules
+        uses: $/.github/actions/setup-node-modules
 
       - parallel:
           - name: Generate Panda CSS
@@ -70,15 +56,19 @@ jobs:
           SKIP_OGP: 'true'
         run: |
           npm run prebuild
-          ./node_modules/.bin/next build
+          ./node_modules/.bin/next build --analyze
+          mkdir -p .next/analyze
+          # 書き出しの失敗でビルドを落とさない。グラフは、JS が増えた原因を PR のコメントに示すためだけに使うため
+          ./node_modules/.bin/next analyze export > .next/analyze/graph.jsonl || echo '::warning::モジュールのグラフを書き出せなかった。JS が増えても原因は示せない'
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7.0.2
         with:
           name: build-output
+          # .next を丸ごと入れない。e2e は out を配信し、バンドル分析は out・prerender-manifest.json・graph.jsonl だけを読む。.next/server(約 580 MB)は out と同じ内容で、どのジョブも読まない
           path: |
-            .next
-            !.next/cache
+            .next/prerender-manifest.json
+            .next/analyze/graph.jsonl
             out
           retention-days: 1
           include-hidden-files: true
@@ -97,22 +87,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: '.node-version'
-          cache: 'npm'
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        name: Install dependencies
-        run: npm ci --ignore-scripts
+      - name: Set up Node.js and node_modules
+        uses: $/.github/actions/setup-node-modules
 
       - parallel:
           - name: Download build artifact
@@ -171,6 +147,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # 前回のコメントを読むため
+      pull-requests: read
     outputs:
       comment-body: ${{ steps.get-comment-body.outputs.body }}
     steps:
@@ -180,22 +160,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # node_modules を用意しない。.github/scripts の依存だけで動くため
       - name: Install Node.js
         uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
-          cache: 'npm'
-
-      - id: cache-node-modules
-        uses: actions/cache@v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: node-modules-${{ runner.os }}-${{ hashFiles('.node-version') }}-${{ hashFiles('package-lock.json') }}
-
-      - if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        name: Install dependencies
-        run: npm ci --ignore-scripts
+          package-manager-cache: false
 
       - parallel:
           - name: Install bundle analysis scripts dependencies
@@ -222,36 +192,45 @@ jobs:
         with:
           workflow: ci.yml
           branch: ${{ github.event.pull_request.base.ref }}
-          path: .next/analyze/base
+          # 成功した実行だけに絞らない。e2e などが落ちている間、比較元が古い実行のままになり、その後のコミットの増減がこの PR の差として出るため
+          workflow_conclusion: completed
+          # name を外さない。外すと build-output(約 140 MB)などの全成果物を取り、bundle を持たない実行(キャンセルされた実行など)も選ぶ
+          name: bundle
+          search_artifacts: true
+          # 末尾の bundle を外さない。name を指定すると成果物名のディレクトリが作られず、compare-core.js が読む base/bundle と食い違う
+          path: .next/analyze/base/bundle
           if_no_artifact_found: warn
+
+      - name: Fetch the previous bundle comment
+        if: success() && github.event.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.number }}
+        # 目印は、sticky-pull-request-comment が header の値から作ってコメントの末尾に付けるもの。bundle-analysis-comment の header だけを変えない
+        # 取得の失敗でジョブを落とさない。前回のコメントは、前回の増加が解消したことを伝えるためだけに使うため
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq '.[].body | select(contains("<!-- Sticky Pull Request Commentnext-bundle-analysis -->"))' \
+            > .next/analyze/previous-comment.md || echo '::warning::前回のバンドル分析のコメントを取得できなかった'
 
       - name: Compare with base branch bundle
         if: success() && github.event.number
-        run: |
-          if [ -d .next/analyze/base ] && [ -n "$(ls -A .next/analyze/base 2>/dev/null)" ]; then
-            ls -laR .next/analyze/base && node .github/scripts/compare.js
-          else
-            echo "Base branch bundle not found, skipping comparison"
-          fi
+        run: node .github/scripts/compare.js
 
       - name: Get Comment Body
         id: get-comment-body
         if: success() && github.event.number
         run: |
-          if [ -f .next/analyze/__bundle_analysis_comment.txt ]; then
-            # GitHub Actions の heredoc は閉じ delimiter が単独行で出現する必要がある。
-            # ファイル末尾に改行が無いと "[content]EOF" になり parse 失敗するため明示的に補う。
-            # 同時に content 中の "EOF" 衝突を避けるためランダム delimiter を使う。
-            delimiter="GHA_BODY_$(openssl rand -hex 8)"
-            {
-              echo "body<<${delimiter}"
-              cat .next/analyze/__bundle_analysis_comment.txt
-              printf '\n'
-              echo "${delimiter}"
-            } >> "$GITHUB_OUTPUT"
-          else
-            echo "body=Base bundle not available; skipped comparison." >> "$GITHUB_OUTPUT"
-          fi
+          # GitHub Actions の heredoc は閉じ delimiter が単独行で出現する必要がある。
+          # ファイル末尾に改行が無いと "[content]EOF" になり parse 失敗するため明示的に補う。
+          # 同時に content 中の "EOF" 衝突を避けるためランダム delimiter を使う。
+          delimiter="GHA_BODY_$(openssl rand -hex 8)"
+          {
+            echo "body<<${delimiter}"
+            cat .next/analyze/__bundle_analysis_comment.txt
+            printf '\n'
+            echo "${delimiter}"
+          } >> "$GITHUB_OUTPUT"
 
   bundle-analysis-comment:
     runs-on: ubuntu-latest

@@ -1,0 +1,79 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+
+// 見出しのある記事。2 列の幅で、目次を開いた状態にする
+const POST_WITH_HEADINGS = '/202606100222.html';
+const SAMPLING_MS = 800;
+
+type HeightSample = { isOpen: boolean; height: number };
+type SamplingWindow = Window & { tocHeights?: Promise<HeightSample[]> };
+
+// 設定の既定（reducedMotion: 'reduce'）で確かめない。details の開閉の遷移が 0s になり、動きの有無を見分けられないため
+test.use({
+  viewport: { width: 1440, height: 900 },
+  contextOptions: { reducedMotion: 'no-preference' },
+});
+
+function getTocDetails(page: Page) {
+  return page.getByRole('navigation', { name: '目次' }).locator('details');
+}
+
+/** 目次の高さを描画のたびに記録し始める。記録は window.tocHeights で受け取る。startsAtOpen では、開いてから SAMPLING_MS の間まで記録する */
+async function startRecordingHeights(details: Locator, { startsAtOpen }: { startsAtOpen: boolean }) {
+  await details.evaluate(
+    (element: HTMLDetailsElement, { samplingMs, startsAtOpen }) => {
+      (window as SamplingWindow).tocHeights = new Promise((resolve) => {
+        const samples: HeightSample[] = [];
+        let startedAt: number | null = startsAtOpen ? null : performance.now();
+        const sample = () => {
+          samples.push({ isOpen: element.open, height: Math.round(element.getBoundingClientRect().height) });
+          if (startedAt === null && element.open) startedAt = performance.now();
+          if (startedAt !== null && performance.now() - startedAt > samplingMs) {
+            resolve(samples);
+            return;
+          }
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      });
+    },
+    { samplingMs: SAMPLING_MS, startsAtOpen },
+  );
+}
+
+function readRecordedHeights(page: Page) {
+  return page.evaluate(() => (window as SamplingWindow).tocHeights);
+}
+
+test('2 列の幅で記事を開いた場合、目次は伸びる動きなしで開いた状態で出る', async ({ page }) => {
+  // 記録を始めるまで、目次を開くスクリプトを届けない。届けたまま記録を始めると、先に目次が開き、伸びる動きを取り逃がすことがあるため
+  let releaseScripts = () => {};
+  const scriptsReleased = new Promise<void>((resolve) => {
+    releaseScripts = resolve;
+  });
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    await scriptsReleased;
+    await route.continue();
+  });
+
+  await page.goto(POST_WITH_HEADINGS, { waitUntil: 'commit' });
+  await startRecordingHeights(getTocDetails(page), { startsAtOpen: true });
+  releaseScripts();
+  const samples = await readRecordedHeights(page);
+
+  expect(samples?.[0].isOpen).toBe(false);
+  const openHeights = (samples ?? []).filter(({ isOpen }) => isOpen).map(({ height }) => height);
+  expect(new Set(openHeights).size).toBe(1);
+});
+
+test('2 列の幅で目次の summary を押した場合、目次は動きながら閉じる', async ({ page }) => {
+  await page.goto(POST_WITH_HEADINGS);
+  const details = getTocDetails(page);
+  await expect(details).toHaveAttribute('open');
+
+  await startRecordingHeights(details, { startsAtOpen: false });
+  await details.locator('summary').click();
+  const samples = await readRecordedHeights(page);
+
+  await expect(details).not.toHaveAttribute('open');
+  expect(new Set((samples ?? []).map(({ height }) => height)).size).toBeGreaterThan(2);
+});

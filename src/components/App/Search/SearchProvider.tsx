@@ -32,7 +32,7 @@ const toClosing = (status: Status): Status => (status === 'open' ? 'closing' : s
 const toClosed = (status: Status): Status => (status === 'closing' ? 'closed' : status);
 
 type SearchProviderProps = {
-  /** 検索ダイアログを開いた直後（未入力）に候補として出す、よく読まれている記事 */
+  /** 検索ダイアログを開いた直後（未入力）に候補として出す、定番記事 */
   popularPosts: PopularPost[];
   children: ReactNode;
 };

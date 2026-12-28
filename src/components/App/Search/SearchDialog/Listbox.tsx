@@ -24,7 +24,7 @@ type ListboxProps = {
 };
 
 /**
- * @summary 一覧（listbox）。未入力のときは最近の検索とよく読まれている記事を、入力があるときは検索結果を並べる。
+ * @summary 一覧（listbox）。未入力のときは最近の検索と定番記事を、入力があるときは検索結果を並べる。
  */
 export function Listbox({
   listId,
@@ -95,7 +95,7 @@ export function Listbox({
           {recentRows}
         </RecentGroup>
       ) : null}
-      {/* 「よく読まれている記事」を見出しなしで並べない。未入力で記事が並ぶと、画面から並ぶ理由が分からず、検索結果と取り違えるため */}
+      {/* 「定番記事」を見出しなしで並べない。未入力で記事が並ぶと、画面から並ぶ理由が分からず、検索結果と取り違えるため */}
       {postRows.length > 0 ? (
         // role と aria-labelledby をオブジェクトに入れて展開しない。Panda が role を CSS の指定と取り違え、`role: group` の規則を出力するため
         <PostGroup

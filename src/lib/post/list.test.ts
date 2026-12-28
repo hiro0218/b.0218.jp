@@ -66,6 +66,28 @@ describe('getRecentPosts', () => {
       'post-5',
     ]);
   });
+
+  test('除く slug を渡した場合、その記事を除き、次に新しい記事で 6 件まで埋める', async () => {
+    const posts: PostSummary[] = Array.from({ length: 8 }, (_, index) => ({
+      slug: `post-${index}`,
+      title: `Post ${index}`,
+      date: `2024-01-${String(8 - index).padStart(2, '0')}`,
+      tags: [],
+    }));
+    vi.doMock('@/lib/source/post', () => ({
+      getPostsListJson: (): PostSummary[] => posts,
+    }));
+
+    const { getRecentPosts } = await import('./list');
+    expect(getRecentPosts(new Set(['post-0', 'post-3'])).map((post) => post.slug)).toEqual([
+      'post-1',
+      'post-2',
+      'post-4',
+      'post-5',
+      'post-6',
+      'post-7',
+    ]);
+  });
 });
 
 describe('getPopularPost', () => {
