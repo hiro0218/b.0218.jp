@@ -70,15 +70,19 @@ jobs:
           SKIP_OGP: 'true'
         run: |
           npm run prebuild
-          ./node_modules/.bin/next build
+          ./node_modules/.bin/next build --analyze
+          mkdir -p .next/analyze
+          # 書き出しの失敗でビルドを落とさない。グラフは、JS が増えた原因を PR のコメントに示すためだけに使うため
+          ./node_modules/.bin/next analyze export > .next/analyze/graph.jsonl || echo '::warning::モジュールのグラフを書き出せなかった。JS が増えても原因は示せない'
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7.0.2
         with:
           name: build-output
-          # .next を丸ごと入れない。e2e は out を配信し、バンドル分析は out と prerender-manifest.json だけを読む。.next/server(約 580 MB)は out と同じ内容で、どのジョブも読まない
+          # .next を丸ごと入れない。e2e は out を配信し、バンドル分析は out・prerender-manifest.json・graph.jsonl だけを読む。.next/server(約 580 MB)は out と同じ内容で、どのジョブも読まない
           path: |
             .next/prerender-manifest.json
+            .next/analyze/graph.jsonl
             out
           retention-days: 1
           include-hidden-files: true
