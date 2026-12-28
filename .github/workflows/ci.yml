@@ -227,31 +227,22 @@ jobs:
 
       - name: Compare with base branch bundle
         if: success() && github.event.number
-        run: |
-          if [ -d .next/analyze/base ] && [ -n "$(ls -A .next/analyze/base 2>/dev/null)" ]; then
-            ls -laR .next/analyze/base && node .github/scripts/compare.js
-          else
-            echo "Base branch bundle not found, skipping comparison"
-          fi
+        run: node .github/scripts/compare.js
 
       - name: Get Comment Body
         id: get-comment-body
         if: success() && github.event.number
         run: |
-          if [ -f .next/analyze/__bundle_analysis_comment.txt ]; then
-            # GitHub Actions の heredoc は閉じ delimiter が単独行で出現する必要がある。
-            # ファイル末尾に改行が無いと "[content]EOF" になり parse 失敗するため明示的に補う。
-            # 同時に content 中の "EOF" 衝突を避けるためランダム delimiter を使う。
-            delimiter="GHA_BODY_$(openssl rand -hex 8)"
-            {
-              echo "body<<${delimiter}"
-              cat .next/analyze/__bundle_analysis_comment.txt
-              printf '\n'
-              echo "${delimiter}"
-            } >> "$GITHUB_OUTPUT"
-          else
-            echo "body=Base bundle not available; skipped comparison." >> "$GITHUB_OUTPUT"
-          fi
+          # GitHub Actions の heredoc は閉じ delimiter が単独行で出現する必要がある。
+          # ファイル末尾に改行が無いと "[content]EOF" になり parse 失敗するため明示的に補う。
+          # 同時に content 中の "EOF" 衝突を避けるためランダム delimiter を使う。
+          delimiter="GHA_BODY_$(openssl rand -hex 8)"
+          {
+            echo "body<<${delimiter}"
+            cat .next/analyze/__bundle_analysis_comment.txt
+            printf '\n'
+            echo "${delimiter}"
+          } >> "$GITHUB_OUTPUT"
 
   bundle-analysis-comment:
     runs-on: ubuntu-latest
