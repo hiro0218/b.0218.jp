@@ -230,7 +230,13 @@ jobs:
         with:
           workflow: ci.yml
           branch: ${{ github.event.pull_request.base.ref }}
-          path: .next/analyze/base
+          # 成功した実行だけに絞らない。e2e などが落ちている間、比較元が古い実行のままになり、その後のコミットの増減がこの PR の差として出るため
+          workflow_conclusion: completed
+          # name を外さない。外すと build-output(約 140 MB)などの全成果物を取り、bundle を持たない実行(キャンセルされた実行など)も選ぶ
+          name: bundle
+          search_artifacts: true
+          # 末尾の bundle を外さない。name を指定すると成果物名のディレクトリが作られず、compare-core.js が読む base/bundle と食い違う
+          path: .next/analyze/base/bundle
           if_no_artifact_found: warn
 
       - name: Fetch the previous bundle comment
