@@ -23,6 +23,9 @@ export const convertDateToSimpleFormat = (date: Date): string => {
   return getDateParts(date).join('/');
 };
 
+/** 表示用の日付（YYYY/MM/DD）を、time 要素の datetime 属性に使える YYYY-MM-DD にする。ISO 8601 の値はそのまま返す */
+export const toDateTimeAttribute = (date: string): string => date.replaceAll('/', '-');
+
 export const isSameDay = (dateA: Date, dateB: Date): boolean => {
   if (isInvalidDate(dateA) || isInvalidDate(dateB)) {
     return false;

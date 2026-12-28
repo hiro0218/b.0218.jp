@@ -1,5 +1,5 @@
 import { Stack } from '@/components/UI/Layout/Stack';
-import { getModifiedDate, isSameDay } from '@/lib/utils/date';
+import { getModifiedDate, isSameDay, toDateTimeAttribute } from '@/lib/utils/date';
 import { css, cx } from '@/ui/styled';
 
 type Props = {
@@ -17,19 +17,19 @@ type Props = {
 export function PostDate({ date, publishedClassName, updated, updatedClassName }: Props) {
   const modified = getModifiedDate(date, updated);
   // 画面には日付だけを出すので、公開日と同じ日の更新は併記しない
-  const hasModified = !!modified && !isSameDay(new Date(date), new Date(modified));
+  const shownModified = modified && !isSameDay(new Date(date), new Date(modified)) ? modified : undefined;
 
   return (
     <Stack className={timeStyle} direction="horizontal" gap={100}>
-      <time className={cx(publishedClassName, hasModified && modifiedStyle)} dateTime={date}>
+      <time className={cx(publishedClassName, shownModified && modifiedStyle)} dateTime={toDateTimeAttribute(date)}>
         {date}
       </time>
-      {!!hasModified && (
+      {!!shownModified && (
         <Stack direction="horizontal" gap={75}>
           {/* aria-hidden を付けない。取り消し線は読み上げで伝わらないので、付けると日付が 2 つ並んで読まれ、どちらが更新日か分からないため */}
           <span className="sr-only">更新:</span>
-          <time className={cx(updatedClassName, updatedStyle)} dateTime={updated}>
-            {updated}
+          <time className={cx(updatedClassName, updatedStyle)} dateTime={toDateTimeAttribute(shownModified)}>
+            {shownModified}
           </time>
         </Stack>
       )}

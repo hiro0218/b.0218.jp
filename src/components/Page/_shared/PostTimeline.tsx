@@ -3,6 +3,7 @@ import { PostTag } from '@/components/Page/_shared/Tag';
 import { timelineGrid, timelineMainColumn, timelineSideColumn } from '@/components/Page/_shared/timelineGrid';
 import type { HeadingLevel } from '@/components/UI/Heading';
 import { Cluster } from '@/components/UI/Layout/Cluster';
+import { toDateTimeAttribute } from '@/lib/utils/date';
 import { convertPostSlugToPath } from '@/lib/utils/url';
 import type { ArticleSummary } from '@/types/source';
 import { css, cx, styled } from '@/ui/styled';
@@ -37,7 +38,7 @@ export const PostTimeline = ({ posts, prefetch, titleTagName = 'h3' }: Props) =>
 
           return (
             <Item className={cx(timelineGrid, stateLayer)} key={post.slug}>
-              <Time className={timelineSideColumn} dateTime={post.date}>
+              <Time className={timelineSideColumn} dateTime={toDateTimeAttribute(post.date)}>
                 {post.date}
               </Time>
               <Body className={timelineMainColumn}>
