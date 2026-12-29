@@ -1,16 +1,16 @@
 import Link from 'next/link';
-import { timelineGrid, timelineMainColumn, timelineSideColumn } from '@/components/Page/_shared/timelineGrid';
+import { mainColumn, sideColumn, sideMainGrid } from '@/components/Page/_shared/sideMainGrid';
 import { SITE_DESCRIPTION } from '@/constants';
 import { css, cx, styled } from '@/ui/styled';
 
 export function HomeHero() {
   return (
     <div className={containerStyle}>
-      <div className={cx(timelineGrid, gridStyle)}>
-        <Avatar className={timelineSideColumn}>
+      <div className={cx(sideMainGrid, gridStyle)}>
+        <Avatar className={sideColumn}>
           <img alt="" fetchPriority="high" height={100} src="/hiro0218.svg" width={100} />
         </Avatar>
-        <Body className={timelineMainColumn}>
+        <Body className={mainColumn}>
           <Title>
             hiro<span> ─ web developer</span>
           </Title>

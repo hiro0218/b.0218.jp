@@ -82,7 +82,7 @@ export function TagArchivePage({ slug, currentPage = 1 }: TagArchivePageProps) {
       <Title paragraph={`${posts.length}件の記事${getTagArchivePageSuffix(currentPage)}`}>{name}</Title>
       <div className={pageSections}>
         <Stack gap={800}>
-          <PostSection layout="timeline" posts={model.posts} />
+          <PostSection layout="list" posts={model.posts} />
           <ArchivePagination
             currentPage={currentPage}
             getPageHref={(page) => tagPath(name, page)}

@@ -55,7 +55,7 @@ export const ArchiveChart = ({ years, totalPosts }: Props) => {
 
 const Root = styled.nav`
   width: 100%;
-  /* 年のマスの列数と中の並びの切り替えを、timelineGrid（PostTimeline・HomeHero の格子）と別の幅にしない。
+  /* 年のマスの列数と中の並びの切り替えを、sideMainGrid（PostList・HomeHero の格子）と別の幅にしない。
      コンテナ幅 40rem の切り替えがずれると、年別チャートと記事の行で、列の変わる位置が食い違うため */
   container-type: inline-size;
   /* 固定ヘッダーの高さ分だけジャンプ先をずらし、先頭行がヘッダーに隠れないようにする */

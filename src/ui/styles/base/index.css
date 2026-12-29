@@ -37,7 +37,7 @@
     minmax(12rem, min(20rem, calc(100% - var(--sizes-container-article) - var(--post-layout-gap))));
 
   /* outline は消さず、透明のまま残す。ハイコントラスト表示（forced-colors）で影が描かれないときだけ、システムの色の枠として出るため。
-     outline と outline-offset だけで枠を描かない。box-shadow: none で a の枠を消す部品がある。その部品は、代わりに行へ枠を出す（PostTimeline の題名のリンク）。
+     outline と outline-offset だけで枠を描かない。box-shadow: none で a の枠を消す部品がある。その部品は、代わりに行へ枠を出す（PostList の題名のリンク）。
      outline は box-shadow: none で消せず、行の枠と二重になるため */
   --focus-ring-width: calc(var(--border-widths-medium) * 2);
   --focus-ring-shadow:

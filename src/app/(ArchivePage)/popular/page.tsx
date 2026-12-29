@@ -22,7 +22,7 @@ export default function Page() {
   return (
     <>
       <Title paragraph={description}>{title}</Title>
-      <PostSection layout="timeline" posts={popularPosts} />
+      <PostSection layout="list" posts={popularPosts} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { CaretLineUpIcon } from '@phosphor-icons/react/dist/ssr/CaretLineUp';
-import { PostTimeline } from '@/components/Page/_shared/PostTimeline';
+import { PostList } from '@/components/Page/_shared/PostList';
 import { YEAR_INDEX_ANCHOR_ID, type YearPostCount, yearAnchorId } from '@/components/Page/Archive/Chart';
 import { Heading } from '@/components/UI/Heading';
 import { IconLink } from '@/components/UI/IconLink';
@@ -59,7 +59,7 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
           >
             {year}
           </Heading>
-          <PostTimeline posts={archives[year]} />
+          <PostList posts={archives[year]} />
         </Stack>
       ))}
     </>

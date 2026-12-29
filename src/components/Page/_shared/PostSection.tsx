@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from 'react';
 import { ArticleCard } from '@/components/Page/_shared/ArticleCard';
-import { PostTimeline } from '@/components/Page/_shared/PostTimeline';
+import { PostList } from '@/components/Page/_shared/PostList';
 import { Heading, type HeadingLevel } from '@/components/UI/Heading';
 import { Grid } from '@/components/UI/Layout/Grid';
 import { Stack } from '@/components/UI/Layout/Stack';
@@ -44,10 +44,10 @@ function PostCardGrid({ posts, prefetch, titleTagName }: ListProps) {
   );
 }
 
-// timeline の見出しと一覧の間隔を row（32）にしない。行の上下の余白で、行どうしの間は 48 になる。32 では見出しの文字から 1 行目の文字までが、行どうしの間より近い。見出しが一覧全体でなく 1 行目に付いて見えるため。
+// layout="list" の見出しと一覧の間隔を row（32）にしない。行の上下の余白で、行どうしの間は 48 になる。32 では見出しの文字から 1 行目の文字までが、行どうしの間より近い。見出しが一覧全体でなく 1 行目に付いて見えるため。
 const LAYOUTS = {
   card: { gap: 500, List: PostCardGrid },
-  timeline: { gap: 700, List: PostTimeline },
+  list: { gap: 700, List: PostList },
 } as const satisfies Record<string, { gap: SpaceGap; List: (props: ListProps) => ReactNode }>;
 
 type Props = Omit<ListProps, 'titleTagName'> & {
@@ -75,7 +75,7 @@ export const PostSection = ({
   const titleTagName = heading ? CHILD_HEADING_LEVEL[headingLevel] : headingLevel;
   const { gap, List } = LAYOUTS[layout];
 
-  // 見出しの太字（isBold）を外さない。timeline の題名が 400 なので、太さで見出しと区別できなくなるため
+  // 見出しの太字（isBold）を外さない。layout="list" の題名が 400 なので、太さで見出しと区別できなくなるため
   return (
     <Stack as={as} gap={gap}>
       {!!heading && (

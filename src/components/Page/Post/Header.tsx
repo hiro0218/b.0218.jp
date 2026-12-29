@@ -19,7 +19,7 @@ export function PostHeader({ title, date, updated, tagsWithCount, children }: Pr
       <Stack gap={300}>
         {/**
          * Bridgy Fed 向けの microformats2 のクラスは、共有部品（Page/_shared の PostDate・PostTag）に固定で持たせず、このページ（h-entry）でだけ付ける。
-         * 一覧（ArticleCard・PostTimeline）でも使う共有部品を、汎用のまま保つため
+         * 一覧（ArticleCard・PostList）でも使う共有部品を、汎用のまま保つため
          */}
         <Heading className="p-name">{title}</Heading>
         <Meta>

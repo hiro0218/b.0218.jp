@@ -1,6 +1,6 @@
 import Link from 'next/link';
+import { mainColumn, sideColumn, sideMainGrid } from '@/components/Page/_shared/sideMainGrid';
 import { PostTag } from '@/components/Page/_shared/Tag';
-import { timelineGrid, timelineMainColumn, timelineSideColumn } from '@/components/Page/_shared/timelineGrid';
 import type { HeadingLevel } from '@/components/UI/Heading';
 import { Cluster } from '@/components/UI/Layout/Cluster';
 import { toDateTimeAttribute } from '@/lib/utils/date';
@@ -20,9 +20,9 @@ type Props = {
 /**
  * タグをリンクにしない。行全体が題名のリンクになるため。
  * 日付は呼び出し側が表示用（YYYY/MM/DD。getDateAndUpdatedToSimpleFormat）に整えた値を、そのまま出す。
- * @summary 記事タイムラインリスト
+ * @summary 記事の一覧
  */
-export const PostTimeline = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
+export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
   if (posts.length === 0) {
     return null;
   }
@@ -37,11 +37,11 @@ export const PostTimeline = ({ posts, prefetch, titleTagName = 'h3' }: Props) =>
           const tags = post.tags ?? [];
 
           return (
-            <Item className={cx(timelineGrid, stateLayer)} key={post.slug}>
-              <Time className={timelineSideColumn} dateTime={toDateTimeAttribute(post.date)}>
+            <Item className={cx(sideMainGrid, stateLayer)} key={post.slug}>
+              <Time className={sideColumn} dateTime={toDateTimeAttribute(post.date)}>
                 {post.date}
               </Time>
-              <Body className={timelineMainColumn}>
+              <Body className={mainColumn}>
                 <Title className={titleStyle}>
                   {/* Link に true を渡さない。静的書き出しでは .txt を付けない URL を取りに行き、返ってきた記事の HTML を RSC として抱えて遷移が止まるため */}
                   <Link className={titleAnchorStyle} data-item-link href={link} prefetch={prefetch ? undefined : false}>
@@ -68,12 +68,12 @@ const Root = styled.div`
 `;
 
 const List = styled.ol`
-  --timeline-item-padding-block: var(--spacing-400);
+  --item-padding-block: var(--spacing-400);
   /* 5vw だけを変えない。container-md・container-lg の 90vw が右の端に残す隙間（5vw）の内に、行の面を収めて横にスクロールさせないため */
-  --timeline-item-padding-inline: min(var(--spacing-300), 5vw);
+  --item-padding-inline: min(var(--spacing-300), 5vw);
   position: relative;
-  margin-top: calc(var(--timeline-item-padding-block) * -1);
-  margin-bottom: calc(var(--timeline-item-padding-block) * -1);
+  margin-top: calc(var(--item-padding-block) * -1);
+  margin-bottom: calc(var(--item-padding-block) * -1);
   container-type: inline-size;
   transition: opacity var(--transition-slow);
 
@@ -88,9 +88,9 @@ const Item = styled.li`
      年別リンクの着地点と、記事から戻ったときの位置がずれるため */
   position: relative;
   row-gap: var(--spacing-75);
-  padding: var(--timeline-item-padding-block) var(--timeline-item-padding-inline);
-  margin-right: calc(var(--timeline-item-padding-inline) * -1);
-  margin-left: calc(var(--timeline-item-padding-inline) * -1);
+  padding: var(--item-padding-block) var(--item-padding-inline);
+  margin-right: calc(var(--item-padding-inline) * -1);
+  margin-left: calc(var(--item-padding-inline) * -1);
   border-radius: var(--radii-md);
   transition: opacity var(--transition-fast);
 
