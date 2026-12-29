@@ -64,9 +64,9 @@ const nextConfig = {
 };
 
 /**
- * next dev では静的書き出しを外す。next dev は書き出しの設定があると、URL のパスを復号せずに generateStaticParams の値と比べる（Next.js 16.5.3）。
+ * next dev では静的書き出しを外す。next dev は書き出しの設定があると、URL のパスを復号せずに generateStaticParams の値と比べる。
  * 日本語・空白・+ を含むタグのページが「missing param」のエラーになり、ページの無いタグも 404 でなく 500 になるため。
- * 静的書き出しで使えない機能は next build が検出する
+ * 静的書き出しで使えない機能は next build が検出する。next dev が復号して比べるようになったら、この切り替えは要らない
  *
  * @param {string} phase
  * @returns {import('next').NextConfig}

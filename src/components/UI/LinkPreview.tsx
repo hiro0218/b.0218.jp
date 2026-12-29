@@ -89,7 +89,7 @@ const BodyTitle = styled.span`
   display: block;
   font-size: var(--font-sizes-md);
   font-weight: var(--font-weights-bold);
-  /* 本文の行の高さ（36px）を継承しない。3 行の合計が高さ 120px の枠に収まらず、上下の余白が左右より狭くなるため */
+  /* 本文の行の高さを継承しない。文字の合計が枠の高さに収まらず、上下の余白が左右より狭くなるため */
   line-height: var(--grid-line-height-sm);
 `;
 
