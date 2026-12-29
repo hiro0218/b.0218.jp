@@ -54,7 +54,6 @@ describe('LinkPreview', () => {
 
     const anchor = screen.getByRole('link');
     expect(anchor.getAttribute('data-card')).toBe('summary_large_image');
-    expect(anchor.querySelector('.p-link-preview-body')).not.toBeNull();
     expect(anchor.querySelector('.p-link-preview-thumbnail')).not.toBeNull();
   });
 

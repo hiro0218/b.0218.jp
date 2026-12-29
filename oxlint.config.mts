@@ -239,7 +239,7 @@ const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
   },
   {
     file: 'src/components/UI/LinkPreview.test.tsx',
-    selectors: ['.p-link-preview-body', '.p-link-preview-thumbnail'],
+    selectors: ['.p-link-preview-thumbnail'],
     reason: MARKUP_CONTRACT,
   },
 ];

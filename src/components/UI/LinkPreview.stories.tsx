@@ -59,6 +59,32 @@ export const LargeImage: Story = {
 };
 
 /**
+ * 題名と説明が 1 行に収まらないサイトでも、文字の上下の余白を 16px 以上に保ち、サムネイルを枠の中に収めることの検証。カードの高さが固定なので、行が増えると余白が無くなる。
+ *
+ * @summary 長い題名と説明の検証
+ */
+export const LongText: Story = {
+  tags: ['ai-generated', '!manifest'],
+  name: '長い題名と説明',
+  args: {
+    card: 'summary_large_image',
+    title: '1 行に収まらない長い題名。'.repeat(20),
+    description: '1 行に収まらない長い説明。'.repeat(20),
+  },
+  play: async ({ canvas, args }) => {
+    const card = canvas.getByRole('link').getBoundingClientRect();
+    const title = canvas.getByText(args.title).getBoundingClientRect();
+    const domain = canvas.getByText(args.domain).getBoundingClientRect();
+    const thumbnail = canvas.getByRole('presentation').getBoundingClientRect();
+
+    await expect(canvas.getByText(args.description)).toBeVisible();
+    await expect(title.top - card.top).toBeGreaterThanOrEqual(16);
+    await expect(card.bottom - domain.bottom).toBeGreaterThanOrEqual(16);
+    await expect(thumbnail.right).toBeLessThanOrEqual(card.right);
+  },
+};
+
+/**
  * `&lt;script&gt;` のようなエンティティを正しくデコードして描画することの検証。OGP 取得時のエスケープが二重にならない保証。
  *
  * @summary HTML エンティティのデコード検証
