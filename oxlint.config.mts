@@ -307,7 +307,7 @@ export default defineConfig({
         'no-nested-ternary': 'error',
       },
     },
-    // plugins を ['vitest'] だけにしない。vitest の correctness の規則まで有効になり、既存のテストが落ちるため(oxlint 1.95.0)
+    // plugins を ['vitest'] だけにしない。vitest の correctness の規則まで有効になり、既存のテストが落ちるため
     {
       files: ['**/*.test.{ts,tsx}'],
       plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'jsx-a11y', 'nextjs', 'vitest'],

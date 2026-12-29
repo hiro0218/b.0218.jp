@@ -496,6 +496,36 @@ describe('テストの書き方', () => {
   });
 });
 
+describe('コードコメント', () => {
+  // styled のテンプレートの中の CSS コメントも調べるため、構文木でなく文字列から取り出す
+  // 直前の文字を見るのは、文字列の中の URL と glob（'**/*.ts'）をコメントの始まりと取り違えないため
+  const COMMENTS = [
+    { files: /\.([cm]?[jt]sx?|css|jsonc)$/, comment: /(?<![\w*:'"`/])(?:\/\*[\s\S]*?\*\/|\/\/.*)/g },
+    // uses: の行の版は、固定したハッシュがどの版かを示す注記なので調べない
+    { files: /\.(sh|ya?ml)$/, comment: /(?<!\S)(?<!uses:.*)#.*/g },
+  ];
+  // 引用符で始まる値は、書式の例として許す
+  const DATE = /(?<!["'`\d])20\d{2}[-/年]\d{1,2}(?!\d)/;
+  // WCAG の番号は、達成基準の名前であって依存の版ではない
+  const VERSION = /(?<!WCAG |[\d.])\d+\.\d+\.\d+(?![\d.])/;
+
+  test('コメントに日付と依存の版番号を書かない(書いた時点でしか正しくなく、更新されずに残るため。理由と、その記述が要らなくなる条件を書く)', () => {
+    const found = listFiles().flatMap((file) => {
+      const pattern = COMMENTS.find(({ files }) => files.test(file))?.comment;
+      if (!pattern) return [];
+      const text = readRepoFile(file);
+      return [...text.matchAll(pattern)].flatMap(({ 0: comment, index }) => {
+        const stale = DATE.exec(comment) ?? VERSION.exec(comment);
+        if (!stale) return [];
+        const line = text.slice(0, index + stale.index).split('\n').length;
+        return [`${file}:${line}: ${stale[0]}`];
+      });
+    });
+
+    expect(found).toEqual([]);
+  });
+});
+
 // continue-on-error を置くのは vrt.yml の Run Playwright VRT の 1 か所だけ。PR では差分があっても、差分の収集・artifact の upload・PR へのコメントを続けるため。
 // 一致する行ごとに 1 件を数えるので、vrt.yml の 2 か所目もほかのファイルの 1 か所目も失敗する
 test('continue-on-error は vrt.yml の 1 か所にだけ置く(失敗した検査を成功として通さないため)', () => {

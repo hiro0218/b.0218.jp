@@ -67,9 +67,7 @@ if ((shard_count > 1)); then
   done
 fi
 
-# 外部の広告・計測スクリプトの通信を止める。通したままだと LCP が数秒単位で揺れる
-# (/archive は 8 回中 4 回が 8.5 秒、残りが 2.4 秒に割れ、3 回の中央値でも吸収できない)。
-# 止めると最大 3.5 秒に収まった(2026-10-05 の手元測定。下の 11 パターンで確認した構成)。
+# 外部の広告・計測スクリプトの通信を止める。通したままだと LCP が数秒単位で揺れ、中央値でも吸収できない。
 # 実際に通信が起きて止まるのは次の 4 ホストだけで、残りは入口が動いた場合の下流の通信先である。
 #   googletagmanager.com               src/components/Functional/ThirdPartyScripts.tsx の GoogleAnalytics
 #   googlesyndication.com              src/components/Functional/ThirdPartyScripts.tsx
