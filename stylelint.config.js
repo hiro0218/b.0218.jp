@@ -195,7 +195,7 @@ const DISALLOWED_VALUES_OPTIONS = {
 // 行ごとの抑制にせず、ファイル単位で外す。部品ごとに例外と決めた所は、その部品に足す行も同じ判断で許すため
 const VALUE_EXCEPTIONS = {
   // 注意枠は、種類（note・tip・important・warning・caution）を色相でも示す
-  // 部品の内側の 2px と 12px は、タグの縦・検索の一致タグ・注意枠のアイコンと文字の間・年別チャートのマスの間・mark の左右に限る
+  // 部品の内側の 2px と 12px は、タグの左右・検索の一致タグ・注意枠のアイコンと文字の間・年別チャートのマスの間・mark の左右に限る
   'src/components/UI/Alert.tsx': [HUE, INNER_SPACING],
   'src/components/Page/_shared/Tag.tsx': [INNER_SPACING],
   'src/components/App/Search/SearchDialog/options.styles.ts': [INNER_SPACING],

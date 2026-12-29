@@ -18,7 +18,7 @@ type PostTagProps = {
 };
 
 const chipStyle = css`
-  padding: var(--spacing-50) var(--spacing-100);
+  padding: var(--spacing-75) var(--spacing-200);
   font-size: var(--font-sizes-sm);
   /* 行の高さを 21px のままにしない。行の中のタグが 25px になり、4px の縦グリッドに乗らないため */
   line-height: var(--grid-line-height-sm);
@@ -91,14 +91,8 @@ export function PostTag({ tags, size, labelClassName }: PostTagProps) {
   );
 }
 
+// padding や固定の幅を付けない。件数の右だけが空き、タグの左右の余白がそろわないため
 const Count = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1/1;
-  padding: 0 var(--spacing-75);
   font-variant-numeric: tabular-nums;
-  line-height: var(--grid-line-height-sm);
   user-select: none;
-  border-radius: var(--radii-md);
 `;

@@ -36,6 +36,7 @@ const TagItem = styled.span`
   font-size: var(--font-sizes-xs);
   line-height: var(--grid-line-height-sm);
   white-space: nowrap;
+  border-radius: var(--radii-sm);
 
   @media not all and (--isDesktop) {
     min-height: var(--sizes-touch-target);
