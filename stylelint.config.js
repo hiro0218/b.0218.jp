@@ -263,8 +263,6 @@ module.exports = {
         ignoreAtRules: ['extend', 'mixin', 'define-mixin'],
       },
     ],
-    // @mixin の引数（line-clamp 2）は postcss-mixins の書き方で、標準の at-rule の文法に無い
-    'at-rule-prelude-no-invalid': [true, { ignoreAtRules: ['mixin'] }],
     'media-feature-name-disallowed-list': [
       ['any-hover'],
       { message: ':hover を直接書いてください。PostCSS が自動で any-hover ラップします' },

@@ -379,20 +379,15 @@ describe('遅延読み込み', () => {
 describe('行数・幅で打ち切る省略', () => {
   const TRUNCATING_FILES = new Map([
     ['src/components/UI/LinkPreview.tsx', '高さが固定で、題名とドメインを 1 行、説明を 1 行に収める'],
-    ['src/ui/styles/tools/index.css', 'line-clamp の mixin を定義する'],
-    ['src/ui/styles/utilities/index.css', 'data-line-clamp 属性のスタイルを定義する'],
   ]);
-  const TRUNCATION = /(?<![\w-])(?:-webkit-)?line-clamp\b|\[data-line-clamp\b|text-overflow\s*:\s*ellipsis\b/;
+  const TRUNCATION = /(?<![\w-])(?:-webkit-)?line-clamp\b|text-overflow\s*:\s*ellipsis\b/;
   const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
 
-  const truncating = new Set([
-    ...styleTexts.filter(({ text }) => TRUNCATION.test(withoutComments(text))).map(({ file }) => file),
-    ...tsxProduct.filter((file) =>
-      nodesOf(file).some((node) => ts.isJsxAttribute(node) && node.name.getText() === 'data-line-clamp'),
-    ),
-  ]);
+  const truncating = new Set(
+    styleTexts.filter(({ text }) => TRUNCATION.test(withoutComments(text))).map(({ file }) => file),
+  );
 
-  test('line-clamp・data-line-clamp・text-overflow: ellipsis を使うのは、許可リストのファイルだけ(一覧とカードのタイトルは全文を出すため)', () => {
+  test('line-clamp・text-overflow: ellipsis を使うのは、許可リストのファイルだけ(一覧とカードのタイトルは全文を出すため)', () => {
     expect([...truncating].filter((file) => !TRUNCATING_FILES.has(file))).toEqual([]);
   });
 
