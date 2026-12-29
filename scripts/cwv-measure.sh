@@ -94,24 +94,28 @@ for pattern in "${blocked_patterns[@]}"; do
   blocked_flags+=("--blocked-url-patterns=${pattern}")
 done
 
-# --retry-connrefused だけにしない。デプロイ直後のホストは、接続拒否以外(名前が引けない、404 など)で応答しない場合があり、
-# --retry-all-errors なら、どの失敗でも応答するまで待てる。
+# デプロイの直後は、同じ URL でもリクエストごとに 200 と 404 が入れ替わる。
+# 測る前に応答を確かめて待つ案は採らない。200 を確かめた直後の測定でも、ページや JS が 404 になるため。
+# 回数と間隔の積は、この入れ替わりが収まるまでの時間より長くする。
+max_attempts=10
+retry_delay=10
+
+# 測定の中でエラー(4xx・5xx)になった、測るサイト自身のファイルを 1 行ずつ出す。
+# ページが 200 でも JS が 404 だと、Lighthouse は成功で終わり、JS の動かないページの値が表に混ざるため、LHR から拾う。
+failed_requests() {
+  jq -r --arg origin "${base}/" \
+    '.audits["network-requests"].details.items[] | select((.url | startswith($origin)) and .statusCode >= 400) | "\(.statusCode) \(.url)"' "$1"
+}
+
 lh_log="$(mktemp)"
 trap 'rm -f "$lh_log"' EXIT
-# トップの応答だけで測り始めない。デプロイの直後は、トップが応答しても、ほかのページが 404 を返すことがあるため。
-for path in "${paths[@]}"; do
-  curl --head --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null "${base}${path}" || {
-    echo "::error::${path} が応答しません。ページを削除・改名した場合は scripts/cwv-measure.sh の paths を見直してください"
-    exit 1
-  }
-done
 
 # 同じページを runs 回続けて測らない。job の先頭の 1 回は TBT が数倍に延び、続けて測ると、分担したときに同じページの全部の回が
 # それぞれの job の先頭に当たって、延びた値が中央値に出る(/ の mobile で、約 60ms が 783ms になった)。
 # ファイル名の連番はゼロ埋めする。集計側はファイル名の順に読み、その順が表のページ順になるため。
 #
 # Lighthouse は進捗(LH:status)を 1 回あたり約 150 行 stderr に出し、60 回で 8,800 行を超える。
-# 成功時は捨て、失敗したときだけ全文を出す。--quiet は失敗の原因まで消すため使わない。
+# 測り直しても測れなかったときだけ全文を出す。--quiet は失敗の原因まで消すため使わない。
 # 失敗時のエラー文は URL を含まないため、どの端末のどのページかはこちらで出す。
 # --disable-full-page-screenshot は、指標に使わない全ページのスクリーンショット
 # (1 回あたり約 1.2 秒、LHR の約 15%)を撮らないために付ける。トレースの停止後に撮られるため、指標には影響しない。
@@ -143,19 +147,32 @@ for run in $(seq 1 "$runs"); do
       if (((unit - 1) % shard_count != shard_index - 1)); then
         continue
       fi
-      "$lighthouse_bin" "${base}${path}" \
-        --only-categories=performance \
-        --output=json \
-        --output-path="${out_dir}/${form_factor}-$(printf '%02d' "$index")-${run}.json" \
-        --chrome-flags='--headless=new --no-sandbox --disable-gpu' \
-        --disable-full-page-screenshot \
-        --skip-audits=bf-cache,unsized-images,unused-css-rules \
-        "${device_flags[@]}" \
-        "${blocked_flags[@]}" 2>"$lh_log" || {
-        echo "::error::${form_factor} の ${path} の測定に失敗した(${run}/${runs})。404 などでページが無い場合は scripts/cwv-measure.sh の paths を見直す"
-        cat "$lh_log" >&2
-        exit 1
-      }
+      report="${out_dir}/${form_factor}-$(printf '%02d' "$index")-${run}.json"
+      for attempt in $(seq 1 "$max_attempts"); do
+        if "$lighthouse_bin" "${base}${path}" \
+          --only-categories=performance \
+          --output=json \
+          --output-path="$report" \
+          --chrome-flags='--headless=new --no-sandbox --disable-gpu' \
+          --disable-full-page-screenshot \
+          --skip-audits=bf-cache,unsized-images,unused-css-rules \
+          "${device_flags[@]}" \
+          "${blocked_flags[@]}" 2>"$lh_log"; then
+          reason="$(failed_requests "$report")"
+          if [[ -z "$reason" ]]; then
+            break
+          fi
+        else
+          reason="$(tail -n 1 "$lh_log")"
+        fi
+        echo "failed ${form_factor} ${path} (${run}/${runs}, ${attempt}/${max_attempts}): ${reason}"
+        if ((attempt == max_attempts)); then
+          echo "::error::${form_factor} の ${path} を ${max_attempts} 回試しても測定できない(${run}/${runs})。404 などでページが無い場合は scripts/cwv-measure.sh の paths を見直す"
+          cat "$lh_log" >&2
+          exit 1
+        fi
+        sleep "$retry_delay"
+      done
       echo "measured ${form_factor} ${path} (${run}/${runs})"
     done
   done
