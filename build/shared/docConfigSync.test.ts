@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import matter from 'gray-matter';
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 import { isObject } from '@/lib/utils/isObject';
 import { METRICS } from '../../scripts/cwv-summary';
@@ -270,8 +271,19 @@ describe('oxlint.config.mts の override', () => {
   });
 });
 
+async function loadNextConfig(phase: string) {
+  const { default: createNextConfig } = await import(pathToFileURL(path.join(ROOT, 'next.config.mjs')).href);
+
+  return createNextConfig(phase);
+}
+
+test('next build の場合だけ、静的書き出しにする', async () => {
+  expect((await loadNextConfig(PHASE_PRODUCTION_BUILD)).output).toBe('export');
+  expect((await loadNextConfig(PHASE_DEVELOPMENT_SERVER)).output).toBeUndefined();
+});
+
 test('next build の型検査を省く場合、prebuild が型検査を実行する', async () => {
-  const { default: nextConfig } = await import(pathToFileURL(path.join(ROOT, 'next.config.mjs')).href);
+  const nextConfig = await loadNextConfig(PHASE_PRODUCTION_BUILD);
 
   expect(nextConfig.typescript.ignoreBuildErrors).toBe(true);
   expect(read('build/prebuild.sh')).toMatch(/^npm run build:typecheck$/m);

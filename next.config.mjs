@@ -1,5 +1,6 @@
 import { cpus, totalmem } from 'node:os';
 import nextBuildId from 'next-build-id';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 
 const getStaticGenerationConfig = () => {
   const memoryGB = totalmem() / 1024 ** 3;
@@ -62,4 +63,14 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * next dev では静的書き出しを外す。next dev は書き出しの設定があると、URL のパスを復号せずに generateStaticParams の値と比べる（Next.js 16.5.3）。
+ * 日本語・空白・+ を含むタグのページが「missing param」のエラーになり、ページの無いタグも 404 でなく 500 になるため。
+ * 静的書き出しで使えない機能は next build が検出する
+ *
+ * @param {string} phase
+ * @returns {import('next').NextConfig}
+ */
+export default function createNextConfig(phase) {
+  return phase === PHASE_DEVELOPMENT_SERVER ? { ...nextConfig, output: undefined } : nextConfig;
+}
