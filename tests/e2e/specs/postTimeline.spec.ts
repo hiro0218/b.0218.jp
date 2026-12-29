@@ -80,3 +80,16 @@ test.describe('追随の面', () => {
     expect(Math.max(...tops)).toBe(to);
   });
 });
+
+for (const width of [390, 1280]) {
+  test(`幅 ${width}px でタグ別ページの一覧を開いた場合、題名の 16px 下にタグを表示する`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/tags/CSS');
+    const row = getRow(page, 0);
+
+    const titleBottom = await row.getByRole('heading').evaluate((title) => title.getBoundingClientRect().bottom);
+    const tagTop = await row.getByText('CSS', { exact: true }).evaluate((tag) => tag.getBoundingClientRect().top);
+
+    expect(Math.round(tagTop - titleBottom)).toBe(16);
+  });
+}

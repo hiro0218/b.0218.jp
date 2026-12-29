@@ -123,7 +123,8 @@ const Time = styled.time`
 const Body = styled.div`
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-100);
+  /* spacing-100 まで詰めない。題名の文字とタグの面の間が、折り返した題名の行間と変わらず、タグが題名の続きの行に見えるため */
+  gap: var(--spacing-300);
 `;
 
 const titleStyle = css`
