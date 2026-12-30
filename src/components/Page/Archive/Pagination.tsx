@@ -132,7 +132,9 @@ const PaginationNav = styled.nav`
     display: flex;
     gap: var(--spacing-100);
     align-items: center;
-    justify-content: center;
+    /* 中央に寄せない。一覧を読み終えた視線は左端にあり、次のページへの操作を同じ左端に置くため。
+       面の無い矢印は、押せる範囲のうちアイコンの外側の余白の分だけ左へ出し、アイコンの左端を一覧の左端にそろえる */
+    margin-inline-start: calc((var(--sizes-icon-lg) - var(--sizes-icon-xs)) / -2);
     list-style: none;
   }
 

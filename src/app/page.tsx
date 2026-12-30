@@ -45,12 +45,7 @@ export default function Page() {
           </section>
           {/* 「記事」でまとめる見出しは置かない。最新記事と定番記事の間にある「タグ」は記事でなく、名前が合わないため */}
           <PostSection heading="最新記事" link={ARCHIVE_LINK} posts={recentPosts} prefetch />
-          <TagSection
-            heading="タグ"
-            isWideCluster={false}
-            link={{ href: '/tags', label: 'タグをすべて見る' }}
-            tags={tags}
-          />
+          <TagSection heading="タグ" link={{ href: '/tags', label: 'タグをすべて見る' }} tags={tags} />
           <PostSection
             heading="定番記事"
             link={{ href: '/popular', label: '定番記事をすべて見る' }}

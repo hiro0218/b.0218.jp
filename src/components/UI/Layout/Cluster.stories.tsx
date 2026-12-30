@@ -43,22 +43,3 @@ export const WideGap: Story = {
   name: '広い gap',
   args: { gap: 800 },
 };
-
-/**
- * 子要素を均等幅に配分する派生。タグ一覧ページのタグに使う。
- *
- * @summary 均等幅の配分
- */
-export const Wide: Story = {
-  name: '均等配分',
-  args: {
-    isWide: true,
-    children: (
-      <>
-        <DemoBox compact>記事</DemoBox>
-        <DemoBox color="var(--colors-green-200)">タグ</DemoBox>
-        <DemoBox color="var(--colors-red-200)">アーカイブ</DemoBox>
-      </>
-    ),
-  },
-};

@@ -38,7 +38,7 @@ export default function Page() {
         })}
       />
       <Title paragraph={description}>{title}</Title>
-      <TagSection tags={tags} />
+      <TagSection layout="columns" tags={tags} />
     </>
   );
 }
