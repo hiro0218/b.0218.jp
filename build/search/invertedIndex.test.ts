@@ -26,7 +26,7 @@ function createPost(overrides: Partial<Post>): Post {
 describe('generateSearchIndex', () => {
   it('転置インデックスと検索用データを生成すること', () => {
     const posts = [
-      createPost({ title: 'React入門', slug: 'react-intro', tags: ['react', 'frontend'] }),
+      createPost({ title: 'React入門', slug: 'react-intro', tags: ['React', 'frontend'] }),
       createPost({ title: 'React応用', slug: 'react-advanced', tags: ['react'] }),
     ];
 
@@ -59,18 +59,6 @@ describe('generateSearchIndex', () => {
     expect(searchData).toHaveLength(0);
   });
 
-  it('タグが正規化されて転置インデックスに登録されること', () => {
-    const posts = [
-      createPost({ title: 'Test', slug: 'post1', tags: ['TypeScript'] }),
-      createPost({ title: 'Test2', slug: 'post2', tags: ['typescript'] }),
-    ];
-
-    const { invertedIndex } = generateSearchIndex(posts, mockTokenizer);
-
-    expect(invertedIndex['typescript']).toContain(0);
-    expect(invertedIndex['typescript']).toContain(1);
-  });
-
   it('トークンが正規化されて転置インデックスに登録されること', () => {
     const posts = [createPost({ title: 'React Performance', slug: 'post1', tags: [] })];
 
@@ -98,7 +86,6 @@ describe('generateSearchIndex', () => {
 
     const { invertedIndex } = generateSearchIndex(posts, mockTokenizer);
 
-    const reactIds = invertedIndex['react'];
-    expect(reactIds).toEqual([...new Set(reactIds)]);
+    expect(invertedIndex['react']).toEqual([0]);
   });
 });

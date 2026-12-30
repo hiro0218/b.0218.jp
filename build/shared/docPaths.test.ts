@@ -1,13 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { listFiles, readRepoFile, ROOT } from './repoFiles';
+import { linkBase, listFiles, MD_LINK, readRepoFile, ROOT } from './repoFiles';
 
 // submodule は、clone 直後には空なので検査しない。.gitignore の対象(dist・styled-system・VRT の基準画像など)も、clone 直後には無いので検査しない
 const GENERATED = /^_article/;
 const isIgnored = (file: string) => spawnSync('git', ['check-ignore', '-q', file], { cwd: ROOT }).status === 0;
 const REPO_PATH = /`((?:src|build|docs|scripts|tests|\.github|\.claude)\/[^`\s]*)`/g;
-const MD_LINK = /\]\(([^)\s]+)\)/g;
 
 // 追跡済みのファイルと、それを含むディレクトリ
 const tracked = new Set(
@@ -34,12 +33,9 @@ function findMissingPaths(): string[] {
     const text = readRepoFile(doc);
     const candidates: string[] = [];
 
-    // CLAUDE.md と AGENTS.md は実体へのシンボリックリンクなので、実体の中のリンクはリポジトリの根から読まれる
-    const baseDir = doc === '.github/copilot-instructions.md' ? '' : path.dirname(doc);
-
     for (const [, link] of text.matchAll(MD_LINK)) {
       if (/^(https?:|mailto:|#)/.test(link)) continue;
-      candidates.push(path.relative(ROOT, path.resolve(ROOT, baseDir, link.split('#')[0])));
+      candidates.push(path.relative(ROOT, path.resolve(ROOT, linkBase(doc), link.split('#')[0])));
     }
     for (const match of text.matchAll(REPO_PATH)) {
       candidates.push(match[1].replace(/:\d+(-\d+)?$/, ''));

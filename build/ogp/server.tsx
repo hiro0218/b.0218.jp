@@ -12,22 +12,9 @@ const app = new Hono();
 const DUMMY_TITLE =
   '[Apple] Apple社を築いたSteve Jobsは1954年生まれ。彼は大学には一学期間顔を出しただけで、その後インドを二年間放浪。インドから帰るとOregonの果樹園でリンゴ作りにせいをだし、今度はElectronics仕掛けのリンゴ作りに転向した。';
 
-const MAX_TITLE_LENGTH = 200;
-
-const sanitizeTitle = (title: string): string => {
-  return title
-    .slice(0, MAX_TITLE_LENGTH)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;');
-};
-
 app.get('/', (c) => {
   const defaultTitle = OGP_CONFIG.debug ? DUMMY_TITLE : '';
-  const rawTitle = c.req.query('title') || defaultTitle;
-  const title = sanitizeTitle(rawTitle);
+  const title = c.req.query('title') || defaultTitle;
   const tags = (c.req.query('tags') ?? '')
     .split(',')
     .map((tag) => tag.trim())

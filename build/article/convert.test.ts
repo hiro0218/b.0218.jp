@@ -30,14 +30,9 @@ describe('convertRawPost', () => {
   });
 
   it('note が指定されている場合 note 用コンバータで変換する', async () => {
-    const calls: string[] = [];
-    const markdownToNoteHtml = async (md: string) => {
-      calls.push(md);
-      return md;
-    };
+    const markdownToNoteHtml = async (md: string) => `<p>${md}</p>`;
     const withNote = { ...baseRaw, note: 'note body' };
     const post = await convertRawPost(withNote, createDeps({ markdownToNoteHtml }));
-    expect(post.note).toBe('note body');
-    expect(calls).toContain('note body');
+    expect(post.note).toBe('<p>note body</p>');
   });
 });

@@ -34,7 +34,7 @@ type Doc = {
   validTags: string[];
   vector: Map<string, number>;
   norm: number;
-  timestamp: number | null;
+  timestamp: number;
 };
 
 /** texts と同じ順のトークン列を返す。worker の失敗はビルドの失敗にする */
@@ -74,16 +74,6 @@ async function tokenizePosts(posts: Post[]): Promise<string[][]> {
   return (await Promise.all(chunks.map(runTokenizeWorker))).flat();
 }
 
-function toTimestamp(post: Post): number | null {
-  for (const value of [post.updated, post.date]) {
-    const time = value ? new Date(value).getTime() : Number.NaN;
-
-    if (!Number.isNaN(time)) return time;
-  }
-
-  return null;
-}
-
 function createDocs(posts: Post[], tokens: string[][], sortedTags: TagSimilarityScores): Doc[] {
   const idf = calculateBm25Idf(posts.length, filterRareTerms(calculateDocFrequency(tokens)));
 
@@ -109,7 +99,7 @@ function createDocs(posts: Post[], tokens: string[][], sortedTags: TagSimilarity
       validTags: post.tags.filter((tag) => sortedTags[tag]),
       vector,
       norm: Math.sqrt(normSum),
-      timestamp: toTimestamp(post),
+      timestamp: new Date(post.updated ?? post.date).getTime(),
     };
   });
 }
@@ -169,9 +159,7 @@ function calculatePostSimilarity(
   const tagScore = calculateTagSimilarity(candidate, target, sortedTags, tagIdf);
   const contentScore = calculateCosineSimilarity(candidate, target);
   const recencyBonus =
-    candidate.timestamp === null || target.timestamp === null
-      ? 0
-      : RECENCY_BONUS_FACTOR * Math.max(0, 1 - Math.abs(candidate.timestamp - target.timestamp) / RECENCY_DECAY_MS);
+    RECENCY_BONUS_FACTOR * Math.max(0, 1 - Math.abs(candidate.timestamp - target.timestamp) / RECENCY_DECAY_MS);
 
   return Math.round((TAG_WEIGHT * tagScore + CONTENT_WEIGHT * contentScore) * (1 + recencyBonus) * 10000) / 10000;
 }

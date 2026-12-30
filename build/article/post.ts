@@ -57,7 +57,7 @@ async function convertPosts(rawPosts: RawPost[]): Promise<Post[]> {
   const posts = await Promise.all(
     rawPosts.map(async (raw) => {
       const cached = conversionCache.entries[raw.slug];
-      if (cached?.key === createRawPostCacheKey(raw, cacheVersion, sharedCache, cached?.links ?? [])) {
+      if (cached?.key === createRawPostCacheKey(raw, sharedCache, cached?.links ?? [])) {
         nextCacheEntries[raw.slug] = cached;
         return cached.post;
       }
@@ -74,9 +74,9 @@ async function convertPosts(rawPosts: RawPost[]): Promise<Post[]> {
   // Page の変換を saveCache の後ろ(index.ts の並列段)に置かない。Page だけが使う link-preview が保存されず、毎回取得し直すため
   await buildPage(markdownToPostHtml);
 
-  // キーは、変換の後で saveCache の前に作る。前だと取得したリンクプレビューが入らず、後だと実行中に期限が切れた分が消えたキーになって取得し直さなくなる
+  // キーは変換の後で作る。前だと取得したリンクプレビューが入らないため
   for (const [raw, { post, links }] of converted) {
-    nextCacheEntries[raw.slug] = { key: createRawPostCacheKey(raw, cacheVersion, sharedCache, links), links, post };
+    nextCacheEntries[raw.slug] = { key: createRawPostCacheKey(raw, sharedCache, links), links, post };
   }
   saveCache(sharedCache);
   savePostConversionCache({ version: cacheVersion, entries: nextCacheEntries });

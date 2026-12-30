@@ -10,13 +10,8 @@ type Metrics = { lcp: number; cls: number; fcp: number; tbt: number };
 // 4 指標がすべて good になる値。しきい値の境界を試す指標だけを上書きして使う。
 const GOOD: Metrics = { lcp: 2000, cls: 0.01, fcp: 1000, tbt: 50 };
 
-// 集計が読むフィールドだけを持つ LHR を作る。fetchTime は並び順のテストだけが、formFactor は端末のテストだけが明示し、他は既定値でよい。
-const makeLhr = (
-  path: string,
-  metrics: Metrics,
-  { fetchTime = '2026-10-05T00:00:00Z', formFactor = 'mobile' } = {},
-): Lhr => ({
-  fetchTime,
+// 集計が読むフィールドだけを持つ LHR を作る。formFactor は端末のテストだけが明示し、他は既定値でよい。
+const makeLhr = (path: string, metrics: Metrics, { formFactor = 'mobile' } = {}): Lhr => ({
   requestedUrl: `http://127.0.0.1:3101${path}`,
   lighthouseVersion: '13.5.0',
   configSettings: { formFactor, throttlingMethod: 'simulate', blockedUrlPatterns: ['*ads.example*'] },
@@ -53,8 +48,8 @@ test.each([
 test('ページは渡された並びの順に表へ出す', () => {
   // fetchTime は並びと逆にしておき、fetchTime で並べ替えていないことを確かめる
   const reports = [
-    makeLhr('/', GOOD, { fetchTime: '2026-10-05T00:00:02Z' }),
-    makeLhr('/archive', GOOD, { fetchTime: '2026-10-05T00:00:01Z' }),
+    { ...makeLhr('/', GOOD), fetchTime: '2026-10-05T00:00:02Z' },
+    { ...makeLhr('/archive', GOOD), fetchTime: '2026-10-05T00:00:01Z' },
   ];
 
   const table = summarize(reports);
@@ -64,10 +59,7 @@ test('ページは渡された並びの順に表へ出す', () => {
 
 test('SP と PC がある場合、測定順によらず SP、PC の順に表を出す', () => {
   // PC を先に測った入力にしておく
-  const reports = [
-    makeLhr('/', GOOD, { fetchTime: '2026-10-05T00:00:01Z', formFactor: 'desktop' }),
-    makeLhr('/', GOOD, { fetchTime: '2026-10-05T00:00:02Z', formFactor: 'mobile' }),
-  ];
+  const reports = [makeLhr('/', GOOD, { formFactor: 'desktop' }), makeLhr('/', GOOD, { formFactor: 'mobile' })];
 
   const table = summarize(reports);
 

@@ -15,22 +15,7 @@ function removeLabel(nodes: ElementContent[]): ElementContent[] {
   return nodes.toSpliced(labelIndex, isElement(nodes[labelIndex + 1], 'br') ? 2 : 1);
 }
 
-/**
- * GFM の alert の blockquote を、次の JSON を持つ script 要素に置き換える。
- *
- * @example
- * ```html
- * <script type="application/json">
- * {
- *   "type": "alert",
- *   "data": {
- *     "type": "note",
- *     "text": "This is a note."
- *   }
- * }
- * </script>
- * ```
- */
+/** GFM の alert の blockquote を、AlertData の JSON を持つ script 要素に置き換える。 */
 export default function rehypeGfmAlert() {
   return (tree: Root) => {
     // isElement(node, 'blockquote') で絞らない。tagName が 'blockquote' 型に固定され、下で script へ書き換えられないため

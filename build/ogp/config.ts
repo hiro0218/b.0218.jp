@@ -1,5 +1,4 @@
 import * as os from 'node:os';
-import { BUILD_PATHS } from '~/build/shared/paths';
 
 const PORT = 3000;
 const workerCount = Math.min(os.cpus().length, Number.parseInt(process.env.OGP_WORKERS || '4', 10));
@@ -19,7 +18,6 @@ export const OGP_CONFIG = {
   serverUrl: `http://localhost:${PORT}`,
   workerCount,
   pagesPerWorker,
-  outputDir: BUILD_PATHS.ogpImages,
   outputExt: 'jpg',
   force: process.env.OGP_FORCE === 'true',
   debug: process.env.DEBUG === 'true',

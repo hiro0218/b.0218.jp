@@ -59,7 +59,6 @@ export const loadCache = (): LinkPreviewCache => {
 };
 
 export const saveCache = (cache: LinkPreviewCache): void => {
-  pruneExpiredEntries(cache);
   mkdirSync(BUILD_PATHS.cache, { recursive: true });
   writeFileSync(CACHE_FILE, JSON.stringify(Object.fromEntries(cache), null, 2), 'utf-8');
 };
