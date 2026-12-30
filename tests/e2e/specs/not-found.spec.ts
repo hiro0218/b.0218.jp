@@ -25,3 +25,18 @@ for (const width of [390, 1280]) {
     expect(await main.getByRole('link', { name: 'トップへ戻る' }).evaluate(readLeft)).toBe(listHeadingLeft);
   });
 }
+
+test.describe('タッチだけの端末', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+
+  test('存在しない URL を開いた場合、「トップへ戻る」の押せる範囲の高さを 44px 以上にする', async ({ page }) => {
+    await page.goto('/__definitely_not_a_page__');
+
+    const height = await page
+      .getByRole('main')
+      .getByRole('link', { name: 'トップへ戻る' })
+      .evaluate((element) => element.getBoundingClientRect().height);
+
+    expect(height).toBeGreaterThanOrEqual(44);
+  });
+});

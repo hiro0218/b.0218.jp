@@ -34,7 +34,10 @@ export function NotFoundContent({ posts }: Props) {
 
 const PrimaryAnchorStyle = css`
   /* 幅を Stack いっぱいに伸ばさない。押せる範囲が、文字の無い右の余白まで広がるため */
+  display: flex;
+  align-items: center;
   align-self: flex-start;
+  min-height: var(--tap-target);
   padding: var(--spacing-100) var(--spacing-300);
   font-size: var(--font-sizes-sm);
   color: var(--colors-white);
