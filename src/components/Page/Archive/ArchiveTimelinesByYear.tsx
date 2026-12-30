@@ -42,7 +42,7 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
             tabIndex={-1}
             textSide={
               <div className={yearSideStyle}>
-                <span>{postCount} posts</span>
+                <span>{postCount}件</span>
                 {/* グリフは PageScroll（ページトップへ）と同じにする。件数の横に置くため、違うグリフだと増減記号と誤読される */}
                 <IconLink
                   aria-label="年別アーカイブへ"

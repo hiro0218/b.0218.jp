@@ -36,14 +36,14 @@ export const ArchiveChart = ({ years, totalPosts }: Props) => {
 
           return (
             <ChartItem key={year} style={{ '--percent': percent } as React.CSSProperties}>
-              {/* aria-label を付けない。見える文字（年と「N posts」）を含まない名前は、音声操作で呼べないため */}
+              {/* aria-label を付けない。見える文字（年と「N件」）を含まない名前は、音声操作で呼べないため */}
               {/* 先読みしない。行き先は表示中のページで、同じページのデータを取り直すため */}
               <Link className={AnchorStyle} href={`#${yearAnchorId(year)}`} prefetch={false}>
                 <span data-part="year">
                   {year}
                   <span className="sr-only">年の記事一覧</span>
                 </span>
-                <span data-part="count">{postCount} posts</span>
+                <span data-part="count">{postCount}件</span>
               </Link>
             </ChartItem>
           );
@@ -96,8 +96,7 @@ const AnchorStyle = css`
   width: 100%;
   height: 100%;
   min-height: var(--sizes-touch-target);
-  /* 狭い幅は右の余白を取らない。取ると、4 列の細いマスで 2 桁の件数（約 54px）が折り返すため */
-  padding: var(--spacing-100) 0 var(--spacing-100) var(--spacing-100);
+  padding: var(--spacing-100);
   overflow: hidden;
   font-size: var(--font-sizes-sm);
   font-variant-numeric: tabular-nums;
@@ -133,7 +132,7 @@ const AnchorStyle = css`
     color: var(--colors-gray-900);
   }
 
-  /* 件数は white-space: nowrap にしない。文字の間隔を広げて幅に収まらなくなっても、「26」「posts」の 2 行に折り返してマスの中に収まる。
+  /* 件数は white-space: nowrap にしない。文字の間隔を広げて幅に収まらなくなっても、「26」「件」の 2 行に折り返してマスの中に収まる。
      nowrap のまま overflow: hidden を外さない。件数が隣のマスに重なるため */
   & > [data-part='count'] {
     grid-column: 1;
