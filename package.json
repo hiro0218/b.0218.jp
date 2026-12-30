@@ -169,7 +169,7 @@
     "secretlint": "15.4.0",
     "storybook": "11.1.0",
     "stylelint": "17.16.0",
-    "stylelint-browser-compat": "1.0.0-beta.200",
+    "stylelint-browser-compat": "2.1.2",
     "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-recommended": "18.0.0",
     "stylelint-declaration-block-no-ignored-properties": "3.1.0",
