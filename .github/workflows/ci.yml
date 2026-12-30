@@ -70,6 +70,8 @@ jobs:
             .next/prerender-manifest.json
             .next/analyze/graph.jsonl
             out
+          # 既定の 6 にしない。サイズは少し減るが、圧縮に時間がかかり、この成果物を待つ e2e の開始も遅れるため
+          compression-level: 1
           retention-days: 1
           include-hidden-files: true
 
