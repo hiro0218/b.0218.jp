@@ -96,7 +96,7 @@ export default async function Page({ params }: { params: Params }) {
             {/* oxlint-disable-next-line jsx-a11y/anchor-has-content, react-doctor/anchor-has-content -- 親 div が hidden のため実際には誰にも到達不能。Bridgy Fed 公式ドキュメントの例が空リンクを要求 */}
             <a className="u-bridgy-fed" href={BRIDGY_FED_URL} />
           </div>
-          {/* 共有の操作を題名の下に置かない。読む前に共有する人はおらず、本文の後（PostActions）の 1 か所で足りるため */}
+          {/* 共有の操作を題名の下にも置かない。本文の後（PostActions）と同じ操作が重なり、狭い画面では本文の始まりが 2 行分下がるため */}
           <PostHeader date={post.date} tagsWithCount={post.tagsWithCount} title={post.title} updated={post.updated}>
             {!!post.note && <Alert hideLabel={true} html={post.note} type="note" />}
           </PostHeader>
