@@ -67,14 +67,14 @@ test('実行中にリンクプレビューが増えた場合、次の実行は�
 });
 
 /** 記事 a と b を持つ一時リポジトリで 1 回ビルドし、between を挟んで 2 回目に変換した本文を返す */
-async function reconvertedAfter(links: { a: string; b: string }, between: (root: string) => void): Promise<string[]> {
+async function reconvertedAfter(links: { a: string; b: string }, between: () => void): Promise<string[]> {
   for (const [slug, link] of Object.entries(links)) {
     writePost(slug, `本文 ${link}`);
   }
   const { buildPost } = await import('./post');
   await buildPost();
 
-  between(root);
+  between();
   convert.mockClear();
   await buildPost();
 
@@ -90,7 +90,7 @@ test('取得に失敗したリンクプレビューの期限が切れた場合�
 });
 
 test('リンクプレビューの内容が変わった場合、そのリンクを含む記事だけを変換し直す', async () => {
-  const reconverted = await reconvertedAfter({ a: 'https://a.example/', b: 'https://b.example/' }, (root) => {
+  const reconverted = await reconvertedAfter({ a: 'https://a.example/', b: 'https://b.example/' }, () => {
     const file = join(root, 'node_modules', '.cache', 'link-preview.json');
     const cache = JSON.parse(readFileSync(file, 'utf-8')) as Record<string, { title: string }>;
     cache['https://b.example/'].title = 'Renamed';

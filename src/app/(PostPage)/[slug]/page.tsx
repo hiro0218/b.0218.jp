@@ -20,6 +20,7 @@ import { getBlogPostingStructured, getBreadcrumbStructured, getDescriptionText }
 import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostSlugs } from '@/lib/source/post';
 import { tagPath } from '@/lib/tag/navigation';
+import { getLastModifiedDate } from '@/lib/utils/date';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 
 type Params = Promise<{ slug: string }>;
@@ -43,8 +44,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug, title, content, noindex, meta, tagsWithCount } = (await loadPostPageData(params)).post;
-  const { publishedTime, modifiedTime } = meta;
+  const { slug, title, content, noindex, date, updated, tagsWithCount } = (await loadPostPageData(params)).post;
   const permalink = getPermalink(slug);
   const description = getDescriptionText(content);
   const ogpImage = `${getOgpImage(slug)}${buildId ? `?ts=${buildId}` : ''}`;
@@ -58,8 +58,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       images: [{ url: ogpImage }],
       section: tagsWithCount[0]?.name,
       tags: tagsWithCount.map((tag) => tag.name),
-      publishedTime,
-      modifiedTime: modifiedTime || publishedTime,
+      publishedTime: date,
+      modifiedTime: getLastModifiedDate(date, updated),
     },
     other: {
       label1: 'Written by',

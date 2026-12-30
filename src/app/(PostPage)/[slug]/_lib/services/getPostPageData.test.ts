@@ -33,24 +33,6 @@ const POST_LONELY_TAG: Post = {
   tags: ['onlytag'],
 };
 
-const POST_WITH_UPDATED: Post = {
-  slug: 'post-with-updated',
-  title: 'Post With Updated',
-  date: '2024-01-05',
-  updated: '2024-02-01',
-  content: '<p>body</p>',
-  tags: ['react'],
-};
-
-const POST_UPDATED_BEFORE_DATE: Post = {
-  slug: 'post-updated-before-date',
-  title: 'Post Updated Before Date',
-  date: '2024-02-01',
-  updated: '2024-01-05',
-  content: '<p>body</p>',
-  tags: ['react'],
-};
-
 const POST_UPDATED_LATER_SAME_DAY: Post = {
   slug: 'post-updated-later-same-day',
   title: 'Post Updated Later Same Day',
@@ -70,13 +52,11 @@ const POST_TAG_USED_UP: Post = {
 
 const POSTS_BY_SLUG: Record<string, Post> = {
   [POST_TAG_USED_UP.slug]: POST_TAG_USED_UP,
-  [POST_UPDATED_BEFORE_DATE.slug]: POST_UPDATED_BEFORE_DATE,
   [POST_UPDATED_LATER_SAME_DAY.slug]: POST_UPDATED_LATER_SAME_DAY,
   [POST_WITH_SIMILAR.slug]: POST_WITH_SIMILAR,
   [POST_WITHOUT_SIMILAR.slug]: POST_WITHOUT_SIMILAR,
   [POST_MULTI_TAG.slug]: POST_MULTI_TAG,
   [POST_LONELY_TAG.slug]: POST_LONELY_TAG,
-  [POST_WITH_UPDATED.slug]: POST_WITH_UPDATED,
 };
 
 const POSTS_LIST: PostSummary[] = [
@@ -89,7 +69,6 @@ const POSTS_LIST: PostSummary[] = [
   { slug: 'react-mate-1', title: 'React Mate 1', date: '2024-01-08', tags: ['react'] },
   { slug: 'react-mate-2', title: 'React Mate 2', date: '2024-01-09', tags: ['react'] },
   { slug: 'post-lonely-tag', title: 'Post Lonely Tag', date: '2024-01-04', tags: ['onlytag'] },
-  { slug: 'post-with-updated', title: 'Post With Updated', date: '2024-01-05', updated: '2024-02-01', tags: ['react'] },
   { slug: 'post-tag-used-up', title: 'Post Tag Used Up', date: '2024-01-10', tags: ['alpha', 'beta'] },
   { slug: 'alpha-mate-1', title: 'Alpha Mate 1', date: '2024-01-11', tags: ['alpha'] },
   { slug: 'alpha-mate-2', title: 'Alpha Mate 2', date: '2024-01-12', tags: ['alpha'] },
@@ -171,24 +150,6 @@ describe('getPostPageData', () => {
     const data = getPostPageData(POST_UPDATED_LATER_SAME_DAY.slug);
 
     expect(data && getBlogPostingStructured(data.post)).toMatchObject({ datePublished: date, dateModified: updated });
-  });
-
-  it('updated が date より後の場合、meta に公開日と更新日を入れる', () => {
-    const data = getPostPageData(POST_WITH_UPDATED.slug);
-
-    expect(data?.post.meta).toEqual({ publishedTime: '2024-01-05', modifiedTime: '2024-02-01' });
-  });
-
-  it('updated が date と同じ日の後の時刻の場合、meta の modifiedTime に updated を入れる', () => {
-    const data = getPostPageData(POST_UPDATED_LATER_SAME_DAY.slug);
-
-    expect(data?.post.meta.modifiedTime).toBe(POST_UPDATED_LATER_SAME_DAY.updated);
-  });
-
-  it('updated が date より前の場合、meta に modifiedTime を入れない', () => {
-    const data = getPostPageData(POST_UPDATED_BEFORE_DATE.slug);
-
-    expect(data?.post.meta).toEqual({ publishedTime: '2024-02-01' });
   });
 
   it('tags は count >= TAG_VIEW_LIMIT のとき isNavigable=true になる', () => {

@@ -6,7 +6,6 @@ import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsJson, getTagsWithCount } from '@/lib/source/tag';
 import { isRoutableTagCount } from '@/lib/tag/routing';
 import { getSimilarTags } from '@/lib/tag/similar';
-import { getModifiedDate } from '@/lib/utils/date';
 import type { PopularityDetail, Post, PostSummary, TagCounts } from '@/types/source';
 
 const RELATED_POSTS_LIMIT = 6;
@@ -16,10 +15,6 @@ type PostPageTag = TagCounts & { isNavigable: boolean };
 
 type PostPagePost = Post & {
   tagsWithCount: PostPageTag[];
-  meta: {
-    publishedTime: string;
-    modifiedTime?: string;
-  };
 };
 
 interface PostPageData {
@@ -105,10 +100,6 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
     post: {
       ...post,
       tagsWithCount: postTags,
-      meta: {
-        publishedTime: post.date,
-        modifiedTime: getModifiedDate(post.date, post.updated),
-      },
     },
     similarPost,
     similarTags,
