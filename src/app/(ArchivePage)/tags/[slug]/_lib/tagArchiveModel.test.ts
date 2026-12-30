@@ -10,6 +10,7 @@ const posts = Array.from({ length: 12 }, (_, index) => ({
   title: `Post ${index + 1}`,
   slug: `post-${index + 1}`,
   date: '2026-01-01',
+  tags: [],
 }));
 
 describe('parseTagPageSegment', () => {

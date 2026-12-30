@@ -22,8 +22,6 @@ export type Article = {
  */
 export type Page = Article;
 
-export type ArticleSummary = Optional<Omit<Article, 'content'>, 'updated'> & Partial<WithTags>;
-
 export type WithTags = {
   tags: string[];
 };
@@ -44,7 +42,7 @@ export type Post = Article & PostMetadata;
 /**
  * ブログ投稿の要約型（posts-list.json）
  */
-export type PostSummary = ArticleSummary & WithTags & Pick<PostMetadata, 'noindex'>;
+export type PostSummary = Optional<Omit<Article, 'content'>, 'updated'> & WithTags & Pick<PostMetadata, 'noindex'>;
 
 /**
  * タグインデックス型（tags.json）

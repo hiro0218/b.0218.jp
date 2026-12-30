@@ -1,5 +1,5 @@
 import { tagPermalink } from '@/lib/tag/navigation';
-import type { ArticleSummary } from '@/types/source';
+import type { PostSummary } from '@/types/source';
 
 const TAG_ARCHIVE_ITEMS_PER_PAGE = 10;
 
@@ -48,7 +48,7 @@ export function createTagArchivePageModel({
   currentPage,
 }: {
   tag: string;
-  posts: ArticleSummary[];
+  posts: PostSummary[];
   currentPage: number;
 }) {
   const totalPages = calculateTotalPages(posts.length);

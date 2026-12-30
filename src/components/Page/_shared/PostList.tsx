@@ -3,13 +3,13 @@ import { mainColumn, sideColumn, sideMainGrid } from '@/components/Page/_shared/
 import type { HeadingLevel } from '@/components/UI/Heading';
 import { toDateTimeAttribute } from '@/lib/utils/date';
 import { convertPostSlugToPath } from '@/lib/utils/url';
-import type { ArticleSummary } from '@/types/source';
+import type { PostSummary } from '@/types/source';
 import { css, cx, styled } from '@/ui/styled';
 import { followingSurface } from '@/ui/styled/components/followingSurface';
 import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 type Props = {
-  posts: ArticleSummary[];
+  posts: PostSummary[];
   prefetch?: boolean;
   /** 呼び出し元セクション見出しの次のレベルを渡す（既定 h3） */
   titleTagName?: HeadingLevel;
@@ -32,7 +32,7 @@ export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
       <List className={followingSurface}>
         {posts.map((post) => {
           const link = convertPostSlugToPath(post.slug);
-          const tags = post.tags ?? [];
+          const tags = post.tags;
 
           return (
             <Item className={cx(sideMainGrid, stateLayer)} key={post.slug}>

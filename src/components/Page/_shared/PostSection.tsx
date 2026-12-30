@@ -3,7 +3,7 @@ import { PostList } from '@/components/Page/_shared/PostList';
 import { Heading, type HeadingLevel } from '@/components/UI/Heading';
 import { Stack } from '@/components/UI/Layout/Stack';
 import { LinkMore } from '@/components/UI/LinkMore';
-import type { ArticleSummary } from '@/types/source';
+import type { PostSummary } from '@/types/source';
 
 const CHILD_HEADING_LEVEL = { h2: 'h3', h3: 'h4', h4: 'h5', h5: 'h6' } as const satisfies Partial<
   Record<HeadingLevel, HeadingLevel>
@@ -13,7 +13,7 @@ const CHILD_HEADING_LEVEL = { h2: 'h3', h3: 'h4', h4: 'h5', h5: 'h6' } as const 
 export const ARCHIVE_LINK = { href: '/archive', label: '記事をすべて見る' };
 
 type Props = {
-  posts: ArticleSummary[];
+  posts: PostSummary[];
   prefetch?: boolean;
   heading?: string;
   headingLevel?: keyof typeof CHILD_HEADING_LEVEL;

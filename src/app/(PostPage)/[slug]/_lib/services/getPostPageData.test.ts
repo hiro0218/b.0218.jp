@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type {
-  ArticleSummary,
+  PostSummary,
   PopularityDetail,
   Post,
   PostPopularityScores,
   PostSimilarityIndex,
-  PostSummary,
   TagCounts,
   TagIndex,
   TagSimilarityScores,
@@ -137,7 +136,7 @@ const POPULARITY_SCORES: PostPopularityScores = {
   'post-with-similar': { total: 100, ga: 80, hatena: 20 } satisfies PopularityDetail,
 };
 
-const RECENT_POSTS: ArticleSummary[] = [
+const RECENT_POSTS: PostSummary[] = [
   { title: 'Post Lonely Tag', slug: 'post-lonely-tag', date: '2024/01/04', tags: ['onlytag'] },
   { title: 'Recent', slug: 'recent-1', date: '2024/02/02', tags: ['x'] },
 ];

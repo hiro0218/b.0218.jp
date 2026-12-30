@@ -1,0 +1,36 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { GOOGLE_ADSENSE } from '@/constants';
+import { PostAd } from './PostAd';
+
+const route = vi.hoisted(() => ({ pathname: '/a.html' }));
+
+vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
+
+beforeEach(() => {
+  route.pathname = '/a.html';
+  vi.stubGlobal('adsbygoogle', []);
+});
+
+afterEach(cleanup);
+
+it('広告の枠にスポンサーリンクという名前を付け、AdSense の ins を置く', () => {
+  render(<PostAd />);
+
+  const aside = screen.getByRole('complementary', { name: 'スポンサーリンク' });
+  const ins = aside.querySelector('ins.adsbygoogle');
+  expect(ins?.getAttribute('data-ad-client')).toBe(GOOGLE_ADSENSE.CLIENT);
+  expect(ins?.getAttribute('data-ad-slot')).toBe(GOOGLE_ADSENSE.SLOT);
+});
+
+it('パスが変わった場合、広告の要素を作り直して、AdSense にもう一度要求する', () => {
+  const { rerender } = render(<PostAd />);
+  const first = screen.getByRole('complementary');
+
+  route.pathname = '/b.html';
+  rerender(<PostAd />);
+
+  expect(screen.getByRole('complementary')).not.toBe(first);
+  expect(window.adsbygoogle).toHaveLength(2);
+});

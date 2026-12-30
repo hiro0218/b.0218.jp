@@ -8,7 +8,7 @@ import { getTagsJson, getTagsWithCount } from '@/lib/source/tag';
 import { getSimilarTag } from '@/lib/tag/derived';
 import { isRoutableTagCount } from '@/lib/tag/routing';
 import { getModifiedDate } from '@/lib/utils/date';
-import type { ArticleSummary, PopularityDetail, Post } from '@/types/source';
+import type { PostSummary, PopularityDetail, Post } from '@/types/source';
 
 const LIMIT_TAG_LIST = 10;
 const RELATED_POSTS_LIMIT = 6;
@@ -32,13 +32,13 @@ type PostPagePost = Omit<Post, 'date' | 'updated'> & {
 
 interface PostPageData {
   post: PostPagePost;
-  similarPost: ArticleSummary[];
+  similarPost: PostSummary[];
   similarTags: PostPageTag[];
-  sameTagPosts: ArticleSummary[];
+  sameTagPosts: PostSummary[];
   /** 「同じタグの記事」の区画に使うタグ。記事のタグを件数の多い順に見て、上の区画に出していない記事を持つ最初のタグ */
   mostPopularTag?: PostPageTag;
   /** 関連記事・関連タグ・同じタグの記事がどれも無い記事でだけ出す最新記事。それ以外は空 */
-  fallbackPosts: ArticleSummary[];
+  fallbackPosts: PostSummary[];
   popularity?: PopularityDetail;
 }
 
@@ -53,7 +53,7 @@ const similarPostsIndex = getSimilarPostsIndex();
 const similarTagsIndex = getSimilarTag();
 const popularityScores = getPostsPopular();
 
-function getPostSummariesByTag(tag: string, excludedSlugs: ReadonlySet<string>): ArticleSummary[] {
+function getPostSummariesByTag(tag: string, excludedSlugs: ReadonlySet<string>): PostSummary[] {
   // 配列のメソッドでつながない。そのタグの全 slug を走査して中間配列を作らず、上限の件数で止めるため
   return (tagsIndex[tag] ?? [])
     .values()
