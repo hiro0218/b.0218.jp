@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { mainColumn, sideColumn, sideMainGrid } from '@/components/Page/_shared/sideMainGrid';
-import { PostTag } from '@/components/Page/_shared/Tag';
 import type { HeadingLevel } from '@/components/UI/Heading';
-import { Cluster } from '@/components/UI/Layout/Cluster';
 import { toDateTimeAttribute } from '@/lib/utils/date';
 import { convertPostSlugToPath } from '@/lib/utils/url';
 import type { ArticleSummary } from '@/types/source';
@@ -18,7 +16,7 @@ type Props = {
 };
 
 /**
- * タグをリンクにしない。行全体が題名のリンクになるため。
+ * タグをリンクにせず、面も付けない。行全体が題名のリンクになり、面のあるタグは押せるタグ（PostTag）と同じ形で、押せるように見えるため。
  * 日付は呼び出し側が表示用（YYYY/MM/DD。getDateAndUpdatedToSimpleFormat）に整えた値を、そのまま出す。
  * @summary 記事の一覧
  */
@@ -49,9 +47,11 @@ export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
                   </Link>
                 </Title>
                 {tags.length > 0 && (
-                  <Cluster gap={100}>
-                    <PostTag size="chip" tags={tags.map((name) => ({ name }))} />
-                  </Cluster>
+                  <Tags>
+                    {tags.map((name) => (
+                      <span key={name}>{name}</span>
+                    ))}
+                  </Tags>
                 )}
               </Body>
             </Item>
@@ -123,8 +123,18 @@ const Time = styled.time`
 const Body = styled.div`
   display: flex;
   flex-direction: column;
-  /* spacing-100 まで詰めない。題名の文字とタグの面の間が、折り返した題名の行間と変わらず、タグが題名の続きの行に見えるため */
+  /* 題名とタグの間を 8px 以下に詰めない。折り返した題名の行間と同じに見え、タグが題名の続きの行に読めるため */
   gap: var(--spacing-300);
+`;
+
+// タグどうしの間を spacing-100 まで詰めない。「Advent Calendar」のように語の間が空くタグで、タグの境目が語の間と見分けにくいため
+const Tags = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-300);
+  font-size: var(--font-sizes-sm);
+  line-height: var(--grid-line-height-sm);
+  color: var(--colors-gray-700);
 `;
 
 const titleStyle = css`

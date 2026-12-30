@@ -93,3 +93,26 @@ for (const width of [390, 1280]) {
     expect(Math.round(tagTop - titleBottom)).toBe(16);
   });
 }
+
+test('タグ別ページの一覧を開いた場合、行のタグは面を持たず、隣のタグと 16px あける', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tags/CSS');
+  const tags = getRow(page, 0).getByText('CSS', { exact: true }).locator('xpath=..');
+
+  const { backgrounds, gaps } = await tags.evaluate((list) => {
+    const items = [...list.children];
+    const boxes = items.map((item) => item.getBoundingClientRect());
+
+    return {
+      backgrounds: items.map((item) => getComputedStyle(item).backgroundColor),
+      // 折り返して次の行に移ったタグどうしは測らない。横の間隔が無いため
+      gaps: boxes
+        .slice(1)
+        .flatMap((box, index) => (box.top === boxes[index].top ? [Math.round(box.left - boxes[index].right)] : [])),
+    };
+  });
+
+  expect(gaps.length).toBeGreaterThan(0);
+  expect(new Set(gaps)).toEqual(new Set([16]));
+  expect(new Set(backgrounds)).toEqual(new Set(['rgba(0, 0, 0, 0)']));
+});
