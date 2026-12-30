@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { blockExternalRequests } from '../helpers/externalRequests';
 
 // JavaScript を動かさない。動かすと、描画のあとに差し込まれる要素と、HTML に最初からある要素を区別できないため
 test.use({ javaScriptEnabled: false });
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (route) => route.abort());
+  await blockExternalRequests(page);
   await page.goto('/');
 });
 
