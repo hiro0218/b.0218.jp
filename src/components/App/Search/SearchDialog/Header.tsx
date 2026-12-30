@@ -3,7 +3,7 @@
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { useTextField } from '@react-aria/textfield';
 import { mergeProps } from '@react-aria/utils';
-import type { KeyboardEvent, RefObject } from 'react';
+import type { CompositionEvent, KeyboardEvent, RefObject } from 'react';
 import { SEARCH_LABELS } from '@/components/App/Search/constants';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
 import { css, styled } from '@/ui/styled';
@@ -17,6 +17,8 @@ interface HeaderProps {
   /** 一覧（listbox）が無いときは aria-controls を付けない。存在しない ID を指すと、axe（aria-valid-attr-value）に違反するため */
   hasList: boolean;
   onValueChange: (value: string) => void;
+  onCompositionStart: () => void;
+  onCompositionEnd: (event: CompositionEvent<HTMLInputElement>) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   /** 消したあと、呼び出し側が入力欄へ焦点を戻す */
   onClear: () => void;
@@ -29,6 +31,8 @@ export function Header({
   listId,
   hasList,
   onValueChange,
+  onCompositionStart,
+  onCompositionEnd,
   onKeyDown,
   onClear,
 }: HeaderProps) {
@@ -55,6 +59,8 @@ export function Header({
             'aria-controls': hasList ? listId : undefined,
             'aria-expanded': hasList,
             enterKeyHint: 'search' as const,
+            onCompositionEnd,
+            onCompositionStart,
             onKeyDown,
             placeholder: SEARCH_LABELS.searchPlaceholder,
             role: 'combobox' as const,
