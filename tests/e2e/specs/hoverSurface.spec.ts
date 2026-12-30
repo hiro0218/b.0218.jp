@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { blockExternalRequests } from '../helpers/externalRequests';
 
 const POST = '/202606100222.html';
 
@@ -38,6 +39,9 @@ function preventLinkNavigation(page: Page) {
     );
   });
 }
+
+// 外部の通信を許さない。操作の途中で広告や publisher.js のボタンが差し込まれると、押す位置と Tab の移動先が変わるため
+test.beforeEach(({ page }) => blockExternalRequests(page));
 
 for (const { name, path, locate, clicks } of CASES) {
   test(`${name}をクリックしてポインターを離した場合、ホバーの面は残らない`, async ({ page }) => {
