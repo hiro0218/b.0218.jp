@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { blockExternalRequests } from '../helpers/externalRequests';
 
 // 本文の表示だけを確かめない。HTML を RSC として受け取っても、遷移が止まるのは一部の記事だけで、先頭の記事が入れ替わると通ってしまうため
 test('HOME で記事の先読みが終わったあと記事のリンクを押した場合、記事の本文を表示する', async ({ page }) => {
-  await blockExternalRequests(page);
   // goto のあとに waitForResponse で待たない。先読みが先に終わっていると、届かない応答を待ち続けるため
   const rscResponses: { pathname: string; isHtml: boolean }[] = [];
   page.on('response', (response) => {
