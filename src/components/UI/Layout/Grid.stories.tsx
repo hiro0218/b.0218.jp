@@ -31,7 +31,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * アイテムの最小幅だけを決め、幅に応じて列数が自然に増減する基本形。breakpoint を切らずに記事カードなどを並べたいときに使う。
+ * アイテムの最小幅だけを決め、幅に応じて列数が自然に増減する基本形。breakpoint を切らずに同じ大きさの要素を並べたいときに使う。
  *
  * @summary 幅に応じて列数が変わる
  */

@@ -49,9 +49,9 @@ export default function Page() {
             <HomeHero />
           </section>
           {/* 「記事」でまとめる見出しは置かない。最新記事と定番記事の間にある「タグ」は記事でなく、名前が合わないため */}
-          <PostSection heading="最新記事" href="/archive" layout="list" posts={recentPosts} prefetch />
+          <PostSection heading="最新記事" href="/archive" posts={recentPosts} prefetch />
           <TagSection heading="タグ" href="/tags" isWideCluster={false} tags={tags} />
-          <PostSection heading="定番記事" href="/popular" layout="list" posts={popularPosts} prefetch />
+          <PostSection heading="定番記事" href="/popular" posts={popularPosts} prefetch />
         </div>
       </SectionInner>
     </>

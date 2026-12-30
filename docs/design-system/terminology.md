@@ -21,11 +21,11 @@ Post / Tag / Source などのドメイン語彙は対象外で、[domain-vocabul
 
 名称は再利用範囲に合わせる。
 
-| 再利用範囲                    | 命名方針                                                     | 例                                                                     |
-| ----------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| 汎用 UI primitive             | ドメインや配置先に依存しない責務名                           | `Cluster`, `Grid`, `Stack`                                             |
-| Page / App 固有コンポーネント | 配置先や責務を scope prefix で示す                           | `PostShare`, `PostContent`, `ArchiveIntro`                             |
-| 配置型 B の内部子要素         | 親ディレクトリで scope が決まるので、scope prefix を付けない | `ArticleCard/Header.tsx` の `Header`、`ArticleCard/Tags.tsx` の `Tags` |
+| 再利用範囲                    | 命名方針                                                     | 例                                                                             |
+| ----------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| 汎用 UI primitive             | ドメインや配置先に依存しない責務名                           | `Cluster`, `Grid`, `Stack`                                                     |
+| Page / App 固有コンポーネント | 配置先や責務を scope prefix で示す                           | `PostShare`, `PostContent`, `ArchiveIntro`                                     |
+| 配置型 B の内部子要素         | 親ディレクトリで scope が決まるので、scope prefix を付けない | `SearchDialog/Header.tsx` の `Header`、`SearchDialog/Summary.tsx` の `Summary` |
 
 - 既存 primitive で責務を満たせる場合は、新しい名前を増やさない。
 - 再利用範囲が不明なレビューでは決め打ちせず、「汎用なら scope なしの責務名、特定 scope 専用なら scope prefix 付き（例: `PostShare`）」と両案を条件付きで提案する。

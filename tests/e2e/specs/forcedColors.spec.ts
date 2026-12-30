@@ -5,7 +5,7 @@ const NAV_LINK = { name: 'ヘッダーのナビ', path: '/', selector: 'nav[aria
 
 const LINKS = [
   NAV_LINK,
-  { name: '関連記事の題名', path: '/20170420164222.html', selector: 'main a:has(> :is(h2, h3, h4))' },
+  { name: '関連記事の題名', path: '/20170420164222.html', selector: 'main a[data-item-link]' },
   // 部品が text-decoration: none を指定するリンク
   { name: 'ページ送り', path: '/tags/JavaScript', selector: 'main a[aria-label="2ページへ移動"]' },
 ];

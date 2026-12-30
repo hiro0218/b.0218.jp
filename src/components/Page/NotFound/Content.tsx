@@ -26,10 +26,10 @@ export function NotFoundContent({ posts }: Props) {
           </div>
         </Stack>
       </Stack>
-      <Stack className={LatestPostContainerStyle} gap={300}>
-        {/* 4 件に絞らない。カードは広い画面で 3 列に並び、4 件だと 1 枚だけ次の行に余るため */}
-        <PostSection posts={posts} />
-      </Stack>
+      <div className={LatestPostContainerStyle}>
+        {/* 見出しを省かない。省くと、何の一覧かが 404 の案内の下で分からないため */}
+        <PostSection heading="最新記事" href="/archive" posts={posts} />
+      </div>
     </div>
   );
 }
@@ -37,7 +37,7 @@ export function NotFoundContent({ posts }: Props) {
 const ContainerStyle = css`
   align-items: center;
   width: 100%;
-  padding-inline: var(--spacing-600);
+  padding-inline: var(--spacing-500);
 `;
 
 const LatestPostContainerStyle = css`

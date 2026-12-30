@@ -38,10 +38,6 @@ const UNDECIDED = new Map([
     'スクロールの位置で左右のマスクの幅を変える。動くのはマスクだけで、表の位置と大きさは変わらない',
   ],
   [
-    'src/components/Page/_shared/ArticleCard.tsx: transition: box-shadow var(--transition-slow)',
-    '枠を描く box-shadow の色と太さ(1px から 2px)を変える。要素の位置と大きさは変わらない',
-  ],
-  [
     'src/ui/styles/base/index.css: transition: background-color var(--transition-slow), opacity var(--transition-slow), box-shadow var(--transition-slow), text-decoration-color var(--transition-slow)',
     'フォーカス枠の box-shadow が、太さ 0 から広がって現れる。要素の位置と大きさは変わらない',
   ],

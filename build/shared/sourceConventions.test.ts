@@ -387,7 +387,7 @@ describe('行数・幅で打ち切る省略', () => {
     styleTexts.filter(({ text }) => TRUNCATION.test(withoutComments(text))).map(({ file }) => file),
   );
 
-  test('line-clamp・text-overflow: ellipsis を使うのは、許可リストのファイルだけ(一覧とカードのタイトルは全文を出すため)', () => {
+  test('line-clamp・text-overflow: ellipsis を使うのは、許可リストのファイルだけ(一覧のタイトルは全文を出すため)', () => {
     expect([...truncating].filter((file) => !TRUNCATING_FILES.has(file))).toEqual([]);
   });
 

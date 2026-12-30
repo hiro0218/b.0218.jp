@@ -53,7 +53,6 @@ type ColorTokens = {
   red: ColorScale<RegularColorScale>;
   yellow: ColorScale<RegularColorScale>;
   white: ColorToken;
-  black: ColorToken;
 
   grass: ColorScale<RegularColorScale>;
   accent: ColorScale<RegularColorScale>;
@@ -123,7 +122,6 @@ const colorTokens: ColorTokens = {
   red: createSolidColorScale('red', REGULAR_COLOR_SCALES),
   yellow: createSolidColorScale('yellow', REGULAR_COLOR_SCALES),
   white: { value: colorPalette.white.value },
-  black: { value: colorPalette.black.value },
   grass: createSolidColorScale('green', REGULAR_COLOR_SCALES),
   accent: createSolidColorScale('blue', REGULAR_COLOR_SCALES),
 

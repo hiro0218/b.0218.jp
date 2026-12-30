@@ -11,7 +11,7 @@ export type PostTagItem = {
 
 type PostTagProps = {
   tags: PostTagItem[];
-  /** 大きさ。chip は記事の冒頭・一覧の行の小さい形、pill はタグの一覧の大きい形 */
+  /** 大きさ。chip は記事の冒頭の小さい形、pill はタグの一覧の大きい形 */
   size: 'chip' | 'pill';
   /** タグ名に付けるクラス（microformats2 の p-category など）。リンクはタグ名を包む span に、リンクでないタグは span 自身に付く */
   labelClassName?: string;

@@ -17,7 +17,6 @@ const WITHOUT_STORY = new Map([
 const TITLE_MISMATCHES = new Set([
   'src/components/App/Logo.stories.tsx',
   'src/components/Page/Post/Likes.stories.tsx',
-  'src/components/Page/_shared/ArticleCard.stories.tsx',
   'src/components/Page/_shared/Date.stories.tsx',
   'src/components/Page/_shared/Tag.stories.tsx',
   'src/components/UI/Avatar/AvatarGroup.stories.tsx',

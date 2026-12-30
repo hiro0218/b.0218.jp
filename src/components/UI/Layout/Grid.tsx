@@ -6,7 +6,6 @@ import type { SpaceGap } from '@/ui/styled/theme/tokens/spacing';
 type Props = {
   minItemWidth?: string;
   gap?: SpaceGap;
-  className?: string;
   children: ReactNode;
 };
 
@@ -18,11 +17,11 @@ const gridStyle = css`
 /**
  * @summary CSS Grid レイアウト（auto-fit）
  */
-export const Grid = ({ children, minItemWidth = '16rem', gap, className }: Props) => {
+export const Grid = ({ children, minItemWidth = '16rem', gap }: Props) => {
   const style = { '--grid-min-item-width': minItemWidth } as CSSProperties;
 
   return (
-    <div className={cx(gridStyle, gap !== undefined && gapClasses[gap], className)} style={style}>
+    <div className={cx(gridStyle, gap !== undefined && gapClasses[gap])} style={style}>
       {children}
     </div>
   );
