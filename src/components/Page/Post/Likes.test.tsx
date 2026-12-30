@@ -1,11 +1,7 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { AUTHOR_NAME, SITE_URL } from '@/constants';
 import { PostLikes } from './Likes';
-
-afterEach(() => {
-  cleanup();
-});
 
 const TARGET_URL = `${SITE_URL}/example.html`;
 const MENTION_URL = `${SITE_URL}/reply.html`;

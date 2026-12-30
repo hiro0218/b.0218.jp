@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent } from 'storybook/test';
 
 import { Toast } from '@/components/UI/Toast';
 
@@ -53,8 +53,7 @@ export const ClickToDismiss: Story = {
     isVisible: true,
     onHideToast: fn(),
   },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
+  play: async ({ canvas, args }) => {
     const toast = canvas.getByText('クリックすると閉じる', { ignore: '[role="status"]' });
     await userEvent.click(toast);
     await expect(args.onHideToast).toHaveBeenCalled();

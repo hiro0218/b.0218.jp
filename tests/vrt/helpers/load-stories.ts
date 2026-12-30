@@ -4,7 +4,6 @@ import { join } from 'node:path';
 type StoryEntry = {
   id: string;
   type: 'story' | 'docs';
-  tags?: string[];
 };
 
 type StoryIndex = {
@@ -15,8 +14,6 @@ type StoryIndex = {
 const STORYBOOK_INDEX_PATH = join(process.cwd(), 'storybook-static', 'index.json');
 
 const INCLUDE_PREFIXES: readonly string[] = ['ui-'];
-
-const EXCLUDED_TAGS: readonly string[] = ['!manifest', '!vrt'];
 
 export function loadStoryIds(): string[] {
   if (!existsSync(STORYBOOK_INDEX_PATH)) {
@@ -29,15 +26,10 @@ export function loadStoryIds(): string[] {
   const index = JSON.parse(raw) as StoryIndex;
 
   return Object.values(index.entries)
-    .filter((entry) => entry.type === 'story' && isIncluded(entry.id) && !hasExcludedTag(entry.tags))
+    .filter((entry) => entry.type === 'story' && isIncluded(entry.id))
     .map((entry) => entry.id);
 }
 
 function isIncluded(id: string): boolean {
   return INCLUDE_PREFIXES.some((prefix) => id.startsWith(prefix));
-}
-
-function hasExcludedTag(tags: string[] | undefined): boolean {
-  if (!tags) return false;
-  return tags.some((tag) => EXCLUDED_TAGS.includes(tag));
 }

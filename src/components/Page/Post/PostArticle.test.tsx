@@ -1,5 +1,5 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { act, fireEvent, render } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { commands } from 'vitest/browser';
 
 import { PostArticle } from './PostArticle';
@@ -20,10 +20,6 @@ beforeEach(() => {
     callback(0);
     return 0;
   });
-});
-
-afterEach(() => {
-  cleanup();
 });
 
 it('view-timeline に対応するブラウザの場合、スクロールを購読せず CSS に任せる', () => {

@@ -1,24 +1,9 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
+import { hideClipboard, mockClipboard } from '~/tests/helpers/clipboard';
 import { CodeBlock } from './CodeBlock';
-
-function mockClipboard(writeText: (text: string) => Promise<void>) {
-  const clipboard = { writeText: vi.fn(writeText) };
-
-  Object.defineProperty(navigator, 'clipboard', {
-    configurable: true,
-    value: clipboard,
-  });
-
-  return clipboard;
-}
-
-// Reflect.deleteProperty で消さない。clipboard は Navigator.prototype の getter なので、navigator から消しても残るため
-function hideClipboard() {
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
-}
 
 function renderCodeBlock() {
   return render(
@@ -47,7 +32,6 @@ describe('CodeBlock', () => {
   });
 
   afterEach(() => {
-    cleanup();
     Reflect.deleteProperty(navigator, 'clipboard');
   });
 

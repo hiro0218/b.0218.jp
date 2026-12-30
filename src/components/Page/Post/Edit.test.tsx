@@ -1,9 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { expect, it } from 'vitest';
 
 import { PostEdit } from './Edit';
-
-afterEach(cleanup);
 
 it('slug から、GitHub で編集するリンクと、原稿そのものを見るリンクを作る', () => {
   render(<PostEdit slug="example-post" />);

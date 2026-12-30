@@ -1,6 +1,6 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { StrictMode, useRef } from 'react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 
 import { HEADER_HEIGHT_PX } from '@/ui/styled/constant';
 import { PostMokuji } from './Mokuji';
@@ -21,8 +21,6 @@ beforeEach(() => {
     },
   );
 });
-
-afterEach(cleanup);
 
 function Article({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -53,14 +51,11 @@ test('目次の nav は「目次」という名前を持ち、見出しがあれ
   expect(screen.getByRole('navigation', { name: '目次' }).getAttribute('data-visible')).toBe('true');
 });
 
-test.each([['見出しが引用の中にしか無い', '<blockquote><h2>引用の見出し</h2></blockquote>']])(
-  '%s記事では、目次の枠を隠す',
-  (_name, html) => {
-    render(<Article html={html} />);
+test('見出しが引用の中にしか無い記事では、目次の枠を隠す', () => {
+  render(<Article html="<blockquote><h2>引用の見出し</h2></blockquote>" />);
 
-    expect(screen.getByRole('navigation', { name: '目次' }).getAttribute('data-visible')).toBe('false');
-  },
-);
+  expect(screen.getByRole('navigation', { name: '目次' }).getAttribute('data-visible')).toBe('false');
+});
 
 test('StrictMode で effect が 2 回実行されても、目次の一覧は 1 つだけ作る', () => {
   render(

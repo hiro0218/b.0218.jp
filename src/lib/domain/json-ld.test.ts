@@ -162,12 +162,7 @@ describe('getActivitiesStructured', () => {
     ],
   };
 
-  it('event はデータが不完全なため ItemList から除外する', () => {
-    const itemListElement = getActivitiesStructured(activities).itemListElement as ListItem[];
-    expect(itemListElement).toHaveLength(2);
-  });
-
-  it('ItemList の position を 1 始まりの連番で振る', () => {
+  it('event を含む場合、除外して position を 1 始まりの連番で返す', () => {
     const itemListElement = getActivitiesStructured(activities).itemListElement as ListItem[];
     expect(itemListElement.map((item) => item.position)).toEqual([1, 2]);
   });

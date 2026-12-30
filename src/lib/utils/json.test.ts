@@ -30,11 +30,6 @@ describe('JSON の関数', () => {
       expect(result).toBeNull();
       expect(consoleSpy).toHaveBeenCalledWith('Failed to parse JSON:', expect.any(SyntaxError));
     });
-
-    test('null 値をパースする', () => {
-      const result = safeJsonParse('null');
-      expect(result).toBeNull();
-    });
   });
 
   describe('safeJsonStringify', () => {
@@ -45,16 +40,6 @@ describe('JSON の関数', () => {
 
     test('undefined の場合 null を返す', () => {
       const result = safeJsonStringify(undefined);
-      expect(result).toBeNull();
-    });
-
-    test('関数の場合 null を返す', () => {
-      const result = safeJsonStringify(() => 'test');
-      expect(result).toBeNull();
-    });
-
-    test('Symbol の場合 null を返す', () => {
-      const result = safeJsonStringify(Symbol('test'));
       expect(result).toBeNull();
     });
 

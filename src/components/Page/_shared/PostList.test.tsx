@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { PostList } from './PostList';
 
-const posts = [{ slug: 'sample-post', title: 'サンプルの記事', date: '2026/02/28' }];
+const posts = [{ slug: 'sample-post', title: 'サンプルの記事', date: '2026/02/28', tags: [] }];
 
 test('表示用の日付を受けた場合、time 要素の dateTime を YYYY-MM-DD にする', () => {
   render(<PostList posts={posts} />);

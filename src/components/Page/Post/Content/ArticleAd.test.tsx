@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
 
 import { GOOGLE_ADSENSE } from '@/constants';
 import { ArticleAd } from './ArticleAd';
@@ -12,8 +12,6 @@ beforeEach(() => {
   route.pathname = '/a.html';
   vi.stubGlobal('adsbygoogle', []);
 });
-
-afterEach(cleanup);
 
 it('広告の枠にスポンサーリンクという名前を付け、AdSense の ins を置く', () => {
   render(<ArticleAd />);

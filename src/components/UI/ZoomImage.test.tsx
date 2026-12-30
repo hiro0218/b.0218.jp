@@ -35,7 +35,6 @@ beforeEach(() => {
 afterEach(async () => {
   await unmountHydrated?.();
   unmountHydrated = undefined;
-  cleanup();
 });
 
 function loadImage(image: HTMLElement, size: { width: number; height: number }) {
@@ -363,10 +362,11 @@ it('View Transition の更新の callback より前に素早く 2 回押した�
 
 // 遷移を逆再生しない。逆再生しても dialog の open と modal は行き先のまま残り、見た目とクリック・Esc の受け手が食い違う。
 // 当たり判定を通した確認は tests/e2e/specs/zoomImage.spec.ts が持つ
-it('開く遷移の最中に閉じた場合、開き終えるまでは開いたままにし、開き終えてから閉じる遷移を始める', async () => {
+it('開く遷移の最中に何度閉じた場合も、開き終えるまでは開いたままにし、開き終えてから閉じる遷移を 1 回だけ始める', async () => {
   const calls = mockViewTransition();
   const { trigger, dialog } = await openDialog();
 
+  fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
   fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
 
   expect(calls).toHaveLength(1);
@@ -418,20 +418,6 @@ it('cancel で閉じてから開き直した場合、次の最初の cancel は�
   const notPrevented = fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
 
   expect(notPrevented).toBe(false);
-  expect(dialog.hasAttribute('open')).toBe(false);
-});
-
-it('開く遷移の最中に何度閉じても、閉じる遷移は 1 回だけ始める', async () => {
-  const calls = mockViewTransition();
-  const { dialog } = await openDialog();
-  const closeButton = within(dialog).getByRole('button', { name: '閉じる' });
-
-  fireEvent.click(closeButton);
-  fireEvent.click(closeButton);
-  await calls[0].finish();
-  await calls[1].finish();
-
-  expect(calls).toHaveLength(2);
   expect(dialog.hasAttribute('open')).toBe(false);
 });
 

@@ -1,15 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  ArticleSummary,
-  PopularityDetail,
-  Post,
-  PostPopularityScores,
-  PostSimilarityIndex,
-  PostSummary,
-  TagCounts,
-  TagIndex,
-  TagSimilarityScores,
-} from '@/types/source';
+import type { Post, PostSimilarityIndex, PostSummary, TagCounts, TagIndex, TagSimilarityScores } from '@/types/source';
 
 const POST_WITH_SIMILAR: Post = {
   slug: 'post-with-similar',
@@ -126,18 +116,13 @@ const TAGS_WITH_COUNT: TagCounts[] = [
 
 const SIMILAR_POSTS_INDEX: PostSimilarityIndex = {
   'post-with-similar': { 'related-by-similarity': 0.9 },
-  'post-with-updated': { 'related-by-similarity': 0.7 },
 };
 
 const SIMILAR_TAGS_INDEX: TagSimilarityScores = {
   react: { rust: 0.8, go: 0.5 },
 };
 
-const POPULARITY_SCORES: PostPopularityScores = {
-  'post-with-similar': { total: 100, ga: 80, hatena: 20 } satisfies PopularityDetail,
-};
-
-const RECENT_POSTS: ArticleSummary[] = [
+const RECENT_POSTS: PostSummary[] = [
   { title: 'Post Lonely Tag', slug: 'post-lonely-tag', date: '2024/01/04', tags: ['onlytag'] },
   { title: 'Recent', slug: 'recent-1', date: '2024/02/02', tags: ['x'] },
 ];
@@ -153,7 +138,7 @@ vi.mock('@/lib/source/tag', () => ({
 }));
 
 vi.mock('@/lib/post/derived', () => ({
-  getPostsPopular: () => POPULARITY_SCORES,
+  getPostsPopular: () => ({}),
   getSimilarPosts: () => SIMILAR_POSTS_INDEX,
 }));
 

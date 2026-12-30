@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Post, PostSummary, TagCounts } from '@/types/source';
 
 const posts: PostSummary[] = [
@@ -52,35 +52,22 @@ const tags: TagCounts[] = [
   { name: 'small', count: 2 },
 ];
 
-function mockSources() {
-  vi.doMock('@/lib/source/post', () => ({
-    getPostBySlug: (slug: string) => fullPosts.get(slug) ?? null,
-    getPostsListJson: () => posts,
-  }));
-  vi.doMock('@/lib/source/tag', () => ({
-    getTagsWithCount: () => tags,
-  }));
-}
+vi.mock('@/lib/source/post', () => ({
+  getPostBySlug: (slug: string) => fullPosts.get(slug) ?? null,
+  getPostsListJson: () => posts,
+}));
+vi.mock('@/lib/source/tag', () => ({
+  getTagsWithCount: () => tags,
+}));
+
+const { GET, generateStaticParams } = await import('./route');
 
 describe('タグの RSS の route', () => {
-  afterEach(() => {
-    vi.resetModules();
-    vi.doUnmock('@/lib/source/post');
-    vi.doUnmock('@/lib/source/tag');
-  });
-
-  it('公開タグだけを静的生成対象にする', async () => {
-    mockSources();
-
-    const { generateStaticParams } = await import('./route');
-
+  it('公開タグだけを静的生成対象にする', () => {
     expect(generateStaticParams()).toEqual([{ slug: 'test' }]);
   });
 
   it('タグ RSS には該当タグの公開記事だけを含める', async () => {
-    mockSources();
-
-    const { GET } = await import('./route');
     const response = await GET(new Request('https://b.0218.jp/tags/test/feed.xml'), {
       params: Promise.resolve({ slug: 'test' }),
     });
@@ -95,9 +82,6 @@ describe('タグの RSS の route', () => {
   });
 
   it('公開対象外タグは 404 を返す', async () => {
-    mockSources();
-
-    const { GET } = await import('./route');
     const response = await GET(new Request('https://b.0218.jp/tags/small/feed.xml'), {
       params: Promise.resolve({ slug: 'small' }),
     });

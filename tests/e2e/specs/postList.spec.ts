@@ -1,7 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-
-type SurfaceSample = { top: number | null };
-type SamplingWindow = Window & { surfaceTops?: Promise<SurfaceSample[]> };
+import { readRecordedSamples, startRecordingSurface } from '../helpers/followingSurface';
 
 const SAMPLING_MS = 400;
 
@@ -15,35 +13,11 @@ async function readRowTop(page: Page, index: number) {
   );
 }
 
-/** 追随の面（ol の ::after）の top を、描画のたびに SAMPLING_MS の間だけ記録し始める。面が出ていない間は null */
-async function startRecordingSurface(page: Page) {
-  await getRow(page, 0).evaluate((row, samplingMs) => {
-    const list = row.parentElement;
-    if (!list) {
-      throw new Error('記事一覧が見つからない');
-    }
-
-    (window as SamplingWindow).surfaceTops = new Promise((resolve) => {
-      const samples: SurfaceSample[] = [];
-      const startedAt = performance.now();
-      const sample = () => {
-        const style = getComputedStyle(list, '::after');
-        samples.push({ top: style.display === 'none' ? null : Math.round(Number.parseFloat(style.top)) });
-        if (performance.now() - startedAt > samplingMs) {
-          resolve(samples);
-          return;
-        }
-        requestAnimationFrame(sample);
-      };
-      requestAnimationFrame(sample);
-    });
-  }, SAMPLING_MS);
-}
-
+/** 面が出ていたコマの top だけを返す */
 async function readRecordedTops(page: Page) {
-  const samples = await page.evaluate(() => (window as SamplingWindow).surfaceTops ?? Promise.resolve([]));
+  const samples = await readRecordedSamples(page);
 
-  return samples.flatMap(({ top }) => (top === null ? [] : [top]));
+  return samples.filter(({ isShown }) => isShown).map(({ top }) => top);
 }
 
 test.describe('追随の面', () => {
@@ -59,7 +33,7 @@ test.describe('追随の面', () => {
   test('hover していない状態から行に hover した場合、面は先頭の行から滑らず、その行に現れる', async ({ page }) => {
     const target = await readRowTop(page, 3);
 
-    await startRecordingSurface(page);
+    await startRecordingSurface(getRow(page, 0).locator('xpath=..'), SAMPLING_MS);
     await getRow(page, 3).hover();
     const tops = await readRecordedTops(page);
 
@@ -71,7 +45,7 @@ test.describe('追随の面', () => {
     const from = await readRowTop(page, 3);
     const to = await readRowTop(page, 4);
 
-    await startRecordingSurface(page);
+    await startRecordingSurface(getRow(page, 0).locator('xpath=..'), SAMPLING_MS);
     await getRow(page, 4).hover();
     const tops = await readRecordedTops(page);
 

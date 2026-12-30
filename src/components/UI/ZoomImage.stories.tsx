@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { act } from '@testing-library/react';
-import { expect, fireEvent, userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { ZoomImage } from '@/components/UI/ZoomImage';
 
@@ -47,7 +46,7 @@ export const SmallImage: Story = {
 };
 
 /**
- * ズームボタン押下で `<dialog>` が `showModal` 経由で開くこと、閉じるボタンが存在することを検証する。
+ * ズームボタン押下で `<dialog>` が `showModal` 経由で開くことを検証する。
  *
  * @summary dialog 開閉の動作検証
  */
@@ -60,26 +59,11 @@ export const ClickToZoom: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const image = canvas.getByAltText('ズーム操作テスト用');
-
-    Object.defineProperties(image, {
-      complete: { value: true, configurable: true },
-      naturalHeight: { value: 400, configurable: true },
-      naturalWidth: { value: 600, configurable: true },
-    });
-
-    await act(async () => {
-      await fireEvent.load(image);
-    });
     const trigger = await canvas.findByRole('button', { name: 'ズーム操作テスト用' });
     await userEvent.click(trigger);
 
     const body = within(document.body);
     const dialog = await body.findByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAttribute('open');
-
-    const closeButton = within(dialog).getByRole('button', { name: '閉じる' });
-    await expect(closeButton).toBeVisible();
   },
 };

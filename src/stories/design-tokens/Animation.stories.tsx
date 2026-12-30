@@ -84,9 +84,7 @@ const EasingDemo = ({ name, variable }: { name: string; variable: string }) => {
 
 const DurationBar = ({ name, variable, value }: { name: string; variable: string; value: string }) => (
   <Stack align="center" direction="horizontal" gap={300}>
-    <div style={{ width: '80px', textAlign: 'right', flexShrink: 0 }}>
-      <div>{name}</div>
-    </div>
+    <div style={{ width: '80px', textAlign: 'right', flexShrink: 0 }}>{name}</div>
     <div
       style={{
         height: '1.5rem',

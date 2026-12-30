@@ -1,10 +1,6 @@
 import { act, render } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { BrowserEffects } from './BrowserEffects';
-
-afterEach(() => {
-  document.body.innerHTML = '';
-});
 
 function clickAnchor() {
   document.getElementById('link')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));

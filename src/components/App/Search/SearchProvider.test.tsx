@@ -1,5 +1,5 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
 
 const navigation = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('next/navigation', () => ({
@@ -74,10 +74,6 @@ beforeEach(() => {
   engineLoader.loadSearchEngine.mockResolvedValue({});
 });
 
-afterEach(() => {
-  cleanup();
-});
-
 test('ボタンを押した場合、読み込みが終わってから、閉じる途中でない検索ダイアログに候補の記事を渡して描画する', async () => {
   renderProvider();
 
@@ -109,10 +105,10 @@ test('ボタンの aria-keyshortcuts が示す / キーでも開く', async () =
   expect(getDialog()).toBeDefined();
 });
 
-test.each([['Ctrl', { ctrlKey: true }]])('%s+K でも開く', async (_label, modifier) => {
+test('Ctrl+K でも開く', async () => {
   renderProvider();
 
-  const wasNotPrevented = fireEvent.keyDown(document.body, { key: 'k', ...modifier });
+  const wasNotPrevented = fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
   await settleDialogImport();
 
   expect(wasNotPrevented).toBe(false);
