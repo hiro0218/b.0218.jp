@@ -233,25 +233,22 @@ test('入力で結果の件数が変わった場合、一覧の高さは遅れ�
   const dialog = await openSearchDialogByTrigger(page);
   await expect(dialog.getByRole('listbox')).toBeVisible();
 
-  const sampling = dialog.getByRole('listbox').evaluate(
-    (listbox) =>
-      new Promise<{ boxHeight: number; contentHeight: number }[]>((resolve) => {
-        const samples: { boxHeight: number; contentHeight: number }[] = [];
-        const startedAt = performance.now();
-        const sample = () => {
-          const maxHeight = Number.parseFloat(getComputedStyle(listbox).maxHeight);
-          samples.push({ boxHeight: listbox.clientHeight, contentHeight: Math.min(listbox.scrollHeight, maxHeight) });
-          if (performance.now() - startedAt > 800) {
-            resolve(samples);
-            return;
-          }
-          requestAnimationFrame(sample);
-        };
-        requestAnimationFrame(sample);
-      }),
-  );
+  // 記録の開始と入力を並行させない。結果が先に出ると、入力前の高さが残らず、高さの変化を確かめられないため
+  const recording = await dialog.getByRole('listbox').evaluateHandle((listbox) => {
+    const samples: { boxHeight: number; contentHeight: number }[] = [];
+    const sample = () => {
+      const maxHeight = Number.parseFloat(getComputedStyle(listbox).maxHeight);
+      samples.push({ boxHeight: listbox.clientHeight, contentHeight: Math.min(listbox.scrollHeight, maxHeight) });
+      requestAnimationFrame(sample);
+    };
+    sample();
+
+    return samples;
+  });
   await getSearchInput(dialog).pressSequentially('n');
-  const samples = await sampling;
+  const samples = await recording.evaluate(
+    (recorded) => new Promise<typeof recorded>((resolve) => setTimeout(() => resolve(recorded), 800)),
+  );
 
   await expect(dialog.getByRole('listbox', { name: '検索結果' })).toBeVisible();
   expect(new Set(samples.map(({ contentHeight }) => contentHeight)).size).toBeGreaterThan(1);
