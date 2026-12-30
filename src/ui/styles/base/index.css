@@ -434,6 +434,12 @@ del {
     view-transition-name: none;
   }
 
+  /* 遷移の間は、body:has(dialog[open]) のスクロール止めを掛けたままにしない。root を遷移に含めない状態で、スクロールした位置から
+     遷移の中でスクロールを止めると、Chromium は遷移が終わるまで top layer（dialog と ::backdrop）を描かない。拡大する画像が消え、終わりに突然現れる */
+  :root:active-view-transition body {
+    overflow: visible;
+  }
+
   ::view-transition {
     pointer-events: none;
   }

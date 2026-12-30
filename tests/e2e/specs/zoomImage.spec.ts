@@ -125,6 +125,47 @@ test('開く遷移の途中に背景を押した場合、ズームを閉じる',
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
+// ::backdrop の opacity の計算値で確かめない。計算値は、ブラウザが top layer を描いていない間も進むため、画面を写して比べる。
+// 遷移を止めずに写さない。写す間に遷移が終わると、開き切った画面を写し、遷移の途中を確かめられない
+test('スクロールした位置で開いた場合、開く遷移の途中も背景の濃淡を描く', async ({ page }) => {
+  const { trigger } = await openPost(page);
+  // スクロールしていない位置では、スクロール止めが遷移に掛かっても top layer は描かれ、確かめたい状態にならない
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const corner = { x: 0, y: 0, width: 8, height: 8 };
+  const before = await page.screenshot({ clip: corner });
+  const frozen = page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const freezeWhenMoving = () => {
+          const animations = document.documentElement
+            .getAnimations({ subtree: true })
+            .filter(
+              (animation) =>
+                animation.effect instanceof KeyframeEffect &&
+                animation.effect.pseudoElement?.startsWith('::view-transition'),
+            );
+          if (!animations.some((animation) => Number(animation.currentTime) >= 100)) {
+            requestAnimationFrame(freezeWhenMoving);
+            return;
+          }
+
+          for (const animation of animations) {
+            animation.pause();
+          }
+          resolve();
+        };
+        requestAnimationFrame(freezeWhenMoving);
+      }),
+  );
+
+  await trigger.click();
+  await frozen;
+  const during = await page.screenshot({ clip: corner });
+
+  expect(await page.evaluate(() => document.activeViewTransition !== null)).toBe(true);
+  expect(during.equals(before)).toBe(false);
+});
+
 async function openZoomFully(page: Page) {
   const { trigger, dialog } = await openPost(page);
   await trigger.click();
