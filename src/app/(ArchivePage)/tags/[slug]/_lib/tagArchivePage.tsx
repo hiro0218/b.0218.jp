@@ -71,7 +71,7 @@ export function TagArchivePage({ slug, currentPage = 1 }: TagArchivePageProps) {
             totalPages={model.totalPages}
           />
         </Stack>
-        <TagSection as="aside" heading="関連タグ" isWideCluster={false} tags={getSimilarTags(name)} />
+        <TagSection as="aside" heading="関連タグ" tags={getSimilarTags(name)} />
       </div>
     </>
   );

@@ -115,7 +115,7 @@ export default async function Page({ params }: { params: Params }) {
         <footer className={pageSections}>
           {/* 関連記事を関連タグより前に置く。本文を読み終えた読み手が、次の記事へ進むまでのスクロールを短くするため */}
           <PostSection as="aside" heading="関連記事" posts={similarPost} />
-          <TagSection as="aside" heading="関連タグ" isWideCluster={false} tags={similarTags} />
+          <TagSection as="aside" heading="関連タグ" tags={similarTags} />
           {mostPopularTag && (
             <PostSection
               as="aside"

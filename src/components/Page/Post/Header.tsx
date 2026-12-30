@@ -24,7 +24,7 @@ export function PostHeader({ title, date, updated, tagsWithCount, children }: Pr
         <Heading className="p-name">{title}</Heading>
         <Meta>
           <PostDate date={date} publishedClassName="dt-published" updated={updated} updatedClassName="dt-updated" />
-          <Cluster isWide={false}>
+          <Cluster>
             <PostTag labelClassName="p-category" size="chip" tags={tagsWithCount} />
           </Cluster>
         </Meta>
