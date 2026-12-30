@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { blockExternalRequests } from '../helpers/externalRequests';
 import { waitForHydration } from '../helpers/hydration';
 
 const POST = '/20170420164222.html';
@@ -15,8 +14,6 @@ for (const { side, width, path, name } of EDGE_CASES) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
-    // 外部の通信を止める。広告などの外部スクリプトが後から高さを変えると、ポインタの下からトリガーが外れ、ツールチップが出ないため
-    await blockExternalRequests(page);
     await page.goto(path);
     // 読み込みの完了だけで操作に進まない。React Aria は、hydration の前に載ったポインタを拾わず、ツールチップが出ないため
     await waitForHydration(page);

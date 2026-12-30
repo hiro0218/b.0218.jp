@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { blockExternalRequests } from '../helpers/externalRequests';
 
 // 関連記事と、同じタグの記事の一覧が並ぶ記事
 const POST_PATH = '/202612020000.html';
@@ -7,7 +6,6 @@ const POST_PATH = '/202612020000.html';
 const FRAMES_AFTER_SCROLL = 60;
 
 test('記事の末尾へ一気に移動した場合、末尾の記事一覧を動かさずに表示する', async ({ page }) => {
-  await blockExternalRequests(page);
   await page.goto(POST_PATH, { waitUntil: 'load' });
   await expect(page.getByRole('heading', { name: '関連記事' })).toBeAttached();
 

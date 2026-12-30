@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { blockExternalRequests } from '../helpers/externalRequests';
 
 // JavaScript を動かさない。動かすと、描画のあとに差し込まれる要素と、HTML に最初からある要素を区別できないため
 test.use({ javaScriptEnabled: false });
 
 test.beforeEach(async ({ page }) => {
-  await blockExternalRequests(page);
   await page.goto('/');
 });
 
