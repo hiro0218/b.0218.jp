@@ -36,8 +36,7 @@ export const Content = styled.div`
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   box-shadow: var(--shadows-md);
 
-  /* 反転後の向きは CSS から判定できないため、向きに依存しない中央を起点にする。 */
-  transform-origin: center;
+  /* transform-origin は指定しない。反転後の向きは CSS から判定できないため、向きに依存しない初期値（中央）を起点にする。 */
 
   &[data-align='start'] {
     right: auto;

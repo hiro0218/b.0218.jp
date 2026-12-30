@@ -1,18 +1,12 @@
 import { act, render } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { BrowserEffects } from './BrowserEffects';
-
-afterEach(() => {
-  document.body.innerHTML = '';
-});
 
 function clickAnchor() {
   document.getElementById('link')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 }
 
 test('ページ内リンクをクリックした場合、URL を更新し、描画が済んでからスクロールを始める', () => {
-  Element.prototype.scrollIntoView = vi.fn();
-  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
   document.body.innerHTML = `
     <a id="link" href="#section">Section</a>
     <h2 id="section">Section</h2>
@@ -33,8 +27,6 @@ test('ページ内リンクをクリックした場合、URL を更新し、描�
 });
 
 test('同じリンクを続けてクリックした場合も、そのたびにスクロールを始める', () => {
-  Element.prototype.scrollIntoView = vi.fn();
-  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
   document.body.innerHTML = `
     <a id="link" href="#section">Section</a>
     <h2 id="section">Section</h2>

@@ -51,17 +51,6 @@ export function runCompare() {
   return output;
 }
 
-/**
- * バンドル比較レポート本文を生成する
- * @param {object} params - レポート生成パラメータ
- * @param {string} params.notice - 見出しの直後に入れる、初期 JS の増加についての Markdown
- * @param {object} params.currentBundle - 現在のバンドル解析データ
- * @param {object|null} params.baseBundle - 比較対象のバンドル解析データ。無ければ null
- * @param {string} params.packageName - パッケージ名
- * @param {number} params.budget - バジェット（バイト）
- * @param {number} params.budgetPercentIncreaseRed - 赤判定の増加率
- * @returns {string} Markdown本文
- */
 function buildReport({ notice, currentBundle, baseBundle, packageName, budget, budgetPercentIncreaseRed }) {
   const heading = `## 📦 Next.js Bundle Analysis for ${packageName}\n\n${notice}`;
 
@@ -173,14 +162,6 @@ function generateTableRow(pageData, globalBundleCurrent, globalBundleBase, ctx) 
   );
 }
 
-/**
- * Generates a complete markdown table for bundle analysis data
- * @param {Array} data - Bundle data
- * @param {Object} globalBundleCurrent - Current global bundle
- * @param {Object|null} globalBundleBase - Base global bundle for comparison
- * @param {object} ctx - 共有コンテキスト
- * @returns {string} Complete markdown table
- */
 function markdownTable(data, globalBundleCurrent, globalBundleBase, ctx) {
   const header = `Page | Size (compressed) | First Load | % of Budget (\`${filesize(ctx.budget)}\`) |\n|---|---|---|---|`;
   const rows = data
@@ -190,7 +171,6 @@ function markdownTable(data, globalBundleCurrent, globalBundleBase, ctx) {
   return `${header}\n${rows}`;
 }
 
-/** Renders the budget percentage column with optional change indicator */
 function renderBudgetPercentage({ budgetPercentage, budgetChange }, ctx) {
   if (budgetChange === null) return ` | ${budgetPercentage}%`;
 

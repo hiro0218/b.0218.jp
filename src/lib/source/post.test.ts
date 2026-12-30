@@ -24,8 +24,8 @@ vi.mock('node:fs', async (importOriginal) => {
 });
 
 describe('getPostBySlug', () => {
-  test.each(['../escape'])('スラグパターンに合わない slug "%s" の場合、ファイルアクセスせずに null を返す', (slug) => {
-    expect(getPostBySlug(slug)).toBeNull();
+  test('スラグパターンに合わない slug "../escape" の場合、ファイルアクセスせずに null を返す', () => {
+    expect(getPostBySlug('../escape')).toBeNull();
   });
 
   test('対応するファイルが無い slug の場合、null を返す', () => {

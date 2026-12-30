@@ -27,19 +27,14 @@ const spacingValues: TokenValues<'spacing'> = {};
 for (const key of SPACING_SCALE) {
   const token = (spacingTokens as unknown as Record<string, { value: string } | undefined>)[`spacing-${key}`];
 
-  // @adobe/spectrum-tokens の更新で token 名が消えた・変わった場合に codegen 時点で検知する
-  if (!token) {
-    throw new Error(`spacing-${key} not found in @adobe/spectrum-tokens variables.json`);
+  // @adobe/spectrum-tokens の更新で token 名が消えた・値や書式が変わった場合に codegen 時点で検知する（無い token と px 以外の書式は NaN になる）
+  if (Number(token?.value.replace('px', '')) !== EXPECTED_PX[key]) {
+    throw new Error(
+      `spacing-${key} expected ${EXPECTED_PX[key]}px in @adobe/spectrum-tokens variables.json but got ${token?.value}`,
+    );
   }
 
-  const px = Number(token.value.replace('px', ''));
-
-  // スケール値の変更を codegen 時点で検知する（px 以外の書式に変わった場合も NaN 比較で必ず throw される）
-  if (px !== EXPECTED_PX[key]) {
-    throw new Error(`spacing-${key} expected ${EXPECTED_PX[key]}px but got ${token.value}`);
-  }
-
-  spacingValues[key] = { value: pxToRem(px) };
+  spacingValues[key] = { value: pxToRem(EXPECTED_PX[key]) };
 }
 
 export default spacingValues;

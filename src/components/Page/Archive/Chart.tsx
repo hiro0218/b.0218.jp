@@ -66,8 +66,6 @@ const List = styled.ol`
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--spacing-100);
-  padding: 0;
-  margin: 0;
   list-style: none;
 
   @container (min-width: 40rem) {
@@ -77,8 +75,6 @@ const List = styled.ol`
 `;
 
 const ChartItem = styled.li`
-  min-width: 0;
-
   @container (min-width: 40rem) {
     grid-column: span 3;
   }
@@ -93,7 +89,6 @@ const AnchorStyle = css`
   /* 余った高さは上下に分けず、下に空ける。年の位置を行でそろえるため */
   align-content: start;
   align-items: center;
-  width: 100%;
   height: 100%;
   min-height: var(--sizes-touch-target);
   padding: var(--spacing-100);
@@ -102,7 +97,6 @@ const AnchorStyle = css`
   font-variant-numeric: tabular-nums;
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-700);
-  touch-action: manipulation;
   background-color: var(--colors-gray-a-50);
   border-radius: var(--radii-sm);
   isolation: isolate;

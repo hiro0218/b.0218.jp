@@ -1,5 +1,5 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import {
   GFM_ALERT_CLASS_NAME,
   LINK_PREVIEW_CLASS_NAME,
@@ -23,24 +23,13 @@ import { parser } from './HTMLParser';
 
 const renderParser = (html: string) => render(<div>{parser(html)}</div>);
 
-afterEach(() => {
-  cleanup();
-});
-
 describe('parser', () => {
-  it('table を div.c-table-scrollable で包む', () => {
+  it('table を包む場合、キーボードで焦点の入る名前つきの region にする', () => {
     renderParser('<table><tbody><tr><td>cell</td></tr></tbody></table>');
     const box = screen.getByRole('region', { name: '表' });
 
     expect(box.classList.contains('c-table-scrollable')).toBe(true);
     expect(within(box).getByRole('table')).toBeDefined();
-  });
-
-  it('table を包む場合、箱をキーボードで焦点の入る名前つきの region にする', () => {
-    renderParser('<table><tbody><tr><td>cell</td></tr></tbody></table>');
-    const box = screen.getByRole('region', { name: '表' });
-
-    expect(box.classList.contains('c-table-scrollable')).toBe(true);
     expect(box.getAttribute('tabindex')).toBe('0');
   });
 
@@ -78,25 +67,15 @@ describe('parser', () => {
 
 describe('Alert ハンドラ', () => {
   it('rehypeGfmAlert が出力する <script class="gfm-alert"> から Alert を描画する', () => {
-    const json = serializeAlertData({ type: 'note', text: 'note body' });
+    const json = serializeAlertData({ type: 'warning', text: 'note body' });
     const { container } = renderParser(
       `<script class="${GFM_ALERT_CLASS_NAME}" type="application/json">${json}</script>`,
     );
 
     const alert = screen.getByRole('note');
-    expect(alert.dataset.alertType).toBe('note');
+    expect(alert.dataset.alertType).toBe('warning');
     expect(alert.textContent).toBe('note body');
     expect(container.querySelector('script.gfm-alert')).toBeNull();
-  });
-
-  it('class="gfm-alert" と有効な JSON で Alert を描画し元の div を消す', () => {
-    const json = serializeAlertData({ type: 'warning', text: 'warn body' });
-    const { container } = renderParser(`<div class="${GFM_ALERT_CLASS_NAME}">${json}</div>`);
-
-    const alert = screen.getByRole('note');
-    expect(alert.dataset.alertType).toBe('warning');
-    expect(alert.textContent).toBe('warn body');
-    expect(container.querySelector('.gfm-alert')).toBeNull();
   });
 
   it('JSON が壊れている場合は元の div を残さない', () => {
@@ -124,22 +103,6 @@ describe('LinkPreview ハンドラ', () => {
     const preview = screen.getByRole('link', { name: 'Script-form Example' });
     expect(preview.getAttribute('href')).toBe('https://example.com');
     expect(container.querySelector('script.link-preview')).toBeNull();
-  });
-
-  it('class="link-preview" と有効な JSON で LinkPreview を描画し元の div を消す', () => {
-    const json = serializeLinkPreviewData({
-      link: 'https://example.com',
-      card: 'card.png',
-      thumbnail: 'thumb.png',
-      title: 'Example',
-      description: 'desc',
-      domain: 'example.com',
-    });
-    const { container } = renderParser(`<div class="${LINK_PREVIEW_CLASS_NAME}">${json}</div>`);
-
-    const preview = screen.getByRole('link', { name: 'Example' });
-    expect(preview.getAttribute('href')).toBe('https://example.com');
-    expect(container.querySelector('.link-preview')).toBeNull();
   });
 
   it('リンク先に OGP 画像が無い場合、リンクを本文に残す', () => {

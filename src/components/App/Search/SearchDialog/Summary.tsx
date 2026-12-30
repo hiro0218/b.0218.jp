@@ -27,7 +27,6 @@ export function Summary({ query, count, hasFailed }: SummaryProps) {
 // 左の余白は、行の文字の左端（一覧の余白 8px と行の余白 16px の合計）にそろえる
 const Root = styled.p`
   padding: var(--spacing-100) var(--spacing-400) 0;
-  margin: 0;
   font-size: var(--font-sizes-xs);
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-700);

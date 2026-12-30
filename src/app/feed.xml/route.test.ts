@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Post, PostSummary } from '@/types/source';
+import { GET } from './route';
 
 const posts: PostSummary[] = [
   {
@@ -34,23 +35,13 @@ const fullPosts = new Map<string, Post>([
   ],
 ]);
 
-function mockPostSource() {
-  vi.doMock('@/lib/source/post', () => ({
-    getPostBySlug: (slug: string) => fullPosts.get(slug) ?? null,
-    getPostsListJson: () => posts,
-  }));
-}
+vi.mock('@/lib/source/post', () => ({
+  getPostBySlug: (slug: string) => fullPosts.get(slug) ?? null,
+  getPostsListJson: () => posts,
+}));
 
 describe('全体の RSS の route', () => {
-  afterEach(() => {
-    vi.resetModules();
-    vi.doUnmock('@/lib/source/post');
-  });
-
   it('全体 RSS には公開記事だけを含める', async () => {
-    mockPostSource();
-
-    const { GET } = await import('./route');
     const response = GET();
     const body = await response.text();
 
@@ -62,9 +53,6 @@ describe('全体の RSS の route', () => {
   });
 
   it('公開記事がある場合、項目に公開日時と説明文と JPEG の画像を含める', async () => {
-    mockPostSource();
-
-    const { GET } = await import('./route');
     const body = await GET().text();
 
     const enclosure = body.match(/<enclosure [^>]*\/>/)?.[0];

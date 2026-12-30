@@ -21,10 +21,6 @@ type Props = {
  * @summary 記事の一覧
  */
 export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
-  if (posts.length === 0) {
-    return null;
-  }
-
   const Title = titleTagName;
 
   return (
@@ -32,7 +28,6 @@ export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
       <List className={followingSurface}>
         {posts.map((post) => {
           const link = convertPostSlugToPath(post.slug);
-          const tags = post.tags;
 
           return (
             <Item className={cx(sideMainGrid, stateLayer)} key={post.slug}>
@@ -46,9 +41,9 @@ export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
                     {post.title}
                   </Link>
                 </Title>
-                {tags.length > 0 && (
+                {post.tags.length > 0 && (
                   <Tags>
-                    {tags.map((name) => (
+                    {post.tags.map((name) => (
                       <span key={name}>{name}</span>
                     ))}
                   </Tags>
@@ -75,7 +70,6 @@ const List = styled.ol`
   margin-top: calc(var(--item-padding-block) * -1);
   margin-bottom: calc(var(--item-padding-block) * -1);
   container-type: inline-size;
-  transition: opacity var(--transition-slow);
 
   /* 他の行の不透明度を 0.8 未満にしない。地（#f8f8f8）に近づいた日付とタグ（gray-700）が 4.5:1 を割るため */
   &:has(a[data-item-link]:hover) > li:not(:has(a[data-item-link]:hover)) {
@@ -147,7 +141,6 @@ const titleStyle = css`
 
   a {
     color: inherit;
-    transition: color var(--transition-fast);
   }
 `;
 
@@ -155,7 +148,6 @@ const titleAnchorStyle = css`
   &::before {
     position: absolute;
     inset: 0;
-    cursor: pointer;
     content: '';
   }
 

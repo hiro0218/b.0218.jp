@@ -7,7 +7,6 @@
     "shokika.css",
     "@markuplint/react-spec",
     "@styled/typescript-styled-plugin",
-    "@types/gtag.js",
     "@types/twitter-for-web",
     "@secretlint/secretlint-rule-preset-recommend",
   ],

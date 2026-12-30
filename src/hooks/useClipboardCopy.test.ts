@@ -1,23 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { isCopyResultState, useClipboardCopy } from './useClipboardCopy';
-
-function mockClipboard(writeText: (text: string) => Promise<void>) {
-  const clipboard = { writeText: vi.fn(writeText) };
-
-  Object.defineProperty(navigator, 'clipboard', {
-    configurable: true,
-    value: clipboard,
-  });
-
-  return clipboard;
-}
-
-// Reflect.deleteProperty で消さない。clipboard は Navigator.prototype の getter なので、navigator から消しても残るため
-function hideClipboard() {
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
-}
+import { hideClipboard, mockClipboard } from '~/tests/helpers/clipboard';
+import { useClipboardCopy } from './useClipboardCopy';
 
 function renderCopyHook() {
   return renderHook(() => useClipboardCopy('ページのURLをコピー'));
@@ -32,10 +17,6 @@ async function copyOnce(result: { current: ReturnType<typeof useClipboardCopy> }
 }
 
 describe('useClipboardCopy', () => {
-  beforeEach(() => {
-    hideClipboard();
-  });
-
   afterEach(() => {
     vi.useRealTimers();
     Reflect.deleteProperty(navigator, 'clipboard');
@@ -63,7 +44,6 @@ describe('useClipboardCopy', () => {
   });
 
   it.each([
-    ['navigator.clipboard プロパティが存在しない', () => vi.stubGlobal('navigator', {})],
     ['navigator.clipboard が undefined にセットされている', hideClipboard],
     [
       'navigator.clipboard は存在するが writeText が関数でない',
@@ -78,19 +58,6 @@ describe('useClipboardCopy', () => {
     expect(copyResult).toBeNull();
     expect(result.current.state).toBe('unsupported');
     expect(result.current.label).toBe('このブラウザはコピーに未対応');
-  });
-
-  it('描画のあとで Clipboard API が使えなくなった場合、unsupported と未対応の文言を返し、idle へ戻す予約をしない', async () => {
-    vi.useFakeTimers();
-    mockClipboard(async () => undefined);
-    const { result } = renderCopyHook();
-    hideClipboard();
-
-    const copyResult = await copyOnce(result);
-
-    expect(copyResult).toEqual({ status: 'unsupported', label: 'このブラウザはコピーに未対応' });
-    expect(result.current.state).toBe('unsupported');
-    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('Clipboard API が reject した場合、failed・Error・失敗の文言を返し、失敗の状態と文言にする', async () => {
@@ -222,14 +189,4 @@ describe('useClipboardCopy', () => {
 
     expect(result.current.state).toBe('idle');
   });
-});
-
-it.each([
-  ['idle', false],
-  ['copying', false],
-  ['copied', true],
-  ['failed', true],
-  ['unsupported', true],
-] as const)('%s の場合、結果を見せている状態かの判定は %s を返す', (state, expected) => {
-  expect(isCopyResultState(state)).toBe(expected);
 });

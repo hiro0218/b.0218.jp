@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { lineOf, listFiles, objectLiteralDeclarations, parseSource } from './repoFiles';
+import { lineOf, listFiles, objectLiteralDeclarations, parseSource, walk } from './repoFiles';
 
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 const TEST_FUNCTIONS = new Set(['test', 'it', 'describe']);
@@ -12,7 +12,6 @@ function isExempt(body: string): boolean {
   return (
     /^(oxlint|eslint|stylelint)-(disable|enable)/.test(body) ||
     /^@(ts-expect-error|ts-ignore|ts-nocheck|vitest-environment|jsxImportSource|see)\b/.test(body) ||
-    /^(#|@)__PURE__/.test(body) ||
     /^https?:\/\/\S+$/.test(body) ||
     IDENTIFIERS.test(body) ||
     !/[A-Za-z]/.test(body) ||
@@ -81,7 +80,7 @@ function staticText(title: ts.StringLiteral | ts.TemplateLiteral): string {
 function findTestTitles(file: string): string[] {
   const source = parseSource(file);
   const violations: string[] = [];
-  const visit = (node: ts.Node) => {
+  walk(source, (node) => {
     const found = ts.isCallExpression(node) ? testTitle(node) : undefined;
     if (found) {
       const text = staticText(found.title);
@@ -90,9 +89,7 @@ function findTestTitles(file: string): string[] {
       if (!JAPANESE.test(text) && !exempt)
         violations.push(`${file}:${lineOf(source, found.title.getStart(source))}: ${found.title.getText(source)}`);
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  });
   return violations;
 }
 

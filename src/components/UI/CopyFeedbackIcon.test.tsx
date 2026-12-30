@@ -1,10 +1,8 @@
-import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import type { ClipboardCopyState } from '@/hooks/useClipboardCopy';
 import { CopyFeedbackIcon } from './CopyFeedbackIcon';
-
-afterEach(cleanup);
 
 function renderIcon(state: ClipboardCopyState) {
   const { container } = render(<CopyFeedbackIcon idleIcon={<svg data-testid="idle-icon" />} state={state} />);
@@ -19,11 +17,12 @@ describe('CopyFeedbackIcon', () => {
 
       expect(container.querySelector('[data-active-icon]')?.getAttribute('data-active-icon')).toBe('primary');
       expect(container.querySelector('[data-icon="primary"] [data-testid="idle-icon"]')).not.toBeNull();
+      expect(container.querySelector('[data-active-icon]')?.getAttribute('aria-hidden')).toBe('true');
     },
   );
 
-  it.each(['unsupported'] as const)('%s の場合、結果のアイコン（secondary）を有効にする', (state) => {
-    const container = renderIcon(state);
+  it('unsupported の場合、結果のアイコン（secondary）を有効にする', () => {
+    const container = renderIcon('unsupported');
 
     expect(container.querySelector('[data-active-icon]')?.getAttribute('data-active-icon')).toBe('secondary');
   });
@@ -32,7 +31,6 @@ describe('CopyFeedbackIcon', () => {
     const resultIcons = (['copied', 'failed', 'unsupported'] as const).map((state) => {
       const container = renderIcon(state);
       const icon = container.querySelector('[data-icon="secondary"]')?.innerHTML;
-      cleanup();
       return icon;
     });
 

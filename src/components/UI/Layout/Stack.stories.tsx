@@ -21,7 +21,7 @@ const meta = {
   argTypes: {
     gap: {
       control: 'select',
-      options: [0, 75, 100, 300, 400, 500, 700, 800, 1000],
+      options: [75, 100, 300, 400, 500, 700, 800, 1000],
     },
   },
 } satisfies Meta<typeof Stack>;

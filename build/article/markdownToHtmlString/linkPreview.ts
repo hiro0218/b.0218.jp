@@ -141,10 +141,7 @@ async function transformLinkPreview(node: Element, href: string, cache: LinkPrev
         if (ogp) {
           renderLinkPreview(node, href, ogp);
         }
-        return;
       }
-      default:
-        cached satisfies never;
     }
   } catch (error) {
     logError(error, `Failed to transform link preview for: ${href}`);

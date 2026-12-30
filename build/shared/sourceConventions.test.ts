@@ -2,7 +2,16 @@ import { lstatSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { unstable_readConfig } from 'wrangler';
-import { lineOf, listFiles, parseSource, readRepoFile, ROOT, TEST_OR_STORY } from './repoFiles';
+import {
+  hasPublicEntry,
+  isStyleTemplate,
+  lineOf,
+  listFiles,
+  parseSource,
+  readRepoFile,
+  ROOT,
+  TEST_OR_STORY,
+} from './repoFiles';
 
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
@@ -60,15 +69,6 @@ function jsxAttribute(tag: JsxTag, name: string): ts.JsxAttribute | undefined {
   return tag.attributes.properties.find(
     (property): property is ts.JsxAttribute => ts.isJsxAttribute(property) && property.name.getText() === name,
   );
-}
-
-/** `css` と `styled.x`・`styled(X)` のタグ付きテンプレート */
-function isStyleTemplate(node: ts.Node): node is ts.TaggedTemplateExpression {
-  if (!ts.isTaggedTemplateExpression(node)) return false;
-  const { tag } = node;
-  if (ts.isIdentifier(tag)) return tag.text === 'css';
-  if (ts.isPropertyAccessExpression(tag)) return ts.isIdentifier(tag.expression) && tag.expression.text === 'styled';
-  return ts.isCallExpression(tag) && ts.isIdentifier(tag.expression) && tag.expression.text === 'styled';
 }
 
 /** CSS ファイルと、CSS テンプレートの本文 */
@@ -199,8 +199,7 @@ describe('src/components の名前', () => {
     const fileSet = new Set(srcFiles);
     const prefixed = components.filter((file) => {
       const dir = path.dirname(file);
-      const name = path.basename(dir);
-      return (fileSet.has(`${dir}.tsx`) || fileSet.has(`${dir}.ts`)) && path.basename(file).startsWith(name);
+      return hasPublicEntry(dir, (entry) => fileSet.has(entry)) && path.basename(file).startsWith(path.basename(dir));
     });
 
     expect(prefixed).toEqual([]);
@@ -224,8 +223,6 @@ describe('dist の読み書き', () => {
   const DIRECT_DIST_ACCESS = new Map([
     ['build/shared/paths.ts', 'dist/ のパスを定義する'],
     ['build/shared/checkDist.ts', 'predev で dist/ の JSON の有無だけを確かめる'],
-    ['build/search/index.ts', '以前の検索インデックスのファイルを消す'],
-    ['build/article/index.ts', '以前の uniqueChars.ts を消す'],
   ]);
   const buildFiles = listFiles(['build']).filter(
     (file) => SOURCE_FILE.test(file) && !TEST_FILE.test(file) && file !== 'build/shared/dist.ts',
@@ -471,6 +468,15 @@ describe('採らない API と書き方', () => {
     expect(hooks.length).toBeGreaterThan(0);
     expect(lonely).toEqual([]);
   });
+
+  // oxlint の typescript/no-dynamic-delete にしない。`delete obj[key]` しか検出せず、`delete obj.key` と `delete obj['key']` を通すため
+  test('本番コードで delete 演算子を使わない(キーを足し引きする辞書は Map にし、除外はスプレッドの残りで作る)', () => {
+    const files = listFiles(['src', 'build', 'scripts']).filter(
+      (file) => SOURCE_FILE.test(file) && !file.endsWith('.d.ts') && !TEST_OR_STORY.test(file),
+    );
+
+    expect(locate(files, ts.isDeleteExpression)).toEqual([]);
+  });
 });
 
 describe('テストの書き方', () => {
@@ -526,23 +532,23 @@ describe('コードコメント', () => {
   });
 });
 
+const workflows = listFiles(['.github/workflows']).filter((file) => /\.ya?ml$/.test(file));
+
 // continue-on-error を置くのは vrt.yml の Run Playwright VRT の 1 か所だけ。PR では差分があっても、差分の収集・artifact の upload・PR へのコメントを続けるため。
 // 一致する行ごとに 1 件を数えるので、vrt.yml の 2 か所目もほかのファイルの 1 か所目も失敗する
 test('continue-on-error は vrt.yml の 1 か所にだけ置く(失敗した検査を成功として通さないため)', () => {
-  const found = listFiles(['.github/workflows'])
-    .filter((file) => /\.ya?ml$/.test(file))
-    .flatMap((file) =>
-      readRepoFile(file)
-        .split('\n')
-        .filter((line) => /^\s*continue-on-error:/.test(line))
-        .map(() => file),
-    );
+  const found = workflows.flatMap((file) =>
+    readRepoFile(file)
+      .split('\n')
+      .filter((line) => /^\s*continue-on-error:/.test(line))
+      .map(() => file),
+  );
 
   expect(found).toEqual(['.github/workflows/vrt.yml']);
 });
 
 test('workflow の起動に pull_request_target を使わない(GitHub が公開リポジトリで既定で禁止していて、起動に失敗するため。pull_request を使い、Dependabot の PR で要る secrets は Dependabot の secrets にも登録する)', () => {
-  const found = listFiles(['.github/workflows']).filter((file) =>
+  const found = workflows.filter((file) =>
     readRepoFile(file)
       .split('\n')
       .some((line) => /^[^#]*\bpull_request_target\b/.test(line)),
@@ -552,9 +558,7 @@ test('workflow の起動に pull_request_target を使わない(GitHub が公開
 });
 
 test('workflow は、最上位に permissions を書く(書かないと GITHUB_TOKEN がリポジトリの既定の書き込み権限を持つため。使う権限だけを書き、write-all にしない)', () => {
-  const missing = listFiles(['.github/workflows'])
-    .filter((file) => /\.ya?ml$/.test(file))
-    .filter((file) => !/^permissions:(?!\s*write-all)/m.test(readRepoFile(file)));
+  const missing = workflows.filter((file) => !/^permissions:(?!\s*write-all)/m.test(readRepoFile(file)));
 
   expect(missing).toEqual([]);
 });
@@ -594,8 +598,7 @@ test('wrangler の preview 環境は本番のルートを持たず、本番と�
 
 // --env を省いた deploy は最上位の routes を使う。プレビューで省くと、PR の Worker が b.0218.jp を奪う
 test('workflow の wrangler deploy は、本番が最上位の環境、プレビューが preview 環境を指定する', () => {
-  const found = listFiles(['.github/workflows'])
-    .filter((file) => /\.ya?ml$/.test(file))
+  const found = workflows
     .flatMap((file) =>
       readRepoFile(file)
         .split('\n')

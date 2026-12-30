@@ -1,7 +1,4 @@
-import { isSSR } from '@/lib/browser/isSSR';
-
 export const getScrollBehavior = (): ScrollBehavior => {
-  if (isSSR) return 'instant';
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 };
 
@@ -107,12 +104,10 @@ const createClickHandler =
 const initializeSmoothScroll = (runAfterUrlUpdate: RunAfterUrlUpdate): (() => void) => {
   const abortController = new AbortController();
 
-  if (!isSSR) {
-    document.addEventListener('click', createClickHandler(runAfterUrlUpdate), {
-      capture: true,
-      signal: abortController.signal,
-    });
-  }
+  document.addEventListener('click', createClickHandler(runAfterUrlUpdate), {
+    capture: true,
+    signal: abortController.signal,
+  });
 
   return () => {
     abortController.abort();

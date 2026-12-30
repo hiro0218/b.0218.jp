@@ -8,17 +8,13 @@ import {
   parseSource,
   readRepoFile,
   TEST_OR_STORY,
+  walk,
 } from './repoFiles';
 
 // knip は export と依存だけを調べ、部品の props・デザイントークン・public/ のファイルが使われなくなっても落ちない
 
 const src = listFiles(['src']).filter((file) => /\.(tsx?|css)$/.test(file) && !file.endsWith('.d.ts'));
 const product = src.filter((file) => !TEST_OR_STORY.test(file));
-
-function walk(node: ts.Node, visit: (node: ts.Node) => void): void {
-  visit(node);
-  ts.forEachChild(node, (child) => walk(child, visit));
-}
 
 describe('部品の props', () => {
   // 部品の story とテストは、props を使う側に数えない。画面から渡されなくなった props が残るため。src/stories/ は部品を使って画面を組むので数える

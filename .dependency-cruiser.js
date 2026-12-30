@@ -113,30 +113,6 @@ module.exports = {
       },
     },
     {
-      name: 'no-orphans',
-      comment:
-        'このモジュールは孤立しており、恐らくもはや使用されていない可能性があります。使用するか削除するか、あるいは依存関係の設定でこのモジュールに対する例外を追加してください。このルールはデフォルトでは、いくつかの特定のファイル（例：.eslintrc.jsやtsconfig.json）には適用されません。',
-      severity: 'info',
-      from: {
-        orphan: true,
-        pathNot: [
-          '(^|/)[.][^/]+[.](js|cjs|mjs|ts|json)$', // dot files
-          '[.]d[.]ts$', // TypeScript declaration files
-          '(^|/)tsconfig[.]json$', // TypeScript config
-          '(^|/)(babel|webpack|next|stylelint)[.]config[.](js|cjs|mjs|ts|json)$', // other configs
-          '^src/app', // Next.js App Router
-          // panda.config.mts が import する5ファイル。解析対象 src 外からの参照のため orphan 判定される。
-          // vars.ts 以外は自身も何かを import しており偶然 orphan を免れているだけなので、まとめて明示する。
-          '^src/ui/styled/global/css/shiki\\.ts$',
-          '^src/ui/styled/global/vars\\.ts$',
-          '^src/ui/styled/theme/keyframes\\.ts$',
-          '^src/ui/styled/theme/semanticTokens\\.ts$',
-          '^src/ui/styled/theme/tokens\\.ts$',
-        ],
-      },
-      to: {},
-    },
-    {
       name: 'no-deprecated-core',
       comment:
         'このモジュールは非推奨のNodeのコアモジュールに依存しています。代替案が存在するはずですので、それを探してください。Nodeは軽々しく非推奨にしないので、注意が必要です。',
@@ -144,28 +120,7 @@ module.exports = {
       from: {},
       to: {
         dependencyTypes: ['core'],
-        path: [
-          '^(v8/tools/codemap)$',
-          '^(v8/tools/consarray)$',
-          '^(v8/tools/csvparser)$',
-          '^(v8/tools/logreader)$',
-          '^(v8/tools/profile_view)$',
-          '^(v8/tools/profile)$',
-          '^(v8/tools/SourceMap)$',
-          '^(v8/tools/splaytree)$',
-          '^(v8/tools/tickprocessor-driver)$',
-          '^(v8/tools/tickprocessor)$',
-          '^(node-inspect/lib/_inspect)$',
-          '^(node-inspect/lib/internal/inspect_client)$',
-          '^(node-inspect/lib/internal/inspect_repl)$',
-          '^(async_hooks)$',
-          '^(punycode)$',
-          '^(domain)$',
-          '^(constants)$',
-          '^(sys)$',
-          '^(_linklist)$',
-          '^(_stream_wrap)$',
-        ],
+        path: ['^(async_hooks)$', '^(punycode)$', '^(domain)$', '^(constants)$', '^(sys)$', '^(_stream_wrap)$'],
       },
     },
     {
@@ -259,26 +214,6 @@ module.exports = {
         // production code or are ignored by the runtime.
         dependencyTypesNot: ['type-only'],
         pathNot: ['node_modules/@types/'],
-      },
-    },
-    {
-      name: 'optional-deps-used',
-      severity: 'info',
-      comment:
-        'このモジュールはpackage.jsonでオプションとして指定されているnpmパッケージに依存しています。これは限られた状況でしか意味をなさないため、注意が必要です。',
-      from: {},
-      to: {
-        dependencyTypes: ['npm-optional'],
-      },
-    },
-    {
-      name: 'peer-deps-used',
-      comment:
-        'このモジュールはpackage.jsonでピア依存として指定されているnpmパッケージに依存しています。このモジュールがプラグイン等であれば問題ないですが、それ以外の場合は注意が必要です。',
-      severity: 'warn',
-      from: {},
-      to: {
-        dependencyTypes: ['npm-peer'],
       },
     },
   ],

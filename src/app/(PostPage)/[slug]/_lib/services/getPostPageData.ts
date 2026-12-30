@@ -1,33 +1,20 @@
 import { cache } from 'react';
-import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostsPopular, getSimilarPosts as getSimilarPostsIndex } from '@/lib/post/derived';
 import { getRecentPosts } from '@/lib/post/list';
 import { formatPostSummary } from '@/lib/post/summary';
 import { getPostBySlug, getPostsListJson } from '@/lib/source/post';
 import { getTagsJson, getTagsWithCount } from '@/lib/source/tag';
-import { getSimilarTag } from '@/lib/tag/derived';
 import { isRoutableTagCount } from '@/lib/tag/routing';
-import { getModifiedDate } from '@/lib/utils/date';
-import type { PostSummary, PopularityDetail, Post } from '@/types/source';
+import { getSimilarTags } from '@/lib/tag/similar';
+import type { PopularityDetail, Post, PostSummary, TagCounts } from '@/types/source';
 
-const LIMIT_TAG_LIST = 10;
 const RELATED_POSTS_LIMIT = 6;
 const HTML_SUFFIX_PATTERN = /\.html$/;
 
-type PostPageTag = {
-  name: string;
-  count: number;
-  isNavigable: boolean;
-};
+type PostPageTag = TagCounts & { isNavigable: boolean };
 
-type PostPagePost = Omit<Post, 'date' | 'updated'> & {
-  date: string;
-  updated?: string;
+type PostPagePost = Post & {
   tagsWithCount: PostPageTag[];
-  meta: {
-    publishedTime: string;
-    modifiedTime?: string;
-  };
 };
 
 interface PostPageData {
@@ -47,10 +34,8 @@ const postsList = getPostsListJson();
 // 表示中の記事自体は getPostBySlug 経由で別途取得するため、ここでの除外の影響を受けない。
 const postsBySlug = new Map(postsList.filter((post) => !post.noindex).map((post) => [post.slug, post]));
 const tagsIndex = getTagsJson();
-const tagsWithCount = getTagsWithCount();
-const tagsWithCountByName = new Map(tagsWithCount.map((tag) => [tag.name, tag]));
+const tagsWithCountByName = new Map(getTagsWithCount().map((tag) => [tag.name, tag]));
 const similarPostsIndex = getSimilarPostsIndex();
-const similarTagsIndex = getSimilarTag();
 const popularityScores = getPostsPopular();
 
 function getPostSummariesByTag(tag: string, excludedSlugs: ReadonlySet<string>): PostSummary[] {
@@ -63,16 +48,6 @@ function getPostSummariesByTag(tag: string, excludedSlugs: ReadonlySet<string>):
     .take(RELATED_POSTS_LIMIT)
     .map(formatPostSummary)
     .toArray();
-}
-
-function getSimilarTags(tag: string | undefined): PostPageTag[] {
-  if (!tag) return [];
-
-  return Object.keys(similarTagsIndex[tag] ?? {})
-    .map((name) => ({ name, count: tagsIndex[name]?.length ?? 0, isNavigable: true }))
-    .filter((similarTag) => isRoutableTagCount(similarTag.count))
-    .toSorted((a, b) => b.count - a.count)
-    .slice(0, LIMIT_TAG_LIST);
 }
 
 /**
@@ -115,23 +90,16 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
     .map((tag) => ({ ...tag, isNavigable: isRoutableTagCount(tag.count) }));
   const [tag] = post.tags;
   const { similarPost, sameTagPosts, mostPopularTag } = getFooterPosts(normalizedSlug, tag, postTags);
-  const similarTags = getSimilarTags(tag);
+  const similarTags = tag ? getSimilarTags(tag) : [];
   // 記事の下に出すものが 1 つも無いときだけ、最新記事で補う。補わないと、読み終えた読み手が次に進む先が無い。
   // 常には出さない。関連記事と同じタグの記事がある記事では、関係の薄い記事の並びが増えるだけのため
   const hasNextStep = similarPost.length > 0 || similarTags.length > 0 || sameTagPosts.length > 0;
   const fallbackPosts = hasNextStep ? [] : getRecentPosts().filter((recent) => recent.slug !== normalizedSlug);
 
-  const modifiedTime = getModifiedDate(post.date, post.updated);
-
   return {
     post: {
       ...post,
-      ...getDateAndUpdatedToSimpleFormat(post.date, post.updated),
       tagsWithCount: postTags,
-      meta: {
-        publishedTime: post.date,
-        ...(modifiedTime && { modifiedTime }),
-      },
     },
     similarPost,
     similarTags,

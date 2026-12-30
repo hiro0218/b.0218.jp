@@ -16,119 +16,56 @@ interface ColorValue {
   value?: string | number;
 }
 
-type RegularColorScale =
-  | 100
-  | 200
-  | 300
-  | 400
-  | 500
-  | 600
-  | 700
-  | 800
-  | 900
-  | 1000
-  | 1100
-  | 1200
-  | 1300
-  | 1400
-  | 1500
-  | 1600;
-
-/** 文字色に gray-600 を無条件では使わない。地と白の上では 4.5:1 に届くが、フッター・hover の面・タグの面・帯の上では届かないため。 */
-type GrayScale = 25 | 50 | 75 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000;
-
-type TransparentScale = 25 | 50 | 75 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000;
-
 type ColorToken = { value: string };
 
 type ColorScale<T extends number> = {
   [K in T]: ColorToken;
 };
 
-type ColorTokens = {
-  blue: ColorScale<RegularColorScale>;
-  gray: ColorScale<GrayScale>;
-  green: ColorScale<RegularColorScale>;
-  purple: ColorScale<RegularColorScale>;
-  red: ColorScale<RegularColorScale>;
-  yellow: ColorScale<RegularColorScale>;
-  white: ColorToken;
-
-  grass: ColorScale<RegularColorScale>;
-  accent: ColorScale<RegularColorScale>;
-
-  grayA: ColorScale<TransparentScale>;
-
-  grayDark: ColorScale<GrayScale>;
-  grayDarkA: ColorScale<TransparentScale>;
-};
-
 const REGULAR_COLOR_SCALES = [
   100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600,
 ] as const;
+/** 文字色に gray-600 を無条件では使わない。地と白の上では 4.5:1 に届くが、フッター・hover の面・タグの面・帯の上では届かないため。 */
 const GRAY_SCALES = [25, 50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] as const;
 const TRANSPARENT_SCALES = [25, 50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] as const;
 
-function createSolidColorScale<T extends readonly number[]>(colorName: string, scales: T): ColorScale<T[number]> {
-  const scale: Record<string, { value: string }> = {};
+const pickLight = (color?: ColorValue) => color?.sets?.light?.value;
+const pickDark = (color?: ColorValue) => color?.sets?.dark?.value;
+const pickValue = (color?: ColorValue) => (typeof color?.value === 'string' ? color.value : undefined);
+
+function createColorScale<T extends number>(
+  colorName: string,
+  scales: readonly T[],
+  pick: (color?: ColorValue) => string | undefined,
+): ColorScale<T> {
+  const scale: Record<string, ColorToken> = {};
 
   for (const scaleNum of scales) {
-    const key = `${colorName}-${scaleNum}`;
-    const color = (colorPalette as unknown as Record<string, ColorValue>)[key];
+    const value = pick((colorPalette as unknown as Record<string, ColorValue>)[`${colorName}-${scaleNum}`]);
 
-    if (color?.sets?.light?.value) {
-      scale[scaleNum] = { value: color.sets.light.value };
+    if (value) {
+      scale[scaleNum] = { value };
     }
   }
 
-  return scale as ColorScale<T[number]>;
+  return scale as ColorScale<T>;
 }
 
-function createTransparentColorScale(spectrumPrefix: string): ColorScale<TransparentScale> {
-  const scale: Record<string, { value: string }> = {};
-
-  for (const scaleNum of TRANSPARENT_SCALES) {
-    const key = `${spectrumPrefix}-${scaleNum}`;
-    const color = (colorPalette as unknown as Record<string, ColorValue>)[key];
-
-    if (color?.value && typeof color.value === 'string') {
-      scale[scaleNum] = { value: color.value };
-    }
-  }
-
-  return scale as ColorScale<TransparentScale>;
-}
-
-function createDarkColorScale(colorName: string): ColorScale<GrayScale> {
-  const scale: Record<string, { value: string }> = {};
-
-  for (const scaleNum of GRAY_SCALES) {
-    const key = `${colorName}-${scaleNum}`;
-    const color = (colorPalette as unknown as Record<string, ColorValue>)[key];
-
-    if (color?.sets?.dark?.value) {
-      scale[scaleNum] = { value: color.sets.dark.value };
-    }
-  }
-
-  return scale as ColorScale<GrayScale>;
-}
-
-const colorTokens: ColorTokens = {
-  blue: createSolidColorScale('blue', REGULAR_COLOR_SCALES),
-  gray: createSolidColorScale('gray', GRAY_SCALES),
-  green: createSolidColorScale('green', REGULAR_COLOR_SCALES),
-  purple: createSolidColorScale('purple', REGULAR_COLOR_SCALES),
-  red: createSolidColorScale('red', REGULAR_COLOR_SCALES),
-  yellow: createSolidColorScale('yellow', REGULAR_COLOR_SCALES),
+const colorTokens = {
+  blue: createColorScale('blue', REGULAR_COLOR_SCALES, pickLight),
+  gray: createColorScale('gray', GRAY_SCALES, pickLight),
+  green: createColorScale('green', REGULAR_COLOR_SCALES, pickLight),
+  purple: createColorScale('purple', REGULAR_COLOR_SCALES, pickLight),
+  red: createColorScale('red', REGULAR_COLOR_SCALES, pickLight),
+  yellow: createColorScale('yellow', REGULAR_COLOR_SCALES, pickLight),
   white: { value: colorPalette.white.value },
-  grass: createSolidColorScale('green', REGULAR_COLOR_SCALES),
-  accent: createSolidColorScale('blue', REGULAR_COLOR_SCALES),
+  grass: createColorScale('green', REGULAR_COLOR_SCALES, pickLight),
+  accent: createColorScale('blue', REGULAR_COLOR_SCALES, pickLight),
 
-  grayA: createTransparentColorScale('transparent-black'),
+  grayA: createColorScale('transparent-black', TRANSPARENT_SCALES, pickValue),
 
-  grayDark: createDarkColorScale('gray'),
-  grayDarkA: createTransparentColorScale('transparent-white'),
+  grayDark: createColorScale('gray', GRAY_SCALES, pickDark),
+  grayDarkA: createColorScale('transparent-white', TRANSPARENT_SCALES, pickValue),
 };
 
 export default colorTokens;

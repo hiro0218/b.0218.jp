@@ -1,14 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  PostSummary,
-  PopularityDetail,
-  Post,
-  PostPopularityScores,
-  PostSimilarityIndex,
-  TagCounts,
-  TagIndex,
-  TagSimilarityScores,
-} from '@/types/source';
+import type { Post, PostSimilarityIndex, PostSummary, TagCounts, TagIndex, TagSimilarityScores } from '@/types/source';
 
 const POST_WITH_SIMILAR: Post = {
   slug: 'post-with-similar',
@@ -42,24 +33,6 @@ const POST_LONELY_TAG: Post = {
   tags: ['onlytag'],
 };
 
-const POST_WITH_UPDATED: Post = {
-  slug: 'post-with-updated',
-  title: 'Post With Updated',
-  date: '2024-01-05',
-  updated: '2024-02-01',
-  content: '<p>body</p>',
-  tags: ['react'],
-};
-
-const POST_UPDATED_BEFORE_DATE: Post = {
-  slug: 'post-updated-before-date',
-  title: 'Post Updated Before Date',
-  date: '2024-02-01',
-  updated: '2024-01-05',
-  content: '<p>body</p>',
-  tags: ['react'],
-};
-
 const POST_UPDATED_LATER_SAME_DAY: Post = {
   slug: 'post-updated-later-same-day',
   title: 'Post Updated Later Same Day',
@@ -79,13 +52,11 @@ const POST_TAG_USED_UP: Post = {
 
 const POSTS_BY_SLUG: Record<string, Post> = {
   [POST_TAG_USED_UP.slug]: POST_TAG_USED_UP,
-  [POST_UPDATED_BEFORE_DATE.slug]: POST_UPDATED_BEFORE_DATE,
   [POST_UPDATED_LATER_SAME_DAY.slug]: POST_UPDATED_LATER_SAME_DAY,
   [POST_WITH_SIMILAR.slug]: POST_WITH_SIMILAR,
   [POST_WITHOUT_SIMILAR.slug]: POST_WITHOUT_SIMILAR,
   [POST_MULTI_TAG.slug]: POST_MULTI_TAG,
   [POST_LONELY_TAG.slug]: POST_LONELY_TAG,
-  [POST_WITH_UPDATED.slug]: POST_WITH_UPDATED,
 };
 
 const POSTS_LIST: PostSummary[] = [
@@ -98,7 +69,6 @@ const POSTS_LIST: PostSummary[] = [
   { slug: 'react-mate-1', title: 'React Mate 1', date: '2024-01-08', tags: ['react'] },
   { slug: 'react-mate-2', title: 'React Mate 2', date: '2024-01-09', tags: ['react'] },
   { slug: 'post-lonely-tag', title: 'Post Lonely Tag', date: '2024-01-04', tags: ['onlytag'] },
-  { slug: 'post-with-updated', title: 'Post With Updated', date: '2024-01-05', updated: '2024-02-01', tags: ['react'] },
   { slug: 'post-tag-used-up', title: 'Post Tag Used Up', date: '2024-01-10', tags: ['alpha', 'beta'] },
   { slug: 'alpha-mate-1', title: 'Alpha Mate 1', date: '2024-01-11', tags: ['alpha'] },
   { slug: 'alpha-mate-2', title: 'Alpha Mate 2', date: '2024-01-12', tags: ['alpha'] },
@@ -125,26 +95,16 @@ const TAGS_WITH_COUNT: TagCounts[] = [
 
 const SIMILAR_POSTS_INDEX: PostSimilarityIndex = {
   'post-with-similar': { 'related-by-similarity': 0.9 },
-  'post-with-updated': { 'related-by-similarity': 0.7 },
 };
 
 const SIMILAR_TAGS_INDEX: TagSimilarityScores = {
   react: { rust: 0.8, go: 0.5 },
 };
 
-const POPULARITY_SCORES: PostPopularityScores = {
-  'post-with-similar': { total: 100, ga: 80, hatena: 20 } satisfies PopularityDetail,
-};
-
 const RECENT_POSTS: PostSummary[] = [
   { title: 'Post Lonely Tag', slug: 'post-lonely-tag', date: '2024/01/04', tags: ['onlytag'] },
   { title: 'Recent', slug: 'recent-1', date: '2024/02/02', tags: ['x'] },
 ];
-
-vi.mock('react', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react')>();
-  return { ...actual, cache: <T>(fn: T): T => fn };
-});
 
 vi.mock('@/lib/source/post', () => ({
   getPostBySlug: vi.fn((slug: string) => POSTS_BY_SLUG[slug] ?? null),
@@ -157,18 +117,20 @@ vi.mock('@/lib/source/tag', () => ({
 }));
 
 vi.mock('@/lib/post/derived', () => ({
-  getPostsPopular: () => POPULARITY_SCORES,
+  getPostsPopular: () => ({}),
   getSimilarPosts: () => SIMILAR_POSTS_INDEX,
 }));
 
 vi.mock('@/lib/tag/derived', () => ({
   getSimilarTag: () => SIMILAR_TAGS_INDEX,
+  getTagCategoriesJson: () => ({}),
 }));
 
 vi.mock('@/lib/post/list', () => ({
   getRecentPosts: () => RECENT_POSTS,
 }));
 
+const { getBlogPostingStructured } = await import('@/lib/domain/json-ld');
 const { getPostPageData } = await import('./getPostPageData');
 
 describe('getPostPageData', () => {
@@ -182,24 +144,12 @@ describe('getPostPageData', () => {
     expect(data?.post.slug).toBe(POST_WITH_SIMILAR.slug);
   });
 
-  it('date と updated を表示用フォーマットへ整形し、meta に raw 値を残す', () => {
-    const data = getPostPageData(POST_WITH_UPDATED.slug);
+  it('date と updated に時刻がある場合、構造化データに時刻を残す', () => {
+    const { date, updated } = POST_UPDATED_LATER_SAME_DAY;
 
-    expect(data?.post.date).toBe('2024/01/05');
-    expect(data?.post.updated).toBe('2024/02/01');
-    expect(data?.post.meta).toEqual({ publishedTime: '2024-01-05', modifiedTime: '2024-02-01' });
-  });
-
-  it('updated が date と同じ日の後の時刻の場合、meta の modifiedTime に updated を入れる', () => {
     const data = getPostPageData(POST_UPDATED_LATER_SAME_DAY.slug);
 
-    expect(data?.post.meta.modifiedTime).toBe(POST_UPDATED_LATER_SAME_DAY.updated);
-  });
-
-  it('updated が date より前の場合、meta に modifiedTime を入れない', () => {
-    const data = getPostPageData(POST_UPDATED_BEFORE_DATE.slug);
-
-    expect(data?.post.meta).toEqual({ publishedTime: '2024-02-01' });
+    expect(data && getBlogPostingStructured(data.post)).toMatchObject({ datePublished: date, dateModified: updated });
   });
 
   it('tags は count >= TAG_VIEW_LIMIT のとき isNavigable=true になる', () => {
@@ -210,12 +160,6 @@ describe('getPostPageData', () => {
       { name: 'react', count: 5, isNavigable: true },
       { name: 'rust', count: 4, isNavigable: true },
     ]);
-  });
-
-  it('類似記事インデックスに entry がある場合、その slug 群を similarPost として返す', () => {
-    const data = getPostPageData(POST_WITH_SIMILAR.slug);
-
-    expect(data?.similarPost.map((post) => post.slug)).toEqual(['related-by-similarity']);
   });
 
   it('類似記事インデックスに entry が無い場合、先頭タグの他記事で補完する', () => {

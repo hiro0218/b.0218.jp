@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, within } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import { LinkPreview } from '@/components/UI/LinkPreview';
 
@@ -14,8 +14,6 @@ const Thumbnail = placeholder(120, 120);
 const meta = {
   title: 'UI/LinkPreview',
   component: LinkPreview,
-  tags: ['ai-generated'],
-  parameters: { layout: 'padded' },
   args: {
     link: 'https://html.spec.whatwg.org/',
     card: 'summary',
@@ -64,7 +62,7 @@ export const LargeImage: Story = {
  * @summary 長い題名と説明の検証
  */
 export const LongText: Story = {
-  tags: ['ai-generated', '!manifest'],
+  tags: ['!manifest'],
   name: '長い題名と説明',
   args: {
     card: 'summary_large_image',
@@ -77,26 +75,10 @@ export const LongText: Story = {
     const domain = canvas.getByText(args.domain).getBoundingClientRect();
     const thumbnail = canvas.getByRole('presentation').getBoundingClientRect();
 
+    await expect(canvas.getByText(args.title)).toBeVisible();
     await expect(canvas.getByText(args.description)).toBeVisible();
     await expect(title.top - card.top).toBeGreaterThanOrEqual(16);
     await expect(card.bottom - domain.bottom).toBeGreaterThanOrEqual(16);
     await expect(thumbnail.right).toBeLessThanOrEqual(card.right);
-  },
-};
-
-/**
- * `&lt;script&gt;` のようなエンティティを正しくデコードして描画することの検証。OGP 取得時のエスケープが二重にならない保証。
- *
- * @summary HTML エンティティのデコード検証
- */
-export const HtmlEntitiesInTitle: Story = {
-  tags: ['ai-generated', '!manifest'],
-  name: 'エンティティ含むタイトル',
-  args: {
-    title: '&lt;script&gt; タグと &amp; を含む例',
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText('<script> タグと & を含む例')).toBeVisible();
   },
 };

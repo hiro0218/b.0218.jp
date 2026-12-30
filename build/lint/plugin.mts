@@ -187,7 +187,7 @@ const noUrlSubstring: Rule = {
 };
 
 const TAG_PATH_MESSAGE =
-  'タグページの URL を手で組み立てない。タグ名をエンコードし忘れると、canonical とサイトマップの URL が食い違う。@/lib/tag/navigation の tagPath・tagPermalink・tagFeedPath・tagFeedPermalink にタグ名とページ番号を渡す';
+  'タグページの URL を手で組み立てない。タグ名をエンコードし忘れると、canonical とサイトマップの URL が食い違う。@/lib/tag/navigation の tagPath・tagPermalink・tagFeedPermalink にタグ名とページ番号を渡す';
 
 const tagPath: Rule = {
   meta: {

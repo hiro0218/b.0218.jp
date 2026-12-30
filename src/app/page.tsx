@@ -14,11 +14,9 @@ import { isRoutableTagCount } from '@/lib/tag/routing';
 
 const POPULAR_POST_DISPLAY_LIMIT = 6;
 
-const tagsWithCount = getTagsWithCount();
 const recentPosts = getRecentPosts();
-const filteredPosts = getFilteredPosts();
-const popularPosts = getPopularPost(filteredPosts, POPULAR_POST_DISPLAY_LIMIT);
-const tags = tagsWithCount
+const popularPosts = getPopularPost(getFilteredPosts(), POPULAR_POST_DISPLAY_LIMIT);
+const tags = getTagsWithCount()
   .filter(({ name, count }) => !isIgnoredPostTag(name) && count >= 10)
   .slice(0, 25)
   .map((tag) => ({ ...tag, isNavigable: isRoutableTagCount(tag.count) }));
@@ -34,12 +32,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  const webSiteStructured = getWebSiteStructured();
-  const organizationStructured = getOrganizationStructured();
-
   return (
     <>
-      <StructuredData data={[webSiteStructured, organizationStructured]} />
+      <StructuredData data={[getWebSiteStructured(), getOrganizationStructured()]} />
 
       <h1 className="sr-only">{`${SITE_NAME} - ${SITE_DESCRIPTION}`}</h1>
 

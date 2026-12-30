@@ -26,7 +26,6 @@ const HeaderInnerStyle = css`
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  margin: 0 auto;
 `;
 
 const LogoOuter = styled.div`

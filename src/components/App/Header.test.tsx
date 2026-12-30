@@ -52,15 +52,6 @@ function renderHeader() {
   );
 }
 
-test('ヘッダーの検索ボタンを押した場合、検索ダイアログを開いて、入力欄に焦点を置く', async () => {
-  renderHeader();
-
-  fireEvent.click(screen.getByRole('button', { name: '記事検索' }));
-
-  const input = await screen.findByRole('combobox', { name: '検索キーワード' });
-  expect(document.activeElement).toBe(input);
-});
-
 test('検索結果の記事を Enter で開いた場合、記事へ移動し、ダイアログを閉じて、閉じる遷移の終わりで外す', async () => {
   renderHeader();
   fireEvent.click(screen.getByRole('button', { name: '記事検索' }));

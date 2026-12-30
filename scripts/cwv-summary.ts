@@ -7,7 +7,6 @@ import { join } from 'node:path';
 
 /** summarize が読む LHR のフィールドだけを写した型 */
 export type Lhr = {
-  fetchTime: string;
   requestedUrl: string;
   lighthouseVersion: string;
   configSettings: {

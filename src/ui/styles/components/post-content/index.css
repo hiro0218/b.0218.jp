@@ -154,7 +154,6 @@
     hanging-punctuation: allow-end;
   }
 
-  /* workaround */
   a:where(:not(:has([class]), [data-mokuji-anchor])) {
     text-decoration-line: underline;
 
@@ -189,14 +188,6 @@
     /* 段落どうしだけに絞らない。段落とリストの間が 0 になり、1 つの段落に見えるため */
     & > :not(:is(h2, h3, h4, h5, h6)) + :not(:is(h2, h3, h4, h5, h6)) {
       margin-top: var(--spacing-400);
-    }
-
-    cite {
-      display: block;
-      font-size: var(--font-sizes-xs);
-      line-height: var(--grid-line-height-sm);
-      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
-      color: var(--colors-gray-600);
     }
   }
 
@@ -282,10 +273,6 @@
     &::details-content {
       margin: var(--spacing-300);
       font-size: var(--font-sizes-sm);
-
-      > *:first-of-type {
-        margin-top: auto;
-      }
     }
 
     &[open] {
@@ -331,7 +318,6 @@
     border: 0;
 
     &::after {
-      display: block;
       width: 100%;
       height: var(--spacing-100);
       /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 文字でなく、currentColor で描く区切りの模様の色 */

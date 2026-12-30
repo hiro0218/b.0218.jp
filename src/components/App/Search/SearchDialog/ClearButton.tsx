@@ -22,7 +22,6 @@ export function ClearButton({ onClear }: Props) {
 const clearButtonStyle = css`
   flex-shrink: 0;
   padding-inline: var(--spacing-100);
-  font-family: inherit;
   font-size: var(--font-sizes-sm);
   white-space: nowrap;
 `;

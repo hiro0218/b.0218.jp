@@ -1,12 +1,10 @@
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { join } from 'path';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { configDefaults, defineConfig } from 'vitest/config';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 // 実行する環境のタイムゾーンに任せない。CI は UTC、手元は日本時間で、日付の表示を確かめるテストが CI でだけ落ちるため
 process.env.TZ = 'Asia/Tokyo';
@@ -73,7 +71,6 @@ export default defineConfig({
   optimizeDeps: { exclude: ['@phosphor-icons/react'] },
   test: {
     coverage: {
-      provider: 'v8',
       reporter: ['text', 'json', 'html'],
       include: ['src/**/*.{ts,tsx}', 'build/**/*.{ts,tsx,mts}'],
       exclude: ['**/*.d.ts', 'src/stories/**'],
@@ -90,7 +87,6 @@ export default defineConfig({
         test: {
           ...sharedTestOptions,
           name: 'unit',
-          environment: 'node',
           // vmThreads・vmForks と isolate: false にはしない。どれも unit テストが落ちる
           pool: 'threads',
           setupFiles: ['./vitest.unit.setup.ts'],

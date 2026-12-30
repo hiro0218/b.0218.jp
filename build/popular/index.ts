@@ -11,11 +11,8 @@ void (async () => {
     const hatena = bookmark[slug] || 0;
     const gaCount = ga[slug] || 0;
 
-    scores[slug] = { total: hatena + gaCount, ga: gaCount, hatena };
+    scores[slug] = { total: hatena + gaCount, hatena };
   }
 
-  await writeDist(
-    'posts-popular',
-    Object.fromEntries(Object.entries(scores).sort(([, a], [, b]) => b.total - a.total)),
-  );
+  await writeDist('posts-popular', scores);
 })();

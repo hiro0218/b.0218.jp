@@ -1,23 +1,6 @@
 import type { RehypeShikiOptions } from '@shikijs/rehype';
-import type { ElementContent } from 'hast';
 
 const PLAIN_TEXT_LANGS = new Set(['text', 'plaintext', 'txt', 'plain']);
-
-function collectText(nodes: ElementContent[]): string {
-  return nodes
-    .map((node) => {
-      switch (node.type) {
-        case 'text':
-          return node.value;
-        case 'element':
-          return collectText(node.children);
-        case 'comment':
-        case 'raw':
-          return '';
-      }
-    })
-    .join('');
-}
 
 export const shikiConfig: RehypeShikiOptions = {
   cache: new Map(),
@@ -41,9 +24,9 @@ export const shikiConfig: RehypeShikiOptions = {
     },
     {
       name: 'diff-line-highlight',
-      line(node) {
+      line(node, line) {
         if (this.options.lang !== 'diff') return;
-        const text = collectText(node.children);
+        const text = this.source.split('\n')[line - 1];
         if (text.startsWith('+')) {
           node.properties['data-diff'] = 'add';
         } else if (text.startsWith('-')) {

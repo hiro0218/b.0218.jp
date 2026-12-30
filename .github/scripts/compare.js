@@ -6,10 +6,4 @@
 
 import { runCompare } from './lib/compare-core.js'
 
-try {
-  console.log(runCompare());
-} catch (err) {
-  console.error(`Error: ${err.message}`);
-  console.error(err.stack);
-  process.exit(1);
-}
+console.log(runCompare());

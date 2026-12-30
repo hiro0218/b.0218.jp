@@ -1,6 +1,6 @@
 import path from 'node:path';
 import ts from 'typescript';
-import { hasPublicEntry, listFiles, objectLiteralDeclarations, parseSource, TEST_OR_STORY } from './repoFiles';
+import { listFiles, objectLiteralDeclarations, parseSource, TEST_OR_STORY } from './repoFiles';
 
 const UI_DIR = 'src/components/UI/';
 
@@ -30,7 +30,7 @@ const stories = files.filter((file) => file.endsWith('.stories.tsx'));
 function listUiEntries(): string[] {
   return files.filter((file) => {
     if (!file.startsWith(UI_DIR) || !file.endsWith('.tsx') || TEST_OR_STORY.test(file)) return false;
-    return !hasPublicEntry(path.dirname(file), (entry) => fileSet.has(entry), ['.tsx']);
+    return !fileSet.has(`${path.dirname(file)}.tsx`);
   });
 }
 

@@ -1,8 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { readRecordedSamples, startRecordingSurface } from '../helpers/followingSurface';
 import { waitForHydration } from '../helpers/hydration';
-
-type SurfaceSample = { left: number; isShown: boolean };
-type SamplingWindow = Window & { surfaceSamples?: Promise<SurfaceSample[]> };
 
 const SAMPLING_MS = 800;
 const HEADER = 'ヘッダー';
@@ -10,30 +8,6 @@ const NAV_NAMES = [HEADER, 'フッターナビゲーション'];
 
 function getNav(page: Page, name: string) {
   return page.getByRole('navigation', { name });
-}
-
-/** 追随の面（nav の ::after）の位置と表示を、描画のたびに SAMPLING_MS の間だけ記録し始める */
-async function startRecordingSurface(nav: Locator) {
-  await nav.evaluate((element, samplingMs) => {
-    (window as SamplingWindow).surfaceSamples = new Promise((resolve) => {
-      const samples: SurfaceSample[] = [];
-      const startedAt = performance.now();
-      const sample = () => {
-        const style = getComputedStyle(element, '::after');
-        samples.push({ left: Math.round(Number.parseFloat(style.left)), isShown: style.display !== 'none' });
-        if (performance.now() - startedAt > samplingMs) {
-          resolve(samples);
-          return;
-        }
-        requestAnimationFrame(sample);
-      };
-      requestAnimationFrame(sample);
-    });
-  }, SAMPLING_MS);
-}
-
-function readRecordedSamples(page: Page) {
-  return page.evaluate(() => (window as SamplingWindow).surfaceSamples ?? Promise.resolve([]));
 }
 
 function readItemLeft(item: Locator) {
@@ -76,12 +50,11 @@ for (const name of NAV_NAMES) {
       await page.mouse.move(from.x + from.width - 2, y);
       await expect.poll(() => readSurfaceDisplay(nav)).toBe('block');
 
-      await startRecordingSurface(nav);
+      await startRecordingSurface(nav, SAMPLING_MS);
       // 一度に移さない。項目の間の隙間を通らず、途切れを見分けられないため
       for (let x = from.x + from.width - 2; x <= to.x + 2; x++) await page.mouse.move(x, y);
       const samples = await readRecordedSamples(page);
 
-      expect(samples.length).toBeGreaterThan(0);
       expect(samples.filter(({ isShown }) => !isShown)).toEqual([]);
       expect(samples.some(({ left }) => left > fromLeft && left < toLeft)).toBe(true);
       expect(samples.at(-1)?.left).toBe(toLeft);

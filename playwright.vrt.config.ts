@@ -17,7 +17,6 @@ export default defineConfig({
   use: {
     baseURL: `http://${HOST}:${PORT}`,
     trace: 'retain-on-failure',
-    colorScheme: 'light',
     locale: 'ja-JP',
     timezoneId: 'Asia/Tokyo',
     contextOptions: {
@@ -27,8 +26,6 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.01,
-      animations: 'disabled',
-      scale: 'css',
     },
   },
   projects: [
@@ -45,7 +42,5 @@ export default defineConfig({
     url: `http://${HOST}:${PORT}/iframe.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    stdout: 'ignore',
-    stderr: 'pipe',
   },
 });

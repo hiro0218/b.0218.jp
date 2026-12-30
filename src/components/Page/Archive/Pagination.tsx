@@ -35,7 +35,6 @@ const PaginationArrow = ({
     // span + aria-disabled は generic role で警告になるため、操作不能な矢印は native disabled に任せる。
     return (
       <button aria-label={label} className={paginationControlStyle} disabled type="button">
-        <span className="sr-only">{label}</span>
         {icon}
       </button>
     );

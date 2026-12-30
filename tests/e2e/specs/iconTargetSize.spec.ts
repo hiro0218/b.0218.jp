@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { scrollDownThenUp } from '../helpers/header';
 import { waitForHydration } from '../helpers/hydration';
 import { openSearchDialogByTrigger } from '../helpers/searchDialog';
 
@@ -53,12 +54,7 @@ for (const width of [900, 1280]) {
     }) => {
       await page.goto('/202606100222.html');
       await waitForHydration(page);
-      const header = page.getByRole('banner');
-
-      await page.evaluate(() => window.scrollTo(0, 2400));
-      // 隠れるのを待たずに上へ戻さない。2 回のスクロールが 1 回にまとまり、上向きと判定されないため
-      await expect(header).not.toBeInViewport();
-      await page.evaluate(() => window.scrollTo(0, 2200));
+      await scrollDownThenUp(page, 2400, 2200);
       await expect(page.getByRole('button', { name: 'ページトップへ' })).toBeVisible();
       const targets = await measureIconOnlyTargets(page);
 

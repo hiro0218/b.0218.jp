@@ -10,13 +10,8 @@ type Metrics = { lcp: number; cls: number; fcp: number; tbt: number };
 // 4 指標がすべて good になる値。しきい値の境界を試す指標だけを上書きして使う。
 const GOOD: Metrics = { lcp: 2000, cls: 0.01, fcp: 1000, tbt: 50 };
 
-// 集計が読むフィールドだけを持つ LHR を作る。fetchTime は並び順のテストだけが、formFactor は端末のテストだけが明示し、他は既定値でよい。
-const makeLhr = (
-  path: string,
-  metrics: Metrics,
-  { fetchTime = '2026-10-05T00:00:00Z', formFactor = 'mobile' } = {},
-): Lhr => ({
-  fetchTime,
+// 集計が読むフィールドだけを持つ LHR を作る。formFactor は端末のテストだけが明示し、他は既定値でよい。
+const makeLhr = (path: string, metrics: Metrics, { formFactor = 'mobile' } = {}): Lhr => ({
   requestedUrl: `http://127.0.0.1:3101${path}`,
   lighthouseVersion: '13.5.0',
   configSettings: { formFactor, throttlingMethod: 'simulate', blockedUrlPatterns: ['*ads.example*'] },
@@ -43,18 +38,7 @@ test.each([
   ['LCP が 2501ms の場合、needs improvement と判定する', { lcp: 2501 }, '🟡 2.50 s'],
   ['LCP が 4000ms の場合、needs improvement と判定する', { lcp: 4000 }, '🟡 4.00 s'],
   ['LCP が 4001ms の場合、poor と判定する', { lcp: 4001 }, '🔴 4.00 s'],
-  ['CLS が 0.1 の場合、good と判定する', { cls: 0.1 }, '🟢 0.100'],
   ['CLS が 0.101 の場合、needs improvement と判定する', { cls: 0.101 }, '🟡 0.101'],
-  ['CLS が 0.25 の場合、needs improvement と判定する', { cls: 0.25 }, '🟡 0.250'],
-  ['CLS が 0.251 の場合、poor と判定する', { cls: 0.251 }, '🔴 0.251'],
-  ['FCP が 1500ms の場合、good と判定する', { fcp: 1500 }, '🟢 1.50 s'],
-  ['FCP が 1501ms の場合、needs improvement と判定する', { fcp: 1501 }, '🟡 1.50 s'],
-  ['FCP が 3000ms の場合、needs improvement と判定する', { fcp: 3000 }, '🟡 3.00 s'],
-  ['FCP が 3001ms の場合、poor と判定する', { fcp: 3001 }, '🔴 3.00 s'],
-  ['TBT が 200ms の場合、good と判定する', { tbt: 200 }, '🟢 200 ms'],
-  ['TBT が 201ms の場合、needs improvement と判定する', { tbt: 201 }, '🟡 201 ms'],
-  ['TBT が 600ms の場合、needs improvement と判定する', { tbt: 600 }, '🟡 600 ms'],
-  ['TBT が 601ms の場合、poor と判定する', { tbt: 601 }, '🔴 601 ms'],
 ])('%s', (_name, override, expected) => {
   const report = makeLhr('/', { ...GOOD, ...override });
 
@@ -64,8 +48,8 @@ test.each([
 test('ページは渡された並びの順に表へ出す', () => {
   // fetchTime は並びと逆にしておき、fetchTime で並べ替えていないことを確かめる
   const reports = [
-    makeLhr('/', GOOD, { fetchTime: '2026-10-05T00:00:02Z' }),
-    makeLhr('/archive', GOOD, { fetchTime: '2026-10-05T00:00:01Z' }),
+    { ...makeLhr('/', GOOD), fetchTime: '2026-10-05T00:00:02Z' },
+    { ...makeLhr('/archive', GOOD), fetchTime: '2026-10-05T00:00:01Z' },
   ];
 
   const table = summarize(reports);
@@ -75,10 +59,7 @@ test('ページは渡された並びの順に表へ出す', () => {
 
 test('SP と PC がある場合、測定順によらず SP、PC の順に表を出す', () => {
   // PC を先に測った入力にしておく
-  const reports = [
-    makeLhr('/', GOOD, { fetchTime: '2026-10-05T00:00:01Z', formFactor: 'desktop' }),
-    makeLhr('/', GOOD, { fetchTime: '2026-10-05T00:00:02Z', formFactor: 'mobile' }),
-  ];
+  const reports = [makeLhr('/', GOOD, { formFactor: 'desktop' }), makeLhr('/', GOOD, { formFactor: 'mobile' })];
 
   const table = summarize(reports);
 

@@ -108,7 +108,7 @@ async function pruneCache(jobs: readonly RenderJob[]): Promise<void> {
 
 /** 全記事のうち、キャッシュにある画像は出力へ戻し、撮る必要がある記事を返す */
 export async function prepareScreenshots(): Promise<RenderJob[]> {
-  await mkdir(OGP_CONFIG.outputDir, { recursive: true });
+  await mkdir(BUILD_PATHS.ogpImages, { recursive: true });
   await mkdir(CACHE_DIR, { recursive: true });
 
   // runtime 用の Source（getPostsListJson）は使わず、search と同じく readDist で読む。使うと dist の静的 import が build とそのテストに入る
@@ -119,7 +119,7 @@ export async function prepareScreenshots(): Promise<RenderJob[]> {
     title,
     tags,
     cachePath: join(CACHE_DIR, `${hashString(JSON.stringify([renderVersion, title, tags]))}.${OGP_CONFIG.outputExt}`),
-    outputPath: join(OGP_CONFIG.outputDir, `${slug}.${OGP_CONFIG.outputExt}`),
+    outputPath: join(BUILD_PATHS.ogpImages, `${slug}.${OGP_CONFIG.outputExt}`),
   }));
   await pruneCache(jobs);
 

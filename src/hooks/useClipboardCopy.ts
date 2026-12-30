@@ -1,13 +1,11 @@
-'use client';
-
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { useTimeout } from '@/hooks/useTimeout';
 
-export type ClipboardCopyResult = { status: 'copied' } | { status: 'failed'; error: Error } | { status: 'unsupported' };
+export type ClipboardCopyResult = { status: 'copied' } | { status: 'failed'; error: Error };
 
-export type ClipboardCopyState = 'idle' | 'copying' | ClipboardCopyResult['status'];
+export type ClipboardCopyState = 'idle' | 'copying' | ClipboardCopyResult['status'] | 'unsupported';
 
-export function isCopyResultState(state: ClipboardCopyState): state is ClipboardCopyResult['status'] {
+export function isCopyResultState(state: ClipboardCopyState): state is ClipboardCopyResult['status'] | 'unsupported' {
   return state !== 'idle' && state !== 'copying';
 }
 
@@ -22,8 +20,7 @@ const FEEDBACK_LABELS = {
 
 // subscribe 関数を hook の中で定義しない。React Compiler との互換性のため、外部で定義する
 const emptySubscribe = () => () => {};
-const isClipboardSupported = () =>
-  typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function';
+const isClipboardSupported = () => typeof navigator.clipboard?.writeText === 'function';
 // サーバー / 判定確定前を「未対応」とみなさず、楽観的に「対応」とみなす。
 // 初回レンダーで未対応 (secondary アイコン) を出すと、クライアントでの判定確定時に
 // IconSwap が secondary -> primary へ不要にアニメートしてしまう。
@@ -46,19 +43,17 @@ export function useClipboardCopy(idleLabel: string) {
     cancel();
     setCopyState('copying');
 
-    let result: ClipboardCopyResult = { status: 'unsupported' };
-    if (isClipboardSupported()) {
-      try {
-        await navigator.clipboard.writeText(text);
-        result = { status: 'copied' };
-      } catch (error) {
-        result = { status: 'failed', error: error instanceof Error ? error : new Error(String(error)) };
-      }
+    let result: ClipboardCopyResult;
+    try {
+      await navigator.clipboard.writeText(text);
+      result = { status: 'copied' };
+    } catch (error) {
+      result = { status: 'failed', error: error instanceof Error ? error : new Error(String(error)) };
     }
 
     isCopyingRef.current = false;
     setCopyState(result.status);
-    if (result.status !== 'unsupported') schedule(() => setCopyState('idle'), FEEDBACK_DURATION_MS);
+    schedule(() => setCopyState('idle'), FEEDBACK_DURATION_MS);
 
     return { ...result, label: FEEDBACK_LABELS[result.status] };
   };

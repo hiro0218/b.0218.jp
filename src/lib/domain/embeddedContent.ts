@@ -12,12 +12,8 @@ import { safeJsonParse } from '@/lib/utils/json';
  *   HTML をパースする際に class 名と JSON 形状を検証し、対応する React コンポーネントへ復元する。
  *
  * なぜ共有するか:
- * これまでは build が生成する class 名 / JSON 形状と runtime がそれを読むための型が、
- * それぞれ独立したファイルに書かれており、両者を結ぶ参照は存在しなかった。
- * build 側でキー名や class 名を変えてもコンパイラは検知できず、runtime 側の型ガードが
- * 静かに失敗して記事内の該当箇所が理由不明のまま消えるだけだった。
- * build と runtime の双方がこのモジュールを import することで、変更が片側に留まった場合に
- * コンパイルエラーとして検出できるようにする。
+ * class 名や JSON の形状の変更が片側に留まると、runtime が読めず記事内の該当箇所が理由不明のまま消える。
+ * build と runtime の双方がこのモジュールを import し、片側だけの変更をコンパイルエラーにする。
  */
 
 /** build が埋め込み要素に付与し、runtime が読み取る class 名。 */

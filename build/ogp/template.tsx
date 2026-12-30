@@ -110,8 +110,6 @@ const Base: FC<BaseProps> = ({ children, theme }) => {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width" />
         <title>OGP Image</title>
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link

@@ -1,5 +1,3 @@
-'use client';
-
 import { MagnifyingGlassPlusIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlassPlus';
 import type { ReactNode } from 'react';
 import { css } from '@/ui/styled';

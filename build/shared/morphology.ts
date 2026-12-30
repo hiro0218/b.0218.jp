@@ -10,25 +10,7 @@ const EXCLUDED_POS_DETAIL: ReadonlySet<string> = new Set(['数', '接尾']);
  * 形態素解析時に除外する日本語の助詞・助動詞・接続詞など検索インデックスおよび類似度計算で使用
  */
 const STOP_WORDS_JA = new Set([
-  // 助詞
-  'の',
-  'に',
-  'は',
-  'を',
-  'が',
-  'で',
-  'て',
-  'と',
-  'へ',
-  'か',
-  'も',
-  'な',
   // 助動詞・活用語尾
-  'た',
-  'し',
-  'れ',
-  'さ',
-  'だ',
   'ます',
   'です',
   'ない',
@@ -67,9 +49,6 @@ const STOP_WORDS_JA = new Set([
   'について',
   'および',
   'ならびに',
-  // 接尾辞
-  '的',
-  '数',
 ]);
 
 export function getTokenizer(): Promise<Tokenizer> {
@@ -88,10 +67,6 @@ export function isMeaningfulToken(token: KuromojiToken): boolean {
 }
 
 export function tokenizeMeaningfulText(text: string, tokenizerInstance: Tokenizer): string[] {
-  if (!text) {
-    return [];
-  }
-
   // tokenizeForSentence にしない。全文を 1 つとして解析すると「。」の後の語の解析が変わり（なぜなら が なぜ と なら に割れる）、
   // 記事のトークン列と関連記事のスコアが動く。非推奨の tokenize だけが「、」「。」で区切って解析する
   return tokenizerInstance.tokenize(text).flatMap((token) => (isMeaningfulToken(token) ? [token.basic_form] : []));

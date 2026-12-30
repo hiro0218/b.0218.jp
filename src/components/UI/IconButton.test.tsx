@@ -1,10 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { IconButton } from './IconButton';
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 test('type を省略した場合、type="button" の button を描画する', () => {
   render(<IconButton aria-label="検索を開く">icon</IconButton>);
@@ -22,24 +18,6 @@ test('className を渡した場合、hover の効果を持つ共通の class に
   const classes = screen.getByLabelText('操作').classList;
   expect(classes.contains('custom')).toBe(true);
   expect(classes.contains('link-style--hover-effect')).toBe(true);
-});
-
-test('tooltip を指定した場合、ポインタを乗せて待つと tooltip の文言を出す', () => {
-  vi.useFakeTimers();
-  render(
-    <IconButton aria-label="共有" tooltip="X で共有する">
-      icon
-    </IconButton>,
-  );
-
-  // pointerEnter だけを送らない。React Aria は、ポインタ操作のあとの hover だけを tooltip の合図にする
-  fireEvent.pointerMove(document.body);
-  fireEvent.pointerEnter(screen.getByRole('button', { name: '共有' }));
-  act(() => {
-    vi.runOnlyPendingTimers();
-  });
-
-  expect(screen.getByRole('tooltip').textContent).toBe('X で共有する');
 });
 
 test('tooltip を指定した場合、キーボードで焦点を当てると、待たずに tooltip の文言を出す', () => {

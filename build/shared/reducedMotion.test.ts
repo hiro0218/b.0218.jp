@@ -2,12 +2,14 @@ import postcss, { type AtRule, type Declaration, type Node, type Root } from 'po
 import ts from 'typescript';
 import {
   defineKeyframesArguments,
+  isStyleTemplate,
   keyText,
   lineOf,
   listFiles,
   parseSource,
   readRepoFile,
   TEST_OR_STORY,
+  walk,
 } from './repoFiles';
 
 // WCAG 2.3.3 の motion animation から外れる、色と不透明度の変化。表示の切り替えだけの値も動きを作らない
@@ -46,7 +48,7 @@ const UNDECIDED = new Map([
 // 同じファイルの別の selector が、reduce で !important を付けて止めるもの。selector が別の要素を指す形なので、selector の並びでは対を結べない
 const PAIRED_BY_IMPORTANT = new Map([
   [
-    'src/components/UI/IconSwap.tsx: transition: opacity var(--icon-swap-duration) var(--icon-swap-ease), transform var(--icon-swap-duration) var(--icon-swap-ease)',
+    'src/components/UI/IconSwap.tsx: transition: opacity var(--durations-slow) ease-in-out, transform var(--durations-slow) ease-in-out',
     'Root の `> [data-icon]` が IconSlot を指して止める',
   ],
 ]);
@@ -61,16 +63,14 @@ function parseStyles(file: string): StyleRoot[] {
   if (!/\b(css|styled)\s*[`.(]/.test(readRepoFile(file))) return [];
   const source = parseSource(file);
   const result: StyleRoot[] = [];
-  const visit = (node: ts.Node) => {
-    if (ts.isTaggedTemplateExpression(node) && /^(css$|styled[.(])/.test(node.tag.getText(source))) {
+  walk(source, (node) => {
+    if (isStyleTemplate(node)) {
       result.push({
         root: postcss.parse(node.template.getText(source).slice(1, -1), { from: file }),
         firstLine: lineOf(source, node.template.getStart(source)),
       });
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  });
   return result;
 }
 

@@ -46,7 +46,6 @@ const Button = styled.button`
   width: var(--sizes-touch-target);
   height: var(--sizes-touch-target);
   color: var(--colors-gray-700);
-  cursor: pointer;
   background-color: var(--colors-white);
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   border: var(--border-widths-thin) solid var(--colors-gray-a-300);
@@ -70,7 +69,6 @@ const Button = styled.button`
   }
 
   &[aria-disabled='true'] {
-    cursor: not-allowed;
     opacity: 0.6;
   }
 

@@ -2,7 +2,6 @@ import { isObject } from '@/lib/utils/isObject';
 
 export type Like = {
   id: string;
-  url: string;
   authorName: string;
   authorPhoto: string | null;
 };
@@ -27,7 +26,6 @@ function parseLike(value: unknown): Like | null {
 
   return {
     id: formatLikeId(value['wm-id'], url),
-    url,
     authorName: typeof author.name === 'string' && author.name !== '' ? author.name : '匿名',
     authorPhoto: matchString(author.photo, /^https:\/\//),
   };

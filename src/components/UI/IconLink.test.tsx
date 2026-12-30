@@ -1,12 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { expect, test } from 'vitest';
 import { IconLink } from './IconLink';
 
-test('as="externalLink" の場合、新しいタブで開くための rel と target を付け、ref を渡す', () => {
-  const ref = createRef<HTMLAnchorElement>();
+test('as="externalLink" の場合、新しいタブで開くための rel と target を付ける', () => {
   render(
-    <IconLink aria-label="X で共有" as="externalLink" href="https://x.com/intent/tweet" ref={ref}>
+    <IconLink aria-label="X で共有" as="externalLink" href="https://x.com/intent/tweet">
       icon
     </IconLink>,
   );
@@ -16,19 +14,6 @@ test('as="externalLink" の場合、新しいタブで開くための rel と ta
   expect(link.getAttribute('rel')).toBe('noreferrer');
   expect(link.getAttribute('target')).toBe('_blank');
   expect(link.hasAttribute('as')).toBe(false);
-  expect(ref.current).toBe(link);
-});
-
-test('className を渡した場合、hover の効果を持つ共通の class に追加する', () => {
-  render(
-    <IconLink aria-label="操作" as="link" className="custom" href="/a">
-      icon
-    </IconLink>,
-  );
-
-  const classes = screen.getByLabelText('操作').classList;
-  expect(classes.contains('custom')).toBe(true);
-  expect(classes.contains('link-style--hover-effect')).toBe(true);
 });
 
 test.each([

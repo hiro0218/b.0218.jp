@@ -17,8 +17,10 @@ import { Alert } from '@/components/UI/Alert';
 import { AUTHOR_NAME, AUTHOR_URL, BRIDGY_FED_URL } from '@/constants';
 import { buildId } from '@/lib/config/environment';
 import { getBlogPostingStructured, getBreadcrumbStructured, getDescriptionText } from '@/lib/domain/json-ld';
+import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostSlugs } from '@/lib/source/post';
 import { tagPath } from '@/lib/tag/navigation';
+import { getLastModifiedDate } from '@/lib/utils/date';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 
 type Params = Promise<{ slug: string }>;
@@ -42,8 +44,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug, title, content, noindex, meta, tagsWithCount } = (await loadPostPageData(params)).post;
-  const { publishedTime, modifiedTime } = meta;
+  const { slug, title, content, noindex, date, updated, tagsWithCount } = (await loadPostPageData(params)).post;
   const permalink = getPermalink(slug);
   const description = getDescriptionText(content);
   const ogpImage = `${getOgpImage(slug)}${buildId ? `?ts=${buildId}` : ''}`;
@@ -57,8 +58,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       images: [{ url: ogpImage }],
       section: tagsWithCount[0]?.name,
       tags: tagsWithCount.map((tag) => tag.name),
-      publishedTime,
-      modifiedTime: modifiedTime || publishedTime,
+      publishedTime: date,
+      modifiedTime: getLastModifiedDate(date, updated),
     },
     other: {
       label1: 'Written by',
@@ -97,7 +98,11 @@ export default async function Page({ params }: { params: Params }) {
             <a className="u-bridgy-fed" href={BRIDGY_FED_URL} />
           </div>
           {/* 共有の操作を題名の下にも置かない。本文の後（PostActions）と同じ操作が重なり、狭い画面では本文の始まりが 2 行分下がるため */}
-          <PostHeader date={post.date} tagsWithCount={post.tagsWithCount} title={post.title} updated={post.updated}>
+          <PostHeader
+            {...getDateAndUpdatedToSimpleFormat(post.date, post.updated)}
+            tagsWithCount={post.tagsWithCount}
+            title={post.title}
+          >
             {!!post.note && <Alert hideLabel={true} html={post.note} type="note" />}
           </PostHeader>
           <PostContent content={post.content} />
@@ -109,13 +114,12 @@ export default async function Page({ params }: { params: Params }) {
         </PostArticle>
         <footer className={pageSections}>
           {/* 関連記事を関連タグより前に置く。本文を読み終えた読み手が、次の記事へ進むまでのスクロールを短くするため */}
-          <PostSection as="aside" heading="関連記事" headingLevel="h2" posts={similarPost} />
-          <TagSection as="aside" heading="関連タグ" headingLevel="h2" isWideCluster={false} tags={similarTags} />
+          <PostSection as="aside" heading="関連記事" posts={similarPost} />
+          <TagSection as="aside" heading="関連タグ" isWideCluster={false} tags={similarTags} />
           {mostPopularTag && (
             <PostSection
               as="aside"
               heading={`「${mostPopularTag.name}」タグの記事`}
-              headingLevel="h2"
               // タグページの無いタグにはリンクを出さない。リンク先が 404 になるため。
               // label にタグ名を入れない。長いタグ名は狭い画面で 2 行に折り返し、LinkMore は 1 行の高さしか取らないため
               link={
@@ -124,17 +128,9 @@ export default async function Page({ params }: { params: Params }) {
                   : undefined
               }
               posts={sameTagPosts}
-              prefetch={false}
             />
           )}
-          <PostSection
-            as="aside"
-            heading="最新記事"
-            headingLevel="h2"
-            link={ARCHIVE_LINK}
-            posts={fallbackPosts}
-            prefetch={false}
-          />
+          <PostSection as="aside" heading="最新記事" link={ARCHIVE_LINK} posts={fallbackPosts} />
         </footer>
       </div>
     </>

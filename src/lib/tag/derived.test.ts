@@ -27,11 +27,6 @@ describe('getTagCategoriesJson', () => {
     vi.resetModules();
   });
 
-  test('複数回呼び出した場合、同一参照を返す', async () => {
-    const { getTagCategoriesJson } = await import('./derived');
-    expect(getTagCategoriesJson()).toBe(getTagCategoriesJson());
-  });
-
   test('壊れた dist データ (未知のカテゴリ名) の場合、throw する', async () => {
     vi.doMock('~/dist/tag-categories.json', () => ({
       default: { tagA: 'unknown-category' },

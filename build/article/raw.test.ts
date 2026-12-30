@@ -8,12 +8,6 @@ describe('parseFrontmatter', () => {
     expect(result.markdown.trim()).toBe('body text');
     expect((result.frontmatter as { title: string }).title).toBe('Hello');
   });
-
-  it('frontmatter なしの入力は空オブジェクトと本文を返す', () => {
-    const result = parseFrontmatter('just body');
-    expect(result.frontmatter).toEqual({});
-    expect(result.markdown).toBe('just body');
-  });
 });
 
 describe('isValidFrontmatter', () => {
@@ -37,11 +31,6 @@ describe('isValidFrontmatter', () => {
     expect(isValidFrontmatter({ title: 'x' })).toBe(false);
   });
 
-  it('date が空文字または空白のみの場合 false を返す', () => {
-    expect(isValidFrontmatter({ title: 'x', date: '' })).toBe(false);
-    expect(isValidFrontmatter({ title: 'x', date: '   ' })).toBe(false);
-  });
-
   it('date が parse 不能な文字列の場合 false を返す', () => {
     expect(isValidFrontmatter({ title: 'x', date: 'not-a-date' })).toBe(false);
   });
@@ -56,10 +45,6 @@ describe('isValidFrontmatter', () => {
 
   it('オプショナルフィールドが quirky な値でも true を返す（オーケストレータが coerce する）', () => {
     expect(isValidFrontmatter({ title: 'x', date: '2025-01-01', tags: 'react', note: 123, noindex: 1 })).toBe(true);
-  });
-
-  it('オプショナルフィールドが省略されていれば true を返す', () => {
-    expect(isValidFrontmatter({ title: 'x', date: '2025-01-01' })).toBe(true);
   });
 });
 

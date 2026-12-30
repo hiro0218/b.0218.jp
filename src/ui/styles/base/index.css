@@ -240,12 +240,6 @@ em:lang(ja) {
   font-weight: var(--font-weights-bold);
 }
 
-mark {
-  padding: 0 var(--spacing-75);
-  background-color: var(--colors-gray-a-100);
-  border-radius: var(--radii-sm);
-}
-
 pre,
 code {
   font-family: var(--fonts-family-monospace);

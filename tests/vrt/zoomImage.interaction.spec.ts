@@ -28,28 +28,16 @@ const closers: [label: string, close: (page: Page, dialog: Locator) => Promise<v
   ['画像(閉じるボタン)を押した', (_page, dialog) => dialog.getByRole('button', { name: '閉じる' }).click()],
 ];
 
-test('トリガーを押した場合、dialog を開き、トリガーの aria-expanded を true にする', async ({ page }) => {
-  await openDialog(page);
-
-  await expect(getTrigger(page)).toHaveAttribute('aria-expanded', 'true');
-});
-
 for (const [label, close] of closers) {
-  test(`dialog を開いて、${label}場合、dialog を閉じ、トリガーの aria-expanded を false に戻す`, async ({ page }) => {
+  test(`dialog を開いて、${label}場合、dialog を閉じ、トリガーの aria-expanded を false にして焦点を戻す`, async ({
+    page,
+  }) => {
     const dialog = await openDialog(page);
 
     await close(page, dialog);
 
     await expect(dialog).toBeHidden();
     await expect(getTrigger(page)).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test(`dialog を開いて、${label}場合、焦点をトリガーに戻す`, async ({ page }) => {
-    const dialog = await openDialog(page);
-
-    await close(page, dialog);
-
-    await expect(dialog).toBeHidden();
     await expect(getTrigger(page)).toBeFocused();
   });
 }

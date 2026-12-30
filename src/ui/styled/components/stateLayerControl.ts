@@ -1,28 +1,18 @@
-import { css } from '@/ui/styled';
+import { css, cx } from '@/ui/styled';
 
 /**
  * 現在地の文字を太字にしない。ナビの現在地は面だけで示し、文字は 400 のままにするため。
  * 層を background-color で重ねない。現在地の面が background-color を使うため。
  * 影と枠線では区別しない。面と余白で区切るデザインのため、状態の区別も色相を使わず、濃さの差だけにする。
  */
-export const stateLayerControl = css`
+const controlStyle = css`
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: var(--control-min-size);
   min-height: var(--control-min-size);
   color: var(--colors-gray-900);
-  cursor: pointer;
-  background-color: transparent;
   border-radius: var(--radii-md);
-
-  &:hover {
-    background-image: linear-gradient(var(--colors-gray-a-75), var(--colors-gray-a-75));
-  }
-
-  &:active {
-    background-image: linear-gradient(var(--colors-gray-a-300), var(--colors-gray-a-300));
-  }
 
   &[aria-current='page'] {
     background-color: var(--colors-gray-a-200);
@@ -57,3 +47,5 @@ export const stateLayer = css`
     background-image: linear-gradient(var(--colors-gray-a-300), var(--colors-gray-a-300));
   }
 `;
+
+export const stateLayerControl = cx(stateLayer, controlStyle);

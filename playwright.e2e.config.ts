@@ -42,6 +42,5 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 600_000,
     stdout: 'pipe',
-    stderr: 'pipe',
   },
 });

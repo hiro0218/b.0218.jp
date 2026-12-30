@@ -1,12 +1,6 @@
 import { css } from '@/ui/styled';
 
-/**
- * Flexbox基本スタイル（display: flex）
- *
- * 全てのFlexboxコンテナに適用される基本スタイルです。
- * min-width: 0 により、Flexアイテムのデフォルトの min-width: auto をリセットし、
- * テキストや画像などのコンテンツが親要素の幅を超えてはみ出さないようにします。
- */
+/** min-width: 0 は、この要素が flex アイテムのときに min-width: auto を打ち消し、長い中身で親の幅を超えないようにするため */
 export const flexBaseStyle = css`
   display: flex;
   min-width: 0;

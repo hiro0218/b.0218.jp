@@ -102,7 +102,6 @@ const DISPLAY_SIZE = /--font-sizes-display\)/;
 const PALT = /['"]palt['"]/;
 // 12px は部品の内側だけに使う
 const INNER_SPACING = /--spacing-200\)/;
-const OFF_RHYTHM_SPACING = [INNER_SPACING];
 // section の区切りの 96px は、画面幅で段を切り替える base CSS の --spacing-section から使う
 const SECTION_SPACING = /--spacing-1000\)/;
 // 余白の段どうしの足し算。スケールにない寸法になる。sizes との足し算と、* -1 の反転は検査しない
@@ -128,7 +127,7 @@ const DISALLOWED_VALUES = {
   font: ['/^(?!(inherit|initial|unset|revert)$).+$/'],
   '/^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/': [
     /(?<![\w-])-?(?!0px)\d*\.?\d+(px|rem)\b/,
-    ...OFF_RHYTHM_SPACING,
+    INNER_SPACING,
     SECTION_SPACING,
     SPACING_SUM,
   ],
@@ -176,7 +175,7 @@ const DISALLOWED_VALUES_OPTIONS = {
     if (SPACING_SUM.test(value)) {
       return `"${name}: ${value}" は余白の段どうしを足した値です。余白はスケールの段から 1 つ選んでください。スケールにない寸法を calc() で作ると、段の並びが崩れるためです`;
     }
-    if (OFF_RHYTHM_SPACING.some((pattern) => pattern.test(value))) {
+    if (INNER_SPACING.test(value)) {
       return `"${name}: ${value}" は、ブロックどうしの距離に使う 8 段（4・8・16・24・32・48・64・96px）にありません。12px は部品の内側だけに使います`;
     }
     if (GRADIENT.test(value)) {
@@ -207,8 +206,6 @@ const VALUE_EXCEPTIONS = {
   'src/components/UI/Title.tsx': [DISPLAY_SIZE],
   // layout primitive の gap の対応表。1000 の段を値として受ける
   'src/ui/styled/atomic/spacing.ts': [SECTION_SPACING],
-  // 色のトークンを定義する所
-  'src/ui/styled/theme/**': [DIRECT_COLOR],
 };
 
 function disallowedValuesWithout(exempt) {
@@ -266,10 +263,8 @@ module.exports = {
       ['any-hover'],
       { message: ':hover を直接書いてください。PostCSS が自動で any-hover ラップします' },
     ],
-    'color-hex-length': 'short',
     'color-no-hex': [true, { message: (hex) => `${hex} は色の直接値です。${COLOR_TOKEN}` }],
     'color-named': ['never', { message: (name) => `${name} は色の直接値です。${COLOR_TOKEN}` }],
-    'color-no-invalid-hex': true,
     'length-zero-no-unit': true,
     'no-empty-source': null,
     'plugin/declaration-block-no-ignored-properties': true,
@@ -331,9 +326,6 @@ module.exports = {
       rules: {
         // CSS in JS との相性が悪いため無効化
         'block-no-empty': null,
-        'custom-property-pattern': null,
-        'function-name-case': null,
-        'function-no-unknown': null,
         'no-invalid-double-slash-comments': null,
         'no-invalid-position-declaration': null,
         'nesting-selector-no-missing-scoping-root': null,

@@ -6,8 +6,7 @@ import type { SpaceGap } from '@/ui/styled/theme/tokens/spacing';
 
 type Props<T extends ElementType = 'div'> = {
   as?: T;
-  /** `gap={0}` は、詰めたレイアウトにする場面でだけ明示して使う */
-  gap?: SpaceGap | 0;
+  gap?: SpaceGap;
   direction?: 'vertical' | 'horizontal';
   align?: keyof typeof alignClasses;
   justify?: keyof typeof justifyClasses;

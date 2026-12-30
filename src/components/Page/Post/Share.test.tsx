@@ -1,26 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { hideClipboard, mockClipboard } from '~/tests/helpers/clipboard';
 import { PostShare } from './Share';
 
 const PERMALINK = 'https://example.com/post.html';
 const SUCCESS_TOAST = '記事のURLをコピーしました';
-
-function mockClipboard(writeText: (text: string) => Promise<void>) {
-  const clipboard = { writeText: vi.fn(writeText) };
-
-  Object.defineProperty(navigator, 'clipboard', {
-    configurable: true,
-    value: clipboard,
-  });
-
-  return clipboard;
-}
-
-// Reflect.deleteProperty で消さない。clipboard は Navigator.prototype の getter なので、navigator から消しても残るため
-function hideClipboard() {
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
-}
 
 function renderShare() {
   return render(<PostShare title="記事のタイトル" url={PERMALINK} />);
@@ -34,7 +19,6 @@ describe('PostShare', () => {
   });
 
   afterEach(() => {
-    cleanup();
     vi.useRealTimers();
     Reflect.deleteProperty(navigator, 'share');
     Reflect.deleteProperty(navigator, 'clipboard');

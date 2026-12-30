@@ -19,8 +19,6 @@ updates:
       interval: 'monthly'
       time: '09:00'
       timezone: 'Asia/Tokyo'
-    reviewers:
-      - 'hiro0218'
     open-pull-requests-limit: 10
     cooldown:
       default-days: 7
