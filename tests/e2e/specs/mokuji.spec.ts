@@ -77,3 +77,34 @@ test('2 列の幅で目次の summary を押した場合、目次は動きなが
   await expect(details).not.toHaveAttribute('open');
   expect(new Set((samples ?? []).map(({ height }) => height)).size).toBeGreaterThan(2);
 });
+
+test('列が 1 つの幅で目次を開いた場合、枠線のない面の中で、項目の文字を「目次」の文字の左にそろえる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(POST_WITH_HEADINGS);
+  const details = getTocDetails(page);
+  // effect が終わる前に押さない。effect が開閉の初期値を決め直し、開いた目次が閉じるため
+  await expect(details).toHaveAttribute('data-ready');
+  await details.locator('summary').click();
+  await expect(details).toHaveAttribute('open');
+
+  const readTextLeft = (target: Locator) =>
+    target.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+
+      return Math.round(range.getBoundingClientRect().left);
+    });
+  const { backgroundColor, borderWidth } = await details.evaluate((element) => {
+    const style = getComputedStyle(element);
+
+    return { backgroundColor: style.backgroundColor, borderWidth: style.borderTopWidth };
+  });
+  const labelLeft = await readTextLeft(details.locator('summary'));
+  const itemLeft = await readTextLeft(details.getByRole('link').first());
+
+  expect(borderWidth).toBe('0px');
+  expect(backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  expect(itemLeft).toBe(labelLeft);
+});

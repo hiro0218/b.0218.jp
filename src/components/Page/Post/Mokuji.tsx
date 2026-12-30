@@ -99,7 +99,6 @@ const Root = styled.nav`
   /* 項目の大きさは、列の幅で変えない。16rem 以上の列だけ 16px にすると、項目の間隔が 32 から 36 に変わり、ナビ・タグ・日付（14px）より目次だけが大きく見える */
   font-size: var(--font-sizes-sm);
   line-height: var(--grid-line-height-sm);
-  background-color: var(--colors-white);
 
   &[data-visible='false'] {
     display: none;
@@ -155,13 +154,12 @@ const Root = styled.nav`
     inset: 0;
     z-index: var(--z-index-base);
     grid-column: 2 / 3;
-    background-color: transparent;
   }
 `;
 
 const Details = styled.details`
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border: 1px solid var(--colors-gray-a-100);
+  /* 白い箱と枠線で囲まない。面の濃さは、押せないタグ（postTagAnchor の span）と同じにする。枠線の箱は、タグやコードの面と別の種類の部品に見えるため */
+  background-color: var(--colors-gray-a-75);
   border-radius: var(--radii-md);
   transition: background-color var(--transition-slow);
 
@@ -172,10 +170,10 @@ const Details = styled.details`
 
   &:not([open]) {
     &:hover {
-      background-color: var(--colors-gray-a-50);
+      background-color: var(--colors-gray-a-100);
     }
     &:active {
-      background-color: var(--colors-gray-a-100);
+      background-color: var(--colors-gray-a-200);
     }
   }
 
@@ -188,7 +186,8 @@ const Details = styled.details`
   @media (--isPostTwoColumn) {
     position: sticky;
     inset-block-start: var(--mokuji-block-offset);
-    border: none;
+    /* 列として置くときは面を持たせない。本文の横に面が並ぶと、本文より目次が目立つため */
+    background-color: transparent;
     border-radius: 0;
 
     &:not([open]) {
@@ -257,8 +256,8 @@ const Summary = styled.summary`
 
 const DetailsContent = styled.div`
   & > ol {
-    /* リンク自体の inline padding と合わせて Summary のテキスト位置に揃える */
-    padding: 0 var(--spacing-300) var(--spacing-300);
+    /* 左右を Summary と同じ spacing-300 にしない。項目の padding（spacing-100）が加わり、項目の文字が「目次」の文字より右にずれるため */
+    padding: 0 var(--spacing-100) var(--spacing-300);
     margin: 0;
   }
 
