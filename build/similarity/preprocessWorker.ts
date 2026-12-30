@@ -7,5 +7,4 @@ parentPort?.once('message', async (texts: string[]) => {
   const tokenizer = await getTokenizer();
 
   parentPort?.postMessage(texts.map((text) => preprocessText(text, tokenizer)));
-  parentPort?.close();
 });

@@ -26,7 +26,6 @@ log() { echo "$@" >&2; }
 find_first_successful() {
   local list="$1" id
   while read -r id; do
-    [[ -z "$id" ]] && continue
     if gh api "repos/${REPO}/deployments/${id}/statuses" --jq 'any(.[]; .state=="success")' | grep -q true; then
       echo "$list" | jq -c --arg id "$id" '.[] | select((.id|tostring)==$id)'
       return 0

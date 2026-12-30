@@ -39,7 +39,6 @@ const sanitizeSchema: Schema = {
       'allowTransparency',
       'frameBorder',
       'loading',
-      'name',
       'referrerPolicy',
       'sandbox',
       'scrolling',

@@ -136,8 +136,6 @@ function calculateTagSimilarity(
   sortedTags: TagSimilarityScores,
   tagIdf: Record<string, number>,
 ): number {
-  if (a.validTags.length === 0 || b.validTags.length === 0) return 0;
-
   const threshold = TAG_SIMILARITY_BASE_THRESHOLD * (1 - 0.1 * Math.min(a.validTags.length, b.validTags.length));
   let relatedScoreSum = 0;
   let relatedCount = 0;
