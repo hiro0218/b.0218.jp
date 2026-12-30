@@ -28,10 +28,7 @@ export function CopyButton() {
         onClick={handleCopy}
         type="button"
       >
-        <CopyFeedbackIcon
-          idleIcon={<CopyIcon height={ICON_SIZE_SM} weight="duotone" width={ICON_SIZE_SM} />}
-          state={state}
-        />
+        <CopyFeedbackIcon idleIcon={<CopyIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />} state={state} />
       </Button>
       <span aria-live="polite" className="sr-only" role="status">
         {announcement}
