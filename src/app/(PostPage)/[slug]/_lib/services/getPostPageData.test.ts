@@ -164,12 +164,14 @@ vi.mock('@/lib/post/derived', () => ({
 
 vi.mock('@/lib/tag/derived', () => ({
   getSimilarTag: () => SIMILAR_TAGS_INDEX,
+  getTagCategoriesJson: () => ({}),
 }));
 
 vi.mock('@/lib/post/list', () => ({
   getRecentPosts: () => RECENT_POSTS,
 }));
 
+const { getBlogPostingStructured } = await import('@/lib/domain/json-ld');
 const { getPostPageData } = await import('./getPostPageData');
 
 describe('getPostPageData', () => {
@@ -183,11 +185,17 @@ describe('getPostPageData', () => {
     expect(data?.post.slug).toBe(POST_WITH_SIMILAR.slug);
   });
 
-  it('date と updated を表示用フォーマットへ整形し、meta に raw 値を残す', () => {
+  it('date と updated に時刻がある場合、構造化データに時刻を残す', () => {
+    const { date, updated } = POST_UPDATED_LATER_SAME_DAY;
+
+    const data = getPostPageData(POST_UPDATED_LATER_SAME_DAY.slug);
+
+    expect(data && getBlogPostingStructured(data.post)).toMatchObject({ datePublished: date, dateModified: updated });
+  });
+
+  it('updated が date より後の場合、meta に公開日と更新日を入れる', () => {
     const data = getPostPageData(POST_WITH_UPDATED.slug);
 
-    expect(data?.post.date).toBe('2024/01/05');
-    expect(data?.post.updated).toBe('2024/02/01');
     expect(data?.post.meta).toEqual({ publishedTime: '2024-01-05', modifiedTime: '2024-02-01' });
   });
 

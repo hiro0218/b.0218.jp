@@ -17,6 +17,7 @@ import { Alert } from '@/components/UI/Alert';
 import { AUTHOR_NAME, AUTHOR_URL, BRIDGY_FED_URL } from '@/constants';
 import { buildId } from '@/lib/config/environment';
 import { getBlogPostingStructured, getBreadcrumbStructured, getDescriptionText } from '@/lib/domain/json-ld';
+import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostSlugs } from '@/lib/source/post';
 import { tagPath } from '@/lib/tag/navigation';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
@@ -97,7 +98,11 @@ export default async function Page({ params }: { params: Params }) {
             <a className="u-bridgy-fed" href={BRIDGY_FED_URL} />
           </div>
           {/* 共有の操作を題名の下に置かない。読む前に共有する人はおらず、本文の後（PostActions）の 1 か所で足りるため */}
-          <PostHeader date={post.date} tagsWithCount={post.tagsWithCount} title={post.title} updated={post.updated}>
+          <PostHeader
+            {...getDateAndUpdatedToSimpleFormat(post.date, post.updated)}
+            tagsWithCount={post.tagsWithCount}
+            title={post.title}
+          >
             {!!post.note && <Alert hideLabel={true} html={post.note} type="note" />}
           </PostHeader>
           <PostContent content={post.content} />

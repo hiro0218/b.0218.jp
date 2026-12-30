@@ -1,5 +1,4 @@
 import { cache } from 'react';
-import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostsPopular, getSimilarPosts as getSimilarPostsIndex } from '@/lib/post/derived';
 import { getRecentPosts } from '@/lib/post/list';
 import { formatPostSummary } from '@/lib/post/summary';
@@ -126,7 +125,6 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
   return {
     post: {
       ...post,
-      ...getDateAndUpdatedToSimpleFormat(post.date, post.updated),
       tagsWithCount: postTags,
       meta: {
         publishedTime: post.date,
