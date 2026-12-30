@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { blockExternalRequests } from '../helpers/externalRequests';
+import { waitForHydration } from '../helpers/hydration';
 
 const POST = '/20170420164222.html';
 // リンクの中央に寄せると、ラベルが画面の左右からはみ出す組み合わせ
@@ -17,6 +18,8 @@ for (const { side, width, path, name } of EDGE_CASES) {
     // 外部の通信を止める。広告などの外部スクリプトが後から高さを変えると、ポインタの下からトリガーが外れ、ツールチップが出ないため
     await blockExternalRequests(page);
     await page.goto(path);
+    // 読み込みの完了だけで操作に進まない。React Aria は、hydration の前に載ったポインタを拾わず、ツールチップが出ないため
+    await waitForHydration(page);
     // hover だけにしない。React Aria は、直前に pointermove を見たあとの hover だけを受けるため
     await page.mouse.move(1, 1);
     const trigger = page.getByRole('main').getByRole('link', { name }).first();

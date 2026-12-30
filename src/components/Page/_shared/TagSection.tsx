@@ -10,25 +10,28 @@ type Props = {
   heading?: string;
   isWideCluster?: boolean;
   tags: PostTagItem[];
-  href?: string;
+  /** 使い方は PostSection の link と同じ */
+  link?: { href: string; label: string };
   as?: keyof JSX.IntrinsicElements;
 };
 
-export const TagSection = ({ as = 'section', heading, tags, href, isWideCluster = true }: Props) => {
+export const TagSection = ({ as = 'section', heading, tags, link, isWideCluster = true }: Props) => {
   if (tags.length === 0) {
     return null;
   }
 
+  // 「すべて見る」を見出しの右端に置かない。記事の一覧（PostSection）と同じ位置にし、セクションごとに探させないため
   return (
     <Stack as={as} gap={500}>
       {!!heading && (
-        <Heading as="h2" isBold textSide={href && <LinkMore href={href} text="すべて見る" />}>
+        <Heading as="h2" isBold>
           {heading}
         </Heading>
       )}
       <Cluster isWide={isWideCluster}>
         <PostTag size="pill" tags={tags} />
       </Cluster>
+      {!!link && <LinkMore href={link.href} text={link.label} />}
     </Stack>
   );
 };
