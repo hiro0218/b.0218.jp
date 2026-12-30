@@ -1,6 +1,6 @@
 /**
  * 検索語ごとの結果と、部分一致のトークンをキャッシュしない。
- * 実データ（索引語 999・記事 618）では、キャッシュなしの検索が中央値 0.02〜0.33ms で、入力の debounce（300ms）よりずっと短く、キャッシュの効果がない。
+ * 打鍵ごとに検索しても、計算は結果の行の描画よりずっと短く、キャッシュの効果がない。
  */
 
 import { normalizeSearchToken, type SearchDataItem, type SearchDataPayload } from '@/lib/search';
