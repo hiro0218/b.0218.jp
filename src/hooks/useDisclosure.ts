@@ -1,5 +1,3 @@
-'use client';
-
 import { useInteractOutside } from '@react-aria/interactions';
 import { type FocusEvent, type KeyboardEvent, useRef, useState } from 'react';
 

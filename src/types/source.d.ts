@@ -49,21 +49,18 @@ export type PostSummary = ArticleSummary & WithTags & Pick<PostMetadata, 'noinde
 /**
  * タグインデックス型（tags.json）
  * キー：タグ名、値：そのタグを持つ記事のスラッグ配列
- * 実際のデータ形式：{ "タグ名": ["slug1", "slug2", ...], ... }
  */
 export type TagIndex = Record<string, string[]>;
 
 /**
  * タグ類似度スコア型（tags-similarity.json）
  * キー：タグ名、値：他のタグとの類似度スコア
- * 実際のデータ形式：{ "タグ1": { "タグ2": 0.5, ... }, ... }
  */
 export type TagSimilarityScores = Record<string, Record<string, SimilarityScore>>;
 
 /**
  * 記事類似度インデックス型（posts-similarity.json）
  * キー：記事slug、値：他の記事との類似度マップ
- * 実際のデータ形式：{ "slug1": { "slug2": 0.3, ... }, ... }
  */
 export type PostSimilarityIndex = Record<string, Record<string, SimilarityScore>>;
 
@@ -79,7 +76,6 @@ export type PopularityDetail = {
 /**
  * 記事人気度スコア型（posts-popular.json）
  * キー：記事スラッグ、値：人気度詳細
- * 実際のデータ形式：{ "slug1": { total: 1234, ga: 1000, hatena: 234 }, ... }
  */
 export type PostPopularityScores = Record<string, PopularityDetail>;
 
@@ -96,14 +92,12 @@ export type TagCategoryName = 'development' | 'technology' | 'other';
 /**
  * タグカテゴリマッピング型（tag-categories.json）
  * キー：タグ名、値：カテゴリ名
- * 実際のデータ形式：{ "JavaScript": "development", "Windows": "technology", ... }
  */
 export type TagCategoryMap = Record<string, TagCategoryName>;
 
 /**
  * 年別アーカイブ型
  * キー：年（文字列）、値：その年の記事要約の配列
- * 実際のデータ形式：{ "2025": [PostSummary, ...], "2024": [...], ... }
  */
 export type ArchivesByYear = Record<string, PostSummary[]>;
 

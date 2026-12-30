@@ -31,10 +31,6 @@ export function splitContentForAds(node: ReactNode): ReactNode[] {
     (min) => headingIndexes.length >= min,
   ).length;
 
-  if (adCount === 0) {
-    return [children];
-  }
-
   // 見出しを (adCount + 1) グループに均等分割する境界の見出しインデックスを選ぶ
   const splitPoints = Array.from({ length: adCount }, (_, i) => {
     const headingPosition = Math.round(((i + 1) * headingIndexes.length) / (adCount + 1));

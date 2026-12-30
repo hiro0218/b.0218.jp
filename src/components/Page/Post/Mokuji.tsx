@@ -13,7 +13,6 @@ import { HEADER_HEIGHT_PX } from '@/ui/styled/constant';
 const MOKUJI_OPTIONS: MokujiOption = {
   anchorType: false,
   anchorLink: true,
-  anchorLinkSymbol: '#',
   anchorLinkPosition: 'after',
   scrollSpy: true,
   // HEADER_HEIGHT_PX + 36 を、post-content/index.css の scroll-margin-top（ヘッダー + 16px）より小さくしない。
@@ -158,7 +157,6 @@ const Root = styled.nav`
     z-index: var(--z-index-base);
     grid-column: 2 / 3;
     background-color: transparent;
-    isolation: isolate;
   }
 `;
 

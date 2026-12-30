@@ -27,10 +27,6 @@ export const convertDateToSimpleFormat = (date: Date): string => {
 export const toDateTimeAttribute = (date: string): string => date.replaceAll('/', '-');
 
 export const isSameDay = (dateA: Date, dateB: Date): boolean => {
-  if (isInvalidDate(dateA) || isInvalidDate(dateB)) {
-    return false;
-  }
-
   /** toLocaleDateString は使わない。パフォーマンスコストが高い場合があるため */
   return (
     dateA.getFullYear() === dateB.getFullYear() &&

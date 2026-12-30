@@ -1,5 +1,3 @@
-'use client';
-
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { useTimeout } from '@/hooks/useTimeout';
 

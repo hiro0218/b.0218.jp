@@ -48,10 +48,6 @@ const sizeStyle = { chip: chipStyle, pill: pillStyle };
  * @summary 記事タグ一覧（リンク/テキスト混在対応）
  */
 export function PostTag({ tags, size, labelClassName }: PostTagProps) {
-  if (tags.length === 0) {
-    return null;
-  }
-
   const sortedTags = tags.toSorted((a, b) => {
     if (a.count === undefined && b.count === undefined) return 0;
     if (a.count === undefined) return 1;

@@ -1,5 +1,3 @@
-'use client';
-
 import { useSyncExternalStore } from 'react';
 import throttle from '@/lib/utils/throttle';
 import { HEADER_HEIGHT_PX } from '@/ui/styled/constant';
