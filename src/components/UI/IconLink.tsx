@@ -3,7 +3,7 @@
 // Server Component にしない。Server Component が作った要素は lazy の node で届くことがあり、Tooltip が cloneElement すると type が undefined になる（Element type is invalid）ため
 
 import Link from 'next/link';
-import type { AnchorHTMLAttributes, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
+import type { AnchorHTMLAttributes, HTMLAttributes, ReactElement, ReactNode } from 'react';
 
 import { Tooltip } from '@/components/UI/Tooltip';
 import { cx } from '@/ui/styled';
@@ -13,14 +13,12 @@ type CommonProps = {
   'aria-label': string;
   children: ReactNode;
   tooltip?: string;
-  /** state-based color など、配置先固有の追加スタイル */
-  className?: string;
 };
 
 type AnchorProps = CommonProps &
   Omit<
     AnchorHTMLAttributes<HTMLAnchorElement>,
-    keyof CommonProps | 'href' | 'target' | 'rel' | 'ref' | 'dangerouslySetInnerHTML'
+    keyof CommonProps | 'href' | 'target' | 'rel' | 'ref' | 'className' | 'dangerouslySetInnerHTML'
   > & {
     href: string;
   };
@@ -33,7 +31,6 @@ type LinkProps = AnchorProps & {
 
 type ExternalLinkProps = AnchorProps & {
   as: 'externalLink';
-  ref?: Ref<HTMLAnchorElement>;
 };
 
 export type IconLinkProps = LinkProps | ExternalLinkProps;
@@ -43,8 +40,8 @@ export type IconLinkProps = LinkProps | ExternalLinkProps;
  * hover / キーボードの焦点 / 押下で半透明グレーのオーバーレイがスケールアニメーションで現れる。
  * @summary 円形アイコンリンク（内部リンク / 外部リンク）
  */
-export function IconLink({ tooltip, className, ...element }: IconLinkProps) {
-  const linkClassName = cx('link-style--hover-effect', iconControl, className);
+export function IconLink({ tooltip, ...element }: IconLinkProps) {
+  const linkClassName = cx('link-style--hover-effect', iconControl);
 
   let inner: ReactElement<HTMLAttributes<HTMLElement>>;
   if (element.as === 'link') {

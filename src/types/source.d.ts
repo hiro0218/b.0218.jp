@@ -1,10 +1,3 @@
-type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
-
-/**
- * 類似度スコアの型（0-1の範囲）
- */
-type SimilarityScore = number;
-
 export type Article = {
   title: string;
   slug: string;
@@ -21,8 +14,6 @@ export type Article = {
  * 固定ページやaboutページなどで使用
  */
 export type Page = Article;
-
-export type ArticleSummary = Optional<Omit<Article, 'content'>, 'updated'> & Partial<WithTags>;
 
 export type WithTags = {
   tags: string[];
@@ -44,7 +35,7 @@ export type Post = Article & PostMetadata;
 /**
  * ブログ投稿の要約型（posts-list.json）
  */
-export type PostSummary = ArticleSummary & WithTags & Pick<PostMetadata, 'noindex'>;
+export type PostSummary = Omit<Article, 'content'> & WithTags & Pick<PostMetadata, 'noindex'>;
 
 /**
  * タグインデックス型（tags.json）
@@ -56,19 +47,17 @@ export type TagIndex = Record<string, string[]>;
  * タグ類似度スコア型（tags-similarity.json）
  * キー：タグ名、値：他のタグとの類似度スコア
  */
-export type TagSimilarityScores = Record<string, Record<string, SimilarityScore>>;
+export type TagSimilarityScores = Record<string, Record<string, number>>;
 
 /**
  * 記事類似度インデックス型（posts-similarity.json）
  * キー：記事slug、値：他の記事との類似度マップ
  */
-export type PostSimilarityIndex = Record<string, Record<string, SimilarityScore>>;
+export type PostSimilarityIndex = Record<string, Record<string, number>>;
 
 export type PopularityDetail = {
   /** 合算スコア（ソート用） */
   total: number;
-  /** Google Analytics ページビュー数 */
-  ga: number;
   /** はてなブックマーク数 */
   hatena: number;
 };

@@ -48,21 +48,14 @@ const sizeStyle = { chip: chipStyle, pill: pillStyle };
  * @summary 記事タグ一覧（リンク/テキスト混在対応）
  */
 export function PostTag({ tags, size, labelClassName }: PostTagProps) {
-  const sortedTags = tags.toSorted((a, b) => {
-    if (a.count === undefined && b.count === undefined) return 0;
-    if (a.count === undefined) return 1;
-    if (b.count === undefined) return -1;
-
-    return b.count - a.count;
-  });
+  // -1 は、件数の無いタグを 0 件のタグより後ろに並べるため
+  const sortedTags = tags.toSorted((a, b) => (b.count ?? -1) - (a.count ?? -1));
   const tagClassName = cx(postTagAnchor, sizeStyle[size]);
 
   return (
     <>
-      {sortedTags.map(({ name, count, isNavigable }) => {
-        const isAnchor = isNavigable ?? false;
-
-        return isAnchor ? (
+      {sortedTags.map(({ name, count, isNavigable }) =>
+        isNavigable ? (
           <Link className={tagClassName} href={tagPath(name)} key={name} rel="tag">
             {/* span を常には付けない。labelClassName が無いときに付けると DOM が変わるため */}
             {!labelClassName ? name : <span className={labelClassName}>{name}</span>}
@@ -81,8 +74,8 @@ export function PostTag({ tags, size, labelClassName }: PostTagProps) {
           <span className={cx(tagClassName, labelClassName)} key={name}>
             {name}
           </span>
-        );
-      })}
+        ),
+      )}
     </>
   );
 }

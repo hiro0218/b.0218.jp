@@ -101,9 +101,6 @@ function CopyPermalinkButton({ url, onResult }: { url: string; onResult: (messag
       case 'copied':
         onResult();
         break;
-      case 'unsupported':
-        console.error('[PostShare] Clipboard API not supported');
-        break;
       case 'failed':
         console.error('[PostShare] Failed to copy text:', result.error);
         onResult(result.label);

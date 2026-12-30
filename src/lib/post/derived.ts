@@ -8,11 +8,7 @@ function isPostPopularityScores(value: unknown): value is PostPopularityScores {
   return (
     isObject(value) &&
     Object.values(value).every(
-      (detail) =>
-        isObject(detail) &&
-        typeof detail.total === 'number' &&
-        typeof detail.ga === 'number' &&
-        typeof detail.hatena === 'number',
+      (detail) => isObject(detail) && typeof detail.total === 'number' && typeof detail.hatena === 'number',
     )
   );
 }

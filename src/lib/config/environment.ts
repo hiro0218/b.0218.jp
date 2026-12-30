@@ -6,10 +6,4 @@
 export const isDevelopment = process.env.NODE_ENV === 'development';
 export const isProduction = process.env.NODE_ENV === 'production';
 
-const rawBuildId = process.env.BUILD_ID;
-
-if (typeof window === 'undefined' && isProduction && !rawBuildId) {
-  console.warn('[config/environment] BUILD_ID is not set in production; OGP cache-busting will be disabled.');
-}
-
-export const buildId = rawBuildId ?? '';
+export const buildId = process.env.BUILD_ID ?? '';

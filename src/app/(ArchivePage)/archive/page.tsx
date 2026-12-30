@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { getMetadata } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
-import { pageSections } from '@/components/Page/_shared/pageSections';
-import { ArchiveIntro } from '@/components/Page/Archive/ArchiveIntro';
+import { pageSections, titleSection } from '@/components/Page/_shared/pageSections';
 import { ArchiveTimelinesByYear } from '@/components/Page/Archive/ArchiveTimelinesByYear';
 import { ArchiveChart, type YearPostCount } from '@/components/Page/Archive/Chart';
 import { Title } from '@/components/UI/Title';
@@ -49,11 +48,11 @@ export default function Page() {
         })}
       />
       <article className={pageSections}>
-        <ArchiveIntro>
+        <div className={titleSection}>
           <Title paragraph={paragraph}>{title}</Title>
 
           <ArchiveChart totalPosts={totalPosts} years={years} />
-        </ArchiveIntro>
+        </div>
 
         <ArchiveTimelinesByYear archives={archives} years={years} />
       </article>

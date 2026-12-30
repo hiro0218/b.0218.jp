@@ -8,7 +8,7 @@ type SpecimenHeaderProps = {
   componentTitle: string;
   storyName: string;
   layout: StorySurfaceLayout;
-  storyId?: string;
+  storyId: string;
 };
 
 const KNOWN_LAYOUTS: readonly StorySurfaceLayout[] = ['centered', 'fullscreen', 'padded'];
@@ -91,7 +91,7 @@ export function StorySpecimenHeader({ componentTitle, storyName, layout, storyId
 
   const [scope, ...rest] = componentTitle.split('/');
   const component = rest.join(' / ');
-  const storyExportId = storyId?.includes('--') ? storyId.split('--').at(-1) : undefined;
+  const storyExportId = storyId.split('--').at(-1);
 
   return (
     <div
@@ -111,12 +111,8 @@ export function StorySpecimenHeader({ componentTitle, storyName, layout, storyId
             <span style={specimenComponentNameStyle}>{component}</span>
           </>
         ) : null}
-        {storyExportId ? (
-          <>
-            <span aria-hidden="true">/</span>
-            <span>{storyExportId}</span>
-          </>
-        ) : null}
+        <span aria-hidden="true">/</span>
+        <span>{storyExportId}</span>
       </p>
       <p style={specimenStoryNameStyle}>{storyName}</p>
     </div>

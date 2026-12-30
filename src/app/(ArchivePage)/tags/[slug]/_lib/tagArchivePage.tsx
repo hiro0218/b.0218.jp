@@ -18,33 +18,15 @@ import { Title } from '@/components/UI/Title';
 import { SITE_FEED_PATH, SITE_NAME } from '@/constants';
 import { getCollectionPageStructured } from '@/lib/domain/json-ld';
 import { getTagPosts } from '@/lib/post/tagPosts';
-import { getSimilarTag } from '@/lib/tag/derived';
 import { tagFeedPermalink, tagPath } from '@/lib/tag/navigation';
 import { getRoutableTags } from '@/lib/tag/routing';
+import { getSimilarTags } from '@/lib/tag/similar';
 import { tagFromUrlPath } from '@/lib/tag/url';
 
 type TagArchivePageProps = {
   slug: string;
   currentPage?: number;
 };
-
-const LIMIT_SIMILAR_TAGS = 10;
-
-// タグページとして存在する（閲覧可能な）タグとその記事数。getRoutableTags() は
-// TAG_VIEW_LIMIT 以上のタグのみを既に絞り込んでキャッシュ済みなので、ここでは
-// 生のタグ→記事索引を読み直さず参照するだけにする。
-const routableTagCounts = new Map(getRoutableTags().map((tag) => [tag.name, tag.count]));
-const similarTagsIndex = getSimilarTag();
-
-function getSimilarTags(tag: string): { name: string; count: number; isNavigable: boolean }[] {
-  return Object.keys(similarTagsIndex[tag] ?? {})
-    .flatMap((name) => {
-      const count = routableTagCounts.get(name);
-      return count === undefined ? [] : [{ name, count, isNavigable: true }];
-    })
-    .toSorted((a, b) => b.count - a.count)
-    .slice(0, LIMIT_SIMILAR_TAGS);
-}
 
 export function getTagPaginationStaticParams(): StaticTagPageParam[] {
   return getRoutableTags().flatMap((tag) => createTagArchivePaginationStaticParams(tag.name, tag.count));
@@ -89,7 +71,7 @@ export function TagArchivePage({ slug, currentPage = 1 }: TagArchivePageProps) {
             totalPages={model.totalPages}
           />
         </Stack>
-        <TagSection as="aside" heading="関連タグ" headingLevel="h2" isWideCluster={false} tags={getSimilarTags(name)} />
+        <TagSection as="aside" heading="関連タグ" isWideCluster={false} tags={getSimilarTags(name)} />
       </div>
     </>
   );

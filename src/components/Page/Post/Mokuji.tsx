@@ -43,10 +43,9 @@ export function PostMokuji({ refContent, className }: Props) {
 
     // 目次の作成前は、一覧の入れ物を空にしない。前回の目次は、cleanup の destroy（mokuji.js が一覧と「#」リンクを DOM から取り除く）で消えているため
     const result = Mokuji(content, MOKUJI_OPTIONS);
-    // result が undefined の場合も隠す。見出しが 1 つも無い記事（引用の中にしか無い場合も含む）で、mokuji.js は空の目次を作らず undefined を返す。隠さないと、枠だけが出て、開いても空のままだ
-    const hasItems = result !== undefined && result.list.children.length > 0;
-    root.setAttribute('data-visible', String(hasItems));
-    if (!hasItems) return () => result?.destroy();
+    // 見出しが 1 つも無い記事（引用の中にしか無い場合も含む）で、mokuji.js は空の目次を作らず undefined を返す。このときは隠す。隠さないと、枠だけが出て、開いても空のままだ
+    root.setAttribute('data-visible', String(result !== undefined));
+    if (!result) return;
 
     listContainer.appendChild(result.list);
 

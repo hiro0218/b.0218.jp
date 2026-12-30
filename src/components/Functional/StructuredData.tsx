@@ -1,19 +1,7 @@
-import type {
-  AboutPage,
-  BlogPosting,
-  BreadcrumbList,
-  CollectionPage,
-  Organization,
-  Thing,
-  WebPage,
-  WebSite,
-  WithContext,
-} from 'schema-dts';
+import type { Thing, WithContext } from 'schema-dts';
 
 type StructuredDataProps = {
-  data:
-    | WithContext<CollectionPage | WebPage | AboutPage | BlogPosting | BreadcrumbList | Organization | WebSite | Thing>
-    | WithContext<Thing>[];
+  data: WithContext<Thing> | WithContext<Thing>[];
 };
 
 export const StructuredData = ({ data }: StructuredDataProps) => (

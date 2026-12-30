@@ -46,7 +46,7 @@ const UNDECIDED = new Map([
 // 同じファイルの別の selector が、reduce で !important を付けて止めるもの。selector が別の要素を指す形なので、selector の並びでは対を結べない
 const PAIRED_BY_IMPORTANT = new Map([
   [
-    'src/components/UI/IconSwap.tsx: transition: opacity var(--icon-swap-duration) var(--icon-swap-ease), transform var(--icon-swap-duration) var(--icon-swap-ease)',
+    'src/components/UI/IconSwap.tsx: transition: opacity var(--durations-slow) ease-in-out, transform var(--durations-slow) ease-in-out',
     'Root の `> [data-icon]` が IconSlot を指して止める',
   ],
 ]);

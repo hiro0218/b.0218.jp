@@ -1,7 +1,7 @@
 'use client';
 
 import { CaretLineUpIcon } from '@phosphor-icons/react/dist/csr/CaretLineUp';
-import { type AnimationEvent, useState } from 'react';
+import { useState } from 'react';
 import { useHeaderVisibility, useIsScrolledPast } from '@/components/App/useHeaderVisibility';
 import { Tooltip } from '@/components/UI/Tooltip';
 import { MAIN_CONTENT_ID } from '@/constants';
@@ -27,17 +27,13 @@ export const PageScroll = () => {
   const isScrolled = useIsScrolledPast(SHOW_AFTER_SCROLL_PX);
   const [isFloating, setIsFloating] = useState(false);
 
-  const handleAnimationEnd = (event: AnimationEvent<HTMLButtonElement>) => {
-    if (event.animationName === 'floatingFade') setIsFloating(false);
-  };
-
   return (
     <Root data-is-shown={isHeaderShown && isScrolled}>
       <Tooltip position="top" text="ページトップへ">
         <Button
           aria-label="ページトップへ"
           data-floating={isFloating}
-          onAnimationEnd={handleAnimationEnd}
+          onAnimationEnd={() => setIsFloating(false)}
           onClick={scrollToTop}
           onPointerEnter={() => setIsFloating(true)}
         >

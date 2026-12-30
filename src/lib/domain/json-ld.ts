@@ -56,11 +56,8 @@ const AUTHOR_REF = {
 } as const;
 
 const AUTHOR = {
-  '@type': 'Person',
-  '@id': AUTHOR_URL,
-  name: AUTHOR_NAME,
+  ...AUTHOR_REF,
   image: AUTHOR_ICON,
-  url: `${SITE_URL}/about`,
   sameAs: [...Object.values(URL)],
   jobTitle: 'Frontend Developer',
   knowsAbout: getTagsWithCount()

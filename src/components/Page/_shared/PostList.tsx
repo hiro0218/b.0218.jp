@@ -3,13 +3,13 @@ import { mainColumn, sideColumn, sideMainGrid } from '@/components/Page/_shared/
 import type { HeadingLevel } from '@/components/UI/Heading';
 import { toDateTimeAttribute } from '@/lib/utils/date';
 import { convertPostSlugToPath } from '@/lib/utils/url';
-import type { ArticleSummary } from '@/types/source';
+import type { PostSummary } from '@/types/source';
 import { css, cx, styled } from '@/ui/styled';
 import { followingSurface } from '@/ui/styled/components/followingSurface';
 import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 type Props = {
-  posts: ArticleSummary[];
+  posts: PostSummary[];
   prefetch?: boolean;
   /** 呼び出し元セクション見出しの次のレベルを渡す（既定 h3） */
   titleTagName?: HeadingLevel;
@@ -21,10 +21,6 @@ type Props = {
  * @summary 記事の一覧
  */
 export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
-  if (posts.length === 0) {
-    return null;
-  }
-
   const Title = titleTagName;
 
   return (
@@ -32,7 +28,6 @@ export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
       <List className={followingSurface}>
         {posts.map((post) => {
           const link = convertPostSlugToPath(post.slug);
-          const tags = post.tags ?? [];
 
           return (
             <Item className={cx(sideMainGrid, stateLayer)} key={post.slug}>
@@ -46,9 +41,9 @@ export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
                     {post.title}
                   </Link>
                 </Title>
-                {tags.length > 0 && (
+                {post.tags.length > 0 && (
                   <Tags>
-                    {tags.map((name) => (
+                    {post.tags.map((name) => (
                       <span key={name}>{name}</span>
                     ))}
                   </Tags>

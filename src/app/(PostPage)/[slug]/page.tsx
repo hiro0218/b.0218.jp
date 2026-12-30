@@ -114,27 +114,18 @@ export default async function Page({ params }: { params: Params }) {
         </PostArticle>
         <footer className={pageSections}>
           {/* 関連記事を関連タグより前に置く。本文を読み終えた読み手が、次の記事へ進むまでのスクロールを短くするため */}
-          <PostSection as="aside" heading="関連記事" headingLevel="h2" posts={similarPost} />
-          <TagSection as="aside" heading="関連タグ" headingLevel="h2" isWideCluster={false} tags={similarTags} />
+          <PostSection as="aside" heading="関連記事" posts={similarPost} />
+          <TagSection as="aside" heading="関連タグ" isWideCluster={false} tags={similarTags} />
           {mostPopularTag && (
             <PostSection
               as="aside"
               heading={`「${mostPopularTag.name}」タグの記事`}
-              headingLevel="h2"
               // タグページの無いタグには「すべて見る」を出さない。リンク先が 404 になるため
               href={mostPopularTag.isNavigable ? tagPath(mostPopularTag.name) : undefined}
               posts={sameTagPosts}
-              prefetch={false}
             />
           )}
-          <PostSection
-            as="aside"
-            heading="最新記事"
-            headingLevel="h2"
-            href="/archive"
-            posts={fallbackPosts}
-            prefetch={false}
-          />
+          <PostSection as="aside" heading="最新記事" href="/archive" posts={fallbackPosts} />
         </footer>
       </div>
     </>
