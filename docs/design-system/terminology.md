@@ -79,7 +79,7 @@ HTML/CSS/ARIA で意味が定まっている語は、その意味でだけ使う
 | 単一段落                           | `Paragraph`                                                     |
 | インライン文字列                   | `Label`（フォーム / ボタン）、`Caption`（補足）、`Name`（識別） |
 | 見出し、段落、リストを含む長文領域 | `Rich Text`                                                     |
-| 記事本文 HTML                      | `Post Content` / `Article Content`                              |
+| 記事本文 HTML                      | `Post Content`                                                  |
 
 ## 判定フロー
 

@@ -2,16 +2,16 @@ import type { TagIndex } from '@/types/source';
 
 export function buildJaccardAdjacency(tagIndex: TagIndex): Map<string, Map<string, number>> {
   const tagNames = Object.keys(tagIndex);
-  const tagArticleSets = tagNames.map((t) => new Set(tagIndex[t]));
+  const tagPostSets = tagNames.map((t) => new Set(tagIndex[t]));
   const neighbors = tagNames.map(() => new Map<string, number>());
 
   for (let i = 0; i < tagNames.length; i++) {
     const a = tagNames[i];
-    const setA = tagArticleSets[i];
+    const setA = tagPostSets[i];
 
     for (let j = i + 1; j < tagNames.length; j++) {
       const b = tagNames[j];
-      const setB = tagArticleSets[j];
+      const setB = tagPostSets[j];
 
       const intersection = setA.intersection(setB).size;
       // union が 0 の場合を別に除かない。両方が空なら 0 / 0 が NaN になり、score > 0 で落ちるため

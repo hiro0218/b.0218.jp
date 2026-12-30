@@ -19,7 +19,7 @@ function pushAd() {
 /**
  * @summary 記事の本文の流れの中に置く Google AdSense 広告枠。前後の余白も持つ。
  */
-export function ArticleAd() {
+export function PostAd() {
   const pathname = usePathname();
 
   // pathname を依存配列から外さない。ルートが変わるたびに広告を読み込み直す契機にしているため

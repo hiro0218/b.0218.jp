@@ -2,8 +2,8 @@ import Script from 'next/script';
 import { Fragment } from 'react';
 import { parser } from '@/components/Page/_shared/HTMLParser';
 import type { Post } from '@/types/source';
-import { ArticleAd } from './Content/ArticleAd';
 import { Client } from './Content/Client';
+import { PostAd } from './Content/PostAd';
 import { splitContentForAds } from './Content/splitContentForAds';
 
 type ContentProps = {
@@ -21,7 +21,7 @@ export function PostContent({ content }: ContentProps) {
         {sections.map((section, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- sections は記事本文から静的に導出され、レンダリング中に順序や件数が変わらない
           <Fragment key={index}>
-            {index > 0 ? <ArticleAd /> : null}
+            {index > 0 ? <PostAd /> : null}
             <div className="post-content">{section}</div>
           </Fragment>
         ))}

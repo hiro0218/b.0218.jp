@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
 import { PostMokuji } from '@/components/Page/Post/Mokuji';
 import { css, cx } from '@/ui/styled';
-import { ArticleAd } from './ArticleAd';
+import { PostAd } from './PostAd';
 
 type ClientProps = {
   children: ReactNode;
@@ -32,7 +32,7 @@ export function Client({ children }: ClientProps) {
       <section className={cx('e-content', contentStyle)} ref={ref}>
         {children}
       </section>
-      <ArticleAd />
+      <PostAd />
     </div>
   );
 }

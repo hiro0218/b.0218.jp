@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { GOOGLE_ADSENSE } from '@/constants';
-import { ArticleAd } from './ArticleAd';
+import { PostAd } from './PostAd';
 
 const route = vi.hoisted(() => ({ pathname: '/a.html' }));
 
@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 it('広告の枠にスポンサーリンクという名前を付け、AdSense の ins を置く', () => {
-  render(<ArticleAd />);
+  render(<PostAd />);
 
   const aside = screen.getByRole('complementary', { name: 'スポンサーリンク' });
   const ins = aside.querySelector('ins.adsbygoogle');
@@ -23,11 +23,11 @@ it('広告の枠にスポンサーリンクという名前を付け、AdSense �
 });
 
 it('パスが変わった場合、広告の要素を作り直して、AdSense にもう一度要求する', () => {
-  const { rerender } = render(<ArticleAd />);
+  const { rerender } = render(<PostAd />);
   const first = screen.getByRole('complementary');
 
   route.pathname = '/b.html';
-  rerender(<ArticleAd />);
+  rerender(<PostAd />);
 
   expect(screen.getByRole('complementary')).not.toBe(first);
   expect(window.adsbygoogle).toHaveLength(2);
