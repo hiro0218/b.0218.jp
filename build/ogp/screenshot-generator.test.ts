@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('~/build/shared/logger');
 
@@ -60,5 +60,22 @@ describe('prepareScreenshots', () => {
     const result = await pendingSlugsOnRebuild({ a: 'A2', b: 'B' }, { keepOutput: true });
 
     expect(result.pending).toEqual(['a']);
+  });
+});
+
+describe('generateScreenshots', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('ブラウザを起動できない場合、reject する', async () => {
+    // fork を差し替えない。worker の終了コードまで含めて確かめるため
+    vi.stubEnv('NODE_OPTIONS', '--require esbuild-register');
+    vi.stubEnv('PLAYWRIGHT_BROWSERS_PATH', join(tmpdir(), 'no-browsers'));
+    const { generateScreenshots } = await import('./screenshot-generator');
+
+    const generation = generateScreenshots([{ slug: 'a', title: 'A', tags: [], cachePath: '', outputPath: '' }]);
+
+    await expect(generation).rejects.toThrow('Worker failures');
   });
 });

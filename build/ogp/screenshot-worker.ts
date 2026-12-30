@@ -127,14 +127,16 @@ async function captureAll(browser: Browser, posts: RenderJob[]): Promise<void> {
 
 process.once('message', async (posts: RenderJob[]) => {
   let browser: Browser | undefined;
+  let exitCode = 0;
 
   try {
     browser = await chromium.launch({ args: CHROMIUM_ARGS, handleSIGINT: false });
     await captureAll(browser, posts);
   } catch (error) {
     sendMessage({ kind: 'crashed', error: toErrorMessage(error) });
+    exitCode = 1;
   } finally {
     await browser?.close();
-    process.exit(0);
+    process.exit(exitCode);
   }
 });
