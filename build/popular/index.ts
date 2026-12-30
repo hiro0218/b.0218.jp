@@ -1,10 +1,10 @@
 import type { PostPopularityScores } from '@/types/source';
 import { writeDist } from '~/build/shared/dist';
 import { getPopularArticles } from './ga';
-import { getBookmarkArticles } from './hatena';
+import { getBookmarkedPosts } from './hatena';
 
 void (async () => {
-  const [bookmark, ga] = await Promise.all([getBookmarkArticles(), getPopularArticles()]);
+  const [bookmark, ga] = await Promise.all([getBookmarkedPosts(), getPopularArticles()]);
   const scores: PostPopularityScores = {};
 
   for (const slug of new Set([...Object.keys(bookmark), ...Object.keys(ga)])) {

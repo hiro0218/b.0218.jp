@@ -180,6 +180,21 @@ const MARKUP_CONTRACT =
   'CSS・microformats・外部の script（AdSense、publisher.js、目次の生成）が選ぶ class・属性の約束を照合する。ロールと名前は、この約束を確かめない';
 const ARIA_HIDDEN = 'aria-hidden で支援技術から隠した装飾で、ロールと名前で探せない';
 
+/** 記事（Post）だけを指さないので、名前に Article を使ってよい宣言 */
+const POST_NAMING_ALLOWANCES = [
+  // Post と Page に共通の型
+  'Article',
+  // HTML の article 要素と、それを指す変数・スタイル
+  'PostArticle',
+  'article',
+  'articleRef',
+  'articleStyle',
+  // 記事のリポジトリ（_article）の画像のパス。Page の画像も含む
+  'resolveArticleImagePath',
+  // Google Analytics の集計は、固定ページの URL も含む
+  'getPopularArticles',
+];
+
 const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
   {
     file: 'src/components/Functional/StructuredData.test.tsx',
@@ -209,7 +224,7 @@ const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
     reason: MARKUP_CONTRACT,
   },
   {
-    file: 'src/components/Page/Post/Content/ArticleAd.test.tsx',
+    file: 'src/components/Page/Post/Content/PostAd.test.tsx',
     selectors: ['ins.adsbygoogle'],
     reason: MARKUP_CONTRACT,
   },
@@ -517,6 +532,7 @@ export default defineConfig({
       rules: {
         'local/link-prefetch': 'error',
         'local/no-url-substring': 'error',
+        'local/post-naming': ['error', { allow: POST_NAMING_ALLOWANCES }],
       },
     },
     {
