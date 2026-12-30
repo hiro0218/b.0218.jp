@@ -60,7 +60,6 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "styled-system",
     ".storybook/**/*",
     ".next/dev/types/**/*.ts"
   ],

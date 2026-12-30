@@ -132,14 +132,6 @@ function getScriptSizes(scriptPaths, scriptRoot, memoryCache) {
   return res;
 }
 
-/**
- * Calculates the raw and gzipped size of a single script file
- * Uses an in-memory cache to avoid re-calculating sizes for the same file
- * @param {string} scriptPath - Relative path to the script file from the exported _next directory
- * @param {string} scriptRoot - The exported _next directory
- * @param {Map<string, [number, number]>} memoryCache - サイズキャッシュ
- * @returns {[number, number]} Tuple of [rawSize, gzipSize] in bytes
- */
 function getScriptSize(scriptPath, scriptRoot, memoryCache) {
   const encoding = 'utf8';
   const p = path.join(scriptRoot, scriptPath);

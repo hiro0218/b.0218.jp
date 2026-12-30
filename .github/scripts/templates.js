@@ -14,12 +14,6 @@ export const DETAILS_GLOBAL_BUNDLE = `
 
 `
 
-/**
- * Detail section explaining page size changes
- * @param {Object} options - Template options
- * @param {number} options.budgetPercentIncreaseRed - Threshold percentage for red indicator
- * @returns {string} Formatted detail section
- */
 export function renderDetailsPageChanges({ budgetPercentIncreaseRed }) {
   return `
 <details>

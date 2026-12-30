@@ -207,8 +207,6 @@ const VALUE_EXCEPTIONS = {
   'src/components/UI/Title.tsx': [DISPLAY_SIZE],
   // layout primitive の gap の対応表。1000 の段を値として受ける
   'src/ui/styled/atomic/spacing.ts': [SECTION_SPACING],
-  // 色のトークンを定義する所
-  'src/ui/styled/theme/**': [DIRECT_COLOR],
 };
 
 function disallowedValuesWithout(exempt) {
@@ -266,10 +264,8 @@ module.exports = {
       ['any-hover'],
       { message: ':hover を直接書いてください。PostCSS が自動で any-hover ラップします' },
     ],
-    'color-hex-length': 'short',
     'color-no-hex': [true, { message: (hex) => `${hex} は色の直接値です。${COLOR_TOKEN}` }],
     'color-named': ['never', { message: (name) => `${name} は色の直接値です。${COLOR_TOKEN}` }],
-    'color-no-invalid-hex': true,
     'length-zero-no-unit': true,
     'no-empty-source': null,
     'plugin/declaration-block-no-ignored-properties': true,
@@ -331,9 +327,6 @@ module.exports = {
       rules: {
         // CSS in JS との相性が悪いため無効化
         'block-no-empty': null,
-        'custom-property-pattern': null,
-        'function-name-case': null,
-        'function-no-unknown': null,
         'no-invalid-double-slash-comments': null,
         'no-invalid-position-declaration': null,
         'nesting-selector-no-missing-scoping-root': null,
