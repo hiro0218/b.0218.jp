@@ -52,9 +52,9 @@ const gridStyle = css`
   }
 `;
 
+// 中央に寄せない。列が 1 つの幅で、アバターだけがほかの中身の左端から外れるため
 const Avatar = styled.div`
-  display: grid;
-  place-items: center;
+  display: flex;
 
   img {
     flex-shrink: 0;

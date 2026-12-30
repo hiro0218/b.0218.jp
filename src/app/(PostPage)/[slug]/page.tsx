@@ -4,7 +4,7 @@ import { getPostPageData } from '@/app/(PostPage)/[slug]/_lib/services/getPostPa
 import { getMetadata } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
 import { pageSections } from '@/components/Page/_shared/pageSections';
-import { PostSection } from '@/components/Page/_shared/PostSection';
+import { ARCHIVE_LINK, PostSection } from '@/components/Page/_shared/PostSection';
 import { TagSection } from '@/components/Page/_shared/TagSection';
 import { PostActions } from '@/components/Page/Post/Actions';
 import { PostContent } from '@/components/Page/Post/Content';
@@ -116,8 +116,13 @@ export default async function Page({ params }: { params: Params }) {
               as="aside"
               heading={`「${mostPopularTag.name}」タグの記事`}
               headingLevel="h2"
-              // タグページの無いタグには「すべて見る」を出さない。リンク先が 404 になるため
-              href={mostPopularTag.isNavigable ? tagPath(mostPopularTag.name) : undefined}
+              // タグページの無いタグにはリンクを出さない。リンク先が 404 になるため。
+              // label にタグ名を入れない。長いタグ名は狭い画面で 2 行に折り返し、LinkMore は 1 行の高さしか取らないため
+              link={
+                mostPopularTag.isNavigable
+                  ? { href: tagPath(mostPopularTag.name), label: 'このタグの記事をすべて見る' }
+                  : undefined
+              }
               posts={sameTagPosts}
               prefetch={false}
             />
@@ -126,7 +131,7 @@ export default async function Page({ params }: { params: Params }) {
             as="aside"
             heading="最新記事"
             headingLevel="h2"
-            href="/archive"
+            link={ARCHIVE_LINK}
             posts={fallbackPosts}
             prefetch={false}
           />

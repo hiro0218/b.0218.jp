@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { feedAlternateTypes } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
 import { pageSections } from '@/components/Page/_shared/pageSections';
-import { PostSection } from '@/components/Page/_shared/PostSection';
+import { ARCHIVE_LINK, PostSection } from '@/components/Page/_shared/PostSection';
 import { TagSection } from '@/components/Page/_shared/TagSection';
 import { HomeHero } from '@/components/Page/Home/Hero';
 import { SectionInner } from '@/components/UI/Layout/SectionInner';
@@ -49,9 +49,19 @@ export default function Page() {
             <HomeHero />
           </section>
           {/* 「記事」でまとめる見出しは置かない。最新記事と定番記事の間にある「タグ」は記事でなく、名前が合わないため */}
-          <PostSection heading="最新記事" href="/archive" posts={recentPosts} prefetch />
-          <TagSection heading="タグ" href="/tags" isWideCluster={false} tags={tags} />
-          <PostSection heading="定番記事" href="/popular" posts={popularPosts} prefetch />
+          <PostSection heading="最新記事" link={ARCHIVE_LINK} posts={recentPosts} prefetch />
+          <TagSection
+            heading="タグ"
+            isWideCluster={false}
+            link={{ href: '/tags', label: 'タグをすべて見る' }}
+            tags={tags}
+          />
+          <PostSection
+            heading="定番記事"
+            link={{ href: '/popular', label: '定番記事をすべて見る' }}
+            posts={popularPosts}
+            prefetch
+          />
         </div>
       </SectionInner>
     </>

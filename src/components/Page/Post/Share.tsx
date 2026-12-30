@@ -135,7 +135,10 @@ const insetStyle = css`
 `;
 
 // ボタンが入るまで空のままにしない。publisher.js が後から幅 253.5px・高さ 40px のボタンを入れると、折り返しと行の高さが変わり、下の本文が押し下げられるため
+// 中のボタンを枠の中央に寄せない。枠より幅の狭いボタンだけが、本文と共有のアイコンの左端から外れるため。
+// display は足さない。publisher.js が枠を flex にして中央へ寄せるので、寄せる向きだけを上書きするため
 const googleButtonStyle = css`
+  justify-content: flex-start;
   min-width: 254px;
   min-height: 40px;
 `;
