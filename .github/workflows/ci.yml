@@ -35,7 +35,8 @@ jobs:
       - name: Set up Node.js and node_modules
         uses: $/.github/actions/setup-node-modules
 
-      - parallel:
+      - &prepare-next-build
+        parallel:
           - name: Generate Panda CSS
             run: npx panda codegen
 
@@ -95,18 +96,7 @@ jobs:
         background: true
         run: npx playwright install --with-deps chromium
 
-      - parallel:
-          - name: Generate Panda CSS
-            run: npx panda codegen
-
-          # キーは build と同じにする。別のキーにすると、同じ PR のビルドのキャッシュを共有できない
-          - name: Restore next build cache
-            uses: actions/cache@v6.1.0
-            with:
-              path: .next/cache
-              key: next-turbopack-cache-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
-              restore-keys: |
-                next-turbopack-cache-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - *prepare-next-build
 
       - name: Prebuild and build
         env:
