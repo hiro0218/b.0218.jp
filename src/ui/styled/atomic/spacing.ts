@@ -21,9 +21,6 @@ export const gapClasses = {
   500: css`
     gap: var(--spacing-500);
   `,
-  600: css`
-    gap: var(--spacing-600);
-  `,
   700: css`
     gap: var(--spacing-700);
   `,

@@ -100,9 +100,9 @@ const DISPLAY_WEIGHT = /--font-weights-bolder\)/;
 const DISPLAY_SIZE = /--font-sizes-display\)/;
 // 約物の詰めは、見出しと一覧のタイトルだけに付ける
 const PALT = /['"]palt['"]/;
-// 2px と 12px は部品の内側だけに使う
-const INNER_SPACING = /--spacing-(50|200)\)/;
-const OFF_RHYTHM_SPACING = [INNER_SPACING, /--spacing-900\)/];
+// 12px は部品の内側だけに使う
+const INNER_SPACING = /--spacing-200\)/;
+const OFF_RHYTHM_SPACING = [INNER_SPACING];
 // section の区切りの 96px は、画面幅で段を切り替える base CSS の --spacing-section から使う
 const SECTION_SPACING = /--spacing-1000\)/;
 // 余白の段どうしの足し算。スケールにない寸法になる。sizes との足し算と、* -1 の反転は検査しない
@@ -177,7 +177,7 @@ const DISALLOWED_VALUES_OPTIONS = {
       return `"${name}: ${value}" は余白の段どうしを足した値です。余白はスケールの段から 1 つ選んでください。スケールにない寸法を calc() で作ると、段の並びが崩れるためです`;
     }
     if (OFF_RHYTHM_SPACING.some((pattern) => pattern.test(value))) {
-      return `"${name}: ${value}" は、ブロックどうしの距離に使う 9 段（4・8・16・24・32・40・48・64・96px）にありません。2px と 12px は部品の内側だけに使います`;
+      return `"${name}: ${value}" は、ブロックどうしの距離に使う 8 段（4・8・16・24・32・48・64・96px）にありません。12px は部品の内側だけに使います`;
     }
     if (GRADIENT.test(value)) {
       return `"${name}: ${value}" はグラデーションです。面は単色にしてください。見た目で主張せず、塗りと余白で面を分けるためです`;
@@ -195,13 +195,12 @@ const DISALLOWED_VALUES_OPTIONS = {
 // 行ごとの抑制にせず、ファイル単位で外す。部品ごとに例外と決めた所は、その部品に足す行も同じ判断で許すため
 const VALUE_EXCEPTIONS = {
   // 注意枠は、種類（note・tip・important・warning・caution）を色相でも示す
-  // 部品の内側の 2px と 12px は、タグの左右・検索の一致タグ・注意枠のアイコンと文字の間・年別チャートのマスの間・mark の左右に限る
+  // 部品の内側の 12px は、タグの左右・注意枠のアイコンと文字の間・年別チャートのマスの間に限る
   'src/components/UI/Alert.tsx': [HUE, INNER_SPACING],
   'src/components/Page/_shared/Tag.tsx': [INNER_SPACING],
-  'src/components/App/Search/SearchDialog/options.styles.ts': [INNER_SPACING],
   'src/components/Page/Archive/Chart.tsx': [INNER_SPACING],
-  // Display の 900。base CSS は、ページ見出しだけに使う h1 に指定する。mark の左右 2px も部品の内側の例外。見出しの h1 には palt も付ける
-  'src/ui/styles/base/index.css': [DISPLAY_WEIGHT, INNER_SPACING, PALT],
+  // Display の 900。base CSS は、ページ見出しだけに使う h1 に指定する。見出しの h1 には palt も付ける
+  'src/ui/styles/base/index.css': [DISPLAY_WEIGHT, PALT],
   'src/ui/styles/components/post-content/index.css': [PALT],
   'src/components/Page/Home/Hero.tsx': [DISPLAY_WEIGHT, DISPLAY_SIZE],
   'src/components/Page/Post/Header.tsx': [DISPLAY_WEIGHT, DISPLAY_SIZE, PALT],

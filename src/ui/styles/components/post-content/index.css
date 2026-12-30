@@ -137,7 +137,7 @@
   h4,
   h5,
   h6 {
-    margin-top: var(--spacing-600);
+    margin-top: var(--spacing-500);
   }
 
   /* h6 のトークン（16px）にしない。画面が広いと本文（18px）より小さくなるため。h5 と同じ大きさになるので、色で分ける */
@@ -314,7 +314,7 @@
   /* figure と hr の指定の詳細度を、流れの margin（.post-content > * + *）より上げない。
      上げると、見出しの直後でも上の margin がこの値になり、見出しの下（heading-tight）が効かないため */
   :where(figure, hr) {
-    margin: var(--spacing-600) auto;
+    margin: var(--spacing-500) auto;
   }
 
   figcaption {

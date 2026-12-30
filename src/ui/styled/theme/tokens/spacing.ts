@@ -4,24 +4,23 @@ import spacingTokens from '@adobe/spectrum-tokens/dist/json/variables.json';
 import { pxToRem } from '../../../lib/fonts';
 import type { TokenValues } from './types';
 
-const SPACING_SCALE = [50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] as const;
+// 段は 4・8・12・16・24・32・48 と、ページの区切りに使う 64・96 だけにする。Spectrum にある 2・40・80 は足さない。
+// 隣の段との差が小さい段を残すと、同じ関係の余白が 32 と 40 のように場所ごとに割れるため
+const SPACING_SCALE = [75, 100, 200, 300, 400, 500, 700, 800, 1000] as const;
 
 const EXPECTED_PX: Record<(typeof SPACING_SCALE)[number], number> = {
-  50: 2,
   75: 4,
   100: 8,
   200: 12,
   300: 16,
   400: 24,
   500: 32,
-  600: 40,
   700: 48,
   800: 64,
-  900: 80,
   1000: 96,
 };
 
-export type SpaceGap = 75 | 100 | 300 | 400 | 500 | 600 | 700 | 800 | 1000;
+export type SpaceGap = 75 | 100 | 300 | 400 | 500 | 700 | 800 | 1000;
 
 const spacingValues: TokenValues<'spacing'> = {};
 

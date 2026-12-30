@@ -8,6 +8,7 @@ const NESTED_CONTENT = `
   <ol><li><p>段落</p>${CODE}<p>段落</p></li><li><p>次の項目</p></li></ol>
   <table><tbody><tr><td>${CODE}<p>段落</p></td></tr></tbody></table>
   <ul><li>項目</li><li>次の項目<ul><li>入れ子の項目</li></ul></li></ul>
+  <p>段落</p><h4>小見出し</h4><p>段落</p><hr><p>段落</p>
 `;
 
 // JavaScript を動かさない。差し込んだ要素を、ハイドレーションが消すため
@@ -87,3 +88,29 @@ for (const { width, expected } of [
     expect(gap).toBe(expected);
   });
 }
+
+for (const { name, selector } of [
+  { name: 'h4', selector: ':scope > h4' },
+  { name: '区切り線', selector: ':scope > hr' },
+]) {
+  test(`段落のあとに${name}が続く場合、間を 32px あける`, async ({ page }) => {
+    const gap = await page
+      .getByRole('region', { name: '入れ子の見本' })
+      .locator(selector)
+      .evaluate((element) =>
+        Math.round(
+          element.getBoundingClientRect().top - (element.previousElementSibling?.getBoundingClientRect().bottom ?? 0),
+        ),
+      );
+
+    expect(gap).toBe(32);
+  });
+}
+
+test('幅 1280px で記事を開いた場合、本文と目次の列の間を 32px あける', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  const columnGap = await page.locator('[data-post-layout]').evaluate((layout) => getComputedStyle(layout).columnGap);
+
+  expect(columnGap).toBe('32px');
+});

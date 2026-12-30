@@ -5,5 +5,5 @@ export const PostActions = styled.div`
   display: flex;
   flex-direction: column;
   gap: var(--spacing-400);
-  margin-top: var(--spacing-600);
+  margin-top: var(--spacing-500);
 `;

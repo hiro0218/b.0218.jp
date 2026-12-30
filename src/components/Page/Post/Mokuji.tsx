@@ -149,7 +149,7 @@ const Root = styled.nav`
   /* position: fixed を使わない。使うと、列の位置を画面の中央から計算し直すことになり、記事の終わりを過ぎてもフッターの上に残るため */
   @media (--isPostTwoColumn) {
     --mokuji-block-offset: calc(var(--sizes-header) + var(--spacing-400));
-    --mokuji-summary-block-size: var(--spacing-600);
+    --mokuji-summary-block-size: var(--sizes-touch-target);
 
     /* 目次と PostInner の間に、位置指定の要素を挟まない。inset: 0 と grid-column の基準は、最も近い位置指定の祖先である PostInner（position: relative の格子）のため。
        position: absolute も外さない。PostMokuji の effect が、この値で 2 列目に置く配置かを判定し、開いた状態にして追従スクロールもするため */

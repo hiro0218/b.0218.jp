@@ -101,8 +101,8 @@ const iconStyle = css`
 const SearchInput = styled.input`
   flex: 1 1 10rem;
   min-width: 0;
-  height: var(--spacing-600);
-  min-height: var(--control-min-size);
+  /* 高さを固定しない。px の固定値は文字の拡大に追従せず、大きくした文字の上下が欠けるため */
+  min-height: var(--sizes-touch-target);
   padding: 0;
   font-size: var(--font-sizes-md);
   color: var(--colors-gray-900);

@@ -65,7 +65,7 @@ export const postRowStyle = css`
 export const matchedTagStyle = css`
   display: inline-flex;
   flex-shrink: 0;
-  gap: var(--spacing-50);
+  gap: var(--spacing-75);
   align-items: center;
   font-size: var(--font-sizes-xs);
   color: var(--colors-gray-700);
