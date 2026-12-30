@@ -8,6 +8,9 @@ import { configDefaults, defineConfig } from 'vitest/config';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// 実行する環境のタイムゾーンに任せない。CI は UTC、手元は日本時間で、日付の表示を確かめるテストが CI でだけ落ちるため
+process.env.TZ = 'Asia/Tokyo';
+
 const DIST_JSON = /[\\/]dist[\\/]([\w-]+)\.json$/;
 const EMPTY_DIST_ID = '\0empty-dist:';
 
