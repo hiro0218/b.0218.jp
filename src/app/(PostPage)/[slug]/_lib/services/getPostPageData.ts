@@ -11,7 +11,6 @@ import { getModifiedDate } from '@/lib/utils/date';
 import type { ArticleSummary, PopularityDetail, Post } from '@/types/source';
 
 const LIMIT_TAG_LIST = 10;
-// 4 件にしない。カードは幅によって 1〜3 列に並び、4 件だと 3 列で 1 枚だけ次の行に余るため。6 件はどの列数でも割り切れる
 const RELATED_POSTS_LIMIT = 6;
 const HTML_SUFFIX_PATTERN = /\.html$/;
 
@@ -35,10 +34,11 @@ interface PostPageData {
   post: PostPagePost;
   similarPost: ArticleSummary[];
   similarTags: PostPageTag[];
-  recentPosts: ArticleSummary[];
   sameTagPosts: ArticleSummary[];
   /** 「同じタグの記事」の区画に使うタグ。記事のタグを件数の多い順に見て、上の区画に出していない記事を持つ最初のタグ */
   mostPopularTag?: PostPageTag;
+  /** 関連記事・関連タグ・同じタグの記事がどれも無い記事でだけ出す最新記事。それ以外は空 */
+  fallbackPosts: ArticleSummary[];
   popularity?: PopularityDetail;
 }
 
@@ -76,24 +76,20 @@ function getSimilarTags(tag: string | undefined): PostPageTag[] {
 }
 
 /**
- * 記事の下に並べる 3 区画（関連記事 → 同じタグの記事 → 最新記事）の記事を返す。
- * 表示中の記事と、上の区画に出した記事を、下の区画に出さない。同じ記事が並ぶと、読み手が次に進める先が減るため。
+ * 記事の下に並べる 2 区画（関連記事 → 同じタグの記事）の記事を返す。
+ * 表示中の記事と、関連記事に出した記事を、同じタグの記事に出さない。同じ記事が並ぶと、読み手が次に進める先が減るため。
  */
 function getFooterPosts(slug: string, firstTag: string | undefined, postTags: PostPageTag[]) {
   const shownSlugs = new Set([slug]);
-  const show = (posts: ArticleSummary[]): ArticleSummary[] => {
-    for (const post of posts) shownSlugs.add(post.slug);
-    return posts;
-  };
 
   const indexedSimilarPosts = Object.keys(similarPostsIndex[slug] ?? {})
     .map((postSlug) => postsBySlug.get(postSlug))
     .filter((similar) => similar !== undefined)
     .map(formatPostSummary);
   // 類似記事が無いときは、先頭のタグの記事で補う
-  const similarPost = show(
-    indexedSimilarPosts.length > 0 || !firstTag ? indexedSimilarPosts : getPostSummariesByTag(firstTag, shownSlugs),
-  );
+  const similarPost =
+    indexedSimilarPosts.length > 0 || !firstTag ? indexedSimilarPosts : getPostSummariesByTag(firstTag, shownSlugs);
+  for (const post of similarPost) shownSlugs.add(post.slug);
   // 件数が最多のタグだけで決めない。その記事を関連記事が使い切ると区画ごと消えるので、次に多いタグで補う。
   // 同点のときは先に出てくるタグを選ぶ（toSorted は安定ソート）
   const sameTag = postTags
@@ -101,10 +97,8 @@ function getFooterPosts(slug: string, firstTag: string | undefined, postTags: Po
     .values()
     .map((postTag) => ({ tag: postTag, posts: getPostSummariesByTag(postTag.name, shownSlugs) }))
     .find(({ posts }) => posts.length > 0);
-  const sameTagPosts = show(sameTag?.posts ?? []);
-
   // 同じタグの記事が無いときは、タグへの導線も出さない
-  return { similarPost, sameTagPosts, mostPopularTag: sameTag?.tag, recentPosts: getRecentPosts(shownSlugs) };
+  return { similarPost, sameTagPosts: sameTag?.posts ?? [], mostPopularTag: sameTag?.tag };
 }
 
 export const getPostPageData = cache((slug: string): PostPageData | null => {
@@ -120,7 +114,12 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
     .filter((tag) => tag !== undefined)
     .map((tag) => ({ ...tag, isNavigable: isRoutableTagCount(tag.count) }));
   const [tag] = post.tags;
-  const { similarPost, sameTagPosts, mostPopularTag, recentPosts } = getFooterPosts(normalizedSlug, tag, postTags);
+  const { similarPost, sameTagPosts, mostPopularTag } = getFooterPosts(normalizedSlug, tag, postTags);
+  const similarTags = getSimilarTags(tag);
+  // 記事の下に出すものが 1 つも無いときだけ、最新記事で補う。補わないと、読み終えた読み手が次に進む先が無い。
+  // 常には出さない。関連記事と同じタグの記事がある記事では、関係の薄い記事の並びが増えるだけのため
+  const hasNextStep = similarPost.length > 0 || similarTags.length > 0 || sameTagPosts.length > 0;
+  const fallbackPosts = hasNextStep ? [] : getRecentPosts().filter((recent) => recent.slug !== normalizedSlug);
 
   const modifiedTime = getModifiedDate(post.date, post.updated);
 
@@ -135,10 +134,10 @@ export const getPostPageData = cache((slug: string): PostPageData | null => {
       },
     },
     similarPost,
-    similarTags: getSimilarTags(tag),
-    recentPosts,
+    similarTags,
     sameTagPosts,
     mostPopularTag,
+    fallbackPosts,
     popularity: popularityScores[normalizedSlug],
   } satisfies PostPageData;
 });

@@ -38,16 +38,9 @@ export const getPopularPost = (posts: PostSummary[], displayLimit: number): Post
     .map(formatPostSummary);
 };
 
-const NO_EXCLUDED_SLUGS: ReadonlySet<string> = new Set();
-
 /**
- * 新しい順に 6 件を返す。excludedSlugs の記事は、件数を切る前に除く。切った後に除くと、除いた数だけ件数が減るため。
+ * 新しい順に 6 件を返す。
  * 結果はメモ化しない。getFilteredPosts がメモ化済みで、ここで行うのは 6 件を取り出して整形する処理だけのため。
  */
-export const getRecentPosts = (excludedSlugs: ReadonlySet<string> = NO_EXCLUDED_SLUGS): PostSummary[] =>
-  getFilteredPosts()
-    .values()
-    .filter((post) => !excludedSlugs.has(post.slug))
-    .take(RECENT_POST_DISPLAY_LIMIT)
-    .map(formatPostSummary)
-    .toArray();
+export const getRecentPosts = (): PostSummary[] =>
+  getFilteredPosts().slice(0, RECENT_POST_DISPLAY_LIMIT).map(formatPostSummary);

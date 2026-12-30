@@ -138,10 +138,8 @@ const POPULARITY_SCORES: PostPopularityScores = {
 };
 
 const RECENT_POSTS: ArticleSummary[] = [
+  { title: 'Post Lonely Tag', slug: 'post-lonely-tag', date: '2024/01/04', tags: ['onlytag'] },
   { title: 'Recent', slug: 'recent-1', date: '2024/02/02', tags: ['x'] },
-  { title: 'React Mate 2', slug: 'react-mate-2', date: '2024/01/09', tags: ['react'] },
-  { title: 'Related Similar', slug: 'related-by-similarity', date: '2024/01/05', tags: ['react'] },
-  { title: 'Post With Similar', slug: 'post-with-similar', date: '2024/01/01', tags: ['react'] },
 ];
 
 vi.mock('react', async (importOriginal) => {
@@ -169,8 +167,7 @@ vi.mock('@/lib/tag/derived', () => ({
 }));
 
 vi.mock('@/lib/post/list', () => ({
-  getRecentPosts: (excludedSlugs?: ReadonlySet<string>) =>
-    RECENT_POSTS.filter((post) => !excludedSlugs?.has(post.slug)),
+  getRecentPosts: () => RECENT_POSTS,
 }));
 
 const { getPostPageData } = await import('./getPostPageData');
@@ -259,12 +256,6 @@ describe('getPostPageData', () => {
     expect(sameTagSlugs.filter((slug) => similarSlugs.includes(slug))).toEqual([]);
   });
 
-  it('最新の記事が表示中の記事か上の区画の記事の場合、recentPosts から除く', () => {
-    const data = getPostPageData(POST_WITH_SIMILAR.slug);
-
-    expect(data?.recentPosts.map((post) => post.slug)).toEqual(['recent-1']);
-  });
-
   it('count が最大のタグの記事を関連記事が使い切った場合、次に count が大きいタグの記事を sameTagPosts に出す', () => {
     const data = getPostPageData(POST_TAG_USED_UP.slug);
 
@@ -279,5 +270,19 @@ describe('getPostPageData', () => {
 
     expect(data?.mostPopularTag).toBeUndefined();
     expect(data?.sameTagPosts).toEqual([]);
+  });
+
+  it('関連記事・関連タグ・同じタグの記事がどれも無い場合、表示中の記事を除いた最新記事を fallbackPosts に出す', () => {
+    const data = getPostPageData(POST_LONELY_TAG.slug);
+
+    expect(data?.similarPost).toEqual([]);
+    expect(data?.similarTags).toEqual([]);
+    expect(data?.fallbackPosts.map((post) => post.slug)).toEqual(['recent-1']);
+  });
+
+  it('関連記事がある場合、fallbackPosts は空になる', () => {
+    const data = getPostPageData(POST_WITH_SIMILAR.slug);
+
+    expect(data?.fallbackPosts).toEqual([]);
   });
 });
