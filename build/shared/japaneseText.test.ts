@@ -12,7 +12,6 @@ function isExempt(body: string): boolean {
   return (
     /^(oxlint|eslint|stylelint)-(disable|enable)/.test(body) ||
     /^@(ts-expect-error|ts-ignore|ts-nocheck|vitest-environment|jsxImportSource|see)\b/.test(body) ||
-    /^(#|@)__PURE__/.test(body) ||
     /^https?:\/\/\S+$/.test(body) ||
     IDENTIFIERS.test(body) ||
     !/[A-Za-z]/.test(body) ||

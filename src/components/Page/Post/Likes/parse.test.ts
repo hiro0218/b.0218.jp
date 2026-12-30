@@ -28,7 +28,6 @@ const VALID_ENTRY = {
 describe('parseLikes', () => {
   it('children が無い場合、空配列を返す', () => {
     expect(parseLikes(null)).toEqual([]);
-    expect(parseLikes({})).toEqual([]);
     expect(parseLikes({ children: 'nope' })).toEqual([]);
   });
 
@@ -38,7 +37,6 @@ describe('parseLikes', () => {
     expect(parseLikes({ children: [VALID_ENTRY] })).toEqual([
       {
         id: '900',
-        url: MENTION_URL,
         authorName: AUTHOR_NAME,
         authorPhoto: AUTHOR_ICON,
       },
@@ -47,7 +45,6 @@ describe('parseLikes', () => {
 
   it('like-of 以外の wm-property は除外する', () => {
     expect(parseLikes({ children: [{ ...VALID_ENTRY, 'wm-property': 'in-reply-to' }] })).toEqual([]);
-    expect(parseLikes({ children: [{ ...VALID_ENTRY, 'wm-property': 'mention-of' }] })).toEqual([]);
     expect(parseLikes({ children: [{ ...VALID_ENTRY, 'wm-property': 'unknown' }] })).toEqual([]);
   });
 

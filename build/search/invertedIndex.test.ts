@@ -18,7 +18,6 @@ function createPost(overrides: Partial<Post>): Post {
     title: 'Default Title',
     slug: 'default',
     date: '2024-01-01',
-    content: '',
     tags: [],
     ...overrides,
   } as Post;

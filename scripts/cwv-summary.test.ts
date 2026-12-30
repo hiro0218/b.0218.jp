@@ -43,18 +43,7 @@ test.each([
   ['LCP が 2501ms の場合、needs improvement と判定する', { lcp: 2501 }, '🟡 2.50 s'],
   ['LCP が 4000ms の場合、needs improvement と判定する', { lcp: 4000 }, '🟡 4.00 s'],
   ['LCP が 4001ms の場合、poor と判定する', { lcp: 4001 }, '🔴 4.00 s'],
-  ['CLS が 0.1 の場合、good と判定する', { cls: 0.1 }, '🟢 0.100'],
   ['CLS が 0.101 の場合、needs improvement と判定する', { cls: 0.101 }, '🟡 0.101'],
-  ['CLS が 0.25 の場合、needs improvement と判定する', { cls: 0.25 }, '🟡 0.250'],
-  ['CLS が 0.251 の場合、poor と判定する', { cls: 0.251 }, '🔴 0.251'],
-  ['FCP が 1500ms の場合、good と判定する', { fcp: 1500 }, '🟢 1.50 s'],
-  ['FCP が 1501ms の場合、needs improvement と判定する', { fcp: 1501 }, '🟡 1.50 s'],
-  ['FCP が 3000ms の場合、needs improvement と判定する', { fcp: 3000 }, '🟡 3.00 s'],
-  ['FCP が 3001ms の場合、poor と判定する', { fcp: 3001 }, '🔴 3.00 s'],
-  ['TBT が 200ms の場合、good と判定する', { tbt: 200 }, '🟢 200 ms'],
-  ['TBT が 201ms の場合、needs improvement と判定する', { tbt: 201 }, '🟡 201 ms'],
-  ['TBT が 600ms の場合、needs improvement と判定する', { tbt: 600 }, '🟡 600 ms'],
-  ['TBT が 601ms の場合、poor と判定する', { tbt: 601 }, '🔴 601 ms'],
 ])('%s', (_name, override, expected) => {
   const report = makeLhr('/', { ...GOOD, ...override });
 

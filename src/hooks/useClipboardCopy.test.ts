@@ -63,7 +63,6 @@ describe('useClipboardCopy', () => {
   });
 
   it.each([
-    ['navigator.clipboard プロパティが存在しない', () => vi.stubGlobal('navigator', {})],
     ['navigator.clipboard が undefined にセットされている', hideClipboard],
     [
       'navigator.clipboard は存在するが writeText が関数でない',

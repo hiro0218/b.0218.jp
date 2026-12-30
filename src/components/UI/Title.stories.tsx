@@ -45,16 +45,3 @@ export const LongTitle: Story = {
     children: '確証バイアスを避けるためにAIには逆の視点でも確認する',
   },
 };
-
-/**
- * アーカイブページの最上位タイトル + 概要。タグやカテゴリの一覧ページで、何が並ぶページなのかを冒頭で示す。
- *
- * @summary アーカイブの導入
- */
-export const WithComplexParagraph: Story = {
-  name: 'タイトル + 説明文',
-  args: {
-    children: 'TypeScript',
-    paragraph: 'TypeScript の型システム、エコシステム、Biome や Oxfmt との組み合わせに関する記事のアーカイブ。',
-  },
-};

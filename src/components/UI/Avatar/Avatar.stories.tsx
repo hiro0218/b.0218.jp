@@ -33,15 +33,3 @@ export const WithoutImage: Story = {
     src: null,
   },
 };
-
-/**
- * 画像 URL は存在するが実際の読み込みが失敗するケース。壊れたリンクや削除済み画像でもイニシャル表示に落ちることを確認する。
- * @summary 画像の読み込みに失敗した場合
- */
-export const BrokenImage: Story = {
-  name: '画像の読み込みに失敗した場合',
-  args: {
-    name: 'Alice',
-    src: 'https://invalid.example/broken.png',
-  },
-};

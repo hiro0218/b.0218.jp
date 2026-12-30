@@ -23,7 +23,6 @@ function mockLikesEndpoint(children: unknown[]) {
 const meta = {
   title: 'Page/Post/PostLikes',
   component: PostLikes,
-  parameters: { layout: 'padded' },
   args: { url: TARGET_URL },
 } satisfies Meta<typeof PostLikes>;
 
@@ -52,7 +51,6 @@ export const Default: Story = {
           author: { name: 'Bob', url: 'https://example.com/bob' },
         },
       ]);
-      return {};
     },
   ],
   parameters: {
@@ -60,34 +58,6 @@ export const Default: Story = {
       description: {
         story:
           '記事に webmention 経由のいいねが複数付いたときの標準の見え方を確かめるときに使う。著者写真のある人とない人が混ざっても、並びが揃うことの確認を含む。',
-      },
-    },
-  },
-};
-
-/**
- * 送信元が著者写真を返さない場合、イニシャル 1 文字のフォールバック表示になる。
- * @summary 著者写真が無い場合
- */
-export const WithoutPhoto: Story = {
-  name: '著者写真が無い場合',
-  loaders: [
-    async () => {
-      mockLikesEndpoint([
-        {
-          url: 'https://example.com/a',
-          'wm-id': 1,
-          'wm-property': 'like-of',
-          author: { name: 'Alice', url: 'https://example.com/alice' },
-        },
-      ]);
-      return {};
-    },
-  ],
-  parameters: {
-    docs: {
-      description: {
-        story: 'webmention.io から著者写真が返らない送信元でも表示が破綻しないことを確認する。',
       },
     },
   },
@@ -102,7 +72,6 @@ export const Empty: Story = {
   loaders: [
     async () => {
       mockLikesEndpoint([]);
-      return {};
     },
   ],
   parameters: {

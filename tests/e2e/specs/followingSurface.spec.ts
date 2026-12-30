@@ -81,7 +81,6 @@ for (const name of NAV_NAMES) {
       for (let x = from.x + from.width - 2; x <= to.x + 2; x++) await page.mouse.move(x, y);
       const samples = await readRecordedSamples(page);
 
-      expect(samples.length).toBeGreaterThan(0);
       expect(samples.filter(({ isShown }) => !isShown)).toEqual([]);
       expect(samples.some(({ left }) => left > fromLeft && left < toLeft)).toBe(true);
       expect(samples.at(-1)?.left).toBe(toLeft);

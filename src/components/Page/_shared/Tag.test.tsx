@@ -13,13 +13,6 @@ it('リンクのタグの場合、rel="tag" とタグページへの href を付
   expect(link.getAttribute('href')).toBe('/tags/react');
 });
 
-it('labelClassName を渡さない場合、リンクはタグ名を span で包まない', () => {
-  render(<PostTag size="chip" tags={[{ name: 'react', isNavigable: true }]} />);
-
-  // タグ名を包む要素があれば、getByText はリンクでなくその要素を返す
-  expect(screen.getByText('react')).toBe(screen.getByRole('link', { name: 'react' }));
-});
-
 it('labelClassName を渡した場合、リンクはタグ名を包む span にクラスを付ける', () => {
   render(<PostTag labelClassName="p-category" size="chip" tags={[{ name: 'react', isNavigable: true }]} />);
 

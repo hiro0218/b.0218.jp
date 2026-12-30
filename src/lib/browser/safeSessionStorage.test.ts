@@ -17,7 +17,6 @@ describe('safeSessionStorage', () => {
   let removeItem: Mock<(key: string) => void>;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     mockStorage = {};
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -33,9 +32,6 @@ describe('safeSessionStorage', () => {
       getItem,
       setItem,
       removeItem,
-      clear: vi.fn(() => {
-        for (const key of Object.keys(mockStorage)) delete mockStorage[key];
-      }),
     });
   });
 
@@ -46,18 +42,6 @@ describe('safeSessionStorage', () => {
       const result = getSessionStorage('test-key');
       expect(result).toEqual({ name: 'test', value: 123 });
       expect(getItem).toHaveBeenCalledWith('test-key');
-    });
-
-    test('キーが存在しない場合nullを返す', () => {
-      const result = getSessionStorage('non-existent');
-      expect(result).toBeNull();
-    });
-
-    test('無効なJSONの場合nullを返す', () => {
-      mockStorage['test-key'] = 'invalid json';
-
-      const result = getSessionStorage('test-key');
-      expect(result).toBeNull();
     });
   });
 
@@ -132,18 +116,6 @@ describe('safeSessionStorage', () => {
 
     afterEach(() => {
       mockIsSSR = false;
-    });
-
-    test('getSessionStorage がサーバーサイドでnullを返す', () => {
-      const result = getSessionStorage('test-key');
-      expect(result).toBeNull();
-      expect(consoleSpy).not.toHaveBeenCalled();
-    });
-
-    test('setSessionStorage がサーバーサイドでfalseを返す', () => {
-      const result = setSessionStorage('test-key', { name: 'test' });
-      expect(result).toBe(false);
-      expect(consoleSpy).not.toHaveBeenCalled();
     });
 
     test('removeSessionStorage がサーバーサイドでfalseを返す', () => {

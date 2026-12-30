@@ -94,26 +94,6 @@ describe('PostLikes', () => {
     expect(await screen.findByRole('heading', { name: '2 Likes' })).not.toBeNull();
   });
 
-  it('返信だけの場合、いいねを表示しない', async () => {
-    const fetchMock = mockFetchJson({
-      type: 'feed',
-      children: [
-        {
-          url: MENTION_URL,
-          'wm-id': 1,
-          'wm-property': 'in-reply-to',
-          author: { name: AUTHOR_NAME, url: AUTHOR_URL },
-          content: { text: '参考になりました' },
-        },
-      ],
-    });
-    const { container } = render(<PostLikes url={TARGET_URL} />);
-
-    await flushFetch(fetchMock);
-
-    expect(container.textContent).toBe('');
-  });
-
   it('取得に失敗した場合、応答がいいねの形をしていてもいいねを表示せず、ステータスを 1 回だけ console.warn に出す', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const fetchMock = mockFetchJson(

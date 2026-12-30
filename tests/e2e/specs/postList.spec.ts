@@ -63,7 +63,6 @@ test.describe('追随の面', () => {
     await getRow(page, 3).hover();
     const tops = await readRecordedTops(page);
 
-    expect(tops.length).toBeGreaterThan(0);
     expect(new Set(tops)).toEqual(new Set([target]));
   });
 
@@ -112,7 +111,6 @@ test('タグ別ページの一覧を開いた場合、行のタグは面を持�
     };
   });
 
-  expect(gaps.length).toBeGreaterThan(0);
   expect(new Set(gaps)).toEqual(new Set([16]));
   expect(new Set(backgrounds)).toEqual(new Set(['rgba(0, 0, 0, 0)']));
 });

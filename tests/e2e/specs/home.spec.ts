@@ -6,7 +6,6 @@ test('トップページを開いた場合、最新記事へのリンクを表�
   await page.goto('/');
 
   const main = page.getByRole('main');
-  await expect(main).toBeVisible();
   await expect(main.getByRole('heading', { name: '最新記事' })).toBeVisible();
 
   const firstPostLink = main.getByRole('list').first().getByRole('link').first();

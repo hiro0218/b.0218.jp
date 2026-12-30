@@ -15,7 +15,6 @@ const meta = {
   title: 'UI/LinkPreview',
   component: LinkPreview,
   tags: ['ai-generated'],
-  parameters: { layout: 'padded' },
   args: {
     link: 'https://html.spec.whatwg.org/',
     card: 'summary',

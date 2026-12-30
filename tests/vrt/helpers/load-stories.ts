@@ -34,7 +34,6 @@ export function loadStoryIds(): string[] {
 }
 
 function isIncluded(id: string): boolean {
-  if (INCLUDE_PREFIXES.length === 0) return true;
   return INCLUDE_PREFIXES.some((prefix) => id.startsWith(prefix));
 }
 

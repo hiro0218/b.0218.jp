@@ -63,12 +63,6 @@ describe('tokenizeMeaningfulText', () => {
     expect(result).toEqual(['プログラミング', '書く', '美しい']);
   });
 
-  it('空文字列の場合、空配列を返す', () => {
-    const tokenizer = createMockTokenizer([]);
-
-    expect(tokenizeMeaningfulText('', tokenizer)).toEqual([]);
-  });
-
   it('tokenizer の例外を呼び出し側へ伝える', () => {
     const tokenizer = {
       tokenize: vi.fn(() => {

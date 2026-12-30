@@ -18,13 +18,6 @@ vi.mock('next/script', async () => {
 });
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
   vi.stubGlobal('adsbygoogle', []);
   route.pathname = '/a.html';
 });

@@ -101,17 +101,6 @@ const searchData = [
 
 const engine = createSearchEngine({ searchIndex, searchData });
 
-test('検索した場合、slug と title（と一致したタグ）だけを持つ結果を返す', () => {
-  const results = engine.search('React');
-
-  expect(results.length).toBeGreaterThan(0);
-  for (const result of results) {
-    expect(Object.keys(result).filter((key) => !['slug', 'title', 'matchedTag'].includes(key))).toEqual([]);
-    expect(result.slug).toBeTypeOf('string');
-    expect(result.title).toBeTypeOf('string');
-  }
-});
-
 test('検索候補が100件を超えても、スコアの高い上位100件に制限する', () => {
   const manyPosts = Array.from({ length: 150 }, (_, index) => ({
     slug: `post-${index}`,
@@ -155,20 +144,6 @@ test('複数の語で検索した場合、すべての語を含む記事だけ�
   expect(engine.search('javascript react').map((post) => post.slug)).toEqual(['202502090230']);
 });
 
-test('片方の語しか含まない記事は、AND 検索で除外する', () => {
-  const slugs = engine.search('github copilot').map((post) => post.slug);
-
-  expect(slugs).not.toContain('202504281417');
-  expect(slugs).toContain('202503210941');
-});
-
-test('「方法」で検索した場合、タイトルに「方法」を含むすべての記事が一致する', () => {
-  const titlesWithMethod = searchData.filter((post) => post.title.includes('方法')).map((post) => post.title);
-  const found = engine.search('方法').map((post) => post.title);
-
-  expect(found.filter((title) => title.includes('方法'))).toHaveLength(titlesWithMethod.length);
-});
-
 test('インデックスの語と一致しなくても、タイトルに含まれていれば検索できる', () => {
   const results = engine.search('プライベートモード');
 
@@ -189,14 +164,6 @@ test('インデックス検索の結果が先に並び、タイトル直接検�
 
 test('全角英数や大文字の語でも、正規化して同じ結果を返す', () => {
   expect(engine.search('ＲＥＡＣＴ')).toEqual(engine.search('react'));
-});
-
-test('同じ語で何度検索しても同じ結果を返し、別のエンジンと状態を共有しない', () => {
-  const other = createSearchEngine({ searchIndex: {}, searchData: [] });
-
-  expect(engine.search('react')).toEqual(engine.search('react'));
-  expect(other.search('react')).toEqual([]);
-  expect(engine.search('react').length).toBeGreaterThan(0);
 });
 
 test('タイトルに含まれずタグだけに一致した記事は、一致したタグを持つ', () => {

@@ -34,20 +34,6 @@ export const Default: Story = {
 };
 
 /**
- * 任意の `className` を渡せることの確認。記事 CMS 側から特定スタイルを当てるためのフック。
- *
- * @summary className 受け渡し
- */
-export const WithClassName: Story = {
-  name: 'className 付き',
-  args: {
-    src: Img600x400,
-    alt: 'コンポーネント構成図',
-    className: 'custom-image',
-  },
-};
-
-/**
  * 幅と高さがどちらも 100px 未満の画像はズーム対象外。サムネイルやアイコンを誤ってズーム可能にしないための閾値。
  *
  * @summary 閾値未満はズーム不可

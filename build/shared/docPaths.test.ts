@@ -42,8 +42,6 @@ function findMissingPaths(): string[] {
       candidates.push(path.relative(ROOT, path.resolve(ROOT, baseDir, link.split('#')[0])));
     }
     for (const match of text.matchAll(REPO_PATH)) {
-      // 消えたファイルの履歴を引く `git log -- <パス>` の例は、実在しなくてよい
-      if (text.slice(0, match.index).endsWith('git log -- ')) continue;
       candidates.push(match[1].replace(/:\d+(-\d+)?$/, ''));
     }
 

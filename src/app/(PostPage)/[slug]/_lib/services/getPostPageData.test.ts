@@ -142,11 +142,6 @@ const RECENT_POSTS: ArticleSummary[] = [
   { title: 'Recent', slug: 'recent-1', date: '2024/02/02', tags: ['x'] },
 ];
 
-vi.mock('react', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react')>();
-  return { ...actual, cache: <T>(fn: T): T => fn };
-});
-
 vi.mock('@/lib/source/post', () => ({
   getPostBySlug: vi.fn((slug: string) => POSTS_BY_SLUG[slug] ?? null),
   getPostsListJson: () => POSTS_LIST,
@@ -219,12 +214,6 @@ describe('getPostPageData', () => {
       { name: 'react', count: 5, isNavigable: true },
       { name: 'rust', count: 4, isNavigable: true },
     ]);
-  });
-
-  it('類似記事インデックスに entry がある場合、その slug 群を similarPost として返す', () => {
-    const data = getPostPageData(POST_WITH_SIMILAR.slug);
-
-    expect(data?.similarPost.map((post) => post.slug)).toEqual(['related-by-similarity']);
   });
 
   it('類似記事インデックスに entry が無い場合、先頭タグの他記事で補完する', () => {

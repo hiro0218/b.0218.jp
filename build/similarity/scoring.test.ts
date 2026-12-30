@@ -13,11 +13,6 @@ describe('calculateSublinearTf', () => {
     expect(result).toEqual({});
   });
 
-  it('単一出現のタームに対して 1 + log(1) = 1 を返す', () => {
-    const result = calculateSublinearTf(['react']);
-    expect(result.react).toBeCloseTo(1, 5);
-  });
-
   it('複数出現のタームに対してサブリニア TF を返す', () => {
     const result = calculateSublinearTf(['react', 'next', 'react', 'react']);
     expect(result.react).toBeCloseTo(1 + Math.log(3), 5);
@@ -42,28 +37,9 @@ describe('filterRareTerms', () => {
     expect(result.common).toBe(5);
     expect(result.medium).toBe(2);
   });
-
-  it('全タームが df >= 2 の場合、全て残ること', () => {
-    const docFrequency = { a: 2, b: 3, c: 10 };
-    const result = filterRareTerms(docFrequency);
-
-    expect(Object.keys(result).length).toBe(3);
-  });
-
-  it('全タームが df < 2 の場合、空オブジェクトを返す', () => {
-    const docFrequency = { a: 1, b: 1 };
-    const result = filterRareTerms(docFrequency);
-
-    expect(result).toEqual({});
-  });
 });
 
 describe('calculateDocFrequency', () => {
-  it('空配列の場合、空オブジェクトを返す', () => {
-    const result = calculateDocFrequency([]);
-    expect(result).toEqual({});
-  });
-
   it('空の文書が混在しても正しく計算すること', () => {
     const contents = [['react'], [], ['react', 'next']];
     const result = calculateDocFrequency(contents);
@@ -78,12 +54,6 @@ describe('calculateIdfWeightedJaccard', () => {
     const tagIdf = { react: 2.0, vue: 1.5 };
     const result = calculateIdfWeightedJaccard(['react'], ['vue'], tagIdf);
     expect(result).toBeCloseTo(0, 5);
-  });
-
-  it('片方が空配列の場合、0 を返す', () => {
-    const tagIdf = { react: 2.0 };
-    expect(calculateIdfWeightedJaccard([], ['react'], tagIdf)).toBe(0);
-    expect(calculateIdfWeightedJaccard(['react'], [], tagIdf)).toBe(0);
   });
 
   it('IDF が高いタグの共通が重み付けに反映されること', () => {

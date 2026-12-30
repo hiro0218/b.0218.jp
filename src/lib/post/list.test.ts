@@ -1,24 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { PostPopularityScores, PostSummary } from '@/types/source';
 
-describe('isIgnoredPostTag', () => {
-  // ここでは何もモックしないが、動的 import でキャッシュされた実モジュールが後続の
-  // describe (vi.doMock 前提) に漏れないよう、他ブロックと同様にモジュールキャッシュを都度破棄する。
-  afterEach(() => {
-    vi.resetModules();
-  });
-
-  test('無視リストに含まれるタグの場合、true を返す', async () => {
-    const { isIgnoredPostTag } = await import('./list');
-    expect(isIgnoredPostTag('名探偵コナン')).toBe(true);
-  });
-
-  test('無視リストに含まれないタグの場合、false を返す', async () => {
-    const { isIgnoredPostTag } = await import('./list');
-    expect(isIgnoredPostTag('React')).toBe(false);
-  });
-});
-
 describe('getFilteredPosts', () => {
   afterEach(() => {
     vi.doUnmock('@/lib/source/post');

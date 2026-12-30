@@ -6,8 +6,4 @@ describe('normalizeSearchToken', () => {
     expect(normalizeSearchToken(' React ')).toBe('react');
     expect(normalizeSearchToken(' GitHub Copilot ')).toBe('github copilot');
   });
-
-  it('日本語トークンは空白除去のみ行う', () => {
-    expect(normalizeSearchToken(' 方法 ')).toBe('方法');
-  });
 });

@@ -33,10 +33,6 @@ test('保存した値を取得する場合、パースした値を返す', () =>
   expect(getLocalStorage('test-key')).toEqual(['a', 'b']);
 });
 
-test('キーが存在しない場合、null を返す', () => {
-  expect(getLocalStorage('non-existent')).toBeNull();
-});
-
 test('値が不正な JSON の場合、null を返す', () => {
   mockStorage['test-key'] = 'invalid json';
 

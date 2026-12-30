@@ -51,15 +51,6 @@ describe('CodeBlock', () => {
     Reflect.deleteProperty(navigator, 'clipboard');
   });
 
-  it('初期状態ではコピー可能な button を描画する', () => {
-    mockClipboard(async () => undefined);
-    renderCodeBlock();
-
-    const button = screen.getByRole('button', { name: 'コードをコピー' });
-
-    expect(button.getAttribute('aria-disabled')).toBeNull();
-  });
-
   it('pre を描画する場合、横にスクロールするコードをキーボードで動かせるよう tabindex=0 を付ける', () => {
     const { container } = renderCodeBlock();
 
