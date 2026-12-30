@@ -189,14 +189,6 @@
     & > :not(:is(h2, h3, h4, h5, h6)) + :not(:is(h2, h3, h4, h5, h6)) {
       margin-top: var(--spacing-400);
     }
-
-    cite {
-      display: block;
-      font-size: var(--font-sizes-xs);
-      line-height: var(--grid-line-height-sm);
-      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
-      color: var(--colors-gray-600);
-    }
   }
 
   ul,
