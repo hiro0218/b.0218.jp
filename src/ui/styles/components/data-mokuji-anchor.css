@@ -26,8 +26,7 @@
   }
 
   &:hover {
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-    color: var(--colors-gray-1000);
+    color: var(--colors-gray-900);
   }
 
   /* 円の表示条件を、見出しの幅 768px 以上にしない。1024px から記事が 2 列となり、見出しの幅は 689.6px になる。1024〜1111px で円が消えるため */

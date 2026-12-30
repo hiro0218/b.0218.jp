@@ -155,7 +155,7 @@ const DISALLOWED_VALUES_OPTIONS = {
       return `"${name}: ${value}" は色の関数で書いた直接の色です。${COLOR_TOKEN}。トークンから変えるときは相対色（hwb(from var(--colors-*) …)）で書きます`;
     }
     if (name === 'color' && GRAY_1000.test(value)) {
-      return `"${name}: ${value}" は使いません。主の文字は gray-900 にしてください。gray-1000 の文字色は移行前の値で、新しいコードでは踏襲しないためです`;
+      return `"${name}: ${value}" は使いません。主の文字は gray-900 にしてください。主の文字が gray-1000 と gray-900 に分かれると、同じ役割の文字の濃さが部品ごとに変わるためです`;
     }
     if (name === 'color' && LIGHT_GRAY.test(value)) {
       return `"${name}: ${value}" は、載る面で 4.5:1 に届かないことがあります。副の文字は gray-700 にし、比を確かめた所だけ理由を書いて抑制してください`;

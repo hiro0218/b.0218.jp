@@ -5,15 +5,12 @@
 }
 
 [data-footnotes] {
-  padding-top: var(--spacing-400);
   margin-top: var(--spacing-section);
   font-size: var(--font-sizes-sm);
   /* 行の高さを継承に任せない。本文の行の高さ（長さ）は、font-size が違う要素にもそのまま継承されるため */
   line-height: var(--grid-line-height-sm);
   /* opacity: 0.6 で薄くしない。色によらず実効のコントラスト比が地へ近づき、gray-800 でも 3.94:1 まで下がるため */
   color: var(--colors-gray-700);
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border-top: var(--border-widths-thin) solid var(--colors-gray-400);
 
   li {
     padding-left: var(--spacing-75);

@@ -1,6 +1,5 @@
 ::selection {
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   background-color: var(--colors-selection-background);
 }
 
@@ -83,8 +82,7 @@ body {
   font-kerning: normal;
   font-synthesis: none;
   line-height: var(--line-heights-body);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   /* progressive enhancement: 和欧間の自動アキを明示。未対応ブラウザは従来表示にフォールバック */
   text-autospace: normal;
   line-break: strict;
@@ -123,8 +121,7 @@ body {
 }
 
 a {
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   overflow-wrap: break-word;
   text-decoration: none;
   text-decoration-color: var(--colors-gray-500);
@@ -176,8 +173,7 @@ figure {
 
   figcaption {
     font-size: var(--font-sizes-sm);
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
-    color: var(--colors-gray-600);
+    color: var(--colors-gray-700);
   }
 }
 
@@ -197,8 +193,7 @@ h5,
 h6 {
   font-weight: var(--font-weights-normal);
   font-feature-settings: 'palt';
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   word-break: auto-phrase;
   /* balance を @supports (word-break: auto-phrase) の中に入れない。auto-phrase の無いブラウザでも、行を増やさずに、語の途中の改行と 2 字以下の最終行が減るため */
   text-wrap: balance;
@@ -275,8 +270,6 @@ pre {
   /* body の trim-start を継承させない。行頭の全角の括弧が詰まり、等幅の桁がずれるため。未対応のブラウザは、もとから詰めない */
   /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは、もとから詰めない */
   text-spacing-trim: space-all;
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border: var(--border-widths-thin) solid var(--colors-gray-a-200);
   border-radius: var(--radii-sm);
   -webkit-overflow-scrolling: touch;
 
@@ -321,13 +314,10 @@ td {
   padding: var(--spacing-100) var(--spacing-300);
   vertical-align: top;
   white-space: nowrap;
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border-top: var(--border-widths-thin) solid var(--colors-gray-400);
 }
 
 th {
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   text-align: left;
   background-color: var(--colors-gray-a-300);
 
@@ -343,24 +333,10 @@ th {
 thead {
   th {
     vertical-align: bottom;
-    white-space: nowrap;
-    border-top: none;
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-    border-bottom: var(--border-widths-medium) solid var(--colors-gray-400);
   }
 }
 
 tbody {
-  & + tbody {
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-    border-top: var(--border-widths-medium) solid var(--colors-gray-400);
-  }
-
-  &:last-child {
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-    border-bottom: var(--border-widths-thin) solid var(--colors-gray-400);
-  }
-
   tr {
     transition: background-color var(--transition-slow);
 
@@ -380,8 +356,7 @@ button {
 
 del {
   font-size: var(--font-sizes-sm);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
-  color: var(--colors-gray-600);
+  color: var(--colors-gray-700);
 
   &[datetime] {
     &::before {

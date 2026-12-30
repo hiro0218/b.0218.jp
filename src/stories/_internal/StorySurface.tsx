@@ -19,8 +19,7 @@ export function normalizeLayout(value: unknown): StorySurfaceLayout {
 
 export const storySurfaceClass = css`
   font-family: var(--fonts-family-sans-serif);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   background-color: var(--colors-body-background);
 
   & h2 {
@@ -53,12 +52,12 @@ const specimenStoryNameStyle: CSSProperties = {
   fontSize: 'var(--font-sizes-md)',
   fontWeight: 'var(--font-weights-bolder)',
   letterSpacing: 'var(--letter-spacings-sm)',
-  color: 'var(--colors-gray-1000)',
+  color: 'var(--colors-gray-900)',
   textTransform: 'none',
 };
 
 const specimenComponentNameStyle: CSSProperties = {
-  color: 'var(--colors-gray-1000)',
+  color: 'var(--colors-gray-900)',
   textTransform: 'none',
 };
 

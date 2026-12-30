@@ -3,7 +3,8 @@ import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
 import { DotsThreeIcon } from '@phosphor-icons/react/dist/ssr/DotsThree';
 import Link from 'next/link';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
-import { css, styled } from '@/ui/styled';
+import { css, cx, styled } from '@/ui/styled';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 type PaginationProps = {
   currentPage: number;
@@ -164,7 +165,7 @@ const PaginationNav = styled.nav`
   }
 `;
 
-const paginationControlStyle = css`
+const paginationControlBaseStyle = css`
   display: flex;
   flex-grow: 0;
   flex-shrink: 0;
@@ -185,14 +186,11 @@ const paginationControlStyle = css`
   background-color: transparent;
   border: 0;
   border-radius: var(--radii-full);
-  transition: background-color var(--transition-fast);
 
   &[aria-current='page'] {
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-800 の面の上の文字で、比は 11.13:1 */
-    color: var(--colors-gray-200);
     pointer-events: none;
     cursor: not-allowed;
-    background-color: var(--colors-gray-800);
+    background-color: var(--colors-gray-a-200);
   }
 
   /* current と 1 つの規則にまとめない。まとめると、操作できない前へ・次へだけを current の面から戻す印が、要素に要るため */
@@ -200,18 +198,9 @@ const paginationControlStyle = css`
     pointer-events: none;
     cursor: not-allowed;
   }
-
-  &:not([aria-current='page']):not(:disabled) {
-    &:hover {
-      color: var(--colors-gray-900);
-      background-color: var(--colors-gray-100);
-    }
-    &:active {
-      color: var(--colors-gray-900);
-      background-color: var(--colors-gray-200);
-    }
-  }
 `;
+
+const paginationControlStyle = cx(stateLayer, paginationControlBaseStyle);
 
 const EllipsisIndicator = styled.span`
   display: grid;
