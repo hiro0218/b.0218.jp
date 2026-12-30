@@ -53,8 +53,6 @@ const mainStyle = css`
 // break-word にしない。最小の幅が文節（auto-phrase）のままで、縮まない textSide と並ぶ見出しが、大きな文字サイズで画面の右へはみ出すため
 const headerTitleStyle = css`
   line-height: var(--grid-line-height-sm);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
   letter-spacing: var(--letter-spacings-md);
   overflow-wrap: anywhere;
 `;

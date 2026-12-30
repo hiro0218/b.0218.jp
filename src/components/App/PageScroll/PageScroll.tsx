@@ -54,8 +54,6 @@ const Root = styled.div`
   bottom: var(--spacing-400);
   z-index: var(--z-index-base);
   visibility: hidden;
-  aspect-ratio: 1/1;
-  isolation: isolate;
   opacity: 0;
 
   &[data-is-shown='true'] {

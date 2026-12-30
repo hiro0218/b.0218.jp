@@ -1,4 +1,3 @@
-/* tmp: Workaround */
 .sr-only {
   @mixin sr-only;
 }

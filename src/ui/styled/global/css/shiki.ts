@@ -10,10 +10,6 @@ import { defineGlobalStyles } from '@pandacss/dev';
  * - --shiki-dark-bg: ダークテーマの背景色
  */
 export const shikiCss = defineGlobalStyles({
-  '.shiki': {
-    overflow: 'auto',
-  },
-
   'pre > code[data-language]::before': {
     content: 'attr(data-language)',
     marginBottom: 'var(--spacing-75)',

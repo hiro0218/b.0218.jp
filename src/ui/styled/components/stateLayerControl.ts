@@ -12,8 +12,6 @@ export const stateLayerControl = css`
   min-width: var(--control-min-size);
   min-height: var(--control-min-size);
   color: var(--colors-gray-900);
-  cursor: pointer;
-  background-color: transparent;
   border-radius: var(--radii-md);
 
   &:hover {

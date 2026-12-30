@@ -154,7 +154,6 @@
     hanging-punctuation: allow-end;
   }
 
-  /* workaround */
   a:where(:not(:has([class]), [data-mokuji-anchor])) {
     text-decoration-line: underline;
 
@@ -282,10 +281,6 @@
     &::details-content {
       margin: var(--spacing-300);
       font-size: var(--font-sizes-sm);
-
-      > *:first-of-type {
-        margin-top: auto;
-      }
     }
 
     &[open] {
@@ -331,7 +326,6 @@
     border: 0;
 
     &::after {
-      display: block;
       width: 100%;
       height: var(--spacing-100);
       /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 文字でなく、currentColor で描く区切りの模様の色 */

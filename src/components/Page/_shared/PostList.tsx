@@ -75,7 +75,6 @@ const List = styled.ol`
   margin-top: calc(var(--item-padding-block) * -1);
   margin-bottom: calc(var(--item-padding-block) * -1);
   container-type: inline-size;
-  transition: opacity var(--transition-slow);
 
   /* 他の行の不透明度を 0.8 未満にしない。地（#f8f8f8）に近づいた日付とタグ（gray-700）が 4.5:1 を割るため */
   &:has(a[data-item-link]:hover) > li:not(:has(a[data-item-link]:hover)) {
@@ -147,7 +146,6 @@ const titleStyle = css`
 
   a {
     color: inherit;
-    transition: color var(--transition-fast);
   }
 `;
 
@@ -155,7 +153,6 @@ const titleAnchorStyle = css`
   &::before {
     position: absolute;
     inset: 0;
-    cursor: pointer;
     content: '';
   }
 

@@ -31,7 +31,6 @@
   display: grid;
   overflow-x: auto;
   cursor: revert;
-  scroll-snap-type: x mandatory;
   /* 
    * テーブルの左右にフェードをかけるためのマスク。
    * - --left-fade / --right-fade は、それぞれ左端・右端のフェード幅（長さ）を表すカスタムプロパティです。

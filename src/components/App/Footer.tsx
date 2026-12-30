@@ -51,7 +51,6 @@ const Root = styled.footer`
 const ContainerStyle = css`
   display: grid;
   gap: var(--spacing-400);
-  margin: auto;
   container-type: inline-size;
 `;
 

@@ -53,11 +53,9 @@ export const postRowStyle = css`
   }
 
   mark {
-    padding: 0;
     font-weight: var(--font-weights-bold);
     color: inherit;
     background-color: transparent;
-    border-radius: 0;
   }
 `;
 

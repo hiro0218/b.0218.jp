@@ -64,7 +64,6 @@ const Root = styled.div`
   user-select: none;
   background-color: var(--colors-dark-backgrounds);
   border-radius: var(--radii-sm);
-  isolation: isolate;
   opacity: 0;
   transform: translateY(100%);
   transition:

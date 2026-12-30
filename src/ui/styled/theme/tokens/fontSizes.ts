@@ -19,7 +19,6 @@ const fontSizesValues: TokenValues<'fontSizes'> = {
   sm: { value: pxToRem(getFontSizeStep(2)) },
   md: { value: pxToRem(getFontSizeStep(3)) },
   lg: { value: pxToRem(getFontSizeStep(4)) },
-  // 記事本文（-> semantic）
   'post-content': { value: clampFontSize(getFontSizeStep(4), getFontSizeStep(3)) },
 };
 
