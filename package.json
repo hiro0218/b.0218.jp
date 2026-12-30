@@ -71,9 +71,7 @@
   ],
   "prettier": {
     "printWidth": 120,
-    "semi": true,
-    "singleQuote": true,
-    "trailingComma": "all"
+    "singleQuote": true
   },
   "dependencies": {
     "@adobe/spectrum-tokens": "15.9.1",

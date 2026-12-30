@@ -27,19 +27,13 @@ const EXPORT_DIRECTORY = 'out';
 
 export function runReport() {
   const nextMetaRoot = path.join(process.cwd(), BUILD_OUTPUT_DIRECTORY);
-  try {
-    fs.accessSync(nextMetaRoot, fs.constants.R_OK);
-  } catch (_err) {
-    throw new Error(
-      `No build output found at "${nextMetaRoot}" - you may not have your working directory set correctly, or not have run "next build".`,
-    );
-  }
-
   const prerenderManifestPath = path.join(nextMetaRoot, 'prerender-manifest.json');
   const prerenderManifest = safeReadJSON(prerenderManifestPath);
 
   if (!prerenderManifest) {
-    throw new Error(`prerender-manifest.json not found at ${prerenderManifestPath}`);
+    throw new Error(
+      `prerender-manifest.json not found at ${prerenderManifestPath} - you may not have your working directory set correctly, or not have run "next build".`,
+    );
   }
 
   const exportRoot = path.join(process.cwd(), EXPORT_DIRECTORY);

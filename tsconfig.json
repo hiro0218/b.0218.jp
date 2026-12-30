@@ -3,20 +3,13 @@
     "target": "ESNext",
     "lib": [
       "ESNext",
-      "DOM",
-      "DOM.Iterable",
-      "DOM.AsyncIterable"
+      "DOM"
     ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
-    "forceConsistentCasingInFileNames": true,
     "noEmit": true,
-    "esModuleInterop": true,
     "module": "Preserve",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
     "jsx": "react-jsx",
     "paths": {
       "@/*": [
@@ -45,8 +38,7 @@
             "container-name",
             "text-wrap"
           ],
-          "unknownAtRules": "ignore",
-          "validate": false
+          "unknownAtRules": "ignore"
         }
       }
     ],

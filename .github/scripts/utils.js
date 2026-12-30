@@ -10,26 +10,8 @@ import { parseGraph } from './lib/graph.js'
 export const BUILD_OUTPUT_DIRECTORY = '.next'
 
 export const getOptions = () => {
-  const pkgPath = path.join(process.cwd(), 'package.json')
-
-  try {
-    if (!fs.existsSync(pkgPath)) {
-      throw new Error(`package.json not found at: ${pkgPath}`)
-    }
-
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'))
-
-    if (!pkg.name) {
-      throw new Error('package.json must have a "name" field')
-    }
-
-    return { ...pkg.nextBundleAnalysis, name: pkg.name }
-  } catch (err) {
-    if (err instanceof SyntaxError) {
-      throw new Error(`Invalid JSON in package.json: ${err.message}`)
-    }
-    throw err
-  }
+  const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'))
+  return { ...pkg.nextBundleAnalysis, name: pkg.name }
 }
 
 export function safeReadJSON(filePath) {

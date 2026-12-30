@@ -233,11 +233,6 @@ const DOM_QUERY_ALLOWANCES: Array<DomQueryAllowance> = [
     reason: MARKUP_CONTRACT,
   },
   {
-    file: 'src/components/UI/IconSwap.test.tsx',
-    selectors: ['[data-active-icon="primary"]', '[data-icon="primary"]', '[data-icon="secondary"]'],
-    reason: MARKUP_CONTRACT,
-  },
-  {
     file: 'src/components/UI/LinkPreview.test.tsx',
     selectors: ['.p-link-preview-thumbnail'],
     reason: MARKUP_CONTRACT,
