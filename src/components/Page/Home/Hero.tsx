@@ -12,7 +12,7 @@ export function HomeHero() {
         </Avatar>
         <Body className={mainColumn}>
           <Title>
-            hiro<span> ─ web developer</span>
+            hiro<span>web developer</span>
           </Title>
           <p>
             {SITE_DESCRIPTION}
