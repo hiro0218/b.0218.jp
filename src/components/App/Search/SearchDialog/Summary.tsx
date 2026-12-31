@@ -19,7 +19,7 @@ export function Summary({ query, count, hasFailed }: SummaryProps) {
   if (count === 0) return null;
 
   const term = truncateQuery(query);
-  const progress = count === null ? `「${term}」を検索しています...` : `「${term}」の検索結果 ${count} 件`;
+  const progress = count === null ? `「${term}」を検索しています...` : `「${term}」の検索結果${count}件`;
 
   return <Root aria-hidden="true">{hasFailed ? SEARCH_LABELS.searchFailed : progress}</Root>;
 }

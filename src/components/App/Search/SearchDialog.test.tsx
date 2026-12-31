@@ -303,7 +303,7 @@ test('0 件の場合、一致する記事が無いことと Google 検索を結�
   expect(screen.getByText('zz&qq').closest('p')?.textContent).toBe('「zz&qq」に一致する記事はありません');
   expect(screen.queryByRole('listbox')).toBeNull();
   expect(screen.queryByText('Enter')).toBeNull();
-  expect(screen.queryByText('「zz&qq」の検索結果 0 件')).toBeNull();
+  expect(screen.queryByText('「zz&qq」の検索結果0件')).toBeNull();
   const googleLink = screen.getByRole('link', { name: 'Google で「zz&qq」を検索（外部サイト）' });
   expect(googleLink.getAttribute('target')).toBe('_blank');
   const url = new URL(googleLink.getAttribute('href') ?? '');
@@ -362,7 +362,7 @@ test('検索結果の件数と検索語を、画面と読み上げの領域に 1
   const status = screen.getByRole('status');
   expect(status.textContent).toBe('2件の検索結果が見つかりました。「css」の検索結果です。');
   expect(status.className).toContain('sr-only');
-  expect(screen.getByText('「css」の検索結果 2 件').getAttribute('aria-hidden')).toBe('true');
+  expect(screen.getByText('「css」の検索結果2件').getAttribute('aria-hidden')).toBe('true');
 });
 
 test('続けて入力した場合、件数は打鍵ごとに読み上げず、入力が 300ms 止まってから最後の語の分だけ読み上げる', () => {
