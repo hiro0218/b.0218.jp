@@ -17,7 +17,7 @@ export function HomeHero() {
           <p>
             {SITE_DESCRIPTION}
             <br />
-            <Link href="/about">about</Link>
+            <Link href="/about">このサイトについて</Link>
           </p>
         </Body>
       </div>
