@@ -197,6 +197,7 @@ const paginationControlBaseStyle = css`
   &:disabled {
     pointer-events: none;
     cursor: not-allowed;
+    opacity: 0.4;
   }
 `;
 

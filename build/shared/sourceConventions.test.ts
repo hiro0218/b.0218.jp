@@ -1,5 +1,6 @@
 import { lstatSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
+import postcss, { type Declaration, type Rule } from 'postcss';
 import ts from 'typescript';
 import { unstable_readConfig } from 'wrangler';
 import {
@@ -270,6 +271,41 @@ describe('CSS テンプレート', () => {
     });
 
     expect(nested).toEqual([]);
+  });
+});
+
+/** `text` の規則のうち、セレクタが `selector` に当たるもの。入れ子の規則の宣言にも、walkDecls で届く */
+function rulesMatching(text: string, selector: RegExp): Rule[] {
+  const rules: Rule[] = [];
+  // テンプレートは、前後のバッククォートを除いて解析する
+  postcss.parse(text.startsWith('`') ? text.slice(1, -1) : text).walkRules(selector, (rule) => {
+    rules.push(rule);
+  });
+
+  return rules;
+}
+
+function hasDeclaration(rule: Rule, property: string | RegExp, match: (declaration: Declaration) => boolean) {
+  let isFound = false;
+  rule.walkDecls(property, (declaration) => {
+    isFound ||= match(declaration);
+  });
+
+  return isFound;
+}
+
+describe('状態の見た目', () => {
+  test('無効の操作（:disabled・aria-disabled）の規則は、opacity で薄くする(有効な操作と同じ濃さのままだと、押せるように見えるため)', () => {
+    const disabledRules = styleTexts.flatMap(({ file, text }) =>
+      rulesMatching(text, /:disabled|\[aria-disabled=['"]true['"]\]/).map((rule) => ({ file, rule })),
+    );
+
+    const undimmed = disabledRules
+      .filter(({ rule }) => !hasDeclaration(rule, 'opacity', () => true))
+      .map(({ file }) => file);
+
+    expect(disabledRules.length).toBeGreaterThan(0);
+    expect(undimmed).toEqual([]);
   });
 });
 

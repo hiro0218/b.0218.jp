@@ -1,7 +1,7 @@
 import { css } from '@/ui/styled';
 
 /**
- * `link-style--hover-effect` の class と一緒に付ける。hover の面（::before）はその class が描き、ここでは面の形（円）と、`data-active='true'` のときに面を強制して出す指定（IconButton だけが使う）だけを決める。
+ * `link-style--hover-effect` の class と一緒に付ける。hover の面（::before）はその class が描き、ここでは面の形（円）と、`data-active='true'` のときに面を強制して出す指定（IconButton だけが使う）、無効のときに面を出さない指定だけを決める。
  * IconButton（`<button>`）と IconLink（`<a>`）が共有する。
  */
 export const iconControl = css`
@@ -29,8 +29,14 @@ export const iconControl = css`
     transform: scale(0.96);
   }
 
+  /* 無効のボタンを、有効なボタンと同じ濃さのままにせず、hover の面も出さない。どちらも、押せるように見えるため */
   &:disabled {
     cursor: not-allowed;
+    opacity: 0.4;
+
+    &::before {
+      display: none;
+    }
   }
 
   &[data-active='true']::before {
