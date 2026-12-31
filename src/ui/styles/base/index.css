@@ -19,6 +19,14 @@
   --tap-target: var(--sizes-touch-target);
   --tap-target-inline: var(--spacing-500);
 
+  /* hover と押下の面。部品ごとに色を書かず、この 2 つを background-image に重ねる。濃さが部品ごとにずれるため。
+     background-color にしない。自分の面（background-color）を持つ部品では、面を置き換えずに上へ重ねるため。
+     -color の 2 つは、面を擬似要素で描く部品（followingSurface）だけが background-color に使う */
+  --state-layer-hover-color: var(--colors-gray-a-75);
+  --state-layer-active-color: var(--colors-gray-a-300);
+  --state-layer-hover: linear-gradient(var(--state-layer-hover-color), var(--state-layer-hover-color));
+  --state-layer-active: linear-gradient(var(--state-layer-active-color), var(--state-layer-active-color));
+
   --control-padding-inline: var(--spacing-300);
   --link-padding-inline: var(--spacing-100);
 
@@ -338,10 +346,8 @@ thead {
 
 tbody {
   tr {
-    transition: background-color var(--transition-slow);
-
     &:hover {
-      background-color: var(--colors-gray-a-100);
+      background-image: var(--state-layer-hover);
     }
   }
 }

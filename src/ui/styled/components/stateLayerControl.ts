@@ -40,11 +40,11 @@ export const iconOnlyControl = css`
  */
 export const stateLayer = css`
   &:hover {
-    background-image: linear-gradient(var(--colors-gray-a-75), var(--colors-gray-a-75));
+    background-image: var(--state-layer-hover);
   }
 
   &:active {
-    background-image: linear-gradient(var(--colors-gray-a-300), var(--colors-gray-a-300));
+    background-image: var(--state-layer-active);
   }
 `;
 

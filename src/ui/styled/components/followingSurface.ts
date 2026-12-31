@@ -25,7 +25,7 @@ export const followingSurface = css`
       position-anchor: --following-surface-item;
       pointer-events: none;
       content: '';
-      background-color: var(--colors-gray-a-75);
+      background-color: var(--state-layer-hover-color);
       border-radius: var(--radii-md);
       transition:
         top var(--transition-slow),
@@ -52,7 +52,7 @@ export const followingSurface = css`
     }
 
     &:has(> :active)::after {
-      background-color: var(--colors-gray-a-300);
+      background-color: var(--state-layer-active-color);
     }
 
     /* hover 中は、hover した項目以外を追随の基準にしない。キーボードの焦点が別の項目に残っていると、hover を無視してその項目へ追随するため */

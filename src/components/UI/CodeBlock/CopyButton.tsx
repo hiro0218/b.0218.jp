@@ -7,6 +7,7 @@ import { CopyFeedbackIcon } from '@/components/UI/CopyFeedbackIcon';
 import { isCopyResultState, useClipboardCopy } from '@/hooks/useClipboardCopy';
 import { ICON_SIZE_SM } from '@/ui/iconSizes';
 import { styled } from '@/ui/styled';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 export function CopyButton() {
   const { state, label, copy } = useClipboardCopy('コードをコピー');
@@ -21,6 +22,7 @@ export function CopyButton() {
   return (
     <>
       <Button
+        className={stateLayer}
         aria-disabled={state === 'copying' || state === 'unsupported' || undefined}
         aria-label={label}
         // data-slot を外さない。CodeBlock.tsx の hover の規則が、この属性でボタンを選んで表示にするため（外すと、マウスでボタンが出なくなる）
@@ -49,13 +51,7 @@ const Button = styled.button`
   background-color: var(--colors-white);
   border-radius: var(--radii-sm);
   opacity: 0;
-  transition:
-    background-color var(--transition-normal),
-    opacity var(--transition-fast);
-
-  &:hover {
-    background-color: var(--colors-gray-50);
-  }
+  transition: opacity var(--transition-fast);
 
   &:focus-visible {
     outline: var(--border-widths-medium) solid transparent;
@@ -63,7 +59,7 @@ const Button = styled.button`
     box-shadow: var(--focus-ring-shadow);
     opacity: 1;
     /* 焦点で出すときはフェードさせない。キーボードの操作の結果を遅らせるため */
-    transition: background-color var(--transition-normal);
+    transition: none;
   }
 
   &[aria-disabled='true'] {

@@ -126,20 +126,17 @@ const Root = styled.nav`
     }
 
     &:hover {
-      background-color: var(--colors-gray-a-75);
+      background-image: var(--state-layer-hover);
     }
 
     &:active {
+      background-image: var(--state-layer-active);
       transform: scale(0.98);
     }
 
     &[aria-current='true'] {
       color: var(--colors-gray-900);
       background-color: var(--colors-gray-a-100);
-
-      &:hover {
-        background-color: var(--colors-gray-a-100);
-      }
     }
   }
 
@@ -161,7 +158,6 @@ const Details = styled.details`
   /* 白い箱と枠線で囲まない。面の濃さは、押せないタグ（postTagAnchor の span）と同じにする。枠線の箱は、タグやコードの面と別の種類の部品に見えるため */
   background-color: var(--colors-gray-a-75);
   border-radius: var(--radii-md);
-  transition: background-color var(--transition-slow);
 
   /* 初期値の開きを遷移させない。読み手が操作していないのに目次が伸びるため */
   &:not([data-ready])::details-content {
@@ -170,10 +166,10 @@ const Details = styled.details`
 
   &:not([open]) {
     &:hover {
-      background-color: var(--colors-gray-a-100);
+      background-image: var(--state-layer-hover);
     }
     &:active {
-      background-color: var(--colors-gray-a-200);
+      background-image: var(--state-layer-active);
     }
   }
 
@@ -193,7 +189,7 @@ const Details = styled.details`
     &:not([open]) {
       &:hover,
       &:active {
-        background-color: transparent;
+        background-image: none;
       }
     }
   }
@@ -246,10 +242,13 @@ const Summary = styled.summary`
     color: var(--colors-gray-900);
     letter-spacing: var(--letter-spacings-md);
     border-radius: var(--radii-md);
-    transition: background-color var(--transition-fast);
 
     &:hover {
-      background-color: var(--colors-gray-a-75);
+      background-image: var(--state-layer-hover);
+    }
+
+    &:active {
+      background-image: var(--state-layer-active);
     }
   }
 `;

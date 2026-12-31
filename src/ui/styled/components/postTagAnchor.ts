@@ -19,11 +19,11 @@ export const postTagAnchor = css`
     background-color: var(--colors-gray-a-100);
 
     &:hover {
-      background-color: var(--colors-gray-a-200);
+      background-image: var(--state-layer-hover);
     }
 
     &:active {
-      background-color: var(--colors-gray-a-300);
+      background-image: var(--state-layer-active);
     }
   }
 `;

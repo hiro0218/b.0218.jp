@@ -3,6 +3,7 @@ import { GitHubLogo } from '@/ui/icons/GitHubLogo';
 import { ICON_SIZE_SM } from '@/ui/iconSizes';
 import { css, cx } from '@/ui/styled';
 import { externalLinkMark } from '@/ui/styled/components/externalLinkMark';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 type Props = {
   slug: string;
@@ -23,10 +24,10 @@ export function PostEdit({ slug }: Props) {
           title={<GitHubLogo height={ICON_SIZE_SM} width={ICON_SIZE_SM} />}
           triggerLabel="GitHub のメニューを開く"
         >
-          <a className={cx(externalLinkMark, anchorStyle)} href={editUrl} rel="noreferrer" target="_blank">
+          <a className={cx(stateLayer, externalLinkMark, anchorStyle)} href={editUrl} rel="noreferrer" target="_blank">
             Edit on GitHub
           </a>
-          <a className={cx(externalLinkMark, anchorStyle)} href={rawUrl} rel="noreferrer" target="_blank">
+          <a className={cx(stateLayer, externalLinkMark, anchorStyle)} href={rawUrl} rel="noreferrer" target="_blank">
             View raw file on GitHub
           </a>
         </DropdownMenu>
@@ -42,12 +43,4 @@ const insetStyle = css`
 
 const anchorStyle = css`
   font-size: var(--font-sizes-sm);
-
-  &:hover {
-    background-color: var(--colors-gray-a-100);
-  }
-
-  &:active {
-    background-color: var(--colors-gray-a-200);
-  }
 `;

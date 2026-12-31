@@ -283,7 +283,7 @@
     &:not([open]) {
       summary {
         &:hover {
-          background-color: var(--colors-gray-100);
+          background-image: var(--state-layer-hover);
         }
       }
     }

@@ -7,6 +7,7 @@ import { Tooltip } from '@/components/UI/Tooltip';
 import { MAIN_CONTENT_ID } from '@/constants';
 import { getScrollBehavior } from '@/lib/browser/smoothScroll';
 import { styled } from '@/ui/styled';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 const SHOW_AFTER_SCROLL_PX = 120;
 
@@ -31,6 +32,7 @@ export const PageScroll = () => {
     <Root data-is-shown={isHeaderShown && isScrolled}>
       <Tooltip position="top" text="ページトップへ">
         <Button
+          className={stateLayer}
           aria-label="ページトップへ"
           data-floating={isFloating}
           onAnimationEnd={() => setIsFloating(false)}
@@ -78,12 +80,10 @@ const Button = styled.button`
   background-color: var(--colors-gray-a-100);
   border: none;
   border-radius: var(--radii-full);
-  transition:
-    background-color var(--transition-slow),
-    transform var(--transition-fast);
+  transition: transform var(--transition-fast);
 
   @media (prefers-reduced-motion: reduce) {
-    transition: background-color var(--transition-slow);
+    transition: none;
   }
 
   svg {
@@ -100,10 +100,6 @@ const Button = styled.button`
     }
   }
 
-  &:hover {
-    background-color: var(--colors-gray-a-200);
-  }
-
   /* :hover の間だけ動かさない。途中でポインタが外れると最初の位置へ跳び、乗せ直すたびに最初からやり直すため */
   &[data-floating='true'] {
     @media (prefers-reduced-motion: no-preference) {
@@ -114,7 +110,6 @@ const Button = styled.button`
   }
 
   &:active {
-    background-color: var(--colors-gray-a-300);
     transform: scale(0.96);
   }
 `;
