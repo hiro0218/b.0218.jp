@@ -47,7 +47,7 @@ const Root = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: var(--spacing-100) var(--spacing-300);
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-900);
   background-color: var(--colors-gray-a-75);
@@ -79,7 +79,7 @@ const KeyHints = styled.div`
     min-width: var(--sizes-icon-sm);
     height: var(--sizes-icon-sm);
     padding: var(--spacing-75);
-    font-size: var(--font-sizes-xs);
+    font-size: var(--font-sizes-sm);
     background-color: var(--colors-gray-a-75);
     border-radius: var(--radii-sm);
   }

@@ -14,7 +14,7 @@ export const shikiCss = defineGlobalStyles({
     content: 'attr(data-language)',
     marginBottom: 'var(--spacing-75)',
     display: 'block',
-    fontSize: 'var(--font-sizes-xs)',
+    fontSize: 'var(--font-sizes-sm)',
     color: 'var(--colors-gray-700)',
     pointerEvents: 'none',
   },

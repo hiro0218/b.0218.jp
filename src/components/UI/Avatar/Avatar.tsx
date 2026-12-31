@@ -62,7 +62,7 @@ const imageStyle = css`
 const fallbackStyle = css`
   display: grid;
   place-items: center;
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   font-weight: var(--font-weights-bold);
   color: var(--colors-gray-800);
 `;

@@ -40,7 +40,7 @@ export const storySurfaceClass = css`
 
 const specimenMetaClass = css`
   font-family: var(--fonts-family-monospace);
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   line-height: var(--line-heights-xs);
   color: var(--colors-gray-800);
   text-transform: lowercase;

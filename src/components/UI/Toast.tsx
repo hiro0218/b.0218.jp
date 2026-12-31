@@ -57,7 +57,7 @@ const Root = styled.div`
   z-index: var(--z-index-base);
   visibility: hidden;
   padding: var(--spacing-100) var(--spacing-300);
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   color: var(--colors-dark-foregrounds);
   white-space: nowrap;
   pointer-events: none;

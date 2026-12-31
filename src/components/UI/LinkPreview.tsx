@@ -105,7 +105,7 @@ const BodyDescription = styled.span`
 const BodyUrl = styled.span`
   display: block;
   margin-top: var(--spacing-100);
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-700);
 `;

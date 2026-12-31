@@ -11,7 +11,6 @@ const fontSizesValues: TokenValues<'fontSizes'> = {
   h6: { value: pxToRem(getFontSizeStep(3)) },
   // 狭い画面の下限を、h2 との比 1.3 を保つ 34px 以上にしない。記事の題名が何行にも折り返し、本文が最初の画面に入りにくいため
   display: { value: clampFontSize(getFontSizeStep(15), getFontSizeStep(10)) },
-  xs: { value: pxToRem(getFontSizeStep(1)) },
   sm: { value: pxToRem(getFontSizeStep(2)) },
   md: { value: pxToRem(getFontSizeStep(3)) },
   lg: { value: pxToRem(getFontSizeStep(4)) },

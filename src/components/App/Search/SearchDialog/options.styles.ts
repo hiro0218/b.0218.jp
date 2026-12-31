@@ -65,7 +65,7 @@ export const matchedTagStyle = css`
   flex-shrink: 0;
   gap: var(--spacing-75);
   align-items: center;
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   color: var(--colors-gray-700);
 `;
 
