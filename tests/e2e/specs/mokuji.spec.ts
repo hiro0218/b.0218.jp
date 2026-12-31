@@ -108,3 +108,37 @@ test('列が 1 つの幅で目次を開いた場合、枠線のない面の中�
   expect(backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   expect(itemLeft).toBe(labelLeft);
 });
+
+test('列が 1 つの幅で目次を開いた場合、項目から面の縁までを、左と下で同じにする', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(POST_WITH_HEADINGS);
+  const details = getTocDetails(page);
+  // effect が終わる前に押さない。effect が開閉の初期値を決め直し、開いた目次が閉じるため
+  await expect(details).toHaveAttribute('data-ready');
+  await details.locator('summary').click();
+  await expect(details).toHaveAttribute('open');
+
+  const links = details.getByRole('link');
+  const readInsets = async () => {
+    const surface = await details.boundingBox();
+    const first = await links.first().boundingBox();
+    const last = await links.last().boundingBox();
+    if (!surface || !first || !last) {
+      return null;
+    }
+
+    return {
+      left: Math.round(first.x - surface.x),
+      bottom: Math.round(surface.y + surface.height - (last.y + last.height)),
+    };
+  };
+
+  // 開いた直後に測らない。開く動きの途中は、面の高さが足りないため
+  await expect
+    .poll(async () => {
+      const insets = await readInsets();
+
+      return insets && insets.bottom - insets.left;
+    })
+    .toBe(0);
+});

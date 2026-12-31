@@ -255,8 +255,9 @@ const Summary = styled.summary`
 
 const DetailsContent = styled.div`
   & > ol {
-    /* 左右を Summary と同じ spacing-300 にしない。項目の padding（spacing-100）が加わり、項目の文字が「目次」の文字より右にずれるため */
-    padding: 0 var(--spacing-100) var(--spacing-300);
+    /* 左右を Summary と同じ spacing-300 にしない。項目の padding（spacing-100）が加わり、項目の文字が「目次」の文字より右にずれるため。
+       下も spacing-300 にしない。項目の上下の padding が加わり、文字から面の縁までが、下だけ上と左より広くなるため */
+    padding: 0 var(--spacing-100) var(--spacing-100);
     margin: 0;
   }
 
