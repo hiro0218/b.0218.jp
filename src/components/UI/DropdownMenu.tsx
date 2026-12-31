@@ -5,7 +5,9 @@ import { useId } from 'react';
 
 import { IconButton } from '@/components/UI/IconButton';
 import { useDisclosure } from '@/hooks/useDisclosure';
+import { cx } from '@/ui/styled';
 import { disclosurePanel } from '@/ui/styled/components/disclosurePanel';
+import { followingSurface } from '@/ui/styled/components/followingSurface';
 
 import { Content, Root, triggerAnchorStyle } from './DropdownMenu/styles';
 
@@ -19,7 +21,7 @@ export type DropdownMenuProps = {
    * 画面の左寄りに置くトリガーでは start にする。反転に頼ると、Firefox で開く濃淡が出ない
    */
   align?: 'start' | 'end';
-  /** メニュー内のリンク要素 */
+  /** メニュー内のリンク要素。hover の面は、未対応のブラウザで項目自身が描くので、各リンクに stateLayer を付ける */
   children: ReactNode;
 };
 
@@ -54,7 +56,7 @@ export function DropdownMenu({ title, triggerLabel, align = 'end', children }: D
         {title}
       </IconButton>
       <Content
-        className={disclosurePanel}
+        className={cx(followingSurface, disclosurePanel)}
         data-align={align}
         data-expanded={isExpanded}
         id={panelId}

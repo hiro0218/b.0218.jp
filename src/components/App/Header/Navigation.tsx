@@ -92,6 +92,7 @@ const Nav = styled.nav`
   gap: var(--navigation-link-gap);
 
   /* 開いたナビは、枠線や影を使わず、面（gray-75）で本文と区別する。
+     面・角・余白・項目の間隔を、UI/DropdownMenu/styles.ts の Content と片方だけ変えない。同じ見た目のパネルとしてそろえている。
      配置の指定を、開いている間（[data-expanded='true']）に絞らない。閉じる動きの間に static へ戻り、ヘッダーの行の中へ落ちるため */
   @media not all and (--isDesktop) {
     --navigation-link-gap: var(--spacing-75);
