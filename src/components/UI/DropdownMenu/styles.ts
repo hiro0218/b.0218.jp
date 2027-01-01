@@ -38,6 +38,7 @@ export const Content = styled.div`
 
   /* トリガーとの間隔を top で空けない。上下に反転したとき、下側にしか空かないため */
   margin-block: var(--spacing-100);
+  outline: var(--floating-surface-outline);
   background-color: var(--colors-white);
   border-radius: var(--radii-md);
   box-shadow: var(--shadows-md);

@@ -107,6 +107,7 @@ const Nav = styled.nav`
     padding: var(--spacing-75);
     overflow-y: auto;
     overscroll-behavior: contain;
+    outline: var(--floating-surface-outline);
     background-color: var(--colors-white);
     border-radius: var(--radii-md);
     box-shadow: var(--shadows-md);

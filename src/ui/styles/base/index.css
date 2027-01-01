@@ -35,6 +35,10 @@
   /* stylelint-disable-next-line custom-property-no-missing-var-function -- transition の対象として、変数の名前そのものを書く */
   --state-layer-transition: --state-layer-color var(--transition-fast);
 
+  /* 本文の上に浮く面の outline に使う（対象の面は DESIGN.md の Elevation & Depth にある）。
+     浮く面から外さない。強制カラーモードでは面の色と影が描かれず、透明の outline だけがシステムの色の枠として出るため */
+  --floating-surface-outline: var(--border-widths-thin) solid transparent;
+
   --control-padding-inline: var(--spacing-300);
   --link-padding-inline: var(--spacing-100);
 

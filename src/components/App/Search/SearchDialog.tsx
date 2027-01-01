@@ -277,6 +277,7 @@ const Surface = styled.div`
   max-height: inherit;
   overflow: auto;
   color: var(--colors-gray-900);
+  outline: var(--floating-surface-outline);
   background-color: var(--colors-body-background);
   border-radius: var(--radii-md);
 

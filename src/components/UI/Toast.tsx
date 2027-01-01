@@ -62,6 +62,7 @@ const Root = styled.div`
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+  outline: var(--floating-surface-outline);
   background-color: var(--colors-dark-backgrounds);
   border-radius: var(--radii-sm);
   opacity: 0;
