@@ -33,6 +33,7 @@ export function NotFoundContent({ posts }: Props) {
 }
 
 const PrimaryAnchorStyle = css`
+  position: relative;
   /* 幅を Stack いっぱいに伸ばさない。押せる範囲が、文字の無い右の余白まで広がるため */
   display: flex;
   align-items: center;
@@ -42,24 +43,37 @@ const PrimaryAnchorStyle = css`
   font-size: var(--font-sizes-sm);
   color: var(--colors-white);
   white-space: nowrap;
-  background-color: var(--colors-gray-800);
   border-radius: var(--radii-sm);
+  isolation: isolate;
 
-  &:hover {
+  /* 面をリンク自身に描かない。押下で縮めると、文字と押せる範囲まで縮むため */
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background-color: var(--colors-gray-800);
+    border-radius: inherit;
+    /* 動きを減らす設定でも、面の色は同じ時間で変える */
+    transition: background-color var(--transition-fast);
+  }
+
+  &:hover::before {
     background-color: var(--colors-gray-700);
   }
 
-  /* 動きを減らす設定でも、面の色は同じ時間で変える。a の既定の時間のままにしない */
-  transition: background-color var(--transition-fast);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* background-color と box-shadow を外さない。この宣言が a の既定の transition を置き換えるため */
-    transition:
-      background-color var(--transition-fast),
-      box-shadow var(--transition-slow),
-      transform var(--transition-fast);
+    &::before {
+      transition:
+        background-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
 
-    &:active {
+    &:active::before {
       transform: scale(0.97);
     }
   }

@@ -7,7 +7,6 @@ import { Tooltip } from '@/components/UI/Tooltip';
 import { MAIN_CONTENT_ID } from '@/constants';
 import { getScrollBehavior } from '@/lib/browser/smoothScroll';
 import { styled } from '@/ui/styled';
-import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 const SHOW_AFTER_SCROLL_PX = 120;
 
@@ -32,7 +31,6 @@ export const PageScroll = () => {
     <Root data-is-shown={isHeaderShown && isScrolled}>
       <Tooltip position="top" text="ページトップへ">
         <Button
-          className={stateLayer}
           aria-label="ページトップへ"
           data-floating={isFloating}
           onAnimationEnd={() => setIsFloating(false)}
@@ -69,6 +67,7 @@ const Root = styled.div`
 // 円の大きさは、アイコン + padding ではなく押せる大きさ（44px）で決め、幅によらず 44px で固定する。
 // padding で囲むと、アイコンの大きさ（デスクトップ 16px、モバイル 24px）に引きずられて、円が 48px・56px へ動くため
 const Button = styled.button`
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -77,14 +76,40 @@ const Button = styled.button`
   padding: 0;
   color: var(--colors-gray-900);
   cursor: pointer;
-  background-color: var(--colors-gray-a-100);
   border: none;
   border-radius: var(--radii-full);
+  isolation: isolate;
+
+  /* 面をボタン自身に描かない。押下で縮めると、アイコンと押せる範囲まで縮むため */
+  &::before {
+    /* inherit を外さない。この変数は継承しない登録なので、ボタンの hover と押下の色が面に届かなくなるため */
+    --state-layer-color: inherit;
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background-color: var(--colors-gray-a-100);
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
+    border-radius: inherit;
+  }
+
+  &:hover {
+    --state-layer-color: var(--state-layer-hover-color);
+  }
+
+  &:active {
+    --state-layer-color: var(--state-layer-active-color);
+  }
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      transform var(--transition-fast),
-      var(--state-layer-transition);
+    &::before {
+      transition: transform var(--transition-fast);
+    }
+
+    &:active::before {
+      transform: scale(0.96);
+    }
   }
 
   svg {
@@ -108,9 +133,5 @@ const Button = styled.button`
         animation: floatingFade var(--durations-slow) var(--easings-ease-out-expo) 0s;
       }
     }
-  }
-
-  &:active {
-    transform: scale(0.96);
   }
 `;

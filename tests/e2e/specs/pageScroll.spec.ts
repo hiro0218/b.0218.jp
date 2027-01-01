@@ -12,5 +12,5 @@ test('下へ読み進めてから上へ戻した場合、「ページトップ�
   const button = page.getByRole('button', { name: 'ページトップへ' });
   await expect(button).toBeVisible();
   // 不透明な色の計算値は rgb()、半透明は rgba() になる
-  await expect(button).toHaveCSS('background-color', /^rgb\(/);
+  await expect(button).toHaveCSS('background-color', /^rgb\(/, { pseudo: 'before' });
 });

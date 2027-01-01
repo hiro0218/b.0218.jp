@@ -105,6 +105,7 @@ const Root = styled.nav`
   }
 
   a {
+    position: relative;
     display: flex;
     align-items: center;
     min-height: var(--tap-target);
@@ -113,20 +114,11 @@ const Root = styled.nav`
     color: var(--colors-gray-700);
     /* 列を広げない。列の幅は、記事の幅を削らずに余った分で決まるため */
     word-break: auto-phrase;
-    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
     border-radius: var(--radii-md);
+    isolation: isolate;
     transition:
       color var(--transition-fast),
-      background-color var(--transition-fast),
-      transform var(--transition-fast),
       var(--state-layer-transition);
-
-    @media (prefers-reduced-motion: reduce) {
-      transition:
-        color var(--transition-fast),
-        background-color var(--transition-fast),
-        var(--state-layer-transition);
-    }
 
     &:hover {
       --state-layer-color: var(--state-layer-hover-color);
@@ -134,12 +126,40 @@ const Root = styled.nav`
 
     &:active {
       --state-layer-color: var(--state-layer-active-color);
-      transform: scale(0.98);
     }
 
     &[aria-current='true'] {
       color: var(--colors-gray-900);
-      background-color: var(--colors-gray-a-100);
+    }
+  }
+
+  /* 面をリンク自身に描かない。押下で縮めると、文字と押せる範囲まで縮むため */
+  a::before {
+    /* inherit を外さない。この変数は継承しない登録なので、リンクの hover と押下の色が面に届かなくなるため */
+    --state-layer-color: inherit;
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
+    border-radius: inherit;
+    transition: background-color var(--transition-fast);
+  }
+
+  a[aria-current='true']::before {
+    background-color: var(--colors-gray-a-100);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a::before {
+      transition:
+        background-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    a:active::before {
+      transform: scale(0.98);
     }
   }
 

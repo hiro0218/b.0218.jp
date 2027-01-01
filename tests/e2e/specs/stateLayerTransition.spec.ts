@@ -14,10 +14,13 @@ for (const route of PAGE_ROUTES) {
         // hover していない間の層。--state-layer-color の初期値（transparent）の gradient になる
         const restingLayer = 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))';
         const layeredElements = elements.filter((element) => {
-          const style = getComputedStyle(element);
+          // 面を ::before に描く部品も数える。層の色は要素から継承するので、遷移は要素の側で確かめる
+          const isLayered = [undefined, '::before'].some(
+            (pseudo) => getComputedStyle(element, pseudo).backgroundImage === restingLayer,
+          );
 
           // pointer-events: none の要素は数えない。hover できず、面が出ないため（ページ送りの現在地）
-          return style.backgroundImage === restingLayer && style.pointerEvents !== 'none';
+          return isLayered && getComputedStyle(element).pointerEvents !== 'none';
         });
 
         return {

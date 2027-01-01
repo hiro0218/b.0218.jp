@@ -97,28 +97,43 @@ const AnchorStyle = css`
   font-variant-numeric: tabular-nums;
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-700);
-  background-color: var(--colors-gray-a-50);
   border-radius: var(--radii-sm);
   isolation: isolate;
-  transition:
-    color var(--transition-normal),
-    background-color var(--transition-normal),
-    transform var(--transition-normal);
+  transition: color var(--transition-normal);
 
-  @media (prefers-reduced-motion: reduce) {
-    transition:
-      color var(--transition-normal),
-      background-color var(--transition-normal);
+  /* 面（::before）と棒（::after）をリンク自身に描かない。押下で縮めると、文字と押せる範囲まで縮むため */
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    border-radius: inherit;
+    transition: background-color var(--transition-normal);
   }
 
   &::before {
-    position: absolute;
-    inset: 0 auto 0 0;
-    z-index: -1;
-    width: var(--percent);
-    content: '';
+    background-color: var(--colors-gray-a-50);
+  }
+
+  /* 棒の長さを width で決めない。縮む中心が面とずれ、押したときに棒だけ左へ寄るため */
+  &::after {
     background-color: var(--fill);
-    transition: background-color var(--transition-normal);
+    clip-path: inset(0 calc(100% - var(--percent)) 0 0);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before,
+    &::after {
+      transition:
+        background-color var(--transition-normal),
+        transform var(--transition-normal);
+    }
+
+    &:active::before,
+    &:active::after {
+      transform: scale(0.98);
+    }
   }
 
   & > [data-part='year'] {
@@ -149,6 +164,9 @@ const AnchorStyle = css`
     --fill: var(--colors-gray-a-200);
 
     color: var(--colors-gray-900);
+  }
+
+  &:hover::before {
     background-color: var(--colors-gray-a-75);
   }
 
@@ -156,19 +174,25 @@ const AnchorStyle = css`
     --fill: var(--colors-gray-300);
 
     color: var(--colors-gray-900);
+  }
+
+  &:active::before {
     background-color: var(--colors-gray-a-100);
-    transform: scale(0.98);
   }
 
   &:focus-visible {
     --fill: var(--colors-gray-300);
 
     color: var(--colors-gray-900);
-    background-color: var(--colors-gray-a-100);
     transition: none;
   }
 
   &:focus-visible::before {
+    background-color: var(--colors-gray-a-100);
+  }
+
+  &:focus-visible::before,
+  &:focus-visible::after {
     transition: none;
   }
 `;
