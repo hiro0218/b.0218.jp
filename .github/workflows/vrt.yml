@@ -62,7 +62,7 @@ jobs:
       - name: Download baseline snapshots from master
         if: github.event_name == 'pull_request'
         background: true
-        uses: dawidd6/action-download-artifact@v24
+        uses: dawidd6/action-download-artifact@v28
         with:
           workflow: vrt.yml
           branch: master
