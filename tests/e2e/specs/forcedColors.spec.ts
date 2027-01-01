@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { waitForHydration } from '../helpers/hydration';
+import { PAGE_ROUTES } from '../helpers/pageRoutes';
 import { openSearchDialogByTrigger } from '../helpers/searchDialog';
 
 const NAV_LINK = { name: 'ヘッダーのナビ', path: '/', selector: 'nav[aria-label="ヘッダー"] a' };
@@ -115,5 +116,54 @@ for (const { name, open } of FLOATING_SURFACES) {
 
     await expect(surface).toBeVisible();
     await expect(surface).toHaveCSS('outline-color', TRANSPARENT);
+  });
+}
+
+// 操作を名前で並べない。後から足した操作が検査から漏れるため
+for (const path of PAGE_ROUTES) {
+  test(`強制カラーモードで ${path} の操作へキーボードの焦点を移した場合、枠を出す`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto(path);
+    await waitForHydration(page);
+    // Tab を押さずに focus() しない。キーボードで操作している間だけ、focus() で移した焦点が :focus-visible に当たるため
+    await page.keyboard.press('Tab');
+
+    const { count, unringed } = await page
+      .getByRole('link')
+      .or(page.getByRole('button'))
+      .or(page.locator('summary'))
+      .evaluateAll((elements) => {
+        // 操作自身の枠だけを見ない。一覧の行は、操作の代わりに祖先が枠を出すため
+        const countRings = (element: Element) => {
+          let rings = 0;
+          for (let node: Element | null = element, depth = 0; node && depth < 4; node = node.parentElement, depth++) {
+            const { outlineStyle, outlineWidth } = getComputedStyle(node);
+            if (outlineStyle !== 'none' && Number.parseFloat(outlineWidth) > 0) rings += 1;
+          }
+
+          return rings;
+        };
+        const unringed: string[] = [];
+        let count = 0;
+        // 最初の Tab の焦点を残さない。焦点の載った操作（スキップリンク）は、枠のある状態が基準になるため
+        (document.activeElement as HTMLElement | null)?.blur();
+
+        for (const element of elements) {
+          const ringsAtRest = countRings(element);
+          element.focus({ preventScroll: true });
+          // 無効のボタンは数えない。焦点を受けないため
+          if (document.activeElement !== element) continue;
+          count += 1;
+          if (!element.matches(':focus-visible') || countRings(element) <= ringsAtRest) {
+            unringed.push(element.ariaLabel || element.textContent?.trim().slice(0, 20) || element.tagName);
+          }
+          element.blur();
+        }
+
+        return { count, unringed };
+      });
+
+    expect(count).toBeGreaterThan(0);
+    expect(unringed).toEqual([]);
   });
 }

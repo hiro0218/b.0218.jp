@@ -48,8 +48,10 @@
     }
   }
 
+  /* outline を 0 にせず、透明のまま影と同じ内側に残す。強制カラーモードでは影が描かれず、透明の outline だけがシステムの色の枠として出るため */
   &:focus-visible {
-    outline: 0;
+    outline: var(--border-widths-medium) solid transparent;
+    outline-offset: calc(var(--border-widths-medium) * -1);
     box-shadow: inset 0 0 0 var(--border-widths-medium) var(--colors-focus-ring);
   }
 }
