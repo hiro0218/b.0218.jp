@@ -40,7 +40,7 @@ export const Content = styled.div`
   margin-block: var(--spacing-100);
   outline: var(--floating-surface-outline);
   background-color: var(--colors-white);
-  border-radius: var(--radii-md);
+  border-radius: var(--radii-sm);
   box-shadow: var(--shadows-md);
 
   /* transform-origin は指定しない。反転後の向きは CSS から判定できないため、向きに依存しない初期値（中央）を起点にする。 */
@@ -56,7 +56,13 @@ export const Content = styled.div`
     min-height: var(--control-min-size);
     padding-inline: var(--control-padding-inline);
     line-height: var(--line-heights-lg);
-    border-radius: var(--radii-md);
+    border-radius: var(--radii-sm);
+  }
+
+  /* 項目と追随の面（followingSurface）の角丸を、パネルの角丸より大きくしない。内側のほうが丸いと、パネルの角と形がそろわないため。
+     & だけで書かない。followingSurface の指定と詳細度が並び、どちらが勝つかが CSS の出力順で決まるため */
+  &:is(div)::after {
+    border-radius: var(--radii-sm);
   }
 
   /*

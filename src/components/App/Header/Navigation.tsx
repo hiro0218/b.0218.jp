@@ -109,12 +109,18 @@ const Nav = styled.nav`
     overscroll-behavior: contain;
     outline: var(--floating-surface-outline);
     background-color: var(--colors-white);
-    border-radius: var(--radii-md);
+    border-radius: var(--radii-sm);
     box-shadow: var(--shadows-md);
     transform-origin: top right;
 
     > a {
       justify-content: flex-start;
+      border-radius: var(--radii-sm);
+    }
+
+    /* & だけで書かない。followingSurface の指定と詳細度が並び、どちらが勝つかが CSS の出力順で決まるため */
+    &:is(nav)::after {
+      border-radius: var(--radii-sm);
     }
 
     /* inert（disclosurePanel）だけで隠さない。サーバーは画面幅を知らず、inert を付けられないため、読み込みの途中に一瞬現れる。
