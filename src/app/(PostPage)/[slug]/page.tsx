@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { getPostPageData } from '@/app/(PostPage)/[slug]/_lib/services/getPostPageData';
 import { getMetadata } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
-import { pageSections } from '@/components/Page/_shared/pageSections';
 import { ARCHIVE_LINK, PostSection } from '@/components/Page/_shared/PostSection';
 import { TagSection } from '@/components/Page/_shared/TagSection';
 import { PostActions } from '@/components/Page/Post/Actions';
@@ -14,6 +13,7 @@ import { PostLikes } from '@/components/Page/Post/Likes';
 import { PostArticle } from '@/components/Page/Post/PostArticle';
 import { PostShare } from '@/components/Page/Post/Share';
 import { Alert } from '@/components/UI/Alert';
+import { Stack } from '@/components/UI/Layout/Stack';
 import { AUTHOR_NAME, AUTHOR_URL, BRIDGY_FED_URL } from '@/constants';
 import { buildId } from '@/lib/config/environment';
 import { getBlogPostingStructured, getBreadcrumbStructured, getDescriptionText } from '@/lib/domain/json-ld';
@@ -84,7 +84,7 @@ export default async function Page({ params }: { params: Params }) {
   return (
     <>
       <StructuredData data={[getBlogPostingStructured(post, popularity), getBreadcrumbStructured(post)]} />
-      <div className={pageSections}>
+      <Stack gap="section">
         <PostArticle className="h-entry">
           {/* Bridgy Fed が ActivityPub へ変換する際に読む microformats2 プロパティ */}
           <div hidden>
@@ -112,7 +112,7 @@ export default async function Page({ params }: { params: Params }) {
             <PostLikes url={permalink} />
           </PostActions>
         </PostArticle>
-        <footer className={pageSections}>
+        <Stack as="footer" gap="section">
           {/* 関連記事を関連タグより前に置く。本文を読み終えた読み手が、次の記事へ進むまでのスクロールを短くするため */}
           <PostSection as="aside" heading="関連記事" posts={similarPost} />
           <TagSection as="aside" heading="関連タグ" tags={similarTags} />
@@ -131,8 +131,8 @@ export default async function Page({ params }: { params: Params }) {
             />
           )}
           <PostSection as="aside" heading="最新記事" link={ARCHIVE_LINK} posts={fallbackPosts} />
-        </footer>
-      </div>
+        </Stack>
+      </Stack>
     </>
   );
 }

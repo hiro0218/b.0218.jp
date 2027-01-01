@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { pageSections } from '@/components/Page/_shared/pageSections';
 import { ARCHIVE_LINK, PostSection } from '@/components/Page/_shared/PostSection';
 import { SectionInner } from '@/components/UI/Layout/SectionInner';
 import { Stack } from '@/components/UI/Layout/Stack';
@@ -15,8 +14,8 @@ export function NotFoundContent({ posts }: Props) {
   // 見出しと案内を中央に寄せず、内側に padding も足さない。ほかのページの見出し・下の一覧と左端をそろえるため
   return (
     <SectionInner size="default">
-      <div className={pageSections}>
-        <Stack gap={700}>
+      <Stack gap="section">
+        <Stack gap="title">
           <Title paragraph="お探しのページは見つかりませんでした">404</Title>
           <Stack gap={400}>
             <p>URLが変更・削除された可能性があります。</p>
@@ -27,7 +26,7 @@ export function NotFoundContent({ posts }: Props) {
         </Stack>
         {/* 見出しを省かない。省くと、何の一覧かが 404 の案内の下で分からないため */}
         <PostSection heading="最新記事" link={ARCHIVE_LINK} posts={posts} />
-      </div>
+      </Stack>
     </SectionInner>
   );
 }

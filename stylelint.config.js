@@ -203,8 +203,6 @@ const VALUE_EXCEPTIONS = {
   'src/components/Page/Home/Hero.tsx': [DISPLAY_WEIGHT, DISPLAY_SIZE],
   'src/components/Page/Post/Header.tsx': [DISPLAY_WEIGHT, DISPLAY_SIZE, PALT],
   'src/components/UI/Title.tsx': [DISPLAY_SIZE],
-  // layout primitive の gap の対応表。1000 の段を値として受ける
-  'src/ui/styled/atomic/spacing.ts': [SECTION_SPACING],
 };
 
 function disallowedValuesWithout(exempt) {

@@ -33,7 +33,7 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
   return (
     <>
       {years.map(({ year, postCount }) => (
-        <Stack as="section" gap={700} key={year}>
+        <Stack as="section" gap="title" key={year}>
           <Heading
             as="h2"
             className={yearHeadingStyle}

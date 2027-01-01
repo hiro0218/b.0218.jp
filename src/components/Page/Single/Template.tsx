@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import { StructuredData } from '@/components/Functional/StructuredData';
 import { parser } from '@/components/Page/_shared/HTMLParser';
-import { titleSection } from '@/components/Page/_shared/pageSections';
+import { Stack } from '@/components/UI/Layout/Stack';
 import { Title } from '@/components/UI/Title';
 import {
   getAboutPageStructured,
@@ -36,10 +36,10 @@ export function SingleTemplate({ slug }: { slug: PageSlug }) {
   return (
     <>
       <StructuredData data={JSON_LD[slug](config)} />
-      <div className={titleSection}>
+      <Stack gap="title">
         <Title paragraph={config.description}>{config.title}</Title>
         <article className={cx('post-content', articleStyle)}>{parser(page.content)}</article>
-      </div>
+      </Stack>
     </>
   );
 }

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { getMetadata } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
-import { pageSections, titleSection } from '@/components/Page/_shared/pageSections';
 import { ArchiveTimelinesByYear } from '@/components/Page/Archive/ArchiveTimelinesByYear';
 import { ArchiveChart, type YearPostCount } from '@/components/Page/Archive/Chart';
+import { Stack } from '@/components/UI/Layout/Stack';
 import { Title } from '@/components/UI/Title';
 import { SITE_URL } from '@/constants';
 import { getCollectionPageStructured } from '@/lib/domain/json-ld';
@@ -47,15 +47,15 @@ export default function Page() {
           description,
         })}
       />
-      <article className={pageSections}>
-        <div className={titleSection}>
+      <Stack as="article" gap="section">
+        <Stack gap="title">
           <Title paragraph={paragraph}>{title}</Title>
 
           <ArchiveChart totalPosts={totalPosts} years={years} />
-        </div>
+        </Stack>
 
         <ArchiveTimelinesByYear archives={archives} years={years} />
-      </article>
+      </Stack>
     </>
   );
 }

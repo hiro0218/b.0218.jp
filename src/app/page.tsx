@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { feedAlternateTypes } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
-import { pageSections } from '@/components/Page/_shared/pageSections';
 import { ARCHIVE_LINK, PostSection } from '@/components/Page/_shared/PostSection';
 import { TagSection } from '@/components/Page/_shared/TagSection';
 import { HomeHero } from '@/components/Page/Home/Hero';
 import { SectionInner } from '@/components/UI/Layout/SectionInner';
+import { Stack } from '@/components/UI/Layout/Stack';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/constants';
 import { getOrganizationStructured, getWebSiteStructured } from '@/lib/domain/json-ld';
 import { getFilteredPosts, getPopularPost, getRecentPosts, isIgnoredPostTag } from '@/lib/post/list';
@@ -39,7 +39,7 @@ export default function Page() {
       <h1 className="sr-only">{`${SITE_NAME} - ${SITE_DESCRIPTION}`}</h1>
 
       <SectionInner size="default">
-        <div className={pageSections}>
+        <Stack gap="section">
           <section>
             <HomeHero />
           </section>
@@ -52,7 +52,7 @@ export default function Page() {
             posts={popularPosts}
             prefetch
           />
-        </div>
+        </Stack>
       </SectionInner>
     </>
   );

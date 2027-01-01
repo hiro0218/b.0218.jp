@@ -18,13 +18,13 @@ export const gapClasses = {
   500: css`
     gap: var(--spacing-500);
   `,
-  700: css`
-    gap: var(--spacing-700);
-  `,
   800: css`
     gap: var(--spacing-800);
   `,
-  1000: css`
-    gap: var(--spacing-1000);
+  title: css`
+    gap: var(--spacing-title);
+  `,
+  section: css`
+    gap: var(--spacing-section);
   `,
 } as const satisfies Record<SpaceGap, string>;

@@ -33,7 +33,7 @@ export const PostSection = ({ as = 'section', heading, link, posts, prefetch }: 
   // 見出しの太字（isBold）を外さない。一覧の題名が 400 なので、太さで見出しと区別できなくなるため
   // 「すべて見る」を見出しの右端に置かない。狭い画面では一覧が 1 画面より長く、読み終えた位置からリンクが見えなくなるため
   return (
-    <Stack as={as} gap={700}>
+    <Stack as={as} gap="title">
       {!!heading && (
         <Heading as="h2" isBold>
           {heading}

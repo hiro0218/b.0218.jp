@@ -9,7 +9,6 @@ import {
 } from '@/app/(ArchivePage)/tags/[slug]/_lib/tagArchiveModel';
 import { getMetadata } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
-import { pageSections } from '@/components/Page/_shared/pageSections';
 import { PostSection } from '@/components/Page/_shared/PostSection';
 import { TagSection } from '@/components/Page/_shared/TagSection';
 import { ArchivePagination } from '@/components/Page/Archive/Pagination';
@@ -62,7 +61,7 @@ export function TagArchivePage({ slug, currentPage = 1 }: TagArchivePageProps) {
         data={getCollectionPageStructured({ name: model.metadata.title, description: model.metadata.description })}
       />
       <Title paragraph={`${posts.length}件の記事${getTagArchivePageSuffix(currentPage)}`}>{name}</Title>
-      <div className={pageSections}>
+      <Stack gap="section">
         <Stack gap={800}>
           <PostSection posts={model.posts} />
           <ArchivePagination
@@ -72,7 +71,7 @@ export function TagArchivePage({ slug, currentPage = 1 }: TagArchivePageProps) {
           />
         </Stack>
         <TagSection as="aside" heading="関連タグ" tags={getSimilarTags(name)} />
-      </div>
+      </Stack>
     </>
   );
 }

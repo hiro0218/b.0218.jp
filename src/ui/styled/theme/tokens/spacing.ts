@@ -20,7 +20,9 @@ const EXPECTED_PX: Record<(typeof SPACING_SCALE)[number], number> = {
   1000: 96,
 };
 
-export type SpaceGap = 75 | 100 | 300 | 400 | 500 | 700 | 800 | 1000;
+// 700 と 1000 を数値で渡せるようにしない。要素どうしの間では、役割 title・section だけが使う段のため。
+// 数値で渡すと、何と何の距離かが読めず、section は狭い画面でも広い画面の値のままになる
+export type SpaceGap = 75 | 100 | 300 | 400 | 500 | 800 | 'title' | 'section';
 
 const spacingValues: TokenValues<'spacing'> = {};
 
