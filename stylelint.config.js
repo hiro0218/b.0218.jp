@@ -194,11 +194,10 @@ const DISALLOWED_VALUES_OPTIONS = {
 // 行ごとの抑制にせず、ファイル単位で外す。部品ごとに例外と決めた所は、その部品に足す行も同じ判断で許すため
 const VALUE_EXCEPTIONS = {
   // 注意枠は、種類（note・tip・important・warning・caution）を色相でも示す
-  // 部品の内側の 12px は、タグの左右・注意枠のアイコンと文字の間・年別チャートのマスの間・ドロップダウンとトリガーの間に限る
+  // 部品の内側の 12px は、タグの左右・注意枠のアイコンと文字の間・年別チャートのマスの間に限る
   'src/components/UI/Alert.tsx': [HUE, INNER_SPACING],
   'src/components/Page/_shared/Tag.tsx': [INNER_SPACING],
   'src/components/Page/Archive/Chart.tsx': [INNER_SPACING],
-  'src/components/UI/DropdownMenu/styles.ts': [INNER_SPACING],
   // Display の 900。base CSS は、ページ見出しだけに使う h1 に指定する。見出しの h1 には palt も付ける
   'src/ui/styles/base/index.css': [DISPLAY_WEIGHT, PALT],
   'src/ui/styles/components/post-content/index.css': [PALT],
@@ -338,6 +337,16 @@ module.exports = {
       rules: {
         'declaration-property-value-allowed-list': [
           { ...ALLOWED_VALUES, 'letter-spacing': [...ALLOWED_VALUES['letter-spacing'], '1px'] },
+          ALLOWED_VALUES_OPTIONS,
+        ],
+      },
+    },
+    // 本文の上に浮くパネル（開いたナビ・ドロップダウン）の影は、影を足さない規則の例外（DESIGN.md の Elevation & Depth）。抑制コメントでなくこのファイルに限って許す
+    {
+      files: ['src/components/App/Header/Navigation.tsx', 'src/components/UI/DropdownMenu/styles.ts'],
+      rules: {
+        'declaration-property-value-allowed-list': [
+          { ...ALLOWED_VALUES, 'box-shadow': [...ALLOWED_VALUES['box-shadow'], 'var(--shadows-md)'] },
           ALLOWED_VALUES_OPTIONS,
         ],
       },

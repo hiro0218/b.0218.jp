@@ -26,20 +26,18 @@ export const Content = styled.div`
   right: 0;
   z-index: var(--z-index-base);
 
-  /* 面・角・余白・項目の指定を、ヘッダーの開いたナビ（App/Header/Navigation.tsx の Nav）と片方だけ変えない。
-     同じ見た目のパネルとしてそろえている（tests/e2e/specs/menuPanelParity.spec.ts が確かめる） */
-  --dropdown-item-gap: var(--spacing-75);
-  display: flex;
-  flex-direction: column;
-  gap: var(--dropdown-item-gap);
+  /* 面・影・角・余白・項目の指定を、ヘッダーの開いたナビ（App/Header/Navigation.tsx の Nav）と片方だけ変えない。
+     同じ見た目のパネルとしてそろえている（tests/e2e/specs/menuPanelParity.spec.ts が確かめる）。
+     項目の間に gap を空けない。どの項目にも当たらない隙間をポインターが通ると、追随の面（followingSurface）が消えて現れ直すため */
   min-width: max-content;
   height: fit-content;
-  padding: var(--spacing-100);
+  padding: var(--spacing-75);
 
   /* トリガーとの間隔を top で空けない。上下に反転したとき、下側にしか空かないため */
-  margin-block: var(--spacing-200);
-  background-color: var(--colors-gray-75);
+  margin-block: var(--spacing-100);
+  background-color: var(--colors-white);
   border-radius: var(--radii-md);
+  box-shadow: var(--shadows-md);
 
   /* transform-origin は指定しない。反転後の向きは CSS から判定できないため、向きに依存しない初期値（中央）を起点にする。 */
 
@@ -49,20 +47,12 @@ export const Content = styled.div`
   }
 
   & > a {
-    position: relative;
     display: flex;
     align-items: center;
     min-height: var(--control-min-size);
     padding-inline: var(--control-padding-inline);
     line-height: var(--line-heights-lg);
     border-radius: var(--radii-md);
-
-    /* 項目の間の gap を、どの項目にも当たらない隙間のまま残さない。ポインターが通るたびに、追随の面（followingSurface）が消えて現れ直すため */
-    &::before {
-      position: absolute;
-      inset: calc(var(--dropdown-item-gap) / -2) 0;
-      content: '';
-    }
   }
 
   /*

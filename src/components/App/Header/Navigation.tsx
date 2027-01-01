@@ -89,15 +89,13 @@ const toggleStyle = css`
 
 const Nav = styled.nav`
   display: flex;
-  gap: var(--navigation-link-gap);
 
-  /* 開いたナビは、枠線や影を使わず、面（gray-75）で本文と区別する。
-     面・角・余白・項目の間隔を、UI/DropdownMenu/styles.ts の Content と片方だけ変えない。同じ見た目のパネルとしてそろえている。
+  /* 開いたナビの面を、灰色だけにして影を外さない。ヘッダーの下の斜めの帯と同じ濃さになり、帯の上で縁が消えるため。
+     面・影・角・余白・項目の間隔を、UI/DropdownMenu/styles.ts の Content と片方だけ変えない。同じ見た目のパネルとしてそろえている。
      配置の指定を、開いている間（[data-expanded='true']）に絞らない。閉じる動きの間に static へ戻り、ヘッダーの行の中へ落ちるため */
   @media not all and (--isDesktop) {
-    --navigation-link-gap: var(--spacing-75);
     position: absolute;
-    top: calc(100% + var(--spacing-200));
+    top: calc(100% + var(--spacing-100));
     right: 0;
     z-index: var(--z-index-base);
     flex-direction: column;
@@ -106,11 +104,12 @@ const Nav = styled.nav`
     /* ページをスクロールして、ヘッダーごとパネルを隠す形にしない。開いたまま下の項目を選べず、隠れると閉じる操作もできないため。
        パネルの端でページへスクロールを連鎖させない（overscroll-behavior）。連鎖するとヘッダーが隠れ、パネルごと消えるため */
     max-height: calc(100dvh - var(--sizes-header) - var(--spacing-200));
-    padding: var(--spacing-100);
+    padding: var(--spacing-75);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background-color: var(--colors-gray-75);
+    background-color: var(--colors-white);
     border-radius: var(--radii-md);
+    box-shadow: var(--shadows-md);
     transform-origin: top right;
 
     > a {
@@ -127,6 +126,7 @@ const Nav = styled.nav`
   @media (--isDesktop) {
     --navigation-link-gap: var(--spacing-100);
     position: relative;
+    gap: var(--navigation-link-gap);
     align-items: center;
   }
 `;

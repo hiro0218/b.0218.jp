@@ -33,7 +33,7 @@ async function readPanelSpec(panel: Locator, trigger: Locator) {
 }
 
 // 片方の値を期待値に書かない。両方を同じ値へ変えたときにも落ち、そろっているかを確かめられないため
-test('モバイル幅の場合、記事の GitHub メニューは、ヘッダーの開いたナビと同じ面・角・余白・項目の大きさで出る', async ({
+test('モバイル幅の場合、記事の GitHub メニューは、ヘッダーの開いたナビと同じ面・影・角・余白・項目の大きさで出る', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
