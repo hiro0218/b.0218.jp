@@ -40,7 +40,7 @@ export const iconControl = css`
   }
 
   &[data-active='true']::before {
-    background-color: var(--colors-gray-a-200);
+    background-color: var(--colors-current-background);
     opacity: 1;
     transform: scale(1);
   }

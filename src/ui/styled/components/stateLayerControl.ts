@@ -15,7 +15,7 @@ const controlStyle = css`
   border-radius: var(--radii-md);
 
   &[aria-current='page'] {
-    background-color: var(--colors-gray-a-200);
+    background-color: var(--colors-current-background);
   }
 
   &:focus-visible {

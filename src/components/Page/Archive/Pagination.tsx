@@ -190,7 +190,7 @@ const paginationControlBaseStyle = css`
   &[aria-current='page'] {
     pointer-events: none;
     cursor: not-allowed;
-    background-color: var(--colors-gray-a-200);
+    background-color: var(--colors-current-background);
   }
 
   /* current と 1 つの規則にまとめない。まとめると、操作できない前へ・次へだけを current の面から戻す印が、要素に要るため */

@@ -38,7 +38,7 @@ export const postRowStyle = css`
   }
 
   &[aria-selected='true'] {
-    background-color: var(--colors-gray-a-200);
+    background-color: var(--colors-current-background);
   }
 
   &:active {

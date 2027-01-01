@@ -19,6 +19,8 @@ const semanticColorTokens = {
   focusRing: { value: { base: '{colors.accent.900}' } },
   /** テキスト選択（::selection）の背景 */
   selectionBackground: { value: { base: '{colors.grayA.300}' } },
+  /** 選ばれている状態（ナビとページ送りの現在地・検索で選択中の行・開いたメニューのトリガー）の面 */
+  currentBackground: { value: { base: '{colors.grayA.200}' } },
 };
 
 export default semanticColorTokens;
