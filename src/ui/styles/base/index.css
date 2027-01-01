@@ -1,3 +1,10 @@
+/* 登録を外さない。登録していない変数は遷移せず、hover の面が即座に切り替わるため */
+@property --state-layer-color {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
 ::selection {
   color: var(--colors-gray-900);
   background-color: var(--colors-selection-background);
@@ -19,13 +26,14 @@
   --tap-target: var(--sizes-touch-target);
   --tap-target-inline: var(--spacing-500);
 
-  /* hover と押下の面。部品ごとに色を書かず、この 2 つを background-image に重ねる。濃さが部品ごとにずれるため。
+  /* hover と押下の面。部品ごとに色と時間を書かず、--state-layer-color の層を background-image に重ね、hover と押下でこの変数だけを変える。濃さと切り替わる速さが部品ごとにずれるため。
      background-color にしない。自分の面（background-color）を持つ部品では、面を置き換えずに上へ重ねるため。
-     -color の 2 つは、面を擬似要素で描く部品（followingSurface）だけが background-color に使う */
+     層の gradient は、ここで変数にまとめない。:root で値が決まり、部品の --state-layer-color を読まなくなるため。
+     transition を自分で書く部品は、--state-layer-transition を並びに足す。足さないと、その部品だけ面が即座に切り替わる */
   --state-layer-hover-color: var(--colors-gray-a-75);
   --state-layer-active-color: var(--colors-gray-a-300);
-  --state-layer-hover: linear-gradient(var(--state-layer-hover-color), var(--state-layer-hover-color));
-  --state-layer-active: linear-gradient(var(--state-layer-active-color), var(--state-layer-active-color));
+  /* stylelint-disable-next-line custom-property-no-missing-var-function -- transition の対象として、変数の名前そのものを書く */
+  --state-layer-transition: --state-layer-color var(--transition-fast);
 
   --control-padding-inline: var(--spacing-300);
   --link-padding-inline: var(--spacing-100);
@@ -139,7 +147,8 @@ a {
     background-color var(--transition-slow),
     opacity var(--transition-slow),
     box-shadow var(--transition-slow),
-    text-decoration-color var(--transition-slow);
+    text-decoration-color var(--transition-slow),
+    var(--state-layer-transition);
 
   &:focus-visible {
     outline: var(--border-widths-medium) solid transparent;
@@ -346,8 +355,11 @@ thead {
 
 tbody {
   tr {
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
+    transition: var(--state-layer-transition);
+
     &:hover {
-      background-image: var(--state-layer-hover);
+      --state-layer-color: var(--state-layer-hover-color);
     }
   }
 }
@@ -358,6 +370,11 @@ button {
   appearance: none;
   background-color: transparent;
   border: none;
+}
+
+button,
+summary {
+  transition: var(--state-layer-transition);
 }
 
 del {

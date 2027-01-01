@@ -80,10 +80,11 @@ const Button = styled.button`
   background-color: var(--colors-gray-a-100);
   border: none;
   border-radius: var(--radii-full);
-  transition: transform var(--transition-fast);
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform var(--transition-fast),
+      var(--state-layer-transition);
   }
 
   svg {

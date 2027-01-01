@@ -51,7 +51,9 @@ const Button = styled.button`
   background-color: var(--colors-white);
   border-radius: var(--radii-sm);
   opacity: 0;
-  transition: opacity var(--transition-fast);
+  transition:
+    opacity var(--transition-fast),
+    var(--state-layer-transition);
 
   &:focus-visible {
     outline: var(--border-widths-medium) solid transparent;
@@ -59,7 +61,7 @@ const Button = styled.button`
     box-shadow: var(--focus-ring-shadow);
     opacity: 1;
     /* 焦点で出すときはフェードさせない。キーボードの操作の結果を遅らせるため */
-    transition: none;
+    transition: var(--state-layer-transition);
   }
 
   &[aria-disabled='true'] {

@@ -17,13 +17,5 @@ export const postTagAnchor = css`
   &:is(a) {
     gap: var(--spacing-100);
     background-color: var(--colors-gray-a-100);
-
-    &:hover {
-      background-image: var(--state-layer-hover);
-    }
-
-    &:active {
-      background-image: var(--state-layer-active);
-    }
   }
 `;

@@ -86,10 +86,12 @@ const Item = styled.li`
   margin-right: calc(var(--item-padding-inline) * -1);
   margin-left: calc(var(--item-padding-inline) * -1);
   border-radius: var(--radii-md);
-  transition: opacity var(--transition-fast);
+  transition:
+    opacity var(--transition-fast),
+    var(--state-layer-transition);
 
   @media (prefers-reduced-motion: reduce) {
-    transition: none;
+    transition: var(--state-layer-transition);
   }
 
   &:has(a[data-item-link]:focus-visible) {

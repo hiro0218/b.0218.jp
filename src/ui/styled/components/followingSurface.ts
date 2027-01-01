@@ -35,8 +35,11 @@ export const followingSurface = css`
         background-color var(--transition-fast),
         opacity var(--transition-fast);
 
+      /* none にしない。面の色と濃さまで即座に切り替わり、ほかの hover の面とそろわなくなるため */
       @media (prefers-reduced-motion: reduce) {
-        transition: none;
+        transition:
+          background-color var(--transition-fast),
+          opacity var(--transition-fast);
       }
     }
 
@@ -61,10 +64,11 @@ export const followingSurface = css`
       anchor-name: --following-surface-item;
     }
 
-    /* & > :hover と短く書かない。項目の stateLayer と詳細度が並び、どちらが勝つかが CSS の出力順で決まるため */
+    /* & > :hover と短く書かない。項目の stateLayer と詳細度が並び、どちらが勝つかが CSS の出力順で決まるため。
+       層を background-image: none で消さない。離れた項目に hover の色のままの層が戻り、薄れながら残って見えるため */
     &:has(> :hover) > :hover,
     &:has(> :active) > :active {
-      background-image: none;
+      --state-layer-color: transparent;
     }
   }
 `;

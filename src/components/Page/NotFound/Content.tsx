@@ -49,10 +49,13 @@ const PrimaryAnchorStyle = css`
     background-color: var(--colors-gray-700);
   }
 
+  /* 動きを減らす設定でも、面の色は同じ時間で変える。a の既定の時間のままにしない */
+  transition: background-color var(--transition-fast);
+
   @media (prefers-reduced-motion: no-preference) {
     /* background-color と box-shadow を外さない。この宣言が a の既定の transition を置き換えるため */
     transition:
-      background-color var(--transition-slow),
+      background-color var(--transition-fast),
       box-shadow var(--transition-slow),
       transform var(--transition-fast);
 

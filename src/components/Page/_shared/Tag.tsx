@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { tagPath } from '@/lib/tag/navigation';
 import { css, cx, styled } from '@/ui/styled';
 import { postTagAnchor } from '@/ui/styled/components/postTagAnchor';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 export type PostTagItem = {
   name: string;
@@ -56,7 +57,7 @@ export function PostTag({ tags, size, labelClassName }: PostTagProps) {
     <>
       {sortedTags.map(({ name, count, isNavigable }) =>
         isNavigable ? (
-          <Link className={tagClassName} href={tagPath(name)} key={name} rel="tag">
+          <Link className={cx(stateLayer, tagClassName)} href={tagPath(name)} key={name} rel="tag">
             {/* span を常には付けない。labelClassName が無いときに付けると DOM が変わるため */}
             {!labelClassName ? name : <span className={labelClassName}>{name}</span>}
             {/**

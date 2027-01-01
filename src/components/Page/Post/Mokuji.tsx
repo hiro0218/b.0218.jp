@@ -113,24 +113,27 @@ const Root = styled.nav`
     color: var(--colors-gray-700);
     /* 列を広げない。列の幅は、記事の幅を削らずに余った分で決まるため */
     word-break: auto-phrase;
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
     border-radius: var(--radii-md);
     transition:
       color var(--transition-fast),
       background-color var(--transition-fast),
-      transform var(--transition-fast);
+      transform var(--transition-fast),
+      var(--state-layer-transition);
 
     @media (prefers-reduced-motion: reduce) {
       transition:
         color var(--transition-fast),
-        background-color var(--transition-fast);
+        background-color var(--transition-fast),
+        var(--state-layer-transition);
     }
 
     &:hover {
-      background-image: var(--state-layer-hover);
+      --state-layer-color: var(--state-layer-hover-color);
     }
 
     &:active {
-      background-image: var(--state-layer-active);
+      --state-layer-color: var(--state-layer-active-color);
       transform: scale(0.98);
     }
 
@@ -157,7 +160,9 @@ const Root = styled.nav`
 const Details = styled.details`
   /* 白い箱と枠線で囲まない。面の濃さは、押せないタグ（postTagAnchor の span）と同じにする。枠線の箱は、タグやコードの面と別の種類の部品に見えるため */
   background-color: var(--colors-gray-a-75);
+  background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
   border-radius: var(--radii-md);
+  transition: var(--state-layer-transition);
 
   /* 初期値の開きを遷移させない。読み手が操作していないのに目次が伸びるため */
   &:not([data-ready])::details-content {
@@ -166,10 +171,10 @@ const Details = styled.details`
 
   &:not([open]) {
     &:hover {
-      background-image: var(--state-layer-hover);
+      --state-layer-color: var(--state-layer-hover-color);
     }
     &:active {
-      background-image: var(--state-layer-active);
+      --state-layer-color: var(--state-layer-active-color);
     }
   }
 
@@ -189,7 +194,7 @@ const Details = styled.details`
     &:not([open]) {
       &:hover,
       &:active {
-        background-image: none;
+        --state-layer-color: transparent;
       }
     }
   }
@@ -241,14 +246,15 @@ const Summary = styled.summary`
     font-weight: var(--font-weights-normal);
     color: var(--colors-gray-900);
     letter-spacing: var(--letter-spacings-md);
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
     border-radius: var(--radii-md);
 
     &:hover {
-      background-image: var(--state-layer-hover);
+      --state-layer-color: var(--state-layer-hover-color);
     }
 
     &:active {
-      background-image: var(--state-layer-active);
+      --state-layer-color: var(--state-layer-active-color);
     }
   }
 `;

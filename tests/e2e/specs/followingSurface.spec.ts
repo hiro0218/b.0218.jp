@@ -69,7 +69,7 @@ for (const name of NAV_NAMES) {
     await item.hover();
 
     await expect.poll(() => readSurfaceDisplay(nav)).toBe('block');
-    await expect(item).toHaveCSS('background-image', 'none');
+    await expect(item).toHaveCSS('background-image', 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))');
   });
 }
 

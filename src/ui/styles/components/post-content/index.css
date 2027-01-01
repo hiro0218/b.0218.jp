@@ -260,8 +260,11 @@
       font-size: var(--font-sizes-sm);
       font-weight: var(--font-weights-bold);
       background-color: var(--colors-white);
+      background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
       border-radius: var(--radii-sm);
-      transition: background-color var(--transition-slow);
+      transition:
+        background-color var(--transition-slow),
+        var(--state-layer-transition);
     }
 
     &::details-content {
@@ -283,7 +286,7 @@
     &:not([open]) {
       summary {
         &:hover {
-          background-image: var(--state-layer-hover);
+          --state-layer-color: var(--state-layer-hover-color);
         }
       }
     }

@@ -313,27 +313,27 @@ describe('状態の見た目', () => {
     ['src/components/App/Search/SearchDialog/options.styles.ts', '未移行。選択中の行の面と一緒に直す'],
     [
       'src/components/Page/Archive/Chart.tsx',
-      '面の色を、棒の色と同じ時間で遷移させる。background-image は遷移できない',
+      '行の面を、棒の色・文字の色と同じ時間で変える。面だけを層の時間にすると、棒より先に変わる',
     ],
     ['src/components/Page/NotFound/Content.tsx', '濃い面のボタン。黒を重ねる面は、濃い面の上で見えない'],
     ['src/components/UI/LinkPreview.tsx', '未移行。焦点の面と一緒に直す'],
     ['src/ui/styles/tools/index.css', '未移行。面の濃さが違い、iconControl の data-active の面との重なりと一緒に直す'],
   ]);
   const isSharedLayer = ({ prop, value }: Declaration) =>
-    (prop === 'background-image' && /^(?:var\(--state-layer-(?:hover|active)\)|none)$/.test(value)) ||
+    (prop === '--state-layer-color' && /^(?:var\(--state-layer-(?:hover|active)-color\)|transparent)$/.test(value)) ||
     (prop === 'background-color' && /^var\(--state-layer-(?:hover|active)-color\)$/.test(value));
 
   const handWritten = new Set(
     styleTexts
       .filter(({ text }) =>
         rulesMatching(text, /:(?:hover|active)\b/).some((rule) =>
-          hasDeclaration(rule, /^background/, (declaration) => !isSharedLayer(declaration)),
+          hasDeclaration(rule, /^(?:background|--state-layer-color$)/, (declaration) => !isSharedLayer(declaration)),
         ),
       )
       .map(({ file }) => file),
   );
 
-  test('hover・active の面は、--state-layer-hover・--state-layer-active を background-image に重ねて描く(色を部品ごとに書くと、濃さがずれるため。class を付けられる要素は、stateLayerControl.ts の stateLayer か stateLayerControl を cx で重ねる)', () => {
+  test('hover・active の規則は、面の色を --state-layer-color に --state-layer-hover-color・--state-layer-active-color で渡す(色を部品ごとに書くと、濃さと切り替わる速さがずれるため。class を付けられる要素は、stateLayerControl.ts の stateLayer か stateLayerControl を cx で重ねる)', () => {
     expect([...handWritten].filter((file) => !HAND_WRITTEN_STATE_SURFACES.has(file))).toEqual([]);
   });
 

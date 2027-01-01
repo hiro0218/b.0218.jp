@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { PAGE_ROUTES } from '../helpers/pageRoutes';
 import { openSearchDialogByTrigger } from '../helpers/searchDialog';
 
 const MIN_SIZE = 44;
@@ -72,17 +73,7 @@ function measureSmallTargets(scope: Page | Locator) {
 test.describe('タッチだけの端末', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 
-  for (const path of [
-    '/',
-    '/202412020002.html',
-    '/202606100222.html',
-    '/archive',
-    '/tags',
-    '/tags/JavaScript/2',
-    '/popular',
-    '/about',
-    '/__definitely_not_a_page__',
-  ]) {
+  for (const path of PAGE_ROUTES) {
     test(`${path} を開いた場合、文の外にあるリンクとボタンを ${MIN_SIZE}px 四方以上にする`, async ({ page }) => {
       await page.goto(path);
 

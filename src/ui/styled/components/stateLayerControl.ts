@@ -39,12 +39,14 @@ export const iconOnlyControl = css`
  * 層は background-image で重なる。同じ property を持つ class と合成した場合、適用順が定まらないため。
  */
 export const stateLayer = css`
+  background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
+
   &:hover {
-    background-image: var(--state-layer-hover);
+    --state-layer-color: var(--state-layer-hover-color);
   }
 
   &:active {
-    background-image: var(--state-layer-active);
+    --state-layer-color: var(--state-layer-active-color);
   }
 `;
 

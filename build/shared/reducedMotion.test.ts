@@ -29,6 +29,9 @@ const NON_MOTION = new Set([
   'visibility',
 ]);
 
+// hover と押下の面の色（--state-layer-color）だけを遷移させる変数。値は src/ui/styles/base/index.css にある
+const STATE_LAYER_TRANSITION = 'var(--state-layer-transition)';
+
 // 対を持たない動きのうち、prefers-reduced-motion で止めるかをまだ決めていないもの。理由と並べて残し、決めたら止める指定を足して外す
 const UNDECIDED = new Map([
   [
@@ -40,7 +43,7 @@ const UNDECIDED = new Map([
     'スクロールの位置で左右のマスクの幅を変える。動くのはマスクだけで、表の位置と大きさは変わらない',
   ],
   [
-    'src/ui/styles/base/index.css: transition: background-color var(--transition-slow), opacity var(--transition-slow), box-shadow var(--transition-slow), text-decoration-color var(--transition-slow)',
+    'src/ui/styles/base/index.css: transition: background-color var(--transition-slow), opacity var(--transition-slow), box-shadow var(--transition-slow), text-decoration-color var(--transition-slow), var(--state-layer-transition)',
     'フォーカス枠の box-shadow が、太さ 0 から広がって現れる。要素の位置と大きさは変わらない',
   ],
 ]);
@@ -157,7 +160,9 @@ function makesMotion(decl: Declaration): boolean {
   if (value === 'none') return false;
   switch (decl.prop) {
     case 'transition':
-      return postcss.list.comma(value).some((item) => !NON_MOTION.has(leadingIdent(item) ?? 'all'));
+      return postcss.list
+        .comma(value)
+        .some((item) => item !== STATE_LAYER_TRANSITION && !NON_MOTION.has(leadingIdent(item) ?? 'all'));
     case 'transition-property':
       return postcss.list.comma(value).some((property) => !NON_MOTION.has(property));
     case 'animation':
