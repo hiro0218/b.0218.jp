@@ -89,7 +89,8 @@ const Button = styled.button`
     inset: 0;
     z-index: -1;
     content: '';
-    background-color: var(--colors-gray-a-100);
+    /* 半透明の面（gray-a）にしない。本文に重なると下の文字が透け、アイコンと重なって読めなくなるため */
+    background-color: var(--colors-gray-100);
     background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
     border-radius: inherit;
   }
