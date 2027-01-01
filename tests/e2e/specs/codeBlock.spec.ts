@@ -13,6 +13,18 @@ async function openCodeBlock(page: Page) {
   return codeBlock;
 }
 
+function getCopyButton(page: Page) {
+  return page.locator('article [data-slot="copy-button"]').first();
+}
+
+// 遷移の終わりを待って読む。始まった直後は、変わる前の値が読めるため
+function readSettledStyle(target: Locator, property: 'opacity' | 'background-image') {
+  return target.evaluate(async (element, name) => {
+    await Promise.all(element.getAnimations().map((animation) => animation.finished));
+    return getComputedStyle(element).getPropertyValue(name);
+  }, property);
+}
+
 async function getCorner(codeBlock: Locator) {
   const box = await codeBlock.boundingBox();
   if (!box) throw new Error('コードブロックが表示されていない');
@@ -33,6 +45,34 @@ test.describe('指で操作する画面', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollYBefore);
     expect((await codeBlock.boundingBox())?.width).toBe(width);
   });
+
+  test('コピーのボタンをタップした場合、指を離した後に面を残さない', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openCodeBlock(page);
+    const button = getCopyButton(page);
+
+    await button.tap();
+    await expect(button).toHaveAccessibleName('コピーしました');
+
+    // 1 回だけ読まない。指を離した直後は、押下の面が残るため
+    await expect
+      .poll(() => readSettledStyle(button, 'background-image'))
+      .toBe('linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))');
+  });
+});
+
+test('コピーした直後にポインターを外へ出した場合、結果を出している間だけボタンを残す', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openCodeBlock(page);
+  const button = getCopyButton(page);
+
+  await button.click();
+  await expect(button).toHaveAccessibleName('コピーしました');
+  await page.mouse.move(1, 400);
+
+  expect(await readSettledStyle(button, 'opacity')).toBe('1');
+  await expect(button).toHaveAccessibleName('コードをコピー');
+  await expect(button).toHaveCSS('opacity', '0');
 });
 
 test('マウスでコードブロックの右下の角を左へドラッグした場合、幅を狭める', async ({ page }) => {
