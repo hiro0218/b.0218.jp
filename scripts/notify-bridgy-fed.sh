@@ -14,6 +14,7 @@ set -euo pipefail
 REPO="${GITHUB_REPOSITORY}"
 ENDPOINT="https://fed.brid.gy/webmention"
 TARGET="https://fed.brid.gy/" # src/constants.ts の BRIDGY_FED_URL と同一値。変更時は両方更新すること
+SAMPLE_POST_SLUG="example" # build/article/visibility.ts の SAMPLE_POST_SLUG と同一値。本番にページが無い
 MAX_TARGETS="${MAX_TARGETS:-10}"
 DRY_RUN="${DRY_RUN:-false}"
 DEPLOYMENTS_PAGE_SIZE=100 # GitHub REST APIのper_page上限
@@ -88,6 +89,11 @@ fi
 added=()
 modified=()
 while IFS=$'\t' read -r change slug; do
+  # サンプル記事を 6) の取得まで残さない。本番にページが無く、404 を送信失敗にするため
+  if [[ "$slug" == "$SAMPLE_POST_SLUG" ]]; then
+    continue
+  fi
+
   if [[ "$change" == "added" ]]; then
     added+=("$slug")
   else

@@ -61,6 +61,7 @@ jobs:
           GA_PROPERTY_ID: ${{ secrets.GA_PROPERTY_ID }}
           GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL }}
           GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          EXCLUDE_SAMPLE_POSTS: 'true'
         # 計測 ID が無いままビルドさせない。エラーにならず、アクセス解析の無いサイトが配信されるため
         run: |
           : "${NEXT_PUBLIC_GA_MEASUREMENT_ID:?}"

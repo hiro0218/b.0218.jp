@@ -1,9 +1,10 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Post } from '@/types/source';
 import type { LinkPreviewCache } from './linkPreviewCache';
+import { SAMPLE_POSTS_EXCLUSION_ENV } from './visibility';
 
 const convert = vi.hoisted(() => vi.fn(async (markdown: string) => `<p>${markdown}</p>`));
 
@@ -117,4 +118,23 @@ test('公開日が未来の記事は、記事ページの元になる JSON を�
   expect(readPost('future').unlisted).toBe(true);
   expect(readPost('past').unlisted).toBeUndefined();
   expect(readDistPosts().map((post) => post.slug)).toEqual(['past']);
+});
+
+test('サンプル記事の除外を指定した場合、サンプル記事を返さず、前のビルドの JSON も消す', async () => {
+  writePost('example', '本文');
+  writePost('other', '本文');
+  const { buildPost } = await import('./post');
+  const sampleJson = join(root, 'dist', 'posts', 'example.json');
+
+  vi.stubEnv(SAMPLE_POSTS_EXCLUSION_ENV, undefined);
+  const included = await buildPost();
+
+  expect(included.map((post) => post.slug).toSorted()).toEqual(['example', 'other']);
+  expect(existsSync(sampleJson)).toBe(true);
+
+  vi.stubEnv(SAMPLE_POSTS_EXCLUSION_ENV, 'true');
+  const excluded = await buildPost();
+
+  expect(excluded.map((post) => post.slug)).toEqual(['other']);
+  expect(existsSync(sampleJson)).toBe(false);
 });
