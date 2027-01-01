@@ -340,6 +340,48 @@ describe('状態の見た目', () => {
   test('面を手書きする一覧のファイルは、まだ面を手書きしている(直したら、一覧から消す)', () => {
     expect([...HAND_WRITTEN_STATE_SURFACES.keys()].filter((file) => !handWritten.has(file))).toEqual([]);
   });
+
+  /** 規則を直接包む規則。間の @media などは飛ばす */
+  const ownerRule = (rule: Rule) => {
+    let parent = rule.parent;
+    while (parent && parent.type !== 'rule' && parent.type !== 'root') parent = parent.parent;
+
+    return parent;
+  };
+  const isSurface = ({ value }: Declaration) => value !== 'transparent' && value !== 'none';
+  // 押せない要素の hover
+  const HOVER_ONLY_SURFACES = new Map([
+    ['src/ui/styles/base/index.css: &:hover', '表の行。操作でなく、hover は読んでいる行を追うための面'],
+  ]);
+
+  test('hover で面を出す規則は、同じ要素の active の規則で、面を変えるか縮める(hover だけだと、押している間の面が hover のまま変わらず、タッチの画面では押しても何も変わらないため。押せない要素は、理由を付けて HOVER_ONLY_SURFACES に足す)', () => {
+    const hoverOnly = styleTexts.flatMap(({ file, text }) => {
+      // hover と active を別々に解析しない。包む規則が同じかを、同じ木のノードで比べるため
+      const rules = rulesMatching(text, /:(?:hover|active)\b/);
+      const pressed = new Set(
+        rules
+          .filter(
+            (rule) =>
+              rule.selector.includes(':active') &&
+              hasDeclaration(rule, /^(?:background|--state-layer-color$|transform$|scale$)/, isSurface),
+          )
+          .map(ownerRule),
+      );
+
+      return rules
+        .filter(
+          (rule) =>
+            rule.selector.includes(':hover') &&
+            hasDeclaration(rule, /^(?:background|--state-layer-color$)/, isSurface) &&
+            !pressed.has(ownerRule(rule)),
+        )
+        .map((rule) => `${file}: ${rule.selector}`);
+    });
+
+    expect(hoverOnly.filter((rule) => !HOVER_ONLY_SURFACES.has(rule))).toEqual([]);
+    // 一覧に、もう当たらない行を残さない。直した要素の例外が残ると、後から同じ場所に足した hover だけの面を通すため
+    expect([...HOVER_ONLY_SURFACES.keys()].filter((rule) => !hoverOnly.includes(rule))).toEqual([]);
+  });
 });
 
 describe('data-* 属性', () => {

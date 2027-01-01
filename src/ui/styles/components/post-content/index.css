@@ -288,6 +288,10 @@
         &:hover {
           --state-layer-color: var(--state-layer-hover-color);
         }
+
+        &:active {
+          --state-layer-color: var(--state-layer-active-color);
+        }
       }
     }
   }

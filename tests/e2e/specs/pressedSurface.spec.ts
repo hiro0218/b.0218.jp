@@ -87,3 +87,23 @@ for (const testCase of CASES) {
     expect(await readScales(target)).toEqual({ element: 1, surface: 1 });
   });
 }
+
+// summary は縮みで確かめない。面を ::before に持たず、層の色（--state-layer-color）を変えるため
+test('記事の折りたたみの summary を押している場合、層を押下の色にする', async ({ page }) => {
+  const summary = await press(page, {
+    name: '記事の折りたたみの summary',
+    path: POST,
+    locate: (post) => post.locator('.post-content details:not([open]) > summary').first(),
+  });
+  // 押下の色を期待値に書き写さず、変数から求める。色の濃さを変えても、変数を使っている限り通すため
+  const pressedLayer = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('div'));
+    probe.style.backgroundImage = 'linear-gradient(var(--state-layer-active-color), var(--state-layer-active-color))';
+    const { backgroundImage } = getComputedStyle(probe);
+    probe.remove();
+
+    return backgroundImage;
+  });
+
+  await expect(summary).toHaveCSS('background-image', pressedLayer);
+});
