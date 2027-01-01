@@ -81,7 +81,12 @@ const Root = styled.div`
   align-items: center;
 `;
 
+// 開いている間の面を、hover の層だけに任せない。ポインターが離れると面が消え、開いているかをアイコンの形でしか見分けられなくなるため。
 const toggleStyle = css`
+  &[aria-expanded='true'] {
+    background-color: var(--colors-current-background);
+  }
+
   @media (--isDesktop) {
     display: none;
   }

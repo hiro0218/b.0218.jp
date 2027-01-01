@@ -61,3 +61,16 @@ test('モバイル幅でナビを開いた場合、本文を押し下げず、�
   expect(mainBox).toEqual(mainBoxBefore);
   expect((navBox?.y ?? 0) + (navBox?.height ?? 0)).toBeGreaterThan(mainBox?.y ?? Number.POSITIVE_INFINITY);
 });
+
+// hover の層では確かめない。ポインターが載っている間だけ出て、離れると消えるため
+test('モバイル幅でナビを開いてポインターを離した場合、開閉ボタンに面を出したままにする', async ({ page }) => {
+  await openHomeAtMobileWidth(page);
+  const toggle = page.getByRole('button', { name: /^ナビゲーションを(開く|閉じる)$/ });
+  const closedSurface = await toggle.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+  await toggle.click();
+  await page.mouse.move(0, 400);
+
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).not.toHaveCSS('background-color', closedSurface);
+});
