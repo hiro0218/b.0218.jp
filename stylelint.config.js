@@ -194,10 +194,9 @@ const DISALLOWED_VALUES_OPTIONS = {
 // 行ごとの抑制にせず、ファイル単位で外す。部品ごとに例外と決めた所は、その部品に足す行も同じ判断で許すため
 const VALUE_EXCEPTIONS = {
   // 注意枠は、種類（note・tip・important・warning・caution）を色相でも示す
-  // 部品の内側の 12px は、タグの左右・注意枠のアイコンと文字の間・年別チャートのマスの間に限る
+  // 部品の内側の 12px は、タグの左右・注意枠のアイコンと文字の間に限る
   'src/components/UI/Alert.tsx': [HUE, INNER_SPACING],
   'src/components/Page/_shared/Tag.tsx': [INNER_SPACING],
-  'src/components/Page/Archive/Chart.tsx': [INNER_SPACING],
   // Display の 900。base CSS は、ページ見出しだけに使う h1 に指定する。見出しの h1 には palt も付ける
   'src/ui/styles/base/index.css': [DISPLAY_WEIGHT, PALT],
   'src/ui/styles/components/post-content/index.css': [PALT],

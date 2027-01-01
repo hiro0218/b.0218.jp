@@ -35,7 +35,7 @@ export const ArchiveChart = ({ years, totalPosts }: Props) => {
           const percent = `${((postCount / maxPostCount) * 100).toFixed(2)}%`;
 
           return (
-            <ChartItem key={year} style={{ '--percent': percent } as React.CSSProperties}>
+            <li key={year} style={{ '--percent': percent } as React.CSSProperties}>
               {/* aria-label を付けない。見える文字（年と「N件」）を含まない名前は、音声操作で呼べないため */}
               {/* 先読みしない。行き先は表示中のページで、同じページのデータを取り直すため */}
               <Link className={AnchorStyle} href={`#${yearAnchorId(year)}`} prefetch={false}>
@@ -45,7 +45,7 @@ export const ArchiveChart = ({ years, totalPosts }: Props) => {
                 </span>
                 <span data-part="count">{postCount}件</span>
               </Link>
-            </ChartItem>
+            </li>
           );
         })}
       </List>
@@ -55,43 +55,36 @@ export const ArchiveChart = ({ years, totalPosts }: Props) => {
 
 const Root = styled.nav`
   width: 100%;
-  /* 年のマスの列数と中の並びの切り替えを、sideMainGrid（PostList・HomeHero の格子）と別の幅にしない。
-     コンテナ幅 40rem の切り替えがずれると、年別チャートと記事の行で、列の変わる位置が食い違うため */
   container-type: inline-size;
   /* 固定ヘッダーの高さ分だけジャンプ先をずらし、先頭行がヘッダーに隠れないようにする */
   scroll-margin-top: var(--sizes-header);
 `;
 
 const List = styled.ol`
+  /* gap と列の式に、別々に値を書かない。gap だけを広げると、広い画面で 4 列が入らなくなるため */
+  --gap: var(--spacing-100);
+
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--spacing-100);
+  /* 列数を固定しない。狭い画面や大きい文字で、年が数字の途中で折れるため。
+     最小幅（rem）は、年と 3 桁の件数が 1 行に収まる幅より狭くしない。px にもしない。文字を大きくしても列が減らないため。
+     最小幅だけで列数を決めず、4 等分した幅を下限に加える。広い画面で列が増え続け、棒の長さの差が読み取りにくくなるため */
+  grid-template-columns: repeat(auto-fill, minmax(max(5.625rem, (100% - 3 * var(--gap)) / 4), 1fr));
+  gap: var(--gap);
   list-style: none;
-
-  @container (min-width: 40rem) {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--spacing-200);
-  }
-`;
-
-const ChartItem = styled.li`
-  @container (min-width: 40rem) {
-    grid-column: span 3;
-  }
 `;
 
 const AnchorStyle = css`
   --fill: var(--colors-gray-a-100);
 
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  /* 余った高さは上下に分けず、下に空ける。年の位置を行でそろえるため */
-  align-content: start;
-  align-items: center;
+  /* column-gap を足さない。列が増える境目の幅で、件数だけが折り返すため */
+  display: flex;
+  /* center にしない。件数が折り返したマスだけ、年の位置が同じ行のマスとずれるため */
+  align-items: baseline;
+  justify-content: space-between;
   height: 100%;
   min-height: var(--sizes-touch-target);
-  padding: var(--spacing-100);
+  padding: var(--spacing-100) clamp(var(--spacing-100), 2cqw, var(--spacing-300));
   overflow: hidden;
   font-size: var(--font-sizes-sm);
   font-variant-numeric: tabular-nums;
@@ -137,27 +130,14 @@ const AnchorStyle = css`
   }
 
   & > [data-part='year'] {
-    grid-column: 1;
     color: var(--colors-gray-900);
   }
 
   /* 件数は white-space: nowrap にしない。文字の間隔を広げて幅に収まらなくなっても、「26」「件」の 2 行に折り返してマスの中に収まる。
      nowrap のまま overflow: hidden を外さない。件数が隣のマスに重なるため */
   & > [data-part='count'] {
-    grid-column: 1;
     line-height: var(--grid-line-height-body);
     color: var(--colors-gray-900);
-  }
-
-  @container (min-width: 40rem) {
-    grid-template-columns: max-content 1fr;
-    column-gap: var(--spacing-75);
-    padding: var(--spacing-100) var(--spacing-300);
-
-    & > [data-part='count'] {
-      grid-column: 2;
-      justify-self: end;
-    }
   }
 
   &:hover {
