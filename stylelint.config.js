@@ -111,6 +111,9 @@ const DIRECT_COLOR = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((
 // 同じ色を 2 つ並べた linear-gradient は、状態の層を background-image で重ねる単色の面で、色は移り変わらない
 const GRADIENT = /(?<![\w-])(?:repeating-)?(?:linear|radial|conic)-gradient\((?!\s*(var\(--[\w-]+\))\s*,\s*\1\s*\))/;
 
+// 強制カラーモードでは box-shadow が描かれず、焦点の枠は outline だけで出る
+const OUTLINE_REMOVAL = ['0', 'none'];
+
 const NOT_ADOPTED_VALUES = {
   'hanging-punctuation': ['/\\blast\\b/'],
   'text-autospace': ['/ideograph-alpha/'],
@@ -140,6 +143,7 @@ const DISALLOWED_VALUES = {
   'font-weight': [DISPLAY_WEIGHT],
   'font-size': [DISPLAY_SIZE],
   'font-feature-settings': [PALT],
+  outline: OUTLINE_REMOVAL,
 };
 
 const DISALLOWED_VALUES_OPTIONS = {
@@ -180,6 +184,9 @@ const DISALLOWED_VALUES_OPTIONS = {
     }
     if (GRADIENT.test(value)) {
       return `"${name}: ${value}" はグラデーションです。面は単色にしてください。見た目で主張せず、塗りと余白で面を分けるためです`;
+    }
+    if (name === 'outline') {
+      return `"${name}: ${value}" は焦点の枠を消します。枠を box-shadow で描く所も、outline は透明のまま残してください（outline: var(--border-widths-medium) solid transparent）。強制カラーモードでは box-shadow が描かれず、透明の outline だけがシステムの色の枠として出るためです。枠を祖先が出す所だけ、理由を書いて抑制します`;
     }
     if (name in longhands) {
       return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;

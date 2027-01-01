@@ -127,6 +127,7 @@ const SearchInput = styled.input`
   }
 
   &:focus-visible {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 枠は、入力欄を包む fieldStyle が :has(input:focus-visible) で出す */
     outline: none;
   }
 `;
