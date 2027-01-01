@@ -88,10 +88,10 @@ describe('PostShare', () => {
     expect(share).toHaveBeenCalledWith({ title: '記事のタイトル', url: PERMALINK, text: '記事のタイトル' });
   });
 
-  it('Web Share API が使えない場合、共有ボタンを無効にする', () => {
+  it('Web Share API が使えない場合、共有ボタンを出さない', () => {
     renderShare();
 
-    expect((screen.getByRole('button', { name: '共有メニューを開く' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: '共有メニューを開く' })).toBeNull();
   });
 
   it('Google のニュースのボタンは、publisher.js が置き換える目印の要素として描画する', () => {
