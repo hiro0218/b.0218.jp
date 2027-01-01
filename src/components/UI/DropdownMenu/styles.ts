@@ -6,6 +6,9 @@ export const Root = styled.div`
   position: relative;
   display: flex;
 
+  /* 幅を親いっぱいに広げない。外側の判定（useDisclosure）は Root の箱で決まり、トリガーの横の空いた所を押しても閉じなくなるため */
+  width: fit-content;
+
   /* 同じページに複数のドロップダウンがあっても、各パネルが自分のトリガーだけを基準にするようアンカー名の有効範囲を閉じる */
   @supports (anchor-scope: --dropdown-trigger) and (position-anchor: --dropdown-trigger) and (position-area: bottom) and
     (position-try-fallbacks: flip-inline) {
