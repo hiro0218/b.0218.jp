@@ -101,7 +101,7 @@
   },
   "devDependencies": {
     "@google-analytics/data": "6.1.0",
-    "@hono/node-server": "2.1.13",
+    "@hono/node-server": "2.2.0",
     "@markuplint/jsx-parser": "5.11.0",
     "@markuplint/react-spec": "5.11.0",
     "@playwright/test": "1.66.1",
@@ -134,7 +134,7 @@
     "hono": "4.13.28",
     "husky": "9.1.7",
     "image-size": "2.4.0",
-    "knip": "6.57.0",
+    "knip": "6.58.0",
     "kuromojin": "3.1.0",
     "markuplint": "5.11.0",
     "mdast-util-find-and-replace": "3.0.5",
@@ -157,7 +157,7 @@
     "rehype-raw": "7.0.0",
     "rehype-sanitize": "6.0.0",
     "rehype-stringify": "10.0.1",
-    "remark-cjk-friendly": "2.3.5",
+    "remark-cjk-friendly": "2.3.6",
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
@@ -176,7 +176,7 @@
     "unified": "11.0.5",
     "unist-util-visit": "5.2.0",
     "vitest": "5.1.2",
-    "wrangler": "4.176.1"
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "react-stately": "$react-stately"
