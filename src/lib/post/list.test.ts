@@ -1,26 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { PostPopularityScores, PostSummary } from '@/types/source';
 
-describe('getFilteredPosts', () => {
-  afterEach(() => {
-    vi.doUnmock('@/lib/source/post');
-    vi.resetModules();
-  });
-
-  test('無視タグを含む記事を除外する', async () => {
-    const posts: PostSummary[] = [
-      { slug: 'a', title: 'A', date: '2024-01-02', tags: ['React'] },
-      { slug: 'b', title: 'B', date: '2024-01-01', tags: ['名探偵コナン'] },
-    ];
-    vi.doMock('@/lib/source/post', () => ({
-      getPostsListJson: (): PostSummary[] => posts,
-    }));
-
-    const { getFilteredPosts } = await import('./list');
-    expect(getFilteredPosts().map((post) => post.slug)).toEqual(['a']);
-  });
-});
-
 describe('getRecentPosts', () => {
   afterEach(() => {
     vi.doUnmock('@/lib/source/post');
@@ -48,11 +28,26 @@ describe('getRecentPosts', () => {
       'post-5',
     ]);
   });
+
+  test('無視タグや noindex の記事がある場合、それらを除いて返す', async () => {
+    const posts: PostSummary[] = [
+      { slug: 'a', title: 'A', date: '2024-01-03', tags: ['React'] },
+      { slug: 'b', title: 'B', date: '2024-01-02', tags: ['名探偵コナン'] },
+      { slug: 'c', title: 'C', date: '2024-01-01', tags: [], noindex: true },
+    ];
+    vi.doMock('@/lib/source/post', () => ({
+      getPostsListJson: (): PostSummary[] => posts,
+    }));
+
+    const { getRecentPosts } = await import('./list');
+    expect(getRecentPosts().map((post) => post.slug)).toEqual(['a']);
+  });
 });
 
 describe('getPopularPost', () => {
   afterEach(() => {
     vi.doUnmock('@/lib/post/derived');
+    vi.doUnmock('@/lib/source/post');
     vi.resetModules();
   });
 
@@ -68,9 +63,12 @@ describe('getPopularPost', () => {
       { slug: '20141105125846', title: 'Ignored', date: '2024-01-01', tags: [] },
       { slug: 'post-a', title: 'A', date: '2024-01-02', tags: [] },
     ];
+    vi.doMock('@/lib/source/post', () => ({
+      getPostsListJson: (): PostSummary[] => posts,
+    }));
 
     const { getPopularPost } = await import('./list');
-    expect(getPopularPost(posts, 10).map((post) => post.slug)).toEqual(['post-a']);
+    expect(getPopularPost(10).map((post) => post.slug)).toEqual(['post-a']);
   });
 
   test('displayLimit で件数を絞り込む', async () => {
@@ -85,8 +83,33 @@ describe('getPopularPost', () => {
       { slug: 'post-a', title: 'A', date: '2024-01-01', tags: [] },
       { slug: 'post-b', title: 'B', date: '2024-01-02', tags: [] },
     ];
+    vi.doMock('@/lib/source/post', () => ({
+      getPostsListJson: (): PostSummary[] => posts,
+    }));
 
     const { getPopularPost } = await import('./list');
-    expect(getPopularPost(posts, 1).map((post) => post.slug)).toEqual(['post-b']);
+    expect(getPopularPost(1).map((post) => post.slug)).toEqual(['post-b']);
+  });
+
+  test('本筋外タグの記事と noindex の記事がある場合、本筋外タグの記事だけを含めて返す', async () => {
+    const scores: PostPopularityScores = {
+      'post-a': { total: 30, hatena: 0 },
+      'post-b': { total: 20, hatena: 0 },
+      'post-c': { total: 10, hatena: 0 },
+    };
+    vi.doMock('@/lib/post/derived', () => ({
+      getPostsPopular: (): PostPopularityScores => scores,
+    }));
+    const posts: PostSummary[] = [
+      { slug: 'post-a', title: 'A', date: '2024-01-03', tags: ['名探偵コナン'] },
+      { slug: 'post-b', title: 'B', date: '2024-01-02', tags: [], noindex: true },
+      { slug: 'post-c', title: 'C', date: '2024-01-01', tags: ['React'] },
+    ];
+    vi.doMock('@/lib/source/post', () => ({
+      getPostsListJson: (): PostSummary[] => posts,
+    }));
+
+    const { getPopularPost } = await import('./list');
+    expect(getPopularPost(10).map((post) => post.slug)).toEqual(['post-a', 'post-c']);
   });
 });

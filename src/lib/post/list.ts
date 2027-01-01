@@ -11,15 +11,19 @@ export const isIgnoredPostTag = (tag: string): boolean => {
   return IGNORED_POST_TAGS.has(tag);
 };
 
-// 複数の箇所から呼ばれるため、無視タグ判定込みの全記事フィルタをメモ化する。
+const getListedPosts = (): PostSummary[] => getPostsListJson().filter((post) => !post.noindex);
+
+// getRecentPosts が複数の箇所から呼ばれるため、無視タグ判定込みの全記事フィルタをメモ化する。
 // 他の派生キャッシュと同様 SSG はビルド時に一度しか呼ばないため結果は不変。
 let filteredPostsCache: PostSummary[] | undefined;
-export const getFilteredPosts = (): PostSummary[] => {
-  filteredPostsCache ??= getPostsListJson().filter((post) => !post.noindex && !post.tags.some(isIgnoredPostTag));
+const getFilteredPosts = (): PostSummary[] => {
+  filteredPostsCache ??= getListedPosts().filter((post) => !post.tags.some(isIgnoredPostTag));
   return filteredPostsCache;
 };
 
-export const getPopularPost = (posts: PostSummary[], displayLimit: number): PostSummary[] => {
+export const getPopularPost = (displayLimit: number): PostSummary[] => {
+  // getFilteredPosts を使わない。定番記事には本筋外タグの記事も含める
+  const posts = getListedPosts();
   const popularSlugs = Object.entries(getPostsPopular())
     .filter(([slug]) => !IGNORED_POPULAR_POST_SLUGS.has(slug))
     .sort(([, a], [, b]) => b.total - a.total)

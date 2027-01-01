@@ -8,14 +8,14 @@ import { SectionInner } from '@/components/UI/Layout/SectionInner';
 import { Stack } from '@/components/UI/Layout/Stack';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/constants';
 import { getOrganizationStructured, getWebSiteStructured } from '@/lib/domain/json-ld';
-import { getFilteredPosts, getPopularPost, getRecentPosts, isIgnoredPostTag } from '@/lib/post/list';
+import { getPopularPost, getRecentPosts, isIgnoredPostTag } from '@/lib/post/list';
 import { getTagsWithCount } from '@/lib/source/tag';
 import { isRoutableTagCount } from '@/lib/tag/routing';
 
 const POPULAR_POST_DISPLAY_LIMIT = 6;
 
 const recentPosts = getRecentPosts();
-const popularPosts = getPopularPost(getFilteredPosts(), POPULAR_POST_DISPLAY_LIMIT);
+const popularPosts = getPopularPost(POPULAR_POST_DISPLAY_LIMIT);
 const tags = getTagsWithCount()
   .filter(({ name, count }) => !isIgnoredPostTag(name) && count >= 10)
   .slice(0, 25)

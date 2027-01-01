@@ -11,7 +11,7 @@ import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostsListJson } from '@/lib/source/post';
 import type { ArchivesByYear } from '@/types/source';
 
-// アーカイブは完全な記事索引として扱うため、宣伝用の棚 (getFilteredPosts) が行うタグ除外は適用しない。
+// アーカイブは完全な記事索引として扱うため、最新記事 (getRecentPosts) が行うタグ除外は適用しない。
 // noindex (サンプル記事等、一覧から隠すべき投稿) だけを除く。
 const posts = getPostsListJson().filter((post) => !post.noindex);
 const archives: ArchivesByYear = {};

@@ -22,11 +22,11 @@ import {
   URL,
   WEBMENTION,
 } from '@/constants';
-import { getFilteredPosts, getPopularPost } from '@/lib/post/list';
+import { getPopularPost } from '@/lib/post/list';
 
 // post 全体は渡さず、slug と title だけにする。クライアントへ渡した値は、全ページの RSC payload に載るため
 const SEARCH_POPULAR_POST_LIMIT = 5;
-const searchPopularPosts = getPopularPost(getFilteredPosts(), SEARCH_POPULAR_POST_LIMIT).map(({ slug, title }) => ({
+const searchPopularPosts = getPopularPost(SEARCH_POPULAR_POST_LIMIT).map(({ slug, title }) => ({
   slug,
   title,
 }));
