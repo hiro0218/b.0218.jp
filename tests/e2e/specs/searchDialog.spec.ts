@@ -74,6 +74,27 @@ test('結果が一覧の高さを超える場合、End で選んだ行は、一�
   await expect(dialog.getByRole('option', { selected: true })).toBeInViewport({ ratio: 1 });
 });
 
+// 幅を広いままにしない。語が 1 行に収まり、折り返しも横のスクロールも起きないため
+test('最近の検索の語が幅に収まらない場合、スクロールバーを出さずに 1 行に並べ、↓ で選んだ語を見える範囲に入れる', async ({
+  page,
+}) => {
+  const queries = Array.from({ length: 5 }, (_, index) => `長い検索キーワード${index + 1}`);
+  await page.addInitScript((stored) => localStorage.setItem('recent-searches', JSON.stringify(stored)), queries);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  const dialog = await openSearchDialogByTrigger(page);
+  const row = dialog.getByRole('group', { name: '最近の検索' });
+  const chips = row.getByRole('option');
+  await expect(chips.last()).not.toBeInViewport({ ratio: 1 });
+
+  for (let count = 0; count < queries.length; count += 1) await page.keyboard.press('ArrowDown');
+
+  await expect(chips.last()).toBeInViewport({ ratio: 1 });
+  const tops = await chips.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
+  await expect(row).toHaveCSS('scrollbar-width', 'none');
+});
+
 const paint = (option: Locator) => option.evaluate((element) => getComputedStyle(element).backgroundColor);
 
 // 最近の検索の語を 2 件置いて開き、↓ で selectedIndex 番目まで進める。0・1 番目が語、2 番目からが記事の行

@@ -123,12 +123,16 @@ const Root = styled.div`
   scrollbar-width: thin;
 `;
 
+// 語を折り返さない。件数と語の長さで行が増え、下の記事の位置が下がるため
 const RecentGroup = styled.div`
   display: flex;
-  flex-wrap: wrap;
   gap: var(--spacing-100);
   padding-inline: var(--spacing-75);
   padding-bottom: var(--spacing-300);
+  overflow-x: auto;
+  white-space: nowrap;
+  scroll-padding-inline: var(--spacing-75);
+  scrollbar-width: none;
 `;
 
 const PostGroup = styled.div`
