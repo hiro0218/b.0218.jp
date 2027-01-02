@@ -54,7 +54,7 @@ const Root = styled.span`
   }
 `;
 
-// opacity / transform の transition を付けない。開いている間だけマウントする要素は、transition が最初のスタイル計算では走らず効かない（出すなら @starting-style か animation）
+// 閉じる動きは付けない。閉じると同時に取り外すため
 // pointer-events: none を付けない。ポインタを載せても開いたままにする（WCAG 1.4.13）には、ツールチップ自身がポインタを受ける必要があるため
 const TooltipContent = styled.span`
   position: absolute;
@@ -70,6 +70,14 @@ const TooltipContent = styled.span`
   background-color: var(--colors-dark-backgrounds);
   border-radius: var(--radii-sm);
   transform: translate(-50%, 0%);
+  transition: opacity var(--transition-normal);
+
+  /* 焦点で出すときはフェードさせない。キーボードの操作の結果を遅らせるため */
+  :not(:has(:focus-visible)) > & {
+    @starting-style {
+      opacity: 0;
+    }
+  }
 
   &[data-position='top'] {
     bottom: calc(100% + var(--spacing-75));

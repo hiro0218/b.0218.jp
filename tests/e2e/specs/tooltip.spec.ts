@@ -38,3 +38,43 @@ for (const { side, width, path, name } of EDGE_CASES) {
     expect(box.x + box.width).toBeGreaterThan(triggerBox.x);
   });
 }
+
+// 出た直後の濃さは、Playwright から読むと遅れて出切ったあとの値になるため、ページの中で毎フレーム読む
+for (const { operation, isInstant } of [
+  { operation: 'ポインタを載せた', isInstant: false },
+  { operation: 'キーボードで焦点を当てた', isInstant: true },
+]) {
+  test(`${operation}場合、ツールチップを${isInstant ? '即座に出す' : '薄い姿から出す'}`, async ({ page }) => {
+    await page.goto('/archive');
+    await waitForHydration(page);
+    await page.mouse.move(1, 1);
+    const trigger = page.getByRole('main').getByRole('link', { name: '年別アーカイブへ' }).first();
+    await trigger.scrollIntoViewIfNeeded();
+    const sampling = trigger.evaluate(
+      (element) =>
+        new Promise<number[]>((resolve) => {
+          const samples: number[] = [];
+          const sample = () => {
+            const tooltip = element.nextElementSibling;
+            if (tooltip) samples.push(Number(getComputedStyle(tooltip).opacity));
+            if (samples.length >= 15) resolve(samples);
+            else requestAnimationFrame(sample);
+          };
+          requestAnimationFrame(sample);
+        }),
+    );
+
+    if (isInstant) {
+      // 先にキーを押す。React Aria は、キー操作のあとの焦点だけをキーボードの焦点とみなすため
+      await page.keyboard.press('Shift');
+      await page.keyboard.press('Tab');
+      await trigger.focus();
+    } else {
+      await trigger.hover();
+    }
+    const samples = await sampling;
+
+    expect(Math.min(...samples) === 1).toBe(isInstant);
+    expect(samples.at(-1)).toBeGreaterThan(0.9);
+  });
+}
