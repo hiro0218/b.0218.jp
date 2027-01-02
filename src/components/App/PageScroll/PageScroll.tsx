@@ -35,7 +35,10 @@ export const PageScroll = () => {
           data-floating={isFloating}
           onAnimationEnd={() => setIsFloating(false)}
           onClick={scrollToTop}
-          onPointerEnter={() => setIsFloating(true)}
+          // タッチでは動かさない。押した瞬間に届くので、押している最中にアイコンが消えるため
+          onPointerEnter={(event) => {
+            if (event.pointerType !== 'touch') setIsFloating(true);
+          }}
         >
           <CaretLineUpIcon />
         </Button>

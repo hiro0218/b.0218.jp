@@ -77,3 +77,16 @@ test.each([
   expect(scrollToSpy).toHaveBeenCalledOnce();
   expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior });
 });
+
+// タッチでは、押した瞬間に pointerenter が届く。押している最中にアイコンが動いて消えるのを防ぐ
+test.each([
+  ['マウスを載せた', 'mouse', 'true'],
+  ['タッチで触れた', 'touch', 'false'],
+])('%s場合、アイコンを動かす合図（data-floating）を %s で %s にする', (_label, pointerType, expected) => {
+  render(<PageScroll />);
+  const button = screen.getByRole('button', { hidden: true, name: 'ページトップへ' });
+
+  fireEvent.pointerEnter(button, { pointerType });
+
+  expect(button.getAttribute('data-floating')).toBe(expected);
+});
