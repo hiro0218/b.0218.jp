@@ -24,7 +24,8 @@ interface Props {
 // React Compiler との互換性のため、subscribe 関数を外部で定義
 const emptySubscribe = () => () => {};
 const getNavigatorShareSnapshot = () => typeof navigator !== 'undefined' && !!navigator.share;
-const getServerSnapshot = () => false;
+// サーバーと、ハイドレーションの最初の描画では false（未対応）を返さない。対応か未対応かをまだ読めず、未対応として何も出さないと、対応ブラウザで後からボタンが増えるため
+const getServerSnapshot = () => null;
 
 export function PostShare({ title, url }: Props) {
   const labelledbyId = useId();
@@ -65,10 +66,23 @@ export function PostShare({ title, url }: Props) {
 }
 
 function WebShareButton({ title, url }: Props) {
-  const isShareSupported = useSyncExternalStore(emptySubscribe, getNavigatorShareSnapshot, getServerSnapshot);
+  const isShareSupported = useSyncExternalStore<boolean | null>(
+    emptySubscribe,
+    getNavigatorShareSnapshot,
+    getServerSnapshot,
+  );
   const label = '共有メニューを開く';
 
-  // 未対応のときに押されることは無い。ボタンが disabled になるため
+  // 対応を読めるまで、何も出さずに待たない。後からボタンが増えると、幅によっては Google のボタンが次の行へ落ち、下の本文が押し下げられるため
+  if (isShareSupported === null) {
+    return <span aria-hidden="true" className={placeholderStyle} />;
+  }
+
+  // 未対応のブラウザで、無効のボタンを残さない。読み手には有効にする手段が無く、押せない理由も画面から分からないため
+  if (!isShareSupported) {
+    return null;
+  }
+
   const onClick = () => {
     navigator.share({ title, url, text: title }).catch((error: unknown) => {
       if (error instanceof Error && error.name !== 'AbortError') {
@@ -78,12 +92,7 @@ function WebShareButton({ title, url }: Props) {
   };
 
   return (
-    <IconButton
-      aria-label={label}
-      disabled={!isShareSupported}
-      onClick={onClick}
-      tooltip={isShareSupported ? label : undefined}
-    >
+    <IconButton aria-label={label} onClick={onClick} tooltip={label}>
       <ShareNetworkIcon height={ICON_SIZE_SM} width={ICON_SIZE_SM} />
     </IconButton>
   );
@@ -100,9 +109,6 @@ function CopyPermalinkButton({ url, onResult }: { url: string; onResult: (messag
     switch (result.status) {
       case 'copied':
         onResult();
-        break;
-      case 'unsupported':
-        console.error('[PostShare] Clipboard API not supported');
         break;
       case 'failed':
         console.error('[PostShare] Failed to copy text:', result.error);
@@ -134,8 +140,16 @@ const insetStyle = css`
   margin: calc((var(--sizes-touch-target) - var(--sizes-icon-sm)) / -2);
 `;
 
+const placeholderStyle = css`
+  width: var(--sizes-touch-target);
+  height: var(--sizes-touch-target);
+`;
+
 // ボタンが入るまで空のままにしない。publisher.js が後から幅 253.5px・高さ 40px のボタンを入れると、折り返しと行の高さが変わり、下の本文が押し下げられるため
+// 中のボタンを枠の中央に寄せない。枠より幅の狭いボタンだけが、本文と共有のアイコンの左端から外れるため。
+// display は足さない。publisher.js が枠を flex にして中央へ寄せるので、寄せる向きだけを上書きするため
 const googleButtonStyle = css`
+  justify-content: flex-start;
   min-width: 254px;
   min-height: 40px;
 `;

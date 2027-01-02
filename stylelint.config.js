@@ -100,9 +100,8 @@ const DISPLAY_WEIGHT = /--font-weights-bolder\)/;
 const DISPLAY_SIZE = /--font-sizes-display\)/;
 // 約物の詰めは、見出しと一覧のタイトルだけに付ける
 const PALT = /['"]palt['"]/;
-// 2px と 12px は部品の内側だけに使う
-const INNER_SPACING = /--spacing-(50|200)\)/;
-const OFF_RHYTHM_SPACING = [INNER_SPACING, /--spacing-900\)/];
+// 12px は部品の内側だけに使う
+const INNER_SPACING = /--spacing-200\)/;
 // section の区切りの 96px は、画面幅で段を切り替える base CSS の --spacing-section から使う
 const SECTION_SPACING = /--spacing-1000\)/;
 // 余白の段どうしの足し算。スケールにない寸法になる。sizes との足し算と、* -1 の反転は検査しない
@@ -111,6 +110,9 @@ const SPACING_SUM = /var\(--spacing-[\w-]+\)\s*[+-]\s*var\(--spacing-/;
 const DIRECT_COLOR = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?!\s*from\b)/;
 // 同じ色を 2 つ並べた linear-gradient は、状態の層を background-image で重ねる単色の面で、色は移り変わらない
 const GRADIENT = /(?<![\w-])(?:repeating-)?(?:linear|radial|conic)-gradient\((?!\s*(var\(--[\w-]+\))\s*,\s*\1\s*\))/;
+
+// 強制カラーモードでは box-shadow が描かれず、焦点の枠は outline だけで出る
+const OUTLINE_REMOVAL = ['0', 'none'];
 
 const NOT_ADOPTED_VALUES = {
   'hanging-punctuation': ['/\\blast\\b/'],
@@ -128,7 +130,7 @@ const DISALLOWED_VALUES = {
   font: ['/^(?!(inherit|initial|unset|revert)$).+$/'],
   '/^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/': [
     /(?<![\w-])-?(?!0px)\d*\.?\d+(px|rem)\b/,
-    ...OFF_RHYTHM_SPACING,
+    INNER_SPACING,
     SECTION_SPACING,
     SPACING_SUM,
   ],
@@ -141,6 +143,7 @@ const DISALLOWED_VALUES = {
   'font-weight': [DISPLAY_WEIGHT],
   'font-size': [DISPLAY_SIZE],
   'font-feature-settings': [PALT],
+  outline: OUTLINE_REMOVAL,
 };
 
 const DISALLOWED_VALUES_OPTIONS = {
@@ -156,7 +159,7 @@ const DISALLOWED_VALUES_OPTIONS = {
       return `"${name}: ${value}" は色の関数で書いた直接の色です。${COLOR_TOKEN}。トークンから変えるときは相対色（hwb(from var(--colors-*) …)）で書きます`;
     }
     if (name === 'color' && GRAY_1000.test(value)) {
-      return `"${name}: ${value}" は使いません。主の文字は gray-900 にしてください。gray-1000 の文字色は移行前の値で、新しいコードでは踏襲しないためです`;
+      return `"${name}: ${value}" は使いません。主の文字は gray-900 にしてください。主の文字が gray-1000 と gray-900 に分かれると、同じ役割の文字の濃さが部品ごとに変わるためです`;
     }
     if (name === 'color' && LIGHT_GRAY.test(value)) {
       return `"${name}: ${value}" は、載る面で 4.5:1 に届かないことがあります。副の文字は gray-700 にし、比を確かめた所だけ理由を書いて抑制してください`;
@@ -176,11 +179,14 @@ const DISALLOWED_VALUES_OPTIONS = {
     if (SPACING_SUM.test(value)) {
       return `"${name}: ${value}" は余白の段どうしを足した値です。余白はスケールの段から 1 つ選んでください。スケールにない寸法を calc() で作ると、段の並びが崩れるためです`;
     }
-    if (OFF_RHYTHM_SPACING.some((pattern) => pattern.test(value))) {
-      return `"${name}: ${value}" は、ブロックどうしの距離に使う 9 段（4・8・16・24・32・40・48・64・96px）にありません。2px と 12px は部品の内側だけに使います`;
+    if (INNER_SPACING.test(value)) {
+      return `"${name}: ${value}" は、ブロックどうしの距離に使う 8 段（4・8・16・24・32・48・64・96px）にありません。12px は部品の内側だけに使います`;
     }
     if (GRADIENT.test(value)) {
       return `"${name}: ${value}" はグラデーションです。面は単色にしてください。見た目で主張せず、塗りと余白で面を分けるためです`;
+    }
+    if (name === 'outline') {
+      return `"${name}: ${value}" は焦点の枠を消します。枠を box-shadow で描く所も、outline は透明のまま残してください（outline: var(--border-widths-medium) solid transparent）。強制カラーモードでは box-shadow が描かれず、透明の outline だけがシステムの色の枠として出るためです。枠を祖先が出す所だけ、理由を書いて抑制します`;
     }
     if (name in longhands) {
       return `"${name}" shorthand は省略された sub-property を initial 値で上書きします。${longhands[name]}個別プロパティを使用してください`;
@@ -195,21 +201,15 @@ const DISALLOWED_VALUES_OPTIONS = {
 // 行ごとの抑制にせず、ファイル単位で外す。部品ごとに例外と決めた所は、その部品に足す行も同じ判断で許すため
 const VALUE_EXCEPTIONS = {
   // 注意枠は、種類（note・tip・important・warning・caution）を色相でも示す
-  // 部品の内側の 2px と 12px は、タグの縦・検索の一致タグ・注意枠のアイコンと文字の間・年別チャートのマスの間・mark の左右に限る
+  // 部品の内側の 12px は、タグの左右・注意枠のアイコンと文字の間に限る
   'src/components/UI/Alert.tsx': [HUE, INNER_SPACING],
   'src/components/Page/_shared/Tag.tsx': [INNER_SPACING],
-  'src/components/App/Search/SearchDialog/options.styles.ts': [INNER_SPACING],
-  'src/components/Page/Archive/Chart.tsx': [INNER_SPACING],
-  // Display の 900。base CSS は、ページ見出しだけに使う h1 に指定する。mark の左右 2px も部品の内側の例外。見出しの h1 には palt も付ける
-  'src/ui/styles/base/index.css': [DISPLAY_WEIGHT, INNER_SPACING, PALT],
+  // Display の 900。base CSS は、ページ見出しだけに使う h1 に指定する。見出しの h1 には palt も付ける
+  'src/ui/styles/base/index.css': [DISPLAY_WEIGHT, PALT],
   'src/ui/styles/components/post-content/index.css': [PALT],
   'src/components/Page/Home/Hero.tsx': [DISPLAY_WEIGHT, DISPLAY_SIZE],
   'src/components/Page/Post/Header.tsx': [DISPLAY_WEIGHT, DISPLAY_SIZE, PALT],
   'src/components/UI/Title.tsx': [DISPLAY_SIZE],
-  // layout primitive の gap の対応表。1000 の段を値として受ける
-  'src/ui/styled/atomic/spacing.ts': [SECTION_SPACING],
-  // 色のトークンを定義する所
-  'src/ui/styled/theme/**': [DIRECT_COLOR],
 };
 
 function disallowedValuesWithout(exempt) {
@@ -263,16 +263,12 @@ module.exports = {
         ignoreAtRules: ['extend', 'mixin', 'define-mixin'],
       },
     ],
-    // @mixin の引数（line-clamp 2）は postcss-mixins の書き方で、標準の at-rule の文法に無い
-    'at-rule-prelude-no-invalid': [true, { ignoreAtRules: ['mixin'] }],
     'media-feature-name-disallowed-list': [
       ['any-hover'],
       { message: ':hover を直接書いてください。PostCSS が自動で any-hover ラップします' },
     ],
-    'color-hex-length': 'short',
     'color-no-hex': [true, { message: (hex) => `${hex} は色の直接値です。${COLOR_TOKEN}` }],
     'color-named': ['never', { message: (name) => `${name} は色の直接値です。${COLOR_TOKEN}` }],
-    'color-no-invalid-hex': true,
     'length-zero-no-unit': true,
     'no-empty-source': null,
     'plugin/declaration-block-no-ignored-properties': true,
@@ -334,9 +330,6 @@ module.exports = {
       rules: {
         // CSS in JS との相性が悪いため無効化
         'block-no-empty': null,
-        'custom-property-pattern': null,
-        'function-name-case': null,
-        'function-no-unknown': null,
         'no-invalid-double-slash-comments': null,
         'no-invalid-position-declaration': null,
         'nesting-selector-no-missing-scoping-root': null,
@@ -348,6 +341,16 @@ module.exports = {
       rules: {
         'declaration-property-value-allowed-list': [
           { ...ALLOWED_VALUES, 'letter-spacing': [...ALLOWED_VALUES['letter-spacing'], '1px'] },
+          ALLOWED_VALUES_OPTIONS,
+        ],
+      },
+    },
+    // 本文の上に浮くパネル（開いたナビ・ドロップダウン）の影は、影を足さない規則の例外（DESIGN.md の Elevation & Depth）。抑制コメントでなくこのファイルに限って許す
+    {
+      files: ['src/components/App/Header/Navigation.tsx', 'src/components/UI/DropdownMenu/styles.ts'],
+      rules: {
+        'declaration-property-value-allowed-list': [
+          { ...ALLOWED_VALUES, 'box-shadow': [...ALLOWED_VALUES['box-shadow'], 'var(--shadows-md)'] },
           ALLOWED_VALUES_OPTIONS,
         ],
       },

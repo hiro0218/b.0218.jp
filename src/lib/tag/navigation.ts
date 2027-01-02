@@ -11,10 +11,6 @@ export function tagPermalink(name: string, page = 1): string {
   return `${SITE_URL}${tagPath(name, page)}`;
 }
 
-export function tagFeedPath(name: string): `/tags/${string}/feed.xml` {
-  return `${tagPath(name)}/feed.xml`;
-}
-
 export function tagFeedPermalink(name: string): string {
-  return `${SITE_URL}${tagFeedPath(name)}`;
+  return `${tagPermalink(name)}/feed.xml`;
 }

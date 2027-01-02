@@ -1,4 +1,4 @@
-import { readFile, unlink } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { loadEnvConfig } from '@next/env';
 import type { Activities } from '@/types/source';
 import { parseUnverifiedJson, writeDist } from '~/build/shared/dist';
@@ -28,7 +28,5 @@ void (async () => {
     writeDist('posts-list', toPostSummary(posts)),
     copyImages(),
     writeActivitiesJson(),
-    // 以前の build が書いた uniqueChars.ts が無いときに、build を失敗させない
-    unlink(`${BUILD_PATHS.dist}/uniqueChars.ts`).catch(() => undefined),
   ]);
 })();

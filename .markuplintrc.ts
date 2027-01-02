@@ -5,7 +5,6 @@ const config: Config = {
     '**/*.ts', // TypeScriptファイル（JSXなし）
     '**/*.test.tsx', // テストファイル
     '.next/**', // Next.jsビルド成果物
-    'styled-system/**', // Panda CSSビルド成果物
     '_article/**', // Git submodule（読み取り専用）
     'public/**/*.html', // サイト所有権の確認用 HTML（Google・Pinterest・Yandex が内容を指定する）
   ],

@@ -1,13 +1,6 @@
 import type { Mock, MockInstance } from 'vitest';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { getSessionStorage, removeSessionStorage, setSessionStorage } from './safeSessionStorage';
-
-let mockIsSSR = false;
-vi.mock('./isSSR', () => ({
-  get isSSR() {
-    return mockIsSSR;
-  },
-}));
 
 describe('safeSessionStorage', () => {
   let mockStorage: Record<string, string> = {};
@@ -17,7 +10,6 @@ describe('safeSessionStorage', () => {
   let removeItem: Mock<(key: string) => void>;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     mockStorage = {};
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -33,9 +25,6 @@ describe('safeSessionStorage', () => {
       getItem,
       setItem,
       removeItem,
-      clear: vi.fn(() => {
-        for (const key of Object.keys(mockStorage)) delete mockStorage[key];
-      }),
     });
   });
 
@@ -45,33 +34,18 @@ describe('safeSessionStorage', () => {
 
       const result = getSessionStorage('test-key');
       expect(result).toEqual({ name: 'test', value: 123 });
-      expect(getItem).toHaveBeenCalledWith('test-key');
-    });
-
-    test('キーが存在しない場合nullを返す', () => {
-      const result = getSessionStorage('non-existent');
-      expect(result).toBeNull();
-    });
-
-    test('無効なJSONの場合nullを返す', () => {
-      mockStorage['test-key'] = 'invalid json';
-
-      const result = getSessionStorage('test-key');
-      expect(result).toBeNull();
     });
   });
 
   describe('setSessionStorage', () => {
     test('値をシリアライズしてストレージに保存する', () => {
       const data = { name: 'test', value: 123 };
-      const result = setSessionStorage('test-key', data);
+      setSessionStorage('test-key', data);
 
-      expect(result).toBe(true);
-      expect(setItem).toHaveBeenCalledWith('test-key', '{"name":"test","value":123}');
       expect(mockStorage['test-key']).toBe('{"name":"test","value":123}');
     });
 
-    test('シリアライズに失敗した場合falseを返す', () => {
+    test('シリアライズに失敗した場合、保存しない', () => {
       interface CircularObj {
         name: string;
         self?: CircularObj;
@@ -79,8 +53,8 @@ describe('safeSessionStorage', () => {
       const obj: CircularObj = { name: 'test' };
       obj.self = obj;
 
-      const result = setSessionStorage('test-key', obj);
-      expect(result).toBe(false);
+      setSessionStorage('test-key', obj);
+
       expect(setItem).not.toHaveBeenCalled();
     });
   });
@@ -88,9 +62,8 @@ describe('safeSessionStorage', () => {
   describe('removeSessionStorage', () => {
     test('ストレージから値を削除する', () => {
       mockStorage['test-key'] = 'some value';
-      const result = removeSessionStorage('test-key');
+      removeSessionStorage('test-key');
 
-      expect(result).toBe(true);
       expect(removeItem).toHaveBeenCalledWith('test-key');
       expect(mockStorage['test-key']).toBeUndefined();
     });
@@ -112,44 +85,16 @@ describe('safeSessionStorage', () => {
       expect(consoleSpy).toHaveBeenCalledWith('Failed to get item from storage (test-key):', expect.any(Error));
     });
 
-    test('setSessionStorage がアクセス拒否時にfalseを返す', () => {
-      const result = setSessionStorage('test-key', { name: 'test' });
-      expect(result).toBe(false);
+    test('setSessionStorage がアクセス拒否時に例外を投げずにログを残す', () => {
+      setSessionStorage('test-key', { name: 'test' });
+
       expect(consoleSpy).toHaveBeenCalledWith('Failed to set item to storage (test-key):', expect.any(Error));
     });
 
-    test('removeSessionStorage がアクセス拒否時にfalseを返す', () => {
-      const result = removeSessionStorage('test-key');
-      expect(result).toBe(false);
+    test('removeSessionStorage がアクセス拒否時に例外を投げずにログを残す', () => {
+      removeSessionStorage('test-key');
+
       expect(consoleSpy).toHaveBeenCalledWith('Failed to remove item from storage (test-key):', expect.any(Error));
-    });
-  });
-
-  describe('サーバーサイドでの動作', () => {
-    beforeEach(() => {
-      mockIsSSR = true;
-    });
-
-    afterEach(() => {
-      mockIsSSR = false;
-    });
-
-    test('getSessionStorage がサーバーサイドでnullを返す', () => {
-      const result = getSessionStorage('test-key');
-      expect(result).toBeNull();
-      expect(consoleSpy).not.toHaveBeenCalled();
-    });
-
-    test('setSessionStorage がサーバーサイドでfalseを返す', () => {
-      const result = setSessionStorage('test-key', { name: 'test' });
-      expect(result).toBe(false);
-      expect(consoleSpy).not.toHaveBeenCalled();
-    });
-
-    test('removeSessionStorage がサーバーサイドでfalseを返す', () => {
-      const result = removeSessionStorage('test-key');
-      expect(result).toBe(false);
-      expect(consoleSpy).not.toHaveBeenCalled();
     });
   });
 });

@@ -51,7 +51,6 @@ const Root = styled.footer`
 const ContainerStyle = css`
   display: grid;
   gap: var(--spacing-400);
-  margin: auto;
   container-type: inline-size;
 `;
 
@@ -76,10 +75,10 @@ const Nav = styled.nav`
   }
 `;
 
-// 行の高さは、継承の 1.875 のままにしない。12px × 1.875 = 22.5px になり、4px の格子から外れるため
+// 行の高さは、継承の 1.875 のままにしない。14px × 1.875 = 26.25px になり、4px の格子から外れるため
 const copyrightStyle = css`
   font-family: var(--fonts-family-monospace);
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-700);
 `;

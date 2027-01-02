@@ -1,12 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-import { css, cx } from '@/ui/styled';
+import { css } from '@/ui/styled';
 import type { SpaceGap } from '@/ui/styled/theme/tokens/spacing';
 
 type Props = {
   gap?: SpaceGap;
-  /** 子要素を flex: 1 1 auto で均等に伸縮させる */
-  isWide?: boolean;
   children: ReactNode;
 };
 
@@ -17,23 +15,15 @@ const clusterStyle = css`
   justify-content: flex-start;
 `;
 
-const wideStyle = css`
-  align-content: start;
-
-  & > * {
-    flex: 1 1 auto;
-  }
-`;
-
 /**
  * 横並びで自動折り返しするレイアウト。タグやバッジ等の可変個数の要素に使用する。
  * @summary 横並び自動折り返しレイアウト
  */
-export function Cluster({ children, isWide, gap = 100 }: Props) {
+export function Cluster({ children, gap = 100 }: Props) {
   const style = { '--cluster-gap': `var(--spacing-${gap})` } as CSSProperties;
 
   return (
-    <div className={cx(clusterStyle, isWide && wideStyle)} style={style}>
+    <div className={clusterStyle} style={style}>
       {children}
     </div>
   );

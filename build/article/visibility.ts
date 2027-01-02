@@ -1,5 +1,11 @@
 import type { RawPost } from './raw';
 
+/** この環境変数が `true` のビルドは、サンプル記事を生成しない */
+export const SAMPLE_POSTS_EXCLUSION_ENV = 'EXCLUDE_SAMPLE_POSTS';
+
+/** 本番で生成しないサンプル記事。`scripts/notify-bridgy-fed.sh` の除外と同じ値にする */
+export const SAMPLE_POST_SLUG = 'example';
+
 export type VisibilityContext = {
   now: Date;
   isContentPreview: boolean;

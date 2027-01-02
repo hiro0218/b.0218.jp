@@ -2,25 +2,17 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import matter from 'gray-matter';
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 import { isObject } from '@/lib/utils/isObject';
 import { METRICS } from '../../scripts/cwv-summary';
-import { listFiles, readRepoFile as read, ROOT } from './repoFiles';
+import { linkBase, listFiles, MD_LINK, readRepoFile as read, ROOT } from './repoFiles';
 
 const RULES_DIR = '.claude/rules';
 const ALWAYS = `${RULES_DIR}/always.md`;
 const INSTRUCTIONS = '.github/copilot-instructions.md';
-const MD_LINK = /\]\(([^)\s]+)\)/g;
 
-const pkg: unknown = JSON.parse(read('package.json'));
-
-function packageField(name: string): Record<string, string> {
-  const field = isObject(pkg) ? pkg[name] : undefined;
-  if (!isObject(field)) return {};
-  return Object.fromEntries(
-    Object.entries(field).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
-  );
-}
+const pkg = JSON.parse(read('package.json')) as Record<string, Record<string, string>>;
 
 const docs = listFiles(['*.md']).filter((file) => !file.startsWith('_article'));
 const rules = docs.filter((file) => path.dirname(file) === RULES_DIR);
@@ -31,9 +23,6 @@ function splitFrontmatter(text: string): { frontmatter: string; body: string } {
 }
 
 const hasPaths = (file: string) => /^paths:/m.test(splitFrontmatter(read(file)).frontmatter);
-
-// CLAUDE.md と AGENTS.md は実体へのシンボリックリンクなので、実体の中のリンクはリポジトリの根から読まれる
-const linkBase = (doc: string) => (doc === INSTRUCTIONS ? '' : path.dirname(doc));
 
 const withoutFences = (text: string) => text.replace(/^```[\s\S]*?^```/gm, '');
 
@@ -56,7 +45,7 @@ function anchorsOf(doc: string): Set<string> {
 
 describe('文書が指すもの', () => {
   test('文書の npm run <名前> は、package.json の scripts にある', () => {
-    const scripts = new Set(Object.keys(packageField('scripts')));
+    const scripts = new Set(Object.keys(pkg.scripts));
 
     expect(scripts.size).toBeGreaterThan(0);
     const missing = docs.flatMap((doc) =>
@@ -182,7 +171,7 @@ describe('Web パフォーマンスの目標値', () => {
 });
 
 describe('package.json の版', () => {
-  const versions = { ...packageField('dependencies'), ...packageField('devDependencies') };
+  const versions = { ...pkg.dependencies, ...pkg.devDependencies };
 
   test('dependencies と devDependencies の版は、範囲でなく完全一致で書く', () => {
     const ranged = Object.entries(versions)
@@ -270,10 +259,21 @@ describe('oxlint.config.mts の override', () => {
   });
 });
 
+async function loadNextConfig(phase: string) {
+  const { default: createNextConfig } = await import(pathToFileURL(path.join(ROOT, 'next.config.mjs')).href);
+
+  return createNextConfig(phase);
+}
+
+test('next build の場合だけ、静的書き出しにする', async () => {
+  expect((await loadNextConfig(PHASE_PRODUCTION_BUILD)).output).toBe('export');
+  expect((await loadNextConfig(PHASE_DEVELOPMENT_SERVER)).output).toBeUndefined();
+});
+
 test('next build の型検査を省く場合、prebuild が型検査を実行する', async () => {
-  const { default: nextConfig } = await import(pathToFileURL(path.join(ROOT, 'next.config.mjs')).href);
+  const nextConfig = await loadNextConfig(PHASE_PRODUCTION_BUILD);
 
   expect(nextConfig.typescript.ignoreBuildErrors).toBe(true);
   expect(read('build/prebuild.sh')).toMatch(/^npm run build:typecheck$/m);
-  expect(packageField('scripts')['build:typecheck']).toContain('tsrs --noEmit');
+  expect(pkg.scripts['build:typecheck']).toContain('tsrs --noEmit');
 });

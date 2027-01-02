@@ -1,32 +1,26 @@
 import Link from 'next/link';
-import { PostTag } from '@/components/Page/_shared/Tag';
-import { timelineGrid, timelineMainColumn, timelineSideColumn } from '@/components/Page/_shared/timelineGrid';
+import { mainColumn, sideColumn, sideMainGrid } from '@/components/Page/_shared/sideMainGrid';
 import type { HeadingLevel } from '@/components/UI/Heading';
-import { Cluster } from '@/components/UI/Layout/Cluster';
 import { toDateTimeAttribute } from '@/lib/utils/date';
 import { convertPostSlugToPath } from '@/lib/utils/url';
-import type { ArticleSummary } from '@/types/source';
+import type { PostSummary } from '@/types/source';
 import { css, cx, styled } from '@/ui/styled';
 import { followingSurface } from '@/ui/styled/components/followingSurface';
 import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 type Props = {
-  posts: ArticleSummary[];
+  posts: PostSummary[];
   prefetch?: boolean;
   /** 呼び出し元セクション見出しの次のレベルを渡す（既定 h3） */
   titleTagName?: HeadingLevel;
 };
 
 /**
- * タグをリンクにしない。行全体が題名のリンクになるため。
+ * タグをリンクにせず、面も付けない。行全体が題名のリンクになり、面のあるタグは押せるタグ（PostTag）と同じ形で、押せるように見えるため。
  * 日付は呼び出し側が表示用（YYYY/MM/DD。getDateAndUpdatedToSimpleFormat）に整えた値を、そのまま出す。
- * @summary 記事タイムラインリスト
+ * @summary 記事の一覧
  */
-export const PostTimeline = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
-  if (posts.length === 0) {
-    return null;
-  }
-
+export const PostList = ({ posts, prefetch, titleTagName = 'h3' }: Props) => {
   const Title = titleTagName;
 
   return (
@@ -34,24 +28,25 @@ export const PostTimeline = ({ posts, prefetch, titleTagName = 'h3' }: Props) =>
       <List className={followingSurface}>
         {posts.map((post) => {
           const link = convertPostSlugToPath(post.slug);
-          const tags = post.tags ?? [];
 
           return (
-            <Item className={cx(timelineGrid, stateLayer)} key={post.slug}>
-              <Time className={timelineSideColumn} dateTime={toDateTimeAttribute(post.date)}>
+            <Item className={cx(sideMainGrid, stateLayer)} key={post.slug}>
+              <Time className={sideColumn} dateTime={toDateTimeAttribute(post.date)}>
                 {post.date}
               </Time>
-              <Body className={timelineMainColumn}>
+              <Body className={mainColumn}>
                 <Title className={titleStyle}>
                   {/* Link に true を渡さない。静的書き出しでは .txt を付けない URL を取りに行き、返ってきた記事の HTML を RSC として抱えて遷移が止まるため */}
                   <Link className={titleAnchorStyle} data-item-link href={link} prefetch={prefetch ? undefined : false}>
                     {post.title}
                   </Link>
                 </Title>
-                {tags.length > 0 && (
-                  <Cluster gap={100}>
-                    <PostTag size="chip" tags={tags.map((name) => ({ name }))} />
-                  </Cluster>
+                {post.tags.length > 0 && (
+                  <Tags>
+                    {post.tags.map((name) => (
+                      <span key={name}>{name}</span>
+                    ))}
+                  </Tags>
                 )}
               </Body>
             </Item>
@@ -68,14 +63,13 @@ const Root = styled.div`
 `;
 
 const List = styled.ol`
-  --timeline-item-padding-block: var(--spacing-400);
+  --item-padding-block: var(--spacing-400);
   /* 5vw だけを変えない。container-md・container-lg の 90vw が右の端に残す隙間（5vw）の内に、行の面を収めて横にスクロールさせないため */
-  --timeline-item-padding-inline: min(var(--spacing-300), 5vw);
+  --item-padding-inline: min(var(--spacing-300), 5vw);
   position: relative;
-  margin-top: calc(var(--timeline-item-padding-block) * -1);
-  margin-bottom: calc(var(--timeline-item-padding-block) * -1);
+  margin-top: calc(var(--item-padding-block) * -1);
+  margin-bottom: calc(var(--item-padding-block) * -1);
   container-type: inline-size;
-  transition: opacity var(--transition-slow);
 
   /* 他の行の不透明度を 0.8 未満にしない。地（#f8f8f8）に近づいた日付とタグ（gray-700）が 4.5:1 を割るため */
   &:has(a[data-item-link]:hover) > li:not(:has(a[data-item-link]:hover)) {
@@ -88,14 +82,16 @@ const Item = styled.li`
      年別リンクの着地点と、記事から戻ったときの位置がずれるため */
   position: relative;
   row-gap: var(--spacing-75);
-  padding: var(--timeline-item-padding-block) var(--timeline-item-padding-inline);
-  margin-right: calc(var(--timeline-item-padding-inline) * -1);
-  margin-left: calc(var(--timeline-item-padding-inline) * -1);
+  padding: var(--item-padding-block) var(--item-padding-inline);
+  margin-right: calc(var(--item-padding-inline) * -1);
+  margin-left: calc(var(--item-padding-inline) * -1);
   border-radius: var(--radii-md);
-  transition: opacity var(--transition-fast);
+  transition:
+    opacity var(--transition-fast),
+    var(--state-layer-transition);
 
   @media (prefers-reduced-motion: reduce) {
-    transition: none;
+    transition: var(--state-layer-transition);
   }
 
   &:has(a[data-item-link]:focus-visible) {
@@ -123,7 +119,18 @@ const Time = styled.time`
 const Body = styled.div`
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-100);
+  /* 題名とタグの間を 8px 以下に詰めない。折り返した題名の行間と同じに見え、タグが題名の続きの行に読めるため */
+  gap: var(--spacing-300);
+`;
+
+// タグどうしの間を spacing-100 まで詰めない。「Advent Calendar」のように語の間が空くタグで、タグの境目が語の間と見分けにくいため
+const Tags = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-300);
+  font-size: var(--font-sizes-sm);
+  line-height: var(--grid-line-height-sm);
+  color: var(--colors-gray-700);
 `;
 
 const titleStyle = css`
@@ -136,7 +143,6 @@ const titleStyle = css`
 
   a {
     color: inherit;
-    transition: color var(--transition-fast);
   }
 `;
 
@@ -144,7 +150,6 @@ const titleAnchorStyle = css`
   &::before {
     position: absolute;
     inset: 0;
-    cursor: pointer;
     content: '';
   }
 

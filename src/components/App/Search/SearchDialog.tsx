@@ -3,7 +3,7 @@
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { useDialog } from '@react-aria/dialog';
 import { FocusScope } from '@react-aria/focus';
-import { type MouseEvent, type SyntheticEvent, useEffectEvent, useId, useLayoutEffect, useRef } from 'react';
+import { type MouseEvent, type SyntheticEvent, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SEARCH_LABELS } from '@/components/App/Search/constants';
 import type { PopularPost } from '@/components/App/Search/types';
@@ -27,6 +27,14 @@ type Props = {
   /** 閉じる遷移が終わったとき。呼び出し側がこのダイアログを外す */
   onClosedAction: () => void;
 };
+
+/** 打鍵ごとに入れ替わる件数を、そのまま読み上げない。入力が止まり、最後の語の結果が出るまで、前の文を保つ */
+function useSettledMessage(message: string, isSettled: boolean): string {
+  const [settledMessage, setSettledMessage] = useState(message);
+  if (isSettled && settledMessage !== message) setSettledMessage(message);
+
+  return settledMessage;
+}
 
 export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, onClosedAction }: Props) {
   const id = useId();
@@ -105,7 +113,7 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
   // 結果を待っている間（loading）と、未入力のとき（候補を出していて、検索結果は無い）は、「0 件」と読み上げない
   const resultMessage =
     count === null ? '' : `${count}件の検索結果が見つかりました。「${truncateQuery(search.query)}」の検索結果です。`;
-  const statusMessage = hasFailed ? SEARCH_LABELS.searchFailed : resultMessage;
+  const statusMessage = useSettledMessage(hasFailed ? SEARCH_LABELS.searchFailed : resultMessage, search.isSettled);
   // 0 件のときは、フッター（キー操作の案内）を出さない。選ぶ行が無いため。
   // 結果を待っている間（loading）は、次の手（Google 検索）を出さない。0 件と決まっていないため
   const hasNoResults = count === 0;
@@ -136,6 +144,8 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
             inputRef={inputRef}
             listId={search.listId}
             onClear={search.clear}
+            onCompositionEnd={search.handleCompositionEnd}
+            onCompositionStart={search.handleCompositionStart}
             onKeyDown={search.handleKeyDown}
             onValueChange={search.changeInput}
             value={search.inputValue}
@@ -267,6 +277,7 @@ const Surface = styled.div`
   max-height: inherit;
   overflow: auto;
   color: var(--colors-gray-900);
+  outline: var(--floating-surface-outline);
   background-color: var(--colors-body-background);
   border-radius: var(--radii-md);
 

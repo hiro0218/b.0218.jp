@@ -1,5 +1,5 @@
 import { CaretLineUpIcon } from '@phosphor-icons/react/dist/ssr/CaretLineUp';
-import { PostTimeline } from '@/components/Page/_shared/PostTimeline';
+import { PostList } from '@/components/Page/_shared/PostList';
 import { YEAR_INDEX_ANCHOR_ID, type YearPostCount, yearAnchorId } from '@/components/Page/Archive/Chart';
 import { Heading } from '@/components/UI/Heading';
 import { IconLink } from '@/components/UI/IconLink';
@@ -33,7 +33,7 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
   return (
     <>
       {years.map(({ year, postCount }) => (
-        <Stack as="section" gap={700} key={year}>
+        <Stack as="section" gap="title" key={year}>
           <Heading
             as="h2"
             className={yearHeadingStyle}
@@ -42,7 +42,7 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
             tabIndex={-1}
             textSide={
               <div className={yearSideStyle}>
-                <span>{postCount} posts</span>
+                <span>{postCount}件</span>
                 {/* グリフは PageScroll（ページトップへ）と同じにする。件数の横に置くため、違うグリフだと増減記号と誤読される */}
                 <IconLink
                   aria-label="年別アーカイブへ"
@@ -59,7 +59,7 @@ export function ArchiveTimelinesByYear({ archives, years }: { archives: Archives
           >
             {year}
           </Heading>
-          <PostTimeline posts={archives[year]} />
+          <PostList posts={archives[year]} />
         </Stack>
       ))}
     </>

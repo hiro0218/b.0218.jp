@@ -3,7 +3,8 @@ import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
 import { DotsThreeIcon } from '@phosphor-icons/react/dist/ssr/DotsThree';
 import Link from 'next/link';
 import { ICON_SIZE_XS } from '@/ui/iconSizes';
-import { css, styled } from '@/ui/styled';
+import { css, cx, styled } from '@/ui/styled';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 type PaginationProps = {
   currentPage: number;
@@ -35,7 +36,6 @@ const PaginationArrow = ({
     // span + aria-disabled は generic role で警告になるため、操作不能な矢印は native disabled に任せる。
     return (
       <button aria-label={label} className={paginationControlStyle} disabled type="button">
-        <span className="sr-only">{label}</span>
         {icon}
       </button>
     );
@@ -133,7 +133,9 @@ const PaginationNav = styled.nav`
     display: flex;
     gap: var(--spacing-100);
     align-items: center;
-    justify-content: center;
+    /* 中央に寄せない。一覧を読み終えた視線は左端にあり、次のページへの操作を同じ左端に置くため。
+       面の無い矢印は、押せる範囲のうちアイコンの外側の余白の分だけ左へ出し、アイコンの左端を一覧の左端にそろえる */
+    margin-inline-start: calc((var(--sizes-icon-lg) - var(--sizes-icon-xs)) / -2);
     list-style: none;
   }
 
@@ -163,7 +165,7 @@ const PaginationNav = styled.nav`
   }
 `;
 
-const paginationControlStyle = css`
+const paginationControlBaseStyle = css`
   display: flex;
   flex-grow: 0;
   flex-shrink: 0;
@@ -184,33 +186,22 @@ const paginationControlStyle = css`
   background-color: transparent;
   border: 0;
   border-radius: var(--radii-full);
-  transition: background-color var(--transition-fast);
 
   &[aria-current='page'] {
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-800 の面の上の文字で、比は 11.13:1 */
-    color: var(--colors-gray-200);
     pointer-events: none;
     cursor: not-allowed;
-    background-color: var(--colors-gray-800);
+    background-color: var(--colors-current-background);
   }
 
   /* current と 1 つの規則にまとめない。まとめると、操作できない前へ・次へだけを current の面から戻す印が、要素に要るため */
   &:disabled {
     pointer-events: none;
     cursor: not-allowed;
-  }
-
-  &:not([aria-current='page']):not(:disabled) {
-    &:hover {
-      color: var(--colors-gray-900);
-      background-color: var(--colors-gray-100);
-    }
-    &:active {
-      color: var(--colors-gray-900);
-      background-color: var(--colors-gray-200);
-    }
+    opacity: 0.4;
   }
 `;
+
+const paginationControlStyle = cx(stateLayer, paginationControlBaseStyle);
 
 const EllipsisIndicator = styled.span`
   display: grid;

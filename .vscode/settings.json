@@ -1,8 +1,5 @@
 {
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "explicit"
-  },
-  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
-  "chat.promptFiles": true,
-  "chat.useAgentsMdFile": true
+  }
 }

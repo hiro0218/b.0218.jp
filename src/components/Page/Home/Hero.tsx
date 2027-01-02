@@ -1,23 +1,23 @@
 import Link from 'next/link';
-import { timelineGrid, timelineMainColumn, timelineSideColumn } from '@/components/Page/_shared/timelineGrid';
+import { mainColumn, sideColumn, sideMainGrid } from '@/components/Page/_shared/sideMainGrid';
 import { SITE_DESCRIPTION } from '@/constants';
 import { css, cx, styled } from '@/ui/styled';
 
 export function HomeHero() {
   return (
     <div className={containerStyle}>
-      <div className={cx(timelineGrid, gridStyle)}>
-        <Avatar className={timelineSideColumn}>
+      <div className={cx(sideMainGrid, gridStyle)}>
+        <Avatar className={sideColumn}>
           <img alt="" fetchPriority="high" height={100} src="/hiro0218.svg" width={100} />
         </Avatar>
-        <Body className={timelineMainColumn}>
+        <Body className={mainColumn}>
           <Title>
-            hiro<span> ─ web developer</span>
+            hiro<span>web developer</span>
           </Title>
           <p>
             {SITE_DESCRIPTION}
             <br />
-            <Link href="/about">about</Link>
+            <Link href="/about">このサイトについて</Link>
           </p>
         </Body>
       </div>
@@ -52,9 +52,9 @@ const gridStyle = css`
   }
 `;
 
+// 中央に寄せない。列が 1 つの幅で、アバターだけがほかの中身の左端から外れるため
 const Avatar = styled.div`
-  display: grid;
-  place-items: center;
+  display: flex;
 
   img {
     flex-shrink: 0;

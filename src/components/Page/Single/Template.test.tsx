@@ -31,8 +31,8 @@ beforeEach(() => {
 });
 
 test.each([
-  ['about', 'About', 'サイトと運営者について', '運営者の紹介'],
-  ['privacy', 'Privacy', 'プライバシーポリシー', '個人情報の扱い'],
+  ['about', 'このサイトについて', 'サイトと運営者について', '運営者の紹介'],
+  ['privacy', 'プライバシーポリシー', '広告の配信、Cookie、アクセス解析、個人情報の扱いについて', '個人情報の扱い'],
 ] as const)('%s の場合、設定のタイトルと説明、固定ページの本文を描画する', (slug, title, description, body) => {
   render(<SingleTemplate slug={slug} />);
 
@@ -47,7 +47,7 @@ test('about の場合、設定のタイトルと説明を持つ AboutPage と、
   const jsonLd = readJsonLd(container) as JsonLd[];
 
   expect(jsonLd.map((item) => item['@type'])).toEqual(['AboutPage', 'ProfilePage', 'ItemList']);
-  expect(jsonLd[0]).toMatchObject({ name: 'About', description: 'サイトと運営者について' });
+  expect(jsonLd[0]).toMatchObject({ name: 'このサイトについて', description: 'サイトと運営者について' });
 });
 
 test('privacy の場合、設定のタイトルと説明を持ち、運営者の組織を含む WebPage を JSON-LD に出す', () => {
@@ -55,8 +55,8 @@ test('privacy の場合、設定のタイトルと説明を持ち、運営者の
 
   expect(readJsonLd(container)).toMatchObject({
     '@type': 'WebPage',
-    name: 'Privacy',
-    description: 'プライバシーポリシー',
+    name: 'プライバシーポリシー',
+    description: '広告の配信、Cookie、アクセス解析、個人情報の扱いについて',
     about: { '@type': 'Organization' },
   });
 });

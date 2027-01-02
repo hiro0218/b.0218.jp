@@ -14,10 +14,10 @@ set -euo pipefail
 REPO="${GITHUB_REPOSITORY}"
 ENDPOINT="https://fed.brid.gy/webmention"
 TARGET="https://fed.brid.gy/" # src/constants.ts の BRIDGY_FED_URL と同一値。変更時は両方更新すること
+SAMPLE_POST_SLUG="example" # build/article/visibility.ts の SAMPLE_POST_SLUG と同一値。本番にページが無い
 MAX_TARGETS="${MAX_TARGETS:-10}"
 DRY_RUN="${DRY_RUN:-false}"
-DEPLOYMENTS_PAGE_SIZE=100 # GitHub REST APIのper_page上限。これを超えて成功デプロイが無い期間が
-                          # 続くと直前の成功デプロイを見失う(既知の限界、下記参照)
+DEPLOYMENTS_PAGE_SIZE=100 # GitHub REST APIのper_page上限
 
 log() { echo "$@" >&2; }
 
@@ -26,7 +26,6 @@ log() { echo "$@" >&2; }
 find_first_successful() {
   local list="$1" id
   while read -r id; do
-    [[ -z "$id" ]] && continue
     if gh api "repos/${REPO}/deployments/${id}/statuses" --jq 'any(.[]; .state=="success")' | grep -q true; then
       echo "$list" | jq -c --arg id "$id" '.[] | select((.id|tostring)==$id)'
       return 0
@@ -90,6 +89,11 @@ fi
 added=()
 modified=()
 while IFS=$'\t' read -r change slug; do
+  # サンプル記事を 6) の取得まで残さない。本番にページが無く、404 を送信失敗にするため
+  if [[ "$slug" == "$SAMPLE_POST_SLUG" ]]; then
+    continue
+  fi
+
   if [[ "$change" == "added" ]]; then
     added+=("$slug")
   else
@@ -134,8 +138,6 @@ if [[ ${#slugs[@]} -eq 0 ]]; then
 fi
 
 # 6) 公開状態の確認とwebmention送信
-#    dist/posts-list.jsonのnoindexフラグはこのワークフロー内では信頼できないため、
-#    実際に公開されているページのrobotsメタタグを一次ソースにする
 sent=()
 skipped=()
 failed=()

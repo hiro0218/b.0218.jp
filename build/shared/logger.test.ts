@@ -2,24 +2,14 @@ import { styleText } from 'node:util';
 import { error, info, warn } from './logger';
 
 describe('ログを出力する関数', () => {
-  it('error の場合、error の接頭辞を付けて console.error に出力する', () => {
-    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const message = 'This is an error message';
-    error(message);
-    expect(consoleErrorSpy).toHaveBeenCalledWith(`${styleText('red', 'error')} -`, message);
-  });
-
-  it('warn の場合、warn の接頭辞を付けて console.warn に出力する', () => {
-    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const message = 'This is a warning message';
-    warn(message);
-    expect(consoleWarnSpy).toHaveBeenCalledWith(`${styleText('yellow', 'warn')}  -`, message);
-  });
-
-  it('info の場合、info の接頭辞を付けて console.log に出力する', () => {
-    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    const message = 'This is an info message';
-    info(message);
-    expect(consoleLogSpy).toHaveBeenCalledWith(`${styleText('cyan', 'info')}  -`, message);
+  it.each([
+    { name: 'error', log: error, method: 'error', prefix: `${styleText('red', 'error')} -` },
+    { name: 'warn', log: warn, method: 'warn', prefix: `${styleText('yellow', 'warn')}  -` },
+    { name: 'info', log: info, method: 'log', prefix: `${styleText('cyan', 'info')}  -` },
+  ] as const)('$name の場合、$name の接頭辞を付けて console.$method に出力する', ({ log, method, prefix }) => {
+    const spy = vi.spyOn(console, method).mockImplementation(() => {});
+    const message = 'message';
+    log(message);
+    expect(spy).toHaveBeenCalledWith(prefix, message);
   });
 });

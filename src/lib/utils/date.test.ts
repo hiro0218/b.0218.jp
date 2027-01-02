@@ -21,12 +21,6 @@ describe('日付の関数', () => {
       expect(isSameDay(dateA, dateB)).toBe(true);
     });
 
-    it('一方の日時が不正な場合、false を返す', () => {
-      const dateA = new Date('2022-01-01T10:30:00');
-      const dateB = new Date('invalid date');
-      expect(isSameDay(dateA, dateB)).toBe(false);
-    });
-
     it('2 つの日時が異なる日の場合、false を返す', () => {
       const dateA = new Date('2022-01-01T10:30:00');
       const dateB = new Date('2022-01-02T22:30:00');

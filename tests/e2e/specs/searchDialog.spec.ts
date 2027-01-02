@@ -13,31 +13,13 @@ const DIALOG_DESCRIPTION = '記事タイトルまたはタグから検索でき�
 // body を違反にしない。モーダルの外へ焦点が出ると、ブラウザの UI へ移り、文書の焦点は body になるため
 const FOCUS_OUTSIDE_DIALOG = ':focus:not(body, dialog[open], dialog[open] *)';
 
-test('検索ボタンを押した場合、検索ダイアログを開き、入力欄に焦点を置く', async ({ page }) => {
-  await page.goto('/');
-
-  const dialog = await openSearchDialogByTrigger(page);
-
-  await expect(dialog).toHaveAccessibleDescription(DIALOG_DESCRIPTION);
-  await expect(getSearchInput(dialog)).toBeFocused();
-});
-
 test('/ キーを押した場合、検索ダイアログを開き、入力欄に焦点を置く', async ({ page }) => {
   await page.goto('/');
 
   const dialog = await openSearchDialogWith(page, () => page.keyboard.press('/'));
 
+  await expect(dialog).toHaveAccessibleDescription(DIALOG_DESCRIPTION);
   await expect(getSearchInput(dialog)).toBeFocused();
-});
-
-test('Esc を押した場合、検索ダイアログを閉じ、検索ボタンに焦点を戻す', async ({ page }) => {
-  await page.goto('/');
-  const dialog = await openSearchDialogByTrigger(page);
-
-  await page.keyboard.press('Escape');
-
-  await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: SEARCH_DIALOG_NAME })).toBeFocused();
 });
 
 // 入力欄の外の Esc は keydown が届かず、ブラウザの cancel で閉じる。cancel をブラウザの既定のままにすると、ダイアログだけが閉じて開閉の状態が残り、開き直せない
@@ -152,26 +134,18 @@ test('閉じるボタンを押した場合、検索ダイアログを閉じる',
   await expect(dialog).toBeHidden();
 });
 
-test('Tab を繰り返し押した場合も、焦点は検索ダイアログの外へ出ない', async ({ page }) => {
-  await page.goto('/');
-  await openSearchDialogByTrigger(page);
+for (const key of ['Tab', 'Shift+Tab']) {
+  test(`${key} を繰り返し押した場合も、焦点は検索ダイアログの外へ出ない`, async ({ page }) => {
+    await page.goto('/');
+    await openSearchDialogByTrigger(page);
 
-  // ダイアログの中の焦点を取れる要素より多く押し、一周させる
-  for (let count = 0; count < 12; count += 1) {
-    await page.keyboard.press('Tab');
-    await expect(page.locator(FOCUS_OUTSIDE_DIALOG)).toHaveCount(0);
-  }
-});
-
-test('Shift+Tab を繰り返し押した場合も、焦点は検索ダイアログの外へ出ない', async ({ page }) => {
-  await page.goto('/');
-  await openSearchDialogByTrigger(page);
-
-  for (let count = 0; count < 12; count += 1) {
-    await page.keyboard.press('Shift+Tab');
-    await expect(page.locator(FOCUS_OUTSIDE_DIALOG)).toHaveCount(0);
-  }
-});
+    // ダイアログの中の焦点を取れる要素より多く押し、一周させる
+    for (let count = 0; count < 12; count += 1) {
+      await page.keyboard.press(key);
+      await expect(page.locator(FOCUS_OUTSIDE_DIALOG)).toHaveCount(0);
+    }
+  });
+}
 
 test('候補の記事を選んだ場合、記事へ移動し、検索ダイアログを閉じる', async ({ page }) => {
   await page.goto('/');
@@ -185,7 +159,7 @@ test('候補の記事を選んだ場合、記事へ移動し、検索ダイア�
 });
 
 // 設定の既定(reducedMotion: 'reduce')だけで確かめない。拡大縮小の遷移が外れ、すべての遷移の終わりを待って外す経路の一部を通らないため
-test('動きを減らす設定が無い場合も、Esc を押すと検索ダイアログを閉じる', async ({ page }) => {
+test('Esc を押した場合、検索ダイアログを閉じ、検索ボタンに焦点を戻す', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const dialog = await openSearchDialogByTrigger(page);
@@ -259,25 +233,22 @@ test('入力で結果の件数が変わった場合、一覧の高さは遅れ�
   const dialog = await openSearchDialogByTrigger(page);
   await expect(dialog.getByRole('listbox')).toBeVisible();
 
-  const sampling = dialog.getByRole('listbox').evaluate(
-    (listbox) =>
-      new Promise<{ boxHeight: number; contentHeight: number }[]>((resolve) => {
-        const samples: { boxHeight: number; contentHeight: number }[] = [];
-        const startedAt = performance.now();
-        const sample = () => {
-          const maxHeight = Number.parseFloat(getComputedStyle(listbox).maxHeight);
-          samples.push({ boxHeight: listbox.clientHeight, contentHeight: Math.min(listbox.scrollHeight, maxHeight) });
-          if (performance.now() - startedAt > 800) {
-            resolve(samples);
-            return;
-          }
-          requestAnimationFrame(sample);
-        };
-        requestAnimationFrame(sample);
-      }),
-  );
+  // 記録の開始と入力を並行させない。結果が先に出ると、入力前の高さが残らず、高さの変化を確かめられないため
+  const recording = await dialog.getByRole('listbox').evaluateHandle((listbox) => {
+    const samples: { boxHeight: number; contentHeight: number }[] = [];
+    const sample = () => {
+      const maxHeight = Number.parseFloat(getComputedStyle(listbox).maxHeight);
+      samples.push({ boxHeight: listbox.clientHeight, contentHeight: Math.min(listbox.scrollHeight, maxHeight) });
+      requestAnimationFrame(sample);
+    };
+    sample();
+
+    return samples;
+  });
   await getSearchInput(dialog).pressSequentially('n');
-  const samples = await sampling;
+  const samples = await recording.evaluate(
+    (recorded) => new Promise<typeof recorded>((resolve) => setTimeout(() => resolve(recorded), 800)),
+  );
 
   await expect(dialog.getByRole('listbox', { name: '検索結果' })).toBeVisible();
   expect(new Set(samples.map(({ contentHeight }) => contentHeight)).size).toBeGreaterThan(1);

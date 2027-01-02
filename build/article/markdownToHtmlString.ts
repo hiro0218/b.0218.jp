@@ -29,6 +29,8 @@ const sanitizeSchema: Schema = {
     ...defaultSchema.attributes,
     '*': [...(defaultSchema.attributes?.['*'] ?? []), 'data*'],
     a: [...(defaultSchema.attributes?.a ?? []), 'rel', 'target'],
+    // class を落とさない。記事ページと widgets.js が、この class で Twitter の埋め込みを見つけるため
+    blockquote: [...(defaultSchema.attributes?.blockquote ?? []), ['className', 'twitter-tweet']],
     img: [...(defaultSchema.attributes?.img ?? []), 'loading'],
     iframe: [
       'src',
@@ -37,7 +39,6 @@ const sanitizeSchema: Schema = {
       'allowTransparency',
       'frameBorder',
       'loading',
-      'name',
       'referrerPolicy',
       'sandbox',
       'scrolling',

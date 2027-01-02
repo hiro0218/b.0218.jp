@@ -7,11 +7,11 @@ export type PageConfig = {
 
 export const PAGE_CONFIGS: Record<PageSlug, PageConfig> = {
   about: {
-    title: 'About',
+    title: 'このサイトについて',
     description: 'サイトと運営者について',
   },
   privacy: {
-    title: 'Privacy',
-    description: 'プライバシーポリシー',
+    title: 'プライバシーポリシー',
+    description: '広告の配信、Cookie、アクセス解析、個人情報の扱いについて',
   },
 };

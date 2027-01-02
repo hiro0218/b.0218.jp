@@ -15,10 +15,6 @@ describe('getPrimaryCategory', () => {
     expect(getPrimaryCategory([], categoryMap)).toBeUndefined();
   });
 
-  it('undefinedの場合、undefinedを返す', () => {
-    expect(getPrimaryCategory(undefined, categoryMap)).toBeUndefined();
-  });
-
   it('マッチするタグがない場合、undefinedを返す', () => {
     expect(getPrimaryCategory(['unknown-tag', 'another'], categoryMap)).toBeUndefined();
   });

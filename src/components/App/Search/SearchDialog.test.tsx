@@ -154,19 +154,11 @@ test('保存された最近の検索が 5 件を超える場合、先頭の 5 �
   expect(getOptionTexts()).toEqual(['a', 'b', 'c', 'd', 'e']);
 });
 
-test('入力して 300ms 待った場合、検索結果を出し、何も選ばない', () => {
+test('入力した場合、待たずに検索結果を出し、何も選ばない', () => {
   vi.useFakeTimers();
   renderDialog();
 
   fireEvent.change(getInput(), { target: { value: 'css' } });
-  act(() => {
-    vi.advanceTimersByTime(299);
-  });
-  expect(screen.getByRole('listbox', { name: '検索の候補' })).toBeDefined();
-
-  act(() => {
-    vi.advanceTimersByTime(1);
-  });
 
   expect(screen.getByRole('listbox', { name: '検索結果' })).toBeDefined();
   expect(screen.queryByRole('group')).toBeNull();
@@ -190,7 +182,7 @@ test('入力を変えた場合、選択を外し、新しい結果が出ても�
   expect(getSelectedId()).toBeNull();
 });
 
-test('実行済みの語へ戻る入力の場合、予約済みの検索を発火させない', () => {
+test('実行済みの語へ戻る入力の場合、途中の語の結果を残さない', () => {
   vi.useFakeTimers();
   renderDialog();
   typeQuery('css');
@@ -202,6 +194,50 @@ test('実行済みの語へ戻る入力の場合、予約済みの検索を発�
   });
 
   expect(getOptionTexts()).toEqual(['CSS の基礎', 'React と CSS の設計']);
+});
+
+// 1 つの act にまとめる。act を分けると、打鍵ごとに結果の描画まで終わり、描画が打鍵に追いつかない状況にならないため
+test('結果の描画が追いつく前に実行済みの語へ戻した場合、途中の語の結果を後から出さない', () => {
+  vi.useFakeTimers();
+  renderDialog();
+  typeQuery('css');
+
+  act(() => {
+    fireEvent.change(getInput(), { target: { value: 'next.js' } });
+    fireEvent.change(getInput(), { target: { value: 'css' } });
+  });
+
+  expect(getOptionTexts()).toEqual(['CSS の基礎', 'React と CSS の設計']);
+});
+
+test('結果の描画が追いつく前に End と Enter を押した場合、前の語の行でなく、入力した語の結果を開く', () => {
+  vi.useFakeTimers();
+  renderDialog();
+  typeQuery('css');
+
+  act(() => {
+    fireEvent.change(getInput(), { target: { value: 'next.js' } });
+    expect(getOptionTexts()).toEqual(['CSS の基礎', 'React と CSS の設計']);
+    fireEvent.keyDown(getInput(), { key: 'End' });
+  });
+  expect(getSelectedId()).toBe('search-result-nextjs');
+  fireEvent.keyDown(getInput(), { key: 'Enter' });
+
+  expect(router.push).toHaveBeenCalledTimes(1);
+  expect(router.push).toHaveBeenCalledWith('/nextjs.html');
+});
+
+test('入力した直後に ↓ で行を選んだ場合、入力が止まったあとも選択を外さない', () => {
+  vi.useFakeTimers();
+  renderDialog();
+  fireEvent.change(getInput(), { target: { value: 'css' } });
+  fireEvent.keyDown(getInput(), { key: 'ArrowDown' });
+
+  act(() => {
+    vi.advanceTimersByTime(300);
+  });
+
+  expect(getSelectedId()).toBe('search-result-css-basics');
 });
 
 test('空白だけにした場合、検索を取り消して候補へ戻す', () => {
@@ -267,7 +303,7 @@ test('0 件の場合、一致する記事が無いことと Google 検索を結�
   expect(screen.getByText('zz&qq').closest('p')?.textContent).toBe('「zz&qq」に一致する記事はありません');
   expect(screen.queryByRole('listbox')).toBeNull();
   expect(screen.queryByText('Enter')).toBeNull();
-  expect(screen.queryByText('「zz&qq」の検索結果 0 件')).toBeNull();
+  expect(screen.queryByText('「zz&qq」の検索結果0件')).toBeNull();
   const googleLink = screen.getByRole('link', { name: 'Google で「zz&qq」を検索（外部サイト）' });
   expect(googleLink.getAttribute('target')).toBe('_blank');
   const url = new URL(googleLink.getAttribute('href') ?? '');
@@ -326,7 +362,26 @@ test('検索結果の件数と検索語を、画面と読み上げの領域に 1
   const status = screen.getByRole('status');
   expect(status.textContent).toBe('2件の検索結果が見つかりました。「css」の検索結果です。');
   expect(status.className).toContain('sr-only');
-  expect(screen.getByText('「css」の検索結果 2 件').getAttribute('aria-hidden')).toBe('true');
+  expect(screen.getByText('「css」の検索結果2件').getAttribute('aria-hidden')).toBe('true');
+});
+
+test('続けて入力した場合、件数は打鍵ごとに読み上げず、入力が 300ms 止まってから最後の語の分だけ読み上げる', () => {
+  vi.useFakeTimers();
+  renderDialog();
+  const status = screen.getByRole('status');
+
+  for (const value of ['c', 'cs', 'css']) {
+    fireEvent.change(getInput(), { target: { value } });
+    act(() => {
+      vi.advanceTimersByTime(299);
+    });
+    expect(status.textContent).toBe('');
+  }
+  act(() => {
+    vi.advanceTimersByTime(1);
+  });
+
+  expect(status.textContent).toBe('2件の検索結果が見つかりました。「css」の検索結果です。');
 });
 
 test('0 件の場合も、検索語つきで 0 件と読み上げる', () => {
@@ -371,6 +426,42 @@ test('エンジンの読み込み待ちの間は、検索中と出し、結果�
   expect(screen.queryByText('「css」を検索しています...')).toBeNull();
   expect(getOptionTexts()).toEqual(['CSS の基礎', 'React と CSS の設計']);
   expect(getSelectedId()).toBeNull();
+});
+
+test('エンジンの読み込みに失敗し続ける間に続けて入力した場合、打鍵ごとには読み込み直さない', async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  loader.engine = null;
+  loader.loadSearchEngine.mockRejectedValue(new Error('network error'));
+  renderDialog();
+
+  for (const value of ['c', 'cs', 'css']) {
+    fireEvent.change(getInput(), { target: { value } });
+    await act(async () => {});
+  }
+  expect(loader.loadSearchEngine).not.toHaveBeenCalled();
+  await act(async () => {
+    vi.advanceTimersByTime(300);
+  });
+
+  expect(loader.loadSearchEngine).toHaveBeenCalledTimes(1);
+});
+
+// 1 つの act にまとめる。act を分けると、打ち足した語の描画が先に終わり、読み込みの完了と重ならないため
+test('エンジンの読み込み待ち中に打ち足し、その語の描画と読み込みの完了が重なった場合も、打ち足した語の結果を出す', async () => {
+  vi.useFakeTimers();
+  const finishLoading = stubEngineLoading();
+  renderDialog();
+  typeQuery('css');
+  fireEvent.change(getInput(), { target: { value: 'next.js' } });
+
+  await act(async () => {
+    vi.advanceTimersByTime(300);
+    await finishLoading();
+  });
+
+  expect(getOptionTexts()).toEqual(['Next.js 入門']);
+  expect(screen.getByRole('status').textContent).toContain('「next.js」の検索結果です。');
 });
 
 test('エンジンの読み込み待ち中に入力を消した場合、古い検索結果を反映しない', async () => {
@@ -658,6 +749,49 @@ test('IME の変換中のキーは、操作として扱わない', () => {
   expect(getSelectedId()).toBeNull();
 });
 
+test('IME の変換中は、入力が 300ms 止まるまで途中のかなで検索しない', () => {
+  vi.useFakeTimers();
+  renderDialog();
+
+  fireEvent.compositionStart(getInput());
+  fireEvent.change(getInput(), { target: { value: 'ふ' } });
+  act(() => {
+    vi.advanceTimersByTime(299);
+  });
+  fireEvent.change(getInput(), { target: { value: 'フック' } });
+  act(() => {
+    vi.advanceTimersByTime(299);
+  });
+  expect(screen.getByRole('listbox', { name: '検索の候補' })).toBeDefined();
+
+  act(() => {
+    vi.advanceTimersByTime(1);
+  });
+  expect(getOptionTexts()).toEqual(['フックの設計']);
+});
+
+// 確定の input が compositionend の前に届くブラウザ（Chrome・Safari）と、後に届くブラウザ（Firefox）がある
+test.each([
+  ['前', false],
+  ['後', true],
+])(
+  'IME の変換を確定した場合、確定の input が compositionend の%sに届いても、待たずに検索する',
+  (_label, isInputLast) => {
+    vi.useFakeTimers();
+    renderDialog();
+    const input = getInput();
+    fireEvent.compositionStart(input);
+    fireEvent.change(input, { target: { value: 'ふっく' } });
+
+    if (!isInputLast) fireEvent.change(input, { target: { value: 'フック' } });
+    fireEvent.compositionEnd(input);
+    if (isInputLast) fireEvent.change(input, { target: { value: 'フック' } });
+
+    expect(getOptionTexts()).toEqual(['フックの設計']);
+    expect(getSelectedId()).toBeNull();
+  },
+);
+
 test('IME の変換中の Esc は、dialog 既定の閉じ方まで止める', () => {
   renderDialog();
 
@@ -762,7 +896,7 @@ test('検索した語を、時刻つきで sessionStorage に保存する', () =
   vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
   renderDialog();
 
-  typeQuery('css');
+  fireEvent.change(getInput(), { target: { value: 'css' } });
 
   expect(JSON.parse(sessionStorage.getItem(STATE_KEY) ?? 'null')).toEqual({ query: 'css', timestamp: Date.now() });
 });

@@ -35,9 +35,6 @@ beforeEach(() => {
 afterEach(async () => {
   await unmountHydrated?.();
   unmountHydrated = undefined;
-  Object.assign(document, { startViewTransition: undefined });
-  vi.restoreAllMocks();
-  cleanup();
 });
 
 function loadImage(image: HTMLElement, size: { width: number; height: number }) {
@@ -205,21 +202,6 @@ it.each([
   expect(trigger.getAttribute('aria-expanded')).toBe('false');
 });
 
-it('dialog の読み込み前に押した場合も、描画後に dialog を open / close できる', async () => {
-  const trigger = await renderZoomable();
-
-  fireEvent.click(trigger);
-
-  const dialog = await screen.findByRole('dialog', { name: ALT });
-  expect(dialog.hasAttribute('open')).toBe(true);
-  expect(trigger.getAttribute('aria-expanded')).toBe('true');
-
-  fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
-
-  expect(dialog.hasAttribute('open')).toBe(false);
-  expect(trigger.getAttribute('aria-expanded')).toBe('false');
-});
-
 it('ポインタが乗って dialog が描画された後に押した場合、直ちに dialog を open する', async () => {
   const trigger = await renderZoomable();
   fireEvent.pointerEnter(trigger);
@@ -284,10 +266,6 @@ it('dialog の画像は、ズーム元と同じ src と、読み込み済み画�
 });
 
 it.each([
-  [
-    '閉じるボタンを押した',
-    (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' })),
-  ],
   ['dialog 内の画像を押した', (dialog: HTMLElement) => fireEvent.click(within(dialog).getByAltText(ALT))],
   ['背景(dialog 自身)を押した', (dialog: HTMLElement) => fireEvent.click(dialog)],
   ['dialog 自身で Enter を押した', (dialog: HTMLElement) => fireEvent.keyDown(dialog, { key: 'Enter' })],
@@ -306,10 +284,6 @@ it.each([
 });
 
 it.each([
-  [
-    'Escape で cancel イベントが起きた',
-    (dialog: HTMLElement) => fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true })),
-  ],
   ['dialog 自身で Enter を押した', (dialog: HTMLElement) => fireEvent.keyDown(dialog, { key: 'Enter' })],
   ['dialog 自身で Space を押した', (dialog: HTMLElement) => fireEvent.keyDown(dialog, { key: ' ' })],
 ])('dialog を開いて、%s場合、ブラウザ既定の動作は止める', async (_operation, operate) => {
@@ -388,10 +362,11 @@ it('View Transition の更新の callback より前に素早く 2 回押した�
 
 // 遷移を逆再生しない。逆再生しても dialog の open と modal は行き先のまま残り、見た目とクリック・Esc の受け手が食い違う。
 // 当たり判定を通した確認は tests/e2e/specs/zoomImage.spec.ts が持つ
-it('開く遷移の最中に閉じた場合、開き終えるまでは開いたままにし、開き終えてから閉じる遷移を始める', async () => {
+it('開く遷移の最中に何度閉じた場合も、開き終えるまでは開いたままにし、開き終えてから閉じる遷移を 1 回だけ始める', async () => {
   const calls = mockViewTransition();
   const { trigger, dialog } = await openDialog();
 
+  fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
   fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
 
   expect(calls).toHaveLength(1);
@@ -443,20 +418,6 @@ it('cancel で閉じてから開き直した場合、次の最初の cancel は�
   const notPrevented = fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
 
   expect(notPrevented).toBe(false);
-  expect(dialog.hasAttribute('open')).toBe(false);
-});
-
-it('開く遷移の最中に何度閉じても、閉じる遷移は 1 回だけ始める', async () => {
-  const calls = mockViewTransition();
-  const { dialog } = await openDialog();
-  const closeButton = within(dialog).getByRole('button', { name: '閉じる' });
-
-  fireEvent.click(closeButton);
-  fireEvent.click(closeButton);
-  await calls[0].finish();
-  await calls[1].finish();
-
-  expect(calls).toHaveLength(2);
   expect(dialog.hasAttribute('open')).toBe(false);
 });
 

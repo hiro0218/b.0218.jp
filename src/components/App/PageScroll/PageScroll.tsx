@@ -1,7 +1,7 @@
 'use client';
 
 import { CaretLineUpIcon } from '@phosphor-icons/react/dist/csr/CaretLineUp';
-import { type AnimationEvent, useState } from 'react';
+import { useState } from 'react';
 import { useHeaderVisibility, useIsScrolledPast } from '@/components/App/useHeaderVisibility';
 import { Tooltip } from '@/components/UI/Tooltip';
 import { MAIN_CONTENT_ID } from '@/constants';
@@ -27,17 +27,13 @@ export const PageScroll = () => {
   const isScrolled = useIsScrolledPast(SHOW_AFTER_SCROLL_PX);
   const [isFloating, setIsFloating] = useState(false);
 
-  const handleAnimationEnd = (event: AnimationEvent<HTMLButtonElement>) => {
-    if (event.animationName === 'floatingFade') setIsFloating(false);
-  };
-
   return (
     <Root data-is-shown={isHeaderShown && isScrolled}>
       <Tooltip position="top" text="ページトップへ">
         <Button
           aria-label="ページトップへ"
           data-floating={isFloating}
-          onAnimationEnd={handleAnimationEnd}
+          onAnimationEnd={() => setIsFloating(false)}
           onClick={scrollToTop}
           onPointerEnter={() => setIsFloating(true)}
         >
@@ -54,8 +50,6 @@ const Root = styled.div`
   bottom: var(--spacing-400);
   z-index: var(--z-index-base);
   visibility: hidden;
-  aspect-ratio: 1/1;
-  isolation: isolate;
   opacity: 0;
 
   &[data-is-shown='true'] {
@@ -73,24 +67,50 @@ const Root = styled.div`
 // 円の大きさは、アイコン + padding ではなく押せる大きさ（44px）で決め、幅によらず 44px で固定する。
 // padding で囲むと、アイコンの大きさ（デスクトップ 16px、モバイル 24px）に引きずられて、円が 48px・56px へ動くため
 const Button = styled.button`
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: var(--sizes-touch-target);
   height: var(--sizes-touch-target);
   padding: 0;
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   cursor: pointer;
-  background-color: var(--colors-gray-a-100);
   border: none;
   border-radius: var(--radii-full);
-  transition:
-    background-color var(--transition-slow),
-    transform var(--transition-fast);
+  isolation: isolate;
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: background-color var(--transition-slow);
+  /* 面をボタン自身に描かない。押下で縮めると、アイコンと押せる範囲まで縮むため */
+  &::before {
+    /* inherit を外さない。この変数は継承しない登録なので、ボタンの hover と押下の色が面に届かなくなるため */
+    --state-layer-color: inherit;
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    /* 半透明の面（gray-a）にしない。本文に重なると下の文字が透け、アイコンと重なって読めなくなるため */
+    background-color: var(--colors-gray-100);
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
+    border-radius: inherit;
+  }
+
+  &:hover {
+    --state-layer-color: var(--state-layer-hover-color);
+  }
+
+  &:active {
+    --state-layer-color: var(--state-layer-active-color);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      transition: transform var(--transition-fast);
+    }
+
+    &:active::before {
+      transform: scale(0.96);
+    }
   }
 
   svg {
@@ -107,10 +127,6 @@ const Button = styled.button`
     }
   }
 
-  &:hover {
-    background-color: var(--colors-gray-a-200);
-  }
-
   /* :hover の間だけ動かさない。途中でポインタが外れると最初の位置へ跳び、乗せ直すたびに最初からやり直すため */
   &[data-floating='true'] {
     @media (prefers-reduced-motion: no-preference) {
@@ -118,10 +134,5 @@ const Button = styled.button`
         animation: floatingFade var(--durations-slow) var(--easings-ease-out-expo) 0s;
       }
     }
-  }
-
-  &:active {
-    background-color: var(--colors-gray-a-300);
-    transform: scale(0.96);
   }
 `;

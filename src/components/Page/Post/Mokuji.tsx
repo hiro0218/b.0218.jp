@@ -13,7 +13,6 @@ import { HEADER_HEIGHT_PX } from '@/ui/styled/constant';
 const MOKUJI_OPTIONS: MokujiOption = {
   anchorType: false,
   anchorLink: true,
-  anchorLinkSymbol: '#',
   anchorLinkPosition: 'after',
   scrollSpy: true,
   // HEADER_HEIGHT_PX + 36 を、post-content/index.css の scroll-margin-top（ヘッダー + 16px）より小さくしない。
@@ -44,10 +43,9 @@ export function PostMokuji({ refContent, className }: Props) {
 
     // 目次の作成前は、一覧の入れ物を空にしない。前回の目次は、cleanup の destroy（mokuji.js が一覧と「#」リンクを DOM から取り除く）で消えているため
     const result = Mokuji(content, MOKUJI_OPTIONS);
-    // result が undefined の場合も隠す。見出しが 1 つも無い記事（引用の中にしか無い場合も含む）で、mokuji.js は空の目次を作らず undefined を返す。隠さないと、枠だけが出て、開いても空のままだ
-    const hasItems = result !== undefined && result.list.children.length > 0;
-    root.setAttribute('data-visible', String(hasItems));
-    if (!hasItems) return () => result?.destroy();
+    // 見出しが 1 つも無い記事（引用の中にしか無い場合も含む）で、mokuji.js は空の目次を作らず undefined を返す。このときは隠す。隠さないと、枠だけが出て、開いても空のままだ
+    root.setAttribute('data-visible', String(result !== undefined));
+    if (!result) return;
 
     listContainer.appendChild(result.list);
 
@@ -101,13 +99,13 @@ const Root = styled.nav`
   /* 項目の大きさは、列の幅で変えない。16rem 以上の列だけ 16px にすると、項目の間隔が 32 から 36 に変わり、ナビ・タグ・日付（14px）より目次だけが大きく見える */
   font-size: var(--font-sizes-sm);
   line-height: var(--grid-line-height-sm);
-  background-color: var(--colors-white);
 
   &[data-visible='false'] {
     display: none;
   }
 
   a {
+    position: relative;
     display: flex;
     align-items: center;
     min-height: var(--tap-target);
@@ -117,39 +115,58 @@ const Root = styled.nav`
     /* 列を広げない。列の幅は、記事の幅を削らずに余った分で決まるため */
     word-break: auto-phrase;
     border-radius: var(--radii-md);
+    isolation: isolate;
     transition:
       color var(--transition-fast),
-      background-color var(--transition-fast),
-      transform var(--transition-fast);
-
-    @media (prefers-reduced-motion: reduce) {
-      transition:
-        color var(--transition-fast),
-        background-color var(--transition-fast);
-    }
+      var(--state-layer-transition);
 
     &:hover {
-      background-color: var(--colors-gray-a-75);
+      --state-layer-color: var(--state-layer-hover-color);
     }
 
     &:active {
-      transform: scale(0.98);
+      --state-layer-color: var(--state-layer-active-color);
     }
 
     &[aria-current='true'] {
       color: var(--colors-gray-900);
-      background-color: var(--colors-gray-a-100);
+    }
+  }
 
-      &:hover {
-        background-color: var(--colors-gray-a-100);
-      }
+  /* 面をリンク自身に描かない。押下で縮めると、文字と押せる範囲まで縮むため */
+  a::before {
+    /* inherit を外さない。この変数は継承しない登録なので、リンクの hover と押下の色が面に届かなくなるため */
+    --state-layer-color: inherit;
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
+    border-radius: inherit;
+    transition: background-color var(--transition-fast);
+  }
+
+  a[aria-current='true']::before {
+    background-color: var(--colors-gray-a-100);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a::before {
+      transition:
+        background-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    a:active::before {
+      transform: scale(0.98);
     }
   }
 
   /* position: fixed を使わない。使うと、列の位置を画面の中央から計算し直すことになり、記事の終わりを過ぎてもフッターの上に残るため */
   @media (--isPostTwoColumn) {
     --mokuji-block-offset: calc(var(--sizes-header) + var(--spacing-400));
-    --mokuji-summary-block-size: var(--spacing-600);
+    --mokuji-summary-block-size: var(--sizes-touch-target);
 
     /* 目次と PostInner の間に、位置指定の要素を挟まない。inset: 0 と grid-column の基準は、最も近い位置指定の祖先である PostInner（position: relative の格子）のため。
        position: absolute も外さない。PostMokuji の effect が、この値で 2 列目に置く配置かを判定し、開いた状態にして追従スクロールもするため */
@@ -157,16 +174,15 @@ const Root = styled.nav`
     inset: 0;
     z-index: var(--z-index-base);
     grid-column: 2 / 3;
-    background-color: transparent;
-    isolation: isolate;
   }
 `;
 
 const Details = styled.details`
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border: 1px solid var(--colors-gray-a-100);
+  /* 白い箱と枠線で囲まない。面の濃さは、押せないタグ（postTagAnchor の span）と同じにする。枠線の箱は、タグやコードの面と別の種類の部品に見えるため */
+  background-color: var(--colors-gray-a-75);
+  background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
   border-radius: var(--radii-md);
-  transition: background-color var(--transition-slow);
+  transition: var(--state-layer-transition);
 
   /* 初期値の開きを遷移させない。読み手が操作していないのに目次が伸びるため */
   &:not([data-ready])::details-content {
@@ -175,10 +191,10 @@ const Details = styled.details`
 
   &:not([open]) {
     &:hover {
-      background-color: var(--colors-gray-a-50);
+      --state-layer-color: var(--state-layer-hover-color);
     }
     &:active {
-      background-color: var(--colors-gray-a-100);
+      --state-layer-color: var(--state-layer-active-color);
     }
   }
 
@@ -191,13 +207,14 @@ const Details = styled.details`
   @media (--isPostTwoColumn) {
     position: sticky;
     inset-block-start: var(--mokuji-block-offset);
-    border: none;
+    /* 列として置くときは面を持たせない。本文の横に面が並ぶと、本文より目次が目立つため */
+    background-color: transparent;
     border-radius: 0;
 
     &:not([open]) {
       &:hover,
       &:active {
-        background-color: transparent;
+        --state-layer-color: transparent;
       }
     }
   }
@@ -249,19 +266,24 @@ const Summary = styled.summary`
     font-weight: var(--font-weights-normal);
     color: var(--colors-gray-900);
     letter-spacing: var(--letter-spacings-md);
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
     border-radius: var(--radii-md);
-    transition: background-color var(--transition-fast);
 
     &:hover {
-      background-color: var(--colors-gray-a-75);
+      --state-layer-color: var(--state-layer-hover-color);
+    }
+
+    &:active {
+      --state-layer-color: var(--state-layer-active-color);
     }
   }
 `;
 
 const DetailsContent = styled.div`
   & > ol {
-    /* リンク自体の inline padding と合わせて Summary のテキスト位置に揃える */
-    padding: 0 var(--spacing-300) var(--spacing-300);
+    /* 左右を Summary と同じ spacing-300 にしない。項目の padding（spacing-100）が加わり、項目の文字が「目次」の文字より右にずれるため。
+       下も spacing-300 にしない。項目の上下の padding が加わり、文字から面の縁までが、下だけ上と左より広くなるため */
+    padding: 0 var(--spacing-100) var(--spacing-100);
     margin: 0;
   }
 

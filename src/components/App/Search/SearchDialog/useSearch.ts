@@ -1,8 +1,10 @@
 import { useRouter } from 'next/navigation';
 import {
+  type CompositionEvent,
   type FocusEvent,
   type KeyboardEvent,
   type RefObject,
+  startTransition,
   useEffect,
   useId,
   useLayoutEffect,
@@ -21,6 +23,10 @@ import { isObject } from '@/lib/utils/isObject';
 import { isStringArray } from '@/lib/utils/isStringArray';
 import { convertPostSlugToPath } from '@/lib/utils/url';
 
+/**
+ * 入力が止まったとみなすまでの時間。件数の読み上げと、すぐには検索しない入力（変換中・検索データの読み込み前）の検索は、入力が止まるまで待つ。
+ * 結果の表示は待たせない
+ */
 const DEBOUNCE_MS = 300;
 
 const SEARCH_STATE_KEY = 'search-state';
@@ -168,6 +174,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
   const timeout = useTimeout();
   const listRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef(new Map<number, HTMLElement>());
+  const isComposingRef = useRef(false);
 
   // 保存済みの語（前回の検索・最近の検索）を、開いている間に読み直さない。ダイアログは開くたびに mount し直されるので、初期化の 1 回だけ読めば足りる
   const [recentQueries] = useState(readRecentQueries);
@@ -175,6 +182,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
   const [inputValue, setInputValue] = useState(restoredQuery);
   const [state, setState] = useState(() => toSearchState(restoredQuery));
   const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [isTyping, setIsTyping] = useState(false);
   const { shownIndex, handleFocus } = useShownIndex(focusedIndex, inputRef, listRef);
 
   const query = state.kind === 'suggestions' ? '' : state.query;
@@ -182,18 +190,24 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
   const pendingQuery = state.kind === 'loading' ? state.query : null;
   const mode: SearchMode = state.kind === 'suggestions' ? 'suggestions' : 'results';
   const rows = toRows(state, recentQueries, popularPosts);
+  // 表示中の結果が、入力欄の語にまだ追いついていない
+  const isPending = inputValue.trim() !== query;
 
   useEffect(() => {
     if (pendingQuery === null) return;
 
     let isStale = false;
+    // isStale だけで見分けない。打ち足した語の更新が描画を待つ間に読み込みが終わると、cleanup がまだ走っておらず、古い語の結果が後から上書きするため
+    const settle = (next: SearchState) =>
+      setState((current) => (current.kind === 'loading' && current.query === pendingQuery ? next : current));
+
     loadSearchEngine()
       .then((engine) => {
-        if (!isStale) setState({ kind: 'results', query: pendingQuery, results: engine.search(pendingQuery) });
+        if (!isStale) settle({ kind: 'results', query: pendingQuery, results: engine.search(pendingQuery) });
       })
       .catch((error) => {
         console.error('Failed to load search engine:', error);
-        if (!isStale) setState({ kind: 'error', query: pendingQuery });
+        if (!isStale) settle({ kind: 'error', query: pendingQuery });
       });
 
     return () => {
@@ -229,6 +243,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     const next = toSearchState(trimmed);
 
     timeout.cancel();
+    setIsTyping(false);
     setState(next);
     // 読み込み待ち（loading）では先頭を選ばない。結果が届いた時点で、押していない Enter の分まで先頭が選ばれるため
     setFocusedIndex(selectsFirst && next.kind === 'results' ? 0 : -1);
@@ -246,14 +261,41 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
       return;
     }
 
-    // 実行済みの語へ戻ったとき、予約済みの古い検索を残さない。後から発火して、入力欄と結果が食い違う
-    if (trimmed === query) {
-      timeout.cancel();
-      return;
-    }
+    if (trimmed !== query) setFocusedIndex(-1);
+    setIsTyping(true);
 
-    setFocusedIndex(-1);
-    timeout.schedule(() => commit(trimmed), DEBOUNCE_MS);
+    // 実行済みの語へ戻ったときも、更新を省かない。まだ描画していない古い語の結果が後から出て、入力欄と食い違うため。
+    // 同じ語の結果が出ていれば、置き換えない。空白を足しただけで、一覧が先頭へ戻るため
+    const search = () => {
+      const next = toSearchState(trimmed);
+      startTransition(() =>
+        setState((current) => {
+          const isShown = (current.kind === 'results' || current.kind === 'error') && current.query === trimmed;
+          return isShown ? current : next;
+        }),
+      );
+    };
+
+    // 変換中は、打鍵ごとに途中のかなで結果を入れ替えない。
+    // 検索データが無いうちも、打鍵ごとに検索しない。読み込みに失敗すると、打鍵の数だけ読み込み直すため
+    const waitsForPause = isComposingRef.current || getLoadedSearchEngine() === null;
+    // 急ぎの更新にしない。結果の描画が終わるまで、次の打鍵が入力欄に出ないため
+    if (!waitsForPause) search();
+
+    timeout.schedule(() => {
+      setIsTyping(false);
+      if (waitsForPause) search();
+    }, DEBOUNCE_MS);
+  };
+
+  const handleCompositionStart = () => {
+    isComposingRef.current = true;
+  };
+
+  // 確定の検索を input だけに任せない。compositionend の後に input が届かないブラウザがあるため
+  const handleCompositionEnd = (event: CompositionEvent<HTMLInputElement>) => {
+    isComposingRef.current = false;
+    changeInput(event.currentTarget.value);
   };
 
   // クリックで行へ移った焦点を、行に残さない。続けて打てなくなるため
@@ -265,6 +307,8 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
 
   const close = () => {
     timeout.cancel();
+    // 入力中のまま閉じない。閉じる途中に開き直すと同じ state を使い続け、次の入力まで件数を読み上げないため
+    setIsTyping(false);
     onRequestClose();
   };
 
@@ -275,7 +319,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
   };
 
   const activateRow = (row: SearchOption | undefined) => {
-    // 何も選んでいない Enter で、記事を開かない。待ち時間（DEBOUNCE_MS）の前後で、まだ見ていない結果の先頭が開くかどうかが変わるため。
+    // 何も選んでいない Enter で、記事を開かない。結果が入力に追いつく前に押したかどうかで、まだ見ていない結果の先頭が開くかどうかが変わるため。
     // 検索して先頭の行を選ぶところまでにし、次の Enter で開く
     if (!row) {
       commit(inputValue, { selectsFirst: true });
@@ -308,8 +352,7 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     const move = hasModifierKey(event) ? undefined : ROW_MOVES.get(event.key);
     if (!move) return;
 
-    // 検索の実行を待つ間は、表示中の古い行を動かさない。打った語と関係のない行を Enter が開くため
-    const isPending = inputValue.trim() !== query;
+    // 結果が入力に追いつくまでは、表示中の古い行を動かさない。打った語と関係のない行を Enter が開くため
     const targetRows = isPending ? toRows(commit(inputValue), recentQueries, popularPosts) : rows;
     const nextIndex = move(isPending ? -1 : focusedIndex, targetRows.length - 1);
     // 行が無いときは preventDefault しない。0 件のときに、入力欄の Home・End（カーソルの移動）まで止めると、語を直せなくなるため
@@ -347,6 +390,8 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     mode,
     query,
     rows,
+    /** 入力が止まり、結果も入力に追いついた */
+    isSettled: !isTyping && !isPending,
     focusedIndex: shownIndex,
     activeDescendantId: rows[shownIndex]?.id,
     inputValue,
@@ -355,6 +400,8 @@ export function useSearch({ popularPosts, inputRef, onRequestClose }: UseSearchO
     changeInput,
     clear: () => replaceInput(''),
     close,
+    handleCompositionEnd,
+    handleCompositionStart,
     handleFocus,
     handleKeyDown,
     searchRecent: replaceInput,

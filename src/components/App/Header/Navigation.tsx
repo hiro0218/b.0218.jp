@@ -81,7 +81,12 @@ const Root = styled.div`
   align-items: center;
 `;
 
+// 開いている間の面を、hover の層だけに任せない。ポインターが離れると面が消え、開いているかをアイコンの形でしか見分けられなくなるため。
 const toggleStyle = css`
+  &[aria-expanded='true'] {
+    background-color: var(--colors-current-background);
+  }
+
   @media (--isDesktop) {
     display: none;
   }
@@ -89,14 +94,13 @@ const toggleStyle = css`
 
 const Nav = styled.nav`
   display: flex;
-  gap: var(--navigation-link-gap);
 
-  /* 開いたナビは、枠線や影を使わず、面（gray-75）で本文と区別する。
+  /* 開いたナビの面を、灰色だけにして影を外さない。ヘッダーの下の斜めの帯と同じ濃さになり、帯の上で縁が消えるため。
+     面・影・角・余白・項目の間隔を、UI/DropdownMenu/styles.ts の Content と片方だけ変えない。同じ見た目のパネルとしてそろえている。
      配置の指定を、開いている間（[data-expanded='true']）に絞らない。閉じる動きの間に static へ戻り、ヘッダーの行の中へ落ちるため */
   @media not all and (--isDesktop) {
-    --navigation-link-gap: var(--spacing-75);
     position: absolute;
-    top: calc(100% + var(--spacing-200));
+    top: calc(100% + var(--spacing-100));
     right: 0;
     z-index: var(--z-index-base);
     flex-direction: column;
@@ -105,15 +109,23 @@ const Nav = styled.nav`
     /* ページをスクロールして、ヘッダーごとパネルを隠す形にしない。開いたまま下の項目を選べず、隠れると閉じる操作もできないため。
        パネルの端でページへスクロールを連鎖させない（overscroll-behavior）。連鎖するとヘッダーが隠れ、パネルごと消えるため */
     max-height: calc(100dvh - var(--sizes-header) - var(--spacing-200));
-    padding: var(--spacing-100);
+    padding: var(--spacing-75);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background-color: var(--colors-gray-75);
-    border-radius: var(--radii-md);
+    outline: var(--floating-surface-outline);
+    background-color: var(--colors-white);
+    border-radius: var(--radii-sm);
+    box-shadow: var(--shadows-md);
     transform-origin: top right;
 
     > a {
       justify-content: flex-start;
+      border-radius: var(--radii-sm);
+    }
+
+    /* & だけで書かない。followingSurface の指定と詳細度が並び、どちらが勝つかが CSS の出力順で決まるため */
+    &:is(nav)::after {
+      border-radius: var(--radii-sm);
     }
 
     /* inert（disclosurePanel）だけで隠さない。サーバーは画面幅を知らず、inert を付けられないため、読み込みの途中に一瞬現れる。
@@ -126,6 +138,7 @@ const Nav = styled.nav`
   @media (--isDesktop) {
     --navigation-link-gap: var(--spacing-100);
     position: relative;
+    gap: var(--navigation-link-gap);
     align-items: center;
   }
 `;

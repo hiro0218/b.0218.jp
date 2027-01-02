@@ -28,10 +28,8 @@ export function Controller({ alt, src, ...imgProps }: ControllerProps) {
   // 表示まで最低 300 ms 待たされる(実測。hover なしの初回ズームが約 320 ms 遅れた)ため、完了を state で受ける。
   // 失敗を未処理の拒否のままにしない。chunk の 404 でコンソールが落ち、押しても何も起きない。
   const loadDialog = () => {
-    // 描画済みなら再取得も flushSync もしない。focus の戻りや hover のたびに同期フラッシュしないため
-    if (dialogRef.current) return Promise.resolve();
-
     return importDialog().then((m) => {
+      // 描画済みなら flushSync しない。focus の戻りや hover のたび、取得が重なったときに同期フラッシュしないため
       if (dialogRef.current) return;
       flushSync(() => setLoadedDialog(() => m.Dialog));
     });

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { Tooltip } from './Tooltip';
@@ -19,14 +19,13 @@ afterEach(() => {
   act(() => {
     vi.runOnlyPendingTimers();
   });
-  cleanup();
   vi.useRealTimers();
 });
 
-function renderTooltip(position?: 'top' | 'bottom') {
+function renderTooltip() {
   vi.useFakeTimers();
   render(
-    <Tooltip position={position} text={TEXT}>
+    <Tooltip text={TEXT}>
       <button type="button">対象</button>
     </Tooltip>,
   );
@@ -51,7 +50,7 @@ function openByHover(trigger: HTMLElement) {
   advance(SHOW_DELAY_MS);
 }
 
-test('ポインタが乗って表示の遅延が過ぎた場合、ツールチップを出し、トリガーの aria-describedby で結ぶ', () => {
+test('ポインタが乗って表示の遅延が過ぎた場合、ツールチップを下方向に出し、トリガーの aria-describedby で結ぶ', () => {
   const trigger = renderTooltip();
 
   hover(trigger);
@@ -62,6 +61,7 @@ test('ポインタが乗って表示の遅延が過ぎた場合、ツールチ�
   const tooltip = screen.getByRole('tooltip');
   expect(tooltip.textContent).toBe(TEXT);
   expect(trigger.getAttribute('aria-describedby')).toBe(tooltip.id);
+  expect(tooltip.getAttribute('data-position')).toBe('bottom');
 });
 
 test('キーボードでフォーカスした場合、遅延なしでツールチップを出す', () => {
@@ -105,14 +105,3 @@ test('トリガーを押した場合、待たずにツールチップを閉じ�
 
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
-
-test.each([[undefined, 'bottom']] as const)(
-  'position が %s の場合、data-position を %s にする',
-  (position, expected) => {
-    const trigger = renderTooltip(position);
-
-    openByHover(trigger);
-
-    expect(screen.getByRole('tooltip').getAttribute('data-position')).toBe(expected);
-  },
-);

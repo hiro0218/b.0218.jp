@@ -6,8 +6,8 @@
 const semanticSpacing = {
   'post-content-flow-heading-tight': { value: { base: '{spacing.300}' } },
   'post-content-flow-reading': { value: { base: '{spacing.400}' } },
-  'post-content-flow-reference': { value: { base: '{spacing.600}' } },
-  'post-content-flow-navigation': { value: { base: '{spacing.600}' } },
+  'post-content-flow-reference': { value: { base: '{spacing.500}' } },
+  'post-content-flow-navigation': { value: { base: '{spacing.500}' } },
 };
 
 export default semanticSpacing;

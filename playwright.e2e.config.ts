@@ -33,6 +33,10 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },
+        launchOptions: {
+          // テスト用のサーバー以外への通信を止める。広告などの外部スクリプトが後から要素を差し込むと、操作の途中で位置や Tab の移動先が変わるため
+          args: [`--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ${HOST}`],
+        },
       },
     },
   ],
@@ -42,6 +46,5 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 600_000,
     stdout: 'pipe',
-    stderr: 'pipe',
   },
 });

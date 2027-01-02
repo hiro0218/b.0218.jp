@@ -3,6 +3,7 @@ import { GitHubLogo } from '@/ui/icons/GitHubLogo';
 import { ICON_SIZE_SM } from '@/ui/iconSizes';
 import { css, cx } from '@/ui/styled';
 import { externalLinkMark } from '@/ui/styled/components/externalLinkMark';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 type Props = {
   slug: string;
@@ -23,10 +24,10 @@ export function PostEdit({ slug }: Props) {
           title={<GitHubLogo height={ICON_SIZE_SM} width={ICON_SIZE_SM} />}
           triggerLabel="GitHub のメニューを開く"
         >
-          <a className={cx(externalLinkMark, anchorStyle)} href={editUrl} rel="noreferrer" target="_blank">
+          <a className={cx(stateLayer, externalLinkMark, anchorStyle)} href={editUrl} rel="noreferrer" target="_blank">
             Edit on GitHub
           </a>
-          <a className={cx(externalLinkMark, anchorStyle)} href={rawUrl} rel="noreferrer" target="_blank">
+          <a className={cx(stateLayer, externalLinkMark, anchorStyle)} href={rawUrl} rel="noreferrer" target="_blank">
             View raw file on GitHub
           </a>
         </DropdownMenu>
@@ -42,14 +43,4 @@ const insetStyle = css`
 
 const anchorStyle = css`
   font-size: var(--font-sizes-sm);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
-
-  &:hover {
-    background-color: var(--colors-gray-a-100);
-  }
-
-  &:active {
-    background-color: var(--colors-gray-a-200);
-  }
 `;

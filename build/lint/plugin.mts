@@ -3,6 +3,7 @@ import type { RuleTester } from 'oxlint/plugins-dev';
 type Rule = Parameters<RuleTester['run']>[1];
 type Context = Parameters<NonNullable<Rule['create']>>[0];
 type Visitor = ReturnType<NonNullable<Rule['create']>>;
+type ReportNode = NonNullable<Parameters<Context['report']>[0]['node']>;
 type CallExpression = Parameters<NonNullable<Visitor['CallExpression']>>[0];
 type JsxTag = Parameters<NonNullable<Visitor['JSXOpeningElement']>>[0];
 type JsxAttribute = Extract<JsxTag['attributes'][number], { type: 'JSXAttribute' }>;
@@ -186,7 +187,7 @@ const noUrlSubstring: Rule = {
 };
 
 const TAG_PATH_MESSAGE =
-  'タグページの URL を手で組み立てない。タグ名をエンコードし忘れると、canonical とサイトマップの URL が食い違う。@/lib/tag/navigation の tagPath・tagPermalink・tagFeedPath・tagFeedPermalink にタグ名とページ番号を渡す';
+  'タグページの URL を手で組み立てない。タグ名をエンコードし忘れると、canonical とサイトマップの URL が食い違う。@/lib/tag/navigation の tagPath・tagPermalink・tagFeedPermalink にタグ名とページ番号を渡す';
 
 const tagPath: Rule = {
   meta: {
@@ -217,11 +218,43 @@ const tagPath: Rule = {
   },
 };
 
+const postNaming: Rule = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: '変数・関数・型の宣言の名前に Article を使わない（allow の名前を除く）' },
+    // JSON Schema を書かない。allow の形は create が確かめるため
+    schema: false,
+  },
+  create(context) {
+    const [options] = context.options;
+    const allow = typeof options === 'object' && options !== null && 'allow' in options ? options.allow : [];
+    if (!Array.isArray(allow) || !allow.every((name) => typeof name === 'string')) {
+      throw new TypeError('local/post-naming の allow は、名前の文字列の配列にする');
+    }
+    const allowed = new Set<unknown>(allow);
+    const check = (id: ReportNode | null) => {
+      if (!id || !('type' in id) || id.type !== 'Identifier' || !('name' in id) || typeof id.name !== 'string') return;
+      if (!/article/i.test(id.name) || allowed.has(id.name)) return;
+      context.report({
+        node: id,
+        message: `${id.name}: ブログの記事を指す名前には Post を使う。Article は、HTML の article 要素と、Post と Page に共通の型にだけ使う（docs/architecture/domain-vocabulary.md の「呼び名」）。記事以外を指す名前は、oxlint.config.mts の allow に足す`,
+      });
+    };
+    return {
+      VariableDeclarator: (node) => check(node.id),
+      FunctionDeclaration: (node) => check(node.id),
+      TSTypeAliasDeclaration: (node) => check(node.id),
+      TSInterfaceDeclaration: (node) => check(node.id),
+    };
+  },
+};
+
 export default {
   meta: { name: 'local' },
   rules: {
     'link-prefetch': linkPrefetch,
     'no-url-substring': noUrlSubstring,
+    'post-naming': postNaming,
     'prefer-role-query': preferRoleQuery,
     'tag-path': tagPath,
   },

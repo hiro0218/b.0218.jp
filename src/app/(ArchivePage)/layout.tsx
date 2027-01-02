@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { SectionInner } from '@/components/UI/Layout/SectionInner';
-import { styled } from '@/ui/styled';
+import { Stack } from '@/components/UI/Layout/Stack';
 
 type Props = {
   children: ReactNode;
@@ -9,13 +9,9 @@ type Props = {
 export default function ArchivePageLayout({ children }: Props) {
   return (
     <SectionInner size="default">
-      <Page>{children}</Page>
+      <Stack as="section" gap="title">
+        {children}
+      </Stack>
     </SectionInner>
   );
 }
-
-const Page = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-title);
-`;

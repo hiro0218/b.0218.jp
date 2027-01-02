@@ -6,15 +6,12 @@ describe('initializeSmoothScroll', () => {
   let cleanup: (() => void) | undefined;
 
   beforeEach(() => {
-    document.body.innerHTML = '';
-    // 実際の scrollIntoView と matchMedia に任せない。スクロールの有無と、動きを減らす設定をテストが決めるため
-    Element.prototype.scrollIntoView = vi.fn();
+    // 実際の matchMedia に任せない。動きを減らす設定をテストが決めるため
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
   });
 
   afterEach(() => {
     cleanup?.();
-    cleanup = undefined;
   });
 
   const clickLink = (init?: MouseEventInit) => {
@@ -55,17 +52,6 @@ describe('initializeSmoothScroll', () => {
     expect(scrollSpy).toHaveBeenCalledOnce();
   });
 
-  it('#top の場合は documentElement にスクロールする', () => {
-    document.body.innerHTML = `<a id="link" href="#top">Top</a>`;
-    const scrollSpy = vi.spyOn(document.documentElement, 'scrollIntoView').mockImplementation(() => {});
-
-    cleanup = initializeSmoothScroll(runImmediately);
-    const event = clickLink();
-
-    expect(event.defaultPrevented).toBe(true);
-    expect(scrollSpy).toHaveBeenCalledOnce();
-  });
-
   it('URL を更新したあとの処理を預ける仲介を渡した場合、預けた処理が実行されるまでスクロールしない', () => {
     document.body.innerHTML = `
       <a id="link" href="#section">Section</a>
@@ -95,8 +81,9 @@ describe('initializeSmoothScroll', () => {
     const runAfterUrlUpdate = vi.fn();
 
     cleanup = initializeSmoothScroll(runAfterUrlUpdate);
-    clickLink();
+    const event = clickLink();
 
+    expect(event.defaultPrevented).toBe(true);
     expect(pushStateSpy).not.toHaveBeenCalled();
     expect(runAfterUrlUpdate).not.toHaveBeenCalled();
     expect(scrollSpy).toHaveBeenCalledOnce();

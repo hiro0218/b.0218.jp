@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { getMetadata } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
-import { pageSections } from '@/components/Page/_shared/pageSections';
-import { ArchiveIntro } from '@/components/Page/Archive/ArchiveIntro';
 import { ArchiveTimelinesByYear } from '@/components/Page/Archive/ArchiveTimelinesByYear';
 import { ArchiveChart, type YearPostCount } from '@/components/Page/Archive/Chart';
+import { Stack } from '@/components/UI/Layout/Stack';
 import { Title } from '@/components/UI/Title';
 import { SITE_URL } from '@/constants';
 import { getCollectionPageStructured } from '@/lib/domain/json-ld';
@@ -12,7 +11,7 @@ import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostsListJson } from '@/lib/source/post';
 import type { ArchivesByYear } from '@/types/source';
 
-// アーカイブは完全な記事索引として扱うため、宣伝用の棚 (getFilteredPosts) が行うタグ除外は適用しない。
+// アーカイブは完全な記事索引として扱うため、最新記事 (getRecentPosts) が行うタグ除外は適用しない。
 // noindex (サンプル記事等、一覧から隠すべき投稿) だけを除く。
 const posts = getPostsListJson().filter((post) => !post.noindex);
 const archives: ArchivesByYear = {};
@@ -48,15 +47,15 @@ export default function Page() {
           description,
         })}
       />
-      <article className={pageSections}>
-        <ArchiveIntro>
+      <Stack as="article" gap="section">
+        <Stack gap="title">
           <Title paragraph={paragraph}>{title}</Title>
 
           <ArchiveChart totalPosts={totalPosts} years={years} />
-        </ArchiveIntro>
+        </Stack>
 
         <ArchiveTimelinesByYear archives={archives} years={years} />
-      </article>
+      </Stack>
     </>
   );
 }

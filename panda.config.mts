@@ -13,7 +13,6 @@ export default defineConfig({
   jsxFramework: 'react',
 
   include: ['./src/{app,components,ui}/**/*.{ts,tsx}', './src/stories/_internal/**/*.{ts,tsx}'],
-  exclude: ['./src/ui/lib/**/*.{ts,tsx}'],
 
   lightningcss: true,
   browserslist: pkg.browserslist,

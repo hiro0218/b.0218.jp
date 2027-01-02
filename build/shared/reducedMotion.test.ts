@@ -2,12 +2,14 @@ import postcss, { type AtRule, type Declaration, type Node, type Root } from 'po
 import ts from 'typescript';
 import {
   defineKeyframesArguments,
+  isStyleTemplate,
   keyText,
   lineOf,
   listFiles,
   parseSource,
   readRepoFile,
   TEST_OR_STORY,
+  walk,
 } from './repoFiles';
 
 // WCAG 2.3.3 の motion animation から外れる、色と不透明度の変化。表示の切り替えだけの値も動きを作らない
@@ -27,6 +29,9 @@ const NON_MOTION = new Set([
   'visibility',
 ]);
 
+// hover と押下の面の色（--state-layer-color）だけを遷移させる変数。値は src/ui/styles/base/index.css にある
+const STATE_LAYER_TRANSITION = 'var(--state-layer-transition)';
+
 // 対を持たない動きのうち、prefers-reduced-motion で止めるかをまだ決めていないもの。理由と並べて残し、決めたら止める指定を足して外す
 const UNDECIDED = new Map([
   [
@@ -38,11 +43,7 @@ const UNDECIDED = new Map([
     'スクロールの位置で左右のマスクの幅を変える。動くのはマスクだけで、表の位置と大きさは変わらない',
   ],
   [
-    'src/components/Page/_shared/ArticleCard.tsx: transition: box-shadow var(--transition-slow)',
-    '枠を描く box-shadow の色と太さ(1px から 2px)を変える。要素の位置と大きさは変わらない',
-  ],
-  [
-    'src/ui/styles/base/index.css: transition: background-color var(--transition-slow), opacity var(--transition-slow), box-shadow var(--transition-slow), text-decoration-color var(--transition-slow)',
+    'src/ui/styles/base/index.css: transition: background-color var(--transition-slow), opacity var(--transition-slow), box-shadow var(--transition-slow), text-decoration-color var(--transition-slow), var(--state-layer-transition)',
     'フォーカス枠の box-shadow が、太さ 0 から広がって現れる。要素の位置と大きさは変わらない',
   ],
 ]);
@@ -50,7 +51,7 @@ const UNDECIDED = new Map([
 // 同じファイルの別の selector が、reduce で !important を付けて止めるもの。selector が別の要素を指す形なので、selector の並びでは対を結べない
 const PAIRED_BY_IMPORTANT = new Map([
   [
-    'src/components/UI/IconSwap.tsx: transition: opacity var(--icon-swap-duration) var(--icon-swap-ease), transform var(--icon-swap-duration) var(--icon-swap-ease)',
+    'src/components/UI/IconSwap.tsx: transition: opacity var(--durations-slow) ease-in-out, transform var(--durations-slow) ease-in-out',
     'Root の `> [data-icon]` が IconSlot を指して止める',
   ],
 ]);
@@ -65,16 +66,14 @@ function parseStyles(file: string): StyleRoot[] {
   if (!/\b(css|styled)\s*[`.(]/.test(readRepoFile(file))) return [];
   const source = parseSource(file);
   const result: StyleRoot[] = [];
-  const visit = (node: ts.Node) => {
-    if (ts.isTaggedTemplateExpression(node) && /^(css$|styled[.(])/.test(node.tag.getText(source))) {
+  walk(source, (node) => {
+    if (isStyleTemplate(node)) {
       result.push({
         root: postcss.parse(node.template.getText(source).slice(1, -1), { from: file }),
         firstLine: lineOf(source, node.template.getStart(source)),
       });
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  });
   return result;
 }
 
@@ -161,7 +160,9 @@ function makesMotion(decl: Declaration): boolean {
   if (value === 'none') return false;
   switch (decl.prop) {
     case 'transition':
-      return postcss.list.comma(value).some((item) => !NON_MOTION.has(leadingIdent(item) ?? 'all'));
+      return postcss.list
+        .comma(value)
+        .some((item) => item !== STATE_LAYER_TRANSITION && !NON_MOTION.has(leadingIdent(item) ?? 'all'));
     case 'transition-property':
       return postcss.list.comma(value).some((property) => !NON_MOTION.has(property));
     case 'animation':

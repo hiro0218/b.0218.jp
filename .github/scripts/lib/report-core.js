@@ -27,19 +27,13 @@ const EXPORT_DIRECTORY = 'out';
 
 export function runReport() {
   const nextMetaRoot = path.join(process.cwd(), BUILD_OUTPUT_DIRECTORY);
-  try {
-    fs.accessSync(nextMetaRoot, fs.constants.R_OK);
-  } catch (_err) {
-    throw new Error(
-      `No build output found at "${nextMetaRoot}" - you may not have your working directory set correctly, or not have run "next build".`,
-    );
-  }
-
   const prerenderManifestPath = path.join(nextMetaRoot, 'prerender-manifest.json');
   const prerenderManifest = safeReadJSON(prerenderManifestPath);
 
   if (!prerenderManifest) {
-    throw new Error(`prerender-manifest.json not found at ${prerenderManifestPath}`);
+    throw new Error(
+      `prerender-manifest.json not found at ${prerenderManifestPath} - you may not have your working directory set correctly, or not have run "next build".`,
+    );
   }
 
   const exportRoot = path.join(process.cwd(), EXPORT_DIRECTORY);
@@ -132,14 +126,6 @@ function getScriptSizes(scriptPaths, scriptRoot, memoryCache) {
   return res;
 }
 
-/**
- * Calculates the raw and gzipped size of a single script file
- * Uses an in-memory cache to avoid re-calculating sizes for the same file
- * @param {string} scriptPath - Relative path to the script file from the exported _next directory
- * @param {string} scriptRoot - The exported _next directory
- * @param {Map<string, [number, number]>} memoryCache - サイズキャッシュ
- * @returns {[number, number]} Tuple of [rawSize, gzipSize] in bytes
- */
 function getScriptSize(scriptPath, scriptRoot, memoryCache) {
   const encoding = 'utf8';
   const p = path.join(scriptRoot, scriptPath);

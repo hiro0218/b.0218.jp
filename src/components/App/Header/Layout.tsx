@@ -40,9 +40,7 @@ const Header = styled.header`
   left: 0;
   z-index: var(--z-index-header);
   height: var(--sizes-header);
-  margin: 0 auto;
   pointer-events: none;
-  isolation: isolate;
   transition:
     transform var(--transition-slow),
     opacity var(--transition-slow);

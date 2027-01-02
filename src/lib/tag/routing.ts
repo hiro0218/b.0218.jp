@@ -9,9 +9,8 @@ import type { TagCounts } from '@/types/source';
  */
 export const isRoutableTagCount = (count: number): boolean => count >= TAG_VIEW_LIMIT;
 
-// getRoutableTagByRouteSlug がフィードルートから多数回呼ばれ、
-// その都度全タグを再フィルタしていたためメモ化する。返却配列は呼び出し元間で共有参照になるため
-// 読み取り専用で扱うこと (現状の消費は .map / .find / .flatMap のみ)。
+// フィードルートが getRoutableTagByRouteSlug を多数回呼ぶため、全タグの再フィルタを避けてメモ化する。
+// 返却配列は呼び出し元の間で共有参照になるため、読み取り専用で扱うこと
 let routableTagsCache: TagCounts[] | undefined;
 export function getRoutableTags(): TagCounts[] {
   routableTagsCache ??= getTagsWithCount().filter((tag) => isRoutableTagCount(tag.count));

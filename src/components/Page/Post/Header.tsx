@@ -18,13 +18,13 @@ export function PostHeader({ title, date, updated, tagsWithCount, children }: Pr
     <Stack as="header" className={headerSeparatorStyle} gap={400}>
       <Stack gap={300}>
         {/**
-         * Bridgy Fed 向けの microformats2 のクラスは、共有部品（Page/_shared の PostDate・PostTag）に固定で持たせず、このページ（h-entry）でだけ付ける。
-         * 一覧（ArticleCard・PostTimeline）でも使う共有部品を、汎用のまま保つため
+         * Bridgy Fed 向けの microformats2 のクラスは、Page/_shared の PostDate・PostTag に固定で持たせず、このページ（h-entry）でだけ付ける。
+         * PostTag は h-entry でないタグの一覧（TagSection）でも使うため
          */}
         <Heading className="p-name">{title}</Heading>
         <Meta>
           <PostDate date={date} publishedClassName="dt-published" updated={updated} updatedClassName="dt-updated" />
-          <Cluster isWide={false}>
+          <Cluster>
             <PostTag labelClassName="p-category" size="chip" tags={tagsWithCount} />
           </Cluster>
         </Meta>

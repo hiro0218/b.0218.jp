@@ -3,9 +3,6 @@ import type { SpaceGap } from '@/ui/styled/theme/tokens/spacing';
 
 /** 余白は data 属性にせず、この gapClasses で扱う。 */
 export const gapClasses = {
-  0: css`
-    gap: 0;
-  `,
   75: css`
     gap: var(--spacing-75);
   `,
@@ -21,16 +18,13 @@ export const gapClasses = {
   500: css`
     gap: var(--spacing-500);
   `,
-  600: css`
-    gap: var(--spacing-600);
-  `,
-  700: css`
-    gap: var(--spacing-700);
-  `,
   800: css`
     gap: var(--spacing-800);
   `,
-  1000: css`
-    gap: var(--spacing-1000);
+  title: css`
+    gap: var(--spacing-title);
   `,
-} as const satisfies Record<SpaceGap | 0, string>;
+  section: css`
+    gap: var(--spacing-section);
+  `,
+} as const satisfies Record<SpaceGap, string>;

@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
 
 import { PostContent } from './Content';
 
@@ -18,18 +18,9 @@ vi.mock('next/script', async () => {
 });
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
   vi.stubGlobal('adsbygoogle', []);
   route.pathname = '/a.html';
 });
-
-afterEach(cleanup);
 
 const TWO_HEADINGS = '<h2>見出し1</h2><p>本文1</p><h2>見出し2</h2><p>本文2</p>';
 

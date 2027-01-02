@@ -139,7 +139,7 @@ const PostGroup = styled.div`
 
 const GroupHeading = styled.div`
   padding: var(--spacing-100) var(--spacing-300) var(--spacing-75);
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-700);
 `;

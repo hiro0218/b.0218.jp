@@ -43,7 +43,6 @@ const linkStyle = css`
   color: var(--colors-gray-900);
   text-decoration: underline;
   text-decoration-thickness: var(--border-widths-thin);
-  text-decoration-color: currentcolor;
   text-underline-offset: var(--spacing-75);
   border-radius: var(--radii-sm);
 

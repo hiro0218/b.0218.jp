@@ -33,7 +33,7 @@ const SpacingBar = ({ name, variable, basePx }: { name: string; variable: string
 const SpacingPage = () => (
   <Stack gap={400}>
     <h2>Spacing Scale</h2>
-    <p>Adobe Spectrum spacing スケール（2px〜96px、12 段）</p>
+    <p>Adobe Spectrum spacing スケールのうち、このサイトで使う段</p>
     <Stack gap={100}>
       {SPACES.map((s) => (
         <SpacingBar basePx={s.basePx} key={s.variable} name={s.name} variable={s.variable} />
@@ -50,7 +50,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Adobe Spectrum spacing スケール（2px〜96px、12 段）の全段階を視覚化した標本。gap / padding を新規に決めるときに、ここから 1 段だけ動かすのか 2 段動かすのかを判断する。',
+          'Adobe Spectrum spacing スケールのうち、このサイトで使う段の全段階を視覚化した標本。gap / padding を新規に決めるときに、ここから 1 段だけ動かすのか 2 段動かすのかを判断する。',
       },
     },
   },

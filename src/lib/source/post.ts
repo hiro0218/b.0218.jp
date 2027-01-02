@@ -80,5 +80,5 @@ export function getPostSlugs(): string[] {
     .map((file) => path.basename(file, '.json'));
 }
 
-/** PostList (date 降順の PostSummary[]) を取得する。 */
+/** 記事のデータを date 降順の PostSummary[] で取得する。 */
 export const getPostsListJson = createEagerSource(postsListData, isPostSummaryArray, 'posts-list');

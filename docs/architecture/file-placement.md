@@ -4,11 +4,11 @@
 
 ### 配置型
 
-| 配置型 | 用途                         | 例                                                                                |
-| ------ | ---------------------------- | --------------------------------------------------------------------------------- |
-| A      | 単一コンポーネント           | `UI/Heading.tsx`（+ `UI/Heading.stories.tsx`）                                    |
-| B      | 親 = 公開入口、子 = 内部実装 | `Page/_shared/ArticleCard.tsx` + `Page/_shared/ArticleCard/{Header,Tags,...}.tsx` |
-| C      | 並列 primitive 群            | `UI/Layout/{Stack,SectionInner,Cluster,...}.tsx`                                  |
+| 配置型 | 用途                         | 例                                                                                 |
+| ------ | ---------------------------- | ---------------------------------------------------------------------------------- |
+| A      | 単一コンポーネント           | `UI/Heading.tsx`（+ `UI/Heading.stories.tsx`）                                     |
+| B      | 親 = 公開入口、子 = 内部実装 | `App/Search/SearchDialog.tsx` + `App/Search/SearchDialog/{Header,Summary,...}.tsx` |
+| C      | 並列 primitive 群            | `UI/Layout/{Stack,SectionInner,Cluster,...}.tsx`                                   |
 
 「公開入口」は外部から import されるファイル。配置型 B では親と同名のファイル、配置型 A / C ではコンポーネントのファイル自体を指す。
 

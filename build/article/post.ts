@@ -17,7 +17,7 @@ import { buildTagNormalizationMap, normalizeTags } from './normalizeTag';
 import { buildPage } from './page';
 import { isValidFrontmatter, parseFrontmatter, type RawPost, tryToIso } from './raw';
 import { getMarkdownFiles, getSlug } from './utils';
-import { isListed } from './visibility';
+import { isListed, SAMPLE_POST_SLUG, SAMPLE_POSTS_EXCLUSION_ENV } from './visibility';
 
 const POST_CONCURRENCY = 4;
 
@@ -57,7 +57,7 @@ async function convertPosts(rawPosts: RawPost[]): Promise<Post[]> {
   const posts = await Promise.all(
     rawPosts.map(async (raw) => {
       const cached = conversionCache.entries[raw.slug];
-      if (cached?.key === createRawPostCacheKey(raw, cacheVersion, sharedCache, cached?.links ?? [])) {
+      if (cached?.key === createRawPostCacheKey(raw, sharedCache, cached?.links ?? [])) {
         nextCacheEntries[raw.slug] = cached;
         return cached.post;
       }
@@ -74,9 +74,9 @@ async function convertPosts(rawPosts: RawPost[]): Promise<Post[]> {
   // Page の変換を saveCache の後ろ(index.ts の並列段)に置かない。Page だけが使う link-preview が保存されず、毎回取得し直すため
   await buildPage(markdownToPostHtml);
 
-  // キーは、変換の後で saveCache の前に作る。前だと取得したリンクプレビューが入らず、後だと実行中に期限が切れた分が消えたキーになって取得し直さなくなる
+  // キーは変換の後で作る。前だと取得したリンクプレビューが入らないため
   for (const [raw, { post, links }] of converted) {
-    nextCacheEntries[raw.slug] = { key: createRawPostCacheKey(raw, cacheVersion, sharedCache, links), links, post };
+    nextCacheEntries[raw.slug] = { key: createRawPostCacheKey(raw, sharedCache, links), links, post };
   }
   saveCache(sharedCache);
   savePostConversionCache({ version: cacheVersion, entries: nextCacheEntries });
@@ -92,9 +92,17 @@ export async function buildPost(): Promise<Post[]> {
   // モジュールの先頭で評価しない。import 時に決まると、index.ts の loadEnvConfig より先になり、.env の IS_DEVELOPMENT が効かないため
   const visibilityCtx = { now: new Date(), isContentPreview: process.env.IS_DEVELOPMENT === 'true' };
 
+  // 生成する側を指定しない。指定を持たないローカルと PR のプレビューで、サンプル記事が生成されなくなるため
+  const excludesSamplePosts = process.env[SAMPLE_POSTS_EXCLUSION_ENV] === 'true';
+
   for (const file of files) {
     const raw = readRawPost(file);
     if (!raw) continue;
+
+    if (excludesSamplePosts && raw.slug === SAMPLE_POST_SLUG) {
+      Log.info(`Skip sample post: ${file}`);
+      continue;
+    }
 
     // 変換から外さない。外すと記事ページが生成されず、公開前に直リンクで確かめられない
     if (!isListed(raw, visibilityCtx)) {

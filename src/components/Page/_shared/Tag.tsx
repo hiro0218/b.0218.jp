@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { tagPath } from '@/lib/tag/navigation';
 import { css, cx, styled } from '@/ui/styled';
 import { postTagAnchor } from '@/ui/styled/components/postTagAnchor';
+import { stateLayer } from '@/ui/styled/components/stateLayerControl';
 
 export type PostTagItem = {
   name: string;
@@ -11,14 +12,14 @@ export type PostTagItem = {
 
 type PostTagProps = {
   tags: PostTagItem[];
-  /** 大きさ。chip は記事の冒頭・一覧の行の小さい形、pill はタグの一覧の大きい形 */
+  /** 大きさ。chip は記事の冒頭の小さい形、pill はタグの一覧の大きい形 */
   size: 'chip' | 'pill';
   /** タグ名に付けるクラス（microformats2 の p-category など）。リンクはタグ名を包む span に、リンクでないタグは span 自身に付く */
   labelClassName?: string;
 };
 
 const chipStyle = css`
-  padding: var(--spacing-50) var(--spacing-100);
+  padding: var(--spacing-75) var(--spacing-200);
   font-size: var(--font-sizes-sm);
   /* 行の高さを 21px のままにしない。行の中のタグが 25px になり、4px の縦グリッドに乗らないため */
   line-height: var(--grid-line-height-sm);
@@ -48,26 +49,15 @@ const sizeStyle = { chip: chipStyle, pill: pillStyle };
  * @summary 記事タグ一覧（リンク/テキスト混在対応）
  */
 export function PostTag({ tags, size, labelClassName }: PostTagProps) {
-  if (tags.length === 0) {
-    return null;
-  }
-
-  const sortedTags = tags.toSorted((a, b) => {
-    if (a.count === undefined && b.count === undefined) return 0;
-    if (a.count === undefined) return 1;
-    if (b.count === undefined) return -1;
-
-    return b.count - a.count;
-  });
+  // -1 は、件数の無いタグを 0 件のタグより後ろに並べるため
+  const sortedTags = tags.toSorted((a, b) => (b.count ?? -1) - (a.count ?? -1));
   const tagClassName = cx(postTagAnchor, sizeStyle[size]);
 
   return (
     <>
-      {sortedTags.map(({ name, count, isNavigable }) => {
-        const isAnchor = isNavigable ?? false;
-
-        return isAnchor ? (
-          <Link className={tagClassName} href={tagPath(name)} key={name} rel="tag">
+      {sortedTags.map(({ name, count, isNavigable }) =>
+        isNavigable ? (
+          <Link className={cx(stateLayer, tagClassName)} href={tagPath(name)} key={name} rel="tag">
             {/* span を常には付けない。labelClassName が無いときに付けると DOM が変わるため */}
             {!labelClassName ? name : <span className={labelClassName}>{name}</span>}
             {/**
@@ -85,20 +75,14 @@ export function PostTag({ tags, size, labelClassName }: PostTagProps) {
           <span className={cx(tagClassName, labelClassName)} key={name}>
             {name}
           </span>
-        );
-      })}
+        ),
+      )}
     </>
   );
 }
 
+// padding や固定の幅を付けない。件数の右だけが空き、タグの左右の余白がそろわないため
 const Count = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1/1;
-  padding: 0 var(--spacing-75);
   font-variant-numeric: tabular-nums;
-  line-height: var(--grid-line-height-sm);
   user-select: none;
-  border-radius: var(--radii-md);
 `;

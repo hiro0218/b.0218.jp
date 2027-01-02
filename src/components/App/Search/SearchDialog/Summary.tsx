@@ -19,7 +19,7 @@ export function Summary({ query, count, hasFailed }: SummaryProps) {
   if (count === 0) return null;
 
   const term = truncateQuery(query);
-  const progress = count === null ? `「${term}」を検索しています...` : `「${term}」の検索結果 ${count} 件`;
+  const progress = count === null ? `「${term}」を検索しています...` : `「${term}」の検索結果${count}件`;
 
   return <Root aria-hidden="true">{hasFailed ? SEARCH_LABELS.searchFailed : progress}</Root>;
 }
@@ -27,8 +27,7 @@ export function Summary({ query, count, hasFailed }: SummaryProps) {
 // 左の余白は、行の文字の左端（一覧の余白 8px と行の余白 16px の合計）にそろえる
 const Root = styled.p`
   padding: var(--spacing-100) var(--spacing-400) 0;
-  margin: 0;
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-700);
 `;

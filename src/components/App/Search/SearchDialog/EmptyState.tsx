@@ -37,7 +37,6 @@ const Root = styled.div`
 `;
 
 const Message = styled.p`
-  margin: 0;
   font-size: var(--font-sizes-md);
   line-height: var(--grid-line-height-body);
   color: var(--colors-gray-900);

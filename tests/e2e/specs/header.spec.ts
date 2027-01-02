@@ -1,18 +1,8 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { scrollDownThenUp } from '../helpers/header';
 import { waitForHydration } from '../helpers/hydration';
 
 const POST = '/202606100222.html';
-
-/** downTo まで読み進めてから upTo へ戻し、ヘッダーが出直すまで待つ */
-async function scrollDownThenUp(page: Page, downTo: number, upTo: number) {
-  const header = page.getByRole('banner');
-
-  await page.evaluate((y) => window.scrollTo(0, y), downTo);
-  // 隠れるのを待たずに上へ戻さない。2 回のスクロールが 1 回にまとまり、上向きと判定されないため
-  await expect(header).not.toBeInViewport();
-  await page.evaluate((y) => window.scrollTo(0, y), upTo);
-  await expect(header).toBeInViewport({ ratio: 1 });
-}
 
 test.describe('固定ヘッダー', () => {
   test.use({ viewport: { width: 390, height: 844 } });

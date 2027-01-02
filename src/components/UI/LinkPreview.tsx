@@ -23,9 +23,9 @@ export const LinkPreview = ({ link, card, thumbnail, title, domain, description 
   return (
     // a 要素と data-card を、本文 CSS（post-content/index.css）と別に変えない。CSS が a[data-card] で選ぶため
     <Anchor data-card={card} href={link} target="_blank">
-      <Body className="p-link-preview-body">
+      <Body>
         <BodyTitle className={textEllipsis}>{decodedTitle}</BodyTitle>
-        {description ? <BodyDescription data-line-clamp="1">{description}</BodyDescription> : null}
+        {description ? <BodyDescription className={textEllipsis}>{description}</BodyDescription> : null}
         {/* ドメインの行を消さない。この行で外部リンクだと分かるので、externalLinkMark の ↗ を付けていないため */}
         <BodyUrl className={textEllipsis}>{domain}</BodyUrl>
       </Body>
@@ -50,27 +50,20 @@ const Anchor = styled.a`
   text-decoration: none;
   text-decoration-line: unset;
   background-color: var(--colors-white);
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border: var(--border-widths-thin) solid var(--colors-gray-a-300);
   border-radius: var(--radii-md);
 
   &:hover,
   &:focus-visible {
-    background-color: var(--colors-gray-50);
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-    border-color: var(--colors-gray-a-400);
+    /* gray-50 にしない。地と同じ色で、枠線の無いカードが hover で地に溶けるため */
+    background-color: var(--colors-gray-100);
   }
 
   &:active {
-    background-color: var(--colors-gray-100);
+    background-color: var(--colors-gray-200);
   }
 
   &[data-card='summary_large_image'] {
     @container (min-width: 500px) {
-      .p-link-preview-body {
-        padding: var(--spacing-300);
-      }
-
       .p-link-preview-thumbnail {
         --thumbnail-height: 230px;
 
@@ -84,7 +77,8 @@ const Anchor = styled.a`
 const Body = styled.span`
   display: block;
   flex: 1 1;
-  width: calc(100% - var(--thumbnail-size));
+  /* 省かない。1 行に収まらない題名や説明の幅まで広がり、サムネイルを枠の外へ押し出すため */
+  min-width: 0;
   padding: 0 var(--spacing-300);
 `;
 
@@ -92,6 +86,8 @@ const BodyTitle = styled.span`
   display: block;
   font-size: var(--font-sizes-md);
   font-weight: var(--font-weights-bold);
+  /* 本文の行の高さを継承しない。文字の合計が枠の高さに収まらず、上下の余白が左右より狭くなるため */
+  line-height: var(--grid-line-height-sm);
 `;
 
 const BodyDescription = styled.span`
@@ -109,7 +105,7 @@ const BodyDescription = styled.span`
 const BodyUrl = styled.span`
   display: block;
   margin-top: var(--spacing-100);
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   line-height: var(--grid-line-height-sm);
   color: var(--colors-gray-700);
 `;

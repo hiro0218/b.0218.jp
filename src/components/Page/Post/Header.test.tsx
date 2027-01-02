@@ -1,9 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { expect, it } from 'vitest';
 
 import { PostHeader } from './Header';
-
-afterEach(cleanup);
 
 const baseProps = {
   title: '記事の題名',
@@ -34,6 +32,7 @@ it('リンクのタグの場合、タグ名を p-category の span で包み、r
 
   const link = screen.getByRole('link', { name: (name) => name.includes('react') });
   expect(link.getAttribute('rel')).toBe('tag');
+  expect(link.classList.contains('p-category')).toBe(false);
   const label = screen.getByText('react');
   expect(link.contains(label)).toBe(true);
   expect(label.tagName).toBe('SPAN');

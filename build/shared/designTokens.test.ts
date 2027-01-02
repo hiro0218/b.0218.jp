@@ -2,10 +2,30 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { isObject } from '@/lib/utils/isObject';
 import colors from '@/ui/styled/theme/tokens/colors';
+import spacing from '@/ui/styled/theme/tokens/spacing';
 import zIndex from '@/ui/styled/theme/tokens/zIndex';
-import { ROOT } from './repoFiles';
+import { listFiles, readRepoFile, ROOT } from './repoFiles';
 
 const require = createRequire(path.join(ROOT, 'package.json'));
+
+describe('余白の段', () => {
+  test('src が使う --spacing-<数字> と {spacing.<数字>} は、tokens/spacing.ts にある段だけ(無い段の変数は値が無効になり、余白が黙って消えるため)', () => {
+    const steps = new Set(Object.keys(spacing));
+    const unknown = listFiles(['src'])
+      .filter((file) => /\.(?:tsx?|css)$/.test(file))
+      .flatMap((file) =>
+        Array.from(readRepoFile(file).matchAll(/--spacing-(\d+)\b|\{spacing\.(\d+)\}/g), (match) => ({
+          file,
+          step: match[1] ?? match[2],
+        })),
+      )
+      .filter(({ step }) => !steps.has(step))
+      .map(({ file, step }) => `${file}: ${step}`);
+
+    expect(steps.size).toBeGreaterThan(0);
+    expect(unknown).toEqual([]);
+  });
+});
 
 describe('重なり順', () => {
   test('stylelint.config.js の z-index の許可は、tokens/zIndex.ts の段と同じ名前を持つ(段を足したら Stylelint の許可も足すため)', () => {

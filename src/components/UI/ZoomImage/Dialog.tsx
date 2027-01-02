@@ -1,5 +1,3 @@
-'use client';
-
 import { useDialog } from '@react-aria/dialog';
 import { FocusScope } from '@react-aria/focus';
 import type { ReactNode, RefObject } from 'react';
@@ -137,7 +135,6 @@ export function Dialog({ dialogRef, dialogImgRef, isOpen, imageSize, src, alt, o
             alt={alt}
             className={dialogImageStyle}
             height={imageSize?.height}
-            loading="eager"
             ref={dialogImgRef}
             src={src}
             width={imageSize?.width}

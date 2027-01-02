@@ -1,6 +1,12 @@
+/* 登録を外さない。登録していない変数は遷移せず、hover の面が即座に切り替わるため */
+@property --state-layer-color {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
 ::selection {
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   background-color: var(--colors-selection-background);
 }
 
@@ -20,6 +26,19 @@
   --tap-target: var(--sizes-touch-target);
   --tap-target-inline: var(--spacing-500);
 
+  /* hover と押下の面。部品ごとに色と時間を書かず、--state-layer-color の層を background-image に重ね、hover と押下でこの変数だけを変える。濃さと切り替わる速さが部品ごとにずれるため。
+     background-color にしない。自分の面（background-color）を持つ部品では、面を置き換えずに上へ重ねるため。
+     層の gradient は、ここで変数にまとめない。:root で値が決まり、部品の --state-layer-color を読まなくなるため。
+     transition を自分で書く部品は、--state-layer-transition を並びに足す。足さないと、その部品だけ面が即座に切り替わる */
+  --state-layer-hover-color: var(--colors-gray-a-75);
+  --state-layer-active-color: var(--colors-gray-a-300);
+  /* stylelint-disable-next-line custom-property-no-missing-var-function -- transition の対象として、変数の名前そのものを書く */
+  --state-layer-transition: --state-layer-color var(--transition-fast);
+
+  /* 本文の上に浮く面の outline に使う（対象の面は DESIGN.md の Elevation & Depth にある）。
+     浮く面から外さない。強制カラーモードでは面の色と影が描かれず、透明の outline だけがシステムの色の枠として出るため */
+  --floating-surface-outline: var(--border-widths-thin) solid transparent;
+
   --control-padding-inline: var(--spacing-300);
   --link-padding-inline: var(--spacing-100);
 
@@ -32,12 +51,12 @@
 
   /* 列の式・列間を、PostInner と Footer で別々に持たない。2 か所が同じ格子を使うため。
      列間を列の式から離さない。式が列間を引くため */
-  --post-layout-gap: var(--spacing-600);
+  --post-layout-gap: var(--spacing-500);
   --post-layout-columns: minmax(0, var(--sizes-container-article))
     minmax(12rem, min(20rem, calc(100% - var(--sizes-container-article) - var(--post-layout-gap))));
 
   /* outline は消さず、透明のまま残す。ハイコントラスト表示（forced-colors）で影が描かれないときだけ、システムの色の枠として出るため。
-     outline と outline-offset だけで枠を描かない。box-shadow: none で a の枠を消す部品がある。その部品は、代わりに行へ枠を出す（PostTimeline の題名のリンク）。
+     outline と outline-offset だけで枠を描かない。box-shadow: none で a の枠を消す部品がある。その部品は、代わりに行へ枠を出す（PostList の題名のリンク）。
      outline は box-shadow: none で消せず、行の枠と二重になるため */
   --focus-ring-width: calc(var(--border-widths-medium) * 2);
   --focus-ring-shadow:
@@ -83,8 +102,7 @@ body {
   font-kerning: normal;
   font-synthesis: none;
   line-height: var(--line-heights-body);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   /* progressive enhancement: 和欧間の自動アキを明示。未対応ブラウザは従来表示にフォールバック */
   text-autospace: normal;
   line-break: strict;
@@ -123,8 +141,7 @@ body {
 }
 
 a {
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   overflow-wrap: break-word;
   text-decoration: none;
   text-decoration-color: var(--colors-gray-500);
@@ -134,7 +151,8 @@ a {
     background-color var(--transition-slow),
     opacity var(--transition-slow),
     box-shadow var(--transition-slow),
-    text-decoration-color var(--transition-slow);
+    text-decoration-color var(--transition-slow),
+    var(--state-layer-transition);
 
   &:focus-visible {
     outline: var(--border-widths-medium) solid transparent;
@@ -176,8 +194,7 @@ figure {
 
   figcaption {
     font-size: var(--font-sizes-sm);
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
-    color: var(--colors-gray-600);
+    color: var(--colors-gray-700);
   }
 }
 
@@ -197,8 +214,7 @@ h5,
 h6 {
   font-weight: var(--font-weights-normal);
   font-feature-settings: 'palt';
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   word-break: auto-phrase;
   /* balance を @supports (word-break: auto-phrase) の中に入れない。auto-phrase の無いブラウザでも、行を増やさずに、語の途中の改行と 2 字以下の最終行が減るため */
   text-wrap: balance;
@@ -240,12 +256,6 @@ em:lang(ja) {
   font-weight: var(--font-weights-bold);
 }
 
-mark {
-  padding: 0 var(--spacing-50);
-  background-color: var(--colors-gray-a-100);
-  border-radius: var(--radii-sm);
-}
-
 pre,
 code {
   font-family: var(--fonts-family-monospace);
@@ -281,8 +291,6 @@ pre {
   /* body の trim-start を継承させない。行頭の全角の括弧が詰まり、等幅の桁がずれるため。未対応のブラウザは、もとから詰めない */
   /* stylelint-disable-next-line plugin/browser-compat -- 未対応のブラウザは、もとから詰めない */
   text-spacing-trim: space-all;
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border: var(--border-widths-thin) solid var(--colors-gray-a-200);
   border-radius: var(--radii-sm);
   -webkit-overflow-scrolling: touch;
 
@@ -327,13 +335,10 @@ td {
   padding: var(--spacing-100) var(--spacing-300);
   vertical-align: top;
   white-space: nowrap;
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border-top: var(--border-widths-thin) solid var(--colors-gray-400);
 }
 
 th {
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
   text-align: left;
   background-color: var(--colors-gray-a-300);
 
@@ -349,29 +354,16 @@ th {
 thead {
   th {
     vertical-align: bottom;
-    white-space: nowrap;
-    border-top: none;
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-    border-bottom: var(--border-widths-medium) solid var(--colors-gray-400);
   }
 }
 
 tbody {
-  & + tbody {
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-    border-top: var(--border-widths-medium) solid var(--colors-gray-400);
-  }
-
-  &:last-child {
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-    border-bottom: var(--border-widths-thin) solid var(--colors-gray-400);
-  }
-
   tr {
-    transition: background-color var(--transition-slow);
+    background-image: linear-gradient(var(--state-layer-color), var(--state-layer-color));
+    transition: var(--state-layer-transition);
 
     &:hover {
-      background-color: var(--colors-gray-a-100);
+      --state-layer-color: var(--state-layer-hover-color);
     }
   }
 }
@@ -384,10 +376,14 @@ button {
   border: none;
 }
 
+button,
+summary {
+  transition: var(--state-layer-transition);
+}
+
 del {
   font-size: var(--font-sizes-sm);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- gray-600 の文字。載る面で 4.5:1 に届くかは未確認 */
-  color: var(--colors-gray-600);
+  color: var(--colors-gray-700);
 
   &[datetime] {
     &::before {
@@ -438,6 +434,12 @@ del {
      開く途中の背景のクリックも、閉じる途中の背後のクリックも効かない。背景の濃淡は ZoomImage の Dialog が CSS の transition で出す */
   :root {
     view-transition-name: none;
+  }
+
+  /* 遷移の間は、body:has(dialog[open]) のスクロール止めを掛けたままにしない。root を遷移に含めない状態で、スクロールした位置から
+     遷移の中でスクロールを止めると、Chromium は遷移が終わるまで top layer（dialog と ::backdrop）を描かない。拡大する画像が消え、終わりに突然現れる */
+  :root:active-view-transition body {
+    overflow: visible;
   }
 
   ::view-transition {

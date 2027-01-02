@@ -115,16 +115,15 @@ export const Transparent: Story = {
 };
 
 /**
- * テーマに依存しない素のベース色（white / black）。border、shadow などで素の白黒が必要な場面で参照する。
+ * テーマに依存しない素のベース色（white）。素の白が必要な場面で参照する。
  *
- * @summary Base（white / black）
+ * @summary Base（white）
  */
 export const Base: Story = {
-  name: '素の白黒（Base）',
+  name: '素の白（Base）',
   render: () => (
     <Stack direction="horizontal" gap={400}>
       <ColorSwatch name="white" variable="--colors-white" />
-      <ColorSwatch name="black" variable="--colors-black" />
     </Stack>
   ),
 };

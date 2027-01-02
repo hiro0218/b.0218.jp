@@ -90,3 +90,22 @@ new RuleTester().run('local/tag-path', plugin.rules['tag-path'], {
     { code: "const url = SITE_URL + '/tags/' + slug;", filename: page, errors: 1 },
   ],
 });
+
+new RuleTester().run('local/post-naming', plugin.rules['post-naming'], {
+  valid: [
+    { code: 'const postSummary = 1;', filename: page },
+    { code: 'function PostAd() {}', filename: page },
+    { code: 'type PostSummary = { slug: string };', filename: page },
+    { code: 'const articleRef = useRef(null);', filename: page, options: [{ allow: ['articleRef'] }] },
+    // 宣言でない参照は対象にしない。schema-dts の Article のように、外部の名前を使う箇所があるため
+    { code: "import type { Article } from 'schema-dts'; const data: Article = value;", filename: page },
+  ],
+  invalid: [
+    { code: 'const articleSummary = 1;', filename: page, errors: 1 },
+    { code: 'function ArticleAd() {}', filename: page, errors: 1 },
+    { code: 'type ArticleSummary = { slug: string };', filename: page, errors: 1 },
+    { code: 'interface ArticleProps { slug: string }', filename: page, errors: 1 },
+    // 許可は名前の完全一致で効く
+    { code: 'const articleRefs = [];', filename: page, options: [{ allow: ['articleRef'] }], errors: 1 },
+  ],
+});

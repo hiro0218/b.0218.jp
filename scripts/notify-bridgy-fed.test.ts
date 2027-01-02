@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { SAMPLE_POST_SLUG } from '../build/article/visibility';
 
 // notify-bridgy-fed.sh は gh と curl を PATH から呼ぶ。両方をスタブに差し替え、外部へ通信せずスクリプトを丸ごと実行する。
 // デプロイ履歴と submodule ポインタは固定値で足し、compare API の files と公開ページの応答だけをテストごとに変える。
@@ -190,6 +191,15 @@ test('上限以内の更新記事の場合、従来どおりすべて送信す�
 
   expect(exitCode).toBe(0);
   expect(sentSources(calls)).toHaveLength(3);
+});
+
+test('本番で生成しないサンプル記事の場合、ページを取得せず、送信対象にしない', () => {
+  const { exitCode, calls } = runNotify({
+    files: [{ filename: `_posts/${SAMPLE_POST_SLUG}.md`, status: 'modified', changes: 3 }],
+  });
+
+  expect(exitCode).toBe(0);
+  expect(calls).toEqual([]);
 });
 
 test('公開ページが 404 の記事の場合、送信せず異常終了する', () => {

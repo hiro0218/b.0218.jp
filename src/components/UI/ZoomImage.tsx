@@ -1,10 +1,6 @@
-import type { ImgHTMLAttributes, JSX } from 'react';
+import type { ComponentProps, JSX } from 'react';
 import { styled } from '@/ui/styled';
 import { Controller } from './ZoomImage/Controller';
-
-type ZoomImageProps = ImgHTMLAttributes<HTMLImageElement> & {
-  src: string;
-};
 
 /**
  * ズーム可能な画像コンポーネント。
@@ -12,7 +8,7 @@ type ZoomImageProps = ImgHTMLAttributes<HTMLImageElement> & {
  * トリガー画像の位置から画面中央へスムーズに遷移する。
  * @summary クリックでモーダルズームする画像
  */
-export function ZoomImage({ alt, src, style, ...props }: ZoomImageProps): JSX.Element {
+export function ZoomImage({ alt, src, style, ...props }: ComponentProps<typeof Controller>): JSX.Element {
   if (style?.objectFit) {
     return <img alt={alt} src={src} style={style} {...props} />;
   }

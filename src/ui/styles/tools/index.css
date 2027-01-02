@@ -1,20 +1,11 @@
 /* stylelint-disable nesting-selector-no-missing-scoping-root -- mixin の本体は使う側の規則の中へ展開されるので、& の基準はそこで決まる */
 
-@define-mixin line-clamp $lines {
-  display: -webkit-box;
-  overflow-y: hidden;
-  -webkit-line-clamp: $lines;
-  -webkit-box-orient: vertical;
-}
-
 @define-mixin link-style {
   display: inline-flex;
   align-items: center;
   /* 押せる大きさを幅（992px）で切り替えない。640〜991px のマウスの画面でも 44px になり、見出しの行が伸びるため */
   min-height: var(--tap-target);
   padding: var(--spacing-75) var(--link-padding-inline);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
   border-radius: var(--radii-sm);
 }
 
@@ -24,7 +15,6 @@
   &::before {
     position: absolute;
     inset: 0;
-    display: block;
     pointer-events: none;
     content: '';
     background-color: var(--colors-gray-a-100);
@@ -58,8 +48,10 @@
     }
   }
 
+  /* outline を 0 にせず、透明のまま影と同じ内側に残す。強制カラーモードでは影が描かれず、透明の outline だけがシステムの色の枠として出るため */
   &:focus-visible {
-    outline: 0;
+    outline: var(--border-widths-medium) solid transparent;
+    outline-offset: calc(var(--border-widths-medium) * -1);
     box-shadow: inset 0 0 0 var(--border-widths-medium) var(--colors-focus-ring);
   }
 }

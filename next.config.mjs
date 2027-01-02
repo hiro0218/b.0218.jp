@@ -1,5 +1,6 @@
 import { cpus, totalmem } from 'node:os';
 import nextBuildId from 'next-build-id';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 
 const getStaticGenerationConfig = () => {
   const memoryGB = totalmem() / 1024 ** 3;
@@ -9,7 +10,6 @@ const getStaticGenerationConfig = () => {
   return {
     staticGenerationMaxConcurrency: maxConcurrency,
     staticGenerationMinPagesPerWorker: minPagesPerWorker,
-    staticGenerationRetryCount: 1,
   };
 };
 
@@ -20,8 +20,6 @@ const buildId = nextBuildId.sync({ dir: import.meta.dirname });
 const nextConfig = {
   // redirects() と headers() をここに書かない。静的書き出しでは効かず、public/_redirects と public/_headers が担うため
   output: 'export',
-
-  reactStrictMode: true,
 
   devIndicators: false,
 
@@ -37,7 +35,6 @@ const nextConfig = {
     // CI の Core Web Vitals に差が出ないことを理由に外さない。Lighthouse の模擬計測は CSS を取りに行く往復時間を数えず、
     // 回線を実際に絞る計測（--throttling-method=devtools）では、外すとモバイルの FCP と LCP が 1 秒以上遅くなるため
     inlineCss: true,
-    scrollRestoration: false,
     ...getStaticGenerationConfig(),
     optimizePackageImports: [
       '@react-aria/dialog',
@@ -62,4 +59,14 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * next dev では静的書き出しを外す。next dev は書き出しの設定があると、URL のパスを復号せずに generateStaticParams の値と比べる。
+ * 日本語・空白・+ を含むタグのページが「missing param」のエラーになり、ページの無いタグも 404 でなく 500 になるため。
+ * 静的書き出しで使えない機能は next build が検出する。next dev が復号して比べるようになったら、この切り替えは要らない
+ *
+ * @param {string} phase
+ * @returns {import('next').NextConfig}
+ */
+export default function createNextConfig(phase) {
+  return phase === PHASE_DEVELOPMENT_SERVER ? { ...nextConfig, output: undefined } : nextConfig;
+}

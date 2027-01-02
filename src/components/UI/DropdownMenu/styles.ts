@@ -6,6 +6,9 @@ export const Root = styled.div`
   position: relative;
   display: flex;
 
+  /* 幅を親いっぱいに広げない。外側の判定（useDisclosure）は Root の箱で決まり、トリガーの横の空いた所を押しても閉じなくなるため */
+  width: fit-content;
+
   /* 同じページに複数のドロップダウンがあっても、各パネルが自分のトリガーだけを基準にするようアンカー名の有効範囲を閉じる */
   @supports (anchor-scope: --dropdown-trigger) and (position-anchor: --dropdown-trigger) and (position-area: bottom) and
     (position-try-fallbacks: flip-inline) {
@@ -26,18 +29,21 @@ export const Content = styled.div`
   right: 0;
   z-index: var(--z-index-base);
 
+  /* 面・影・角・余白・項目の指定を、ヘッダーの開いたナビ（App/Header/Navigation.tsx の Nav）と片方だけ変えない。
+     同じ見た目のパネルとしてそろえている（tests/e2e/specs/menuPanelParity.spec.ts が確かめる）。
+     項目の間に gap を空けない。どの項目にも当たらない隙間をポインターが通ると、追随の面（followingSurface）が消えて現れ直すため */
   min-width: max-content;
   height: fit-content;
   padding: var(--spacing-75);
+
+  /* トリガーとの間隔を top で空けない。上下に反転したとき、下側にしか空かないため */
+  margin-block: var(--spacing-100);
+  outline: var(--floating-surface-outline);
   background-color: var(--colors-white);
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
-  border: var(--border-widths-thin) solid var(--colors-gray-a-200);
   border-radius: var(--radii-sm);
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- 未移行の影・枠線（principles.md の「線と面」）。外すと見た目が変わるので、移行するまで残す */
   box-shadow: var(--shadows-md);
 
-  /* 反転後の向きは CSS から判定できないため、向きに依存しない中央を起点にする。 */
-  transform-origin: center;
+  /* transform-origin は指定しない。反転後の向きは CSS から判定できないため、向きに依存しない初期値（中央）を起点にする。 */
 
   &[data-align='start'] {
     right: auto;
@@ -47,9 +53,15 @@ export const Content = styled.div`
   & > a {
     display: flex;
     align-items: center;
-    min-height: var(--tap-target);
-    padding: var(--spacing-75) var(--spacing-100);
+    min-height: var(--control-min-size);
+    padding-inline: var(--control-padding-inline);
     line-height: var(--line-heights-lg);
+    border-radius: var(--radii-sm);
+  }
+
+  /* 項目と追随の面（followingSurface）の角丸を、パネルの角丸より大きくしない。内側のほうが丸いと、パネルの角と形がそろわないため。
+     & だけで書かない。followingSurface の指定と詳細度が並び、どちらが勝つかが CSS の出力順で決まるため */
+  &:is(div)::after {
     border-radius: var(--radii-sm);
   }
 

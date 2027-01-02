@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { lineOf, listFiles, parseSource } from './repoFiles';
+import { lineOf, listFiles, parseSource, walk } from './repoFiles';
 
 const GLOBAL_OBJECTS = new Set(['window', 'globalThis', 'global', 'self']);
 // vitest.config.mts の restoreMocks・unstubGlobals が各テストの前に戻すもの
@@ -31,11 +31,11 @@ function placement(node: ts.Node): 'top-level' | 'beforeAll' | 'ok' {
 }
 
 function findViolations(file: string): string[] {
-  const source = parseSource(file, ts.ScriptKind.TSX);
+  const source = parseSource(file);
   const violations: string[] = [];
   const at = (node: ts.Node) => `${file}:${lineOf(source, node.getStart())}`;
 
-  const visit = (node: ts.Node) => {
+  walk(source, (node) => {
     if (
       ts.isBinaryExpression(node) &&
       node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
@@ -56,9 +56,7 @@ function findViolations(file: string): string[] {
       if (where !== 'ok')
         violations.push(`${at(node)}: ${where} の vi.${node.expression.name.text} は beforeEach へ移す`);
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  });
 
   return violations;
 }

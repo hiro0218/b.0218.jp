@@ -3,8 +3,7 @@ import { notFound } from 'next/navigation';
 import { getPostPageData } from '@/app/(PostPage)/[slug]/_lib/services/getPostPageData';
 import { getMetadata } from '@/app/_metadata';
 import { StructuredData } from '@/components/Functional/StructuredData';
-import { pageSections } from '@/components/Page/_shared/pageSections';
-import { PostSection } from '@/components/Page/_shared/PostSection';
+import { ARCHIVE_LINK, PostSection } from '@/components/Page/_shared/PostSection';
 import { TagSection } from '@/components/Page/_shared/TagSection';
 import { PostActions } from '@/components/Page/Post/Actions';
 import { PostContent } from '@/components/Page/Post/Content';
@@ -14,11 +13,14 @@ import { PostLikes } from '@/components/Page/Post/Likes';
 import { PostArticle } from '@/components/Page/Post/PostArticle';
 import { PostShare } from '@/components/Page/Post/Share';
 import { Alert } from '@/components/UI/Alert';
+import { Stack } from '@/components/UI/Layout/Stack';
 import { AUTHOR_NAME, AUTHOR_URL, BRIDGY_FED_URL } from '@/constants';
 import { buildId } from '@/lib/config/environment';
 import { getBlogPostingStructured, getBreadcrumbStructured, getDescriptionText } from '@/lib/domain/json-ld';
+import { getDateAndUpdatedToSimpleFormat } from '@/lib/post/date';
 import { getPostSlugs } from '@/lib/source/post';
 import { tagPath } from '@/lib/tag/navigation';
+import { getLastModifiedDate } from '@/lib/utils/date';
 import { getOgpImage, getPermalink } from '@/lib/utils/url';
 
 type Params = Promise<{ slug: string }>;
@@ -42,8 +44,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug, title, content, noindex, meta, tagsWithCount } = (await loadPostPageData(params)).post;
-  const { publishedTime, modifiedTime } = meta;
+  const { slug, title, content, noindex, date, updated, tagsWithCount } = (await loadPostPageData(params)).post;
   const permalink = getPermalink(slug);
   const description = getDescriptionText(content);
   const ogpImage = `${getOgpImage(slug)}${buildId ? `?ts=${buildId}` : ''}`;
@@ -57,8 +58,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       images: [{ url: ogpImage }],
       section: tagsWithCount[0]?.name,
       tags: tagsWithCount.map((tag) => tag.name),
-      publishedTime,
-      modifiedTime: modifiedTime || publishedTime,
+      publishedTime: date,
+      modifiedTime: getLastModifiedDate(date, updated),
     },
     other: {
       label1: 'Written by',
@@ -76,14 +77,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function Page({ params }: { params: Params }) {
-  const { post, similarPost, similarTags, recentPosts, sameTagPosts, mostPopularTag, popularity } =
+  const { post, similarPost, similarTags, sameTagPosts, mostPopularTag, fallbackPosts, popularity } =
     await loadPostPageData(params);
   const permalink = getPermalink(post.slug);
 
   return (
     <>
       <StructuredData data={[getBlogPostingStructured(post, popularity), getBreadcrumbStructured(post)]} />
-      <div className={pageSections}>
+      <Stack gap="section">
         <PostArticle className="h-entry">
           {/* Bridgy Fed が ActivityPub へ変換する際に読む microformats2 プロパティ */}
           <div hidden>
@@ -96,8 +97,12 @@ export default async function Page({ params }: { params: Params }) {
             {/* oxlint-disable-next-line jsx-a11y/anchor-has-content, react-doctor/anchor-has-content -- 親 div が hidden のため実際には誰にも到達不能。Bridgy Fed 公式ドキュメントの例が空リンクを要求 */}
             <a className="u-bridgy-fed" href={BRIDGY_FED_URL} />
           </div>
-          <PostHeader date={post.date} tagsWithCount={post.tagsWithCount} title={post.title} updated={post.updated}>
-            <PostShare title={post.title} url={permalink} />
+          {/* 共有の操作を題名の下にも置かない。本文の後（PostActions）と同じ操作が重なり、狭い画面では本文の始まりが 2 行分下がるため */}
+          <PostHeader
+            {...getDateAndUpdatedToSimpleFormat(post.date, post.updated)}
+            tagsWithCount={post.tagsWithCount}
+            title={post.title}
+          >
             {!!post.note && <Alert hideLabel={true} html={post.note} type="note" />}
           </PostHeader>
           <PostContent content={post.content} />
@@ -107,24 +112,27 @@ export default async function Page({ params }: { params: Params }) {
             <PostLikes url={permalink} />
           </PostActions>
         </PostArticle>
-        <footer className={pageSections}>
+        <Stack as="footer" gap="section">
           {/* 関連記事を関連タグより前に置く。本文を読み終えた読み手が、次の記事へ進むまでのスクロールを短くするため */}
-          <PostSection as="aside" heading="関連記事" headingLevel="h2" posts={similarPost} />
-          <TagSection as="aside" heading="関連タグ" headingLevel="h2" isWideCluster={false} tags={similarTags} />
+          <PostSection as="aside" heading="関連記事" posts={similarPost} />
+          <TagSection as="aside" heading="関連タグ" tags={similarTags} />
           {mostPopularTag && (
             <PostSection
               as="aside"
               heading={`「${mostPopularTag.name}」タグの記事`}
-              headingLevel="h2"
-              // タグページの無いタグには「すべて見る」を出さない。リンク先が 404 になるため
-              href={mostPopularTag.isNavigable ? tagPath(mostPopularTag.name) : undefined}
+              // タグページの無いタグにはリンクを出さない。リンク先が 404 になるため。
+              // label にタグ名を入れない。長いタグ名は狭い画面で 2 行に折り返し、LinkMore は 1 行の高さしか取らないため
+              link={
+                mostPopularTag.isNavigable
+                  ? { href: tagPath(mostPopularTag.name), label: 'このタグの記事をすべて見る' }
+                  : undefined
+              }
               posts={sameTagPosts}
-              prefetch={false}
             />
           )}
-          <PostSection as="aside" heading="最新記事" headingLevel="h2" href="/archive" posts={recentPosts} />
-        </footer>
-      </div>
+          <PostSection as="aside" heading="最新記事" link={ARCHIVE_LINK} posts={fallbackPosts} />
+        </Stack>
+      </Stack>
     </>
   );
 }

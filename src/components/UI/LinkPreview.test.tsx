@@ -1,11 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 import { LinkPreview } from './LinkPreview';
-
-afterEach(() => {
-  cleanup();
-});
 
 // title="&lt;..." と属性に直接書かない。JSX が属性の文字列のエンティティを先に解釈し、復号の前に記号になるため
 const ENCODED_TITLE = '&lt;div&gt; &amp; more';
@@ -54,7 +50,6 @@ describe('LinkPreview', () => {
 
     const anchor = screen.getByRole('link');
     expect(anchor.getAttribute('data-card')).toBe('summary_large_image');
-    expect(anchor.querySelector('.p-link-preview-body')).not.toBeNull();
     expect(anchor.querySelector('.p-link-preview-thumbnail')).not.toBeNull();
   });
 

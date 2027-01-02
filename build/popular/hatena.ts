@@ -7,7 +7,7 @@ const HATENA_API_URL = 'https://bookmark.hatenaapis.com/count/entries';
 const MAX_URLS = 50;
 
 /** ブックマーク数が 1 以上の記事の slug と件数を返す */
-export const getBookmarkArticles = async (): Promise<Record<string, number>> => {
+export const getBookmarkedPosts = async (): Promise<Record<string, number>> => {
   const urls = (await readDist('posts-list')).map((post) => `${SITE_URL}/${post.slug}.html`);
   const apiUrls = Array.from(
     { length: Math.ceil(urls.length / MAX_URLS) },

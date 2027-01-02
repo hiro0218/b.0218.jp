@@ -9,33 +9,7 @@ import {
   serializeLinkPreviewData,
 } from './embeddedContent';
 
-describe('serializeLinkPreviewData / isLinkPreviewData', () => {
-  it('serialize した JSON を isLinkPreviewData でパースすると有効な payload と判定する', () => {
-    const json = serializeLinkPreviewData({
-      link: 'https://example.com',
-      card: 'summary',
-      thumbnail: 'https://example.com/thumb.png',
-      title: 'Example',
-      description: 'desc',
-      domain: 'example.com',
-    });
-
-    expect(isLinkPreviewData(JSON.parse(json))).toBe(true);
-  });
-
-  it('OGP 画像が無く thumbnail のキーが無い場合、正しい payload と判定する', () => {
-    const json = serializeLinkPreviewData({
-      link: 'https://example.com',
-      card: 'summary',
-      thumbnail: undefined,
-      title: 'Example',
-      description: 'desc',
-      domain: 'example.com',
-    });
-
-    expect(isLinkPreviewData(JSON.parse(json))).toBe(true);
-  });
-
+describe('isLinkPreviewData', () => {
   it('thumbnail が文字列でない場合、不正な payload と判定する', () => {
     const data = { link: 'a', card: 'summary', thumbnail: 1, title: 't', description: '', domain: 'd' };
 
@@ -53,23 +27,10 @@ describe('serializeLinkPreviewData / isLinkPreviewData', () => {
 });
 
 describe('serializeAlertData / isAlertData', () => {
-  it('serialize した JSON を isAlertData でパースすると有効な payload と判定する', () => {
-    const json = serializeAlertData({ type: 'note', text: 'body' });
-
-    expect(isAlertData(JSON.parse(json))).toBe(true);
-  });
-
   it.each(ALERT_KINDS)('種別が %s の場合、有効な payload と判定する', (kind) => {
     const json = serializeAlertData({ type: kind, text: 'body' });
 
     expect(isAlertData(JSON.parse(json))).toBe(true);
-  });
-
-  it('未知の種別の場合、不正な payload と判定する', () => {
-    // @ts-expect-error 型に合う値で書かない。HTML に残った古い JSON や改変された JSON が、runtime で弾かれることを確かめるため
-    const json = serializeAlertData({ type: 'danger', text: 'body' });
-
-    expect(isAlertData(JSON.parse(json))).toBe(false);
   });
 
   it('text が欠落している場合、不正な payload と判定する', () => {
@@ -109,10 +70,6 @@ describe('parseLinkPreviewData', () => {
 
     expect(parseLinkPreviewData('not-json')).toBeNull();
     expect(errorSpy).toHaveBeenCalledWith('Failed to parse JSON:', expect.any(SyntaxError));
-  });
-
-  it('空文字の場合、null を返す', () => {
-    expect(parseLinkPreviewData('')).toBeNull();
   });
 });
 

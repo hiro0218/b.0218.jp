@@ -1,6 +1,6 @@
 import path from 'node:path';
 import ts from 'typescript';
-import { hasPublicEntry, listFiles, objectLiteralDeclarations, parseSource, TEST_OR_STORY } from './repoFiles';
+import { listFiles, objectLiteralDeclarations, parseSource, TEST_OR_STORY } from './repoFiles';
 
 const UI_DIR = 'src/components/UI/';
 
@@ -17,7 +17,6 @@ const WITHOUT_STORY = new Map([
 const TITLE_MISMATCHES = new Set([
   'src/components/App/Logo.stories.tsx',
   'src/components/Page/Post/Likes.stories.tsx',
-  'src/components/Page/_shared/ArticleCard.stories.tsx',
   'src/components/Page/_shared/Date.stories.tsx',
   'src/components/Page/_shared/Tag.stories.tsx',
   'src/components/UI/Avatar/AvatarGroup.stories.tsx',
@@ -31,7 +30,7 @@ const stories = files.filter((file) => file.endsWith('.stories.tsx'));
 function listUiEntries(): string[] {
   return files.filter((file) => {
     if (!file.startsWith(UI_DIR) || !file.endsWith('.tsx') || TEST_OR_STORY.test(file)) return false;
-    return !hasPublicEntry(path.dirname(file), (entry) => fileSet.has(entry), ['.tsx']);
+    return !fileSet.has(`${path.dirname(file)}.tsx`);
   });
 }
 

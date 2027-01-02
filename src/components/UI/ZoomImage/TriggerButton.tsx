@@ -1,5 +1,3 @@
-'use client';
-
 import { MagnifyingGlassPlusIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlassPlus';
 import type { ReactNode } from 'react';
 import { css } from '@/ui/styled';
@@ -55,8 +53,7 @@ const zoomIconStyle = css`
   display: block;
   width: var(--spacing-300);
   height: var(--spacing-300);
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- 未移行の gray-1000 の文字色（tokens.md の「色の運用」）。gray-900 にすると見た目が変わるので、移行するまで残す */
-  color: var(--colors-gray-1000);
+  color: var(--colors-gray-900);
 `;
 
 interface TriggerButtonProps {

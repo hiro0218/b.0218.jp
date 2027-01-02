@@ -13,7 +13,7 @@ describe('getPostsPopular', () => {
 
   test('壊れた dist データ (total が number でない) の場合、throw する', async () => {
     vi.doMock('~/dist/posts-popular.json', () => ({
-      default: { 'some-slug': { total: 'invalid', ga: 1, hatena: 1 } },
+      default: { 'some-slug': { total: 'invalid', hatena: 1 } },
     }));
 
     const { getPostsPopular } = await import('./derived');

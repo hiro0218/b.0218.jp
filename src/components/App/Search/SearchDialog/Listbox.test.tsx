@@ -1,7 +1,7 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { createRef } from 'react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { SearchOption } from '../types';
 import { Listbox } from './Listbox';
 
@@ -18,8 +18,6 @@ const resultOption: SearchOption = {
   slug: 'css-in-js',
   title: 'CSS in JS とは何か',
 };
-
-afterEach(cleanup);
 
 function renderList(props: Partial<ComponentProps<typeof Listbox>> = {}) {
   return render(

@@ -38,7 +38,7 @@ export const postRowStyle = css`
   }
 
   &[aria-selected='true'] {
-    background-color: var(--colors-gray-a-200);
+    background-color: var(--colors-current-background);
   }
 
   &:active {
@@ -53,11 +53,9 @@ export const postRowStyle = css`
   }
 
   mark {
-    padding: 0;
     font-weight: var(--font-weights-bold);
     color: inherit;
     background-color: transparent;
-    border-radius: 0;
   }
 `;
 
@@ -65,9 +63,9 @@ export const postRowStyle = css`
 export const matchedTagStyle = css`
   display: inline-flex;
   flex-shrink: 0;
-  gap: var(--spacing-50);
+  gap: var(--spacing-75);
   align-items: center;
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   color: var(--colors-gray-700);
 `;
 

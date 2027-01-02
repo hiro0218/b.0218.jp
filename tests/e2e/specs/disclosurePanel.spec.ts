@@ -188,3 +188,20 @@ test('記事のドロップダウンを開いた場合、反転を使わずに�
   const triggerBox = await trigger.boundingBox();
   expect(panelBox?.x).toBeCloseTo(triggerBox?.x ?? Number.NaN, 0);
 });
+
+test('記事のドロップダウンを開いてボタンと同じ行の空いた所を押した場合、メニューを閉じる', async ({ page }) => {
+  await page.goto(POST_DROPDOWN.path);
+  await waitForHydration(page);
+  const panel = POST_DROPDOWN.getPanel(page);
+  const trigger = POST_DROPDOWN.getTrigger(page);
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  const triggerBox = await trigger.boundingBox();
+  if (!triggerBox) {
+    throw new Error('GitHub のボタンの位置を取れない');
+  }
+
+  await page.mouse.click(triggerBox.x + triggerBox.width * 3, triggerBox.y + triggerBox.height / 2);
+
+  await expect(panel).toBeHidden();
+});

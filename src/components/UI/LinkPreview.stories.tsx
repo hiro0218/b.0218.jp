@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, within } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import { LinkPreview } from '@/components/UI/LinkPreview';
 
@@ -14,8 +14,6 @@ const Thumbnail = placeholder(120, 120);
 const meta = {
   title: 'UI/LinkPreview',
   component: LinkPreview,
-  tags: ['ai-generated'],
-  parameters: { layout: 'padded' },
   args: {
     link: 'https://html.spec.whatwg.org/',
     card: 'summary',
@@ -59,18 +57,28 @@ export const LargeImage: Story = {
 };
 
 /**
- * `&lt;script&gt;` のようなエンティティを正しくデコードして描画することの検証。OGP 取得時のエスケープが二重にならない保証。
+ * 題名と説明が 1 行に収まらないサイトでも、文字の上下の余白を保ち、サムネイルを枠の中に収めることの検証。カードの高さが固定なので、行が増えると余白が無くなる。
  *
- * @summary HTML エンティティのデコード検証
+ * @summary 長い題名と説明の検証
  */
-export const HtmlEntitiesInTitle: Story = {
-  tags: ['ai-generated', '!manifest'],
-  name: 'エンティティ含むタイトル',
+export const LongText: Story = {
+  tags: ['!manifest'],
+  name: '長い題名と説明',
   args: {
-    title: '&lt;script&gt; タグと &amp; を含む例',
+    card: 'summary_large_image',
+    title: '1 行に収まらない長い題名。'.repeat(20),
+    description: '1 行に収まらない長い説明。'.repeat(20),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText('<script> タグと & を含む例')).toBeVisible();
+  play: async ({ canvas, args }) => {
+    const card = canvas.getByRole('link').getBoundingClientRect();
+    const title = canvas.getByText(args.title).getBoundingClientRect();
+    const domain = canvas.getByText(args.domain).getBoundingClientRect();
+    const thumbnail = canvas.getByRole('presentation').getBoundingClientRect();
+
+    await expect(canvas.getByText(args.title)).toBeVisible();
+    await expect(canvas.getByText(args.description)).toBeVisible();
+    await expect(title.top - card.top).toBeGreaterThanOrEqual(16);
+    await expect(card.bottom - domain.bottom).toBeGreaterThanOrEqual(16);
+    await expect(thumbnail.right).toBeLessThanOrEqual(card.right);
   },
 };

@@ -1,8 +1,18 @@
 import { lstatSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
+import postcss, { type Declaration, type Rule } from 'postcss';
 import ts from 'typescript';
 import { unstable_readConfig } from 'wrangler';
-import { lineOf, listFiles, parseSource, readRepoFile, ROOT, TEST_OR_STORY } from './repoFiles';
+import {
+  hasPublicEntry,
+  isStyleTemplate,
+  lineOf,
+  listFiles,
+  parseSource,
+  readRepoFile,
+  ROOT,
+  TEST_OR_STORY,
+} from './repoFiles';
 
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
@@ -60,15 +70,6 @@ function jsxAttribute(tag: JsxTag, name: string): ts.JsxAttribute | undefined {
   return tag.attributes.properties.find(
     (property): property is ts.JsxAttribute => ts.isJsxAttribute(property) && property.name.getText() === name,
   );
-}
-
-/** `css` と `styled.x`・`styled(X)` のタグ付きテンプレート */
-function isStyleTemplate(node: ts.Node): node is ts.TaggedTemplateExpression {
-  if (!ts.isTaggedTemplateExpression(node)) return false;
-  const { tag } = node;
-  if (ts.isIdentifier(tag)) return tag.text === 'css';
-  if (ts.isPropertyAccessExpression(tag)) return ts.isIdentifier(tag.expression) && tag.expression.text === 'styled';
-  return ts.isCallExpression(tag) && ts.isIdentifier(tag.expression) && tag.expression.text === 'styled';
 }
 
 /** CSS ファイルと、CSS テンプレートの本文 */
@@ -199,8 +200,7 @@ describe('src/components の名前', () => {
     const fileSet = new Set(srcFiles);
     const prefixed = components.filter((file) => {
       const dir = path.dirname(file);
-      const name = path.basename(dir);
-      return (fileSet.has(`${dir}.tsx`) || fileSet.has(`${dir}.ts`)) && path.basename(file).startsWith(name);
+      return hasPublicEntry(dir, (entry) => fileSet.has(entry)) && path.basename(file).startsWith(path.basename(dir));
     });
 
     expect(prefixed).toEqual([]);
@@ -224,8 +224,6 @@ describe('dist の読み書き', () => {
   const DIRECT_DIST_ACCESS = new Map([
     ['build/shared/paths.ts', 'dist/ のパスを定義する'],
     ['build/shared/checkDist.ts', 'predev で dist/ の JSON の有無だけを確かめる'],
-    ['build/search/index.ts', '以前の検索インデックスのファイルを消す'],
-    ['build/article/index.ts', '以前の uniqueChars.ts を消す'],
   ]);
   const buildFiles = listFiles(['build']).filter(
     (file) => SOURCE_FILE.test(file) && !TEST_FILE.test(file) && file !== 'build/shared/dist.ts',
@@ -273,6 +271,116 @@ describe('CSS テンプレート', () => {
     });
 
     expect(nested).toEqual([]);
+  });
+});
+
+/** `text` の規則のうち、セレクタが `selector` に当たるもの。入れ子の規則の宣言にも、walkDecls で届く */
+function rulesMatching(text: string, selector: RegExp): Rule[] {
+  const rules: Rule[] = [];
+  // テンプレートは、前後のバッククォートを除いて解析する
+  postcss.parse(text.startsWith('`') ? text.slice(1, -1) : text).walkRules(selector, (rule) => {
+    rules.push(rule);
+  });
+
+  return rules;
+}
+
+function hasDeclaration(rule: Rule, property: string | RegExp, match: (declaration: Declaration) => boolean) {
+  let isFound = false;
+  rule.walkDecls(property, (declaration) => {
+    isFound ||= match(declaration);
+  });
+
+  return isFound;
+}
+
+describe('状態の見た目', () => {
+  test('無効の操作（:disabled・aria-disabled）の規則は、opacity で薄くする(有効な操作と同じ濃さのままだと、押せるように見えるため)', () => {
+    const disabledRules = styleTexts.flatMap(({ file, text }) =>
+      rulesMatching(text, /:disabled|\[aria-disabled=['"]true['"]\]/).map((rule) => ({ file, rule })),
+    );
+
+    const undimmed = disabledRules
+      .filter(({ rule }) => !hasDeclaration(rule, 'opacity', () => true))
+      .map(({ file }) => file);
+
+    expect(disabledRules.length).toBeGreaterThan(0);
+    expect(undimmed).toEqual([]);
+  });
+
+  // 面の値を決めているファイルと、変数を使えないファイル
+  const HAND_WRITTEN_STATE_SURFACES = new Map([
+    ['src/components/App/Search/SearchDialog/options.styles.ts', '未移行。選択中の行の面と一緒に直す'],
+    [
+      'src/components/Page/Archive/Chart.tsx',
+      '行の面を、棒の色・文字の色と同じ時間で変える。面だけを層の時間にすると、棒より先に変わる',
+    ],
+    ['src/components/Page/NotFound/Content.tsx', '濃い面のボタン。黒を重ねる面は、濃い面の上で見えない'],
+    ['src/components/UI/LinkPreview.tsx', '未移行。焦点の面と一緒に直す'],
+    ['src/ui/styles/tools/index.css', '未移行。面の濃さが違い、iconControl の data-active の面との重なりと一緒に直す'],
+  ]);
+  const isSharedLayer = ({ prop, value }: Declaration) =>
+    (prop === '--state-layer-color' && /^(?:var\(--state-layer-(?:hover|active)-color\)|transparent)$/.test(value)) ||
+    (prop === 'background-color' && /^var\(--state-layer-(?:hover|active)-color\)$/.test(value));
+
+  const handWritten = new Set(
+    styleTexts
+      .filter(({ text }) =>
+        rulesMatching(text, /:(?:hover|active)\b/).some((rule) =>
+          hasDeclaration(rule, /^(?:background|--state-layer-color$)/, (declaration) => !isSharedLayer(declaration)),
+        ),
+      )
+      .map(({ file }) => file),
+  );
+
+  test('hover・active の規則は、面の色を --state-layer-color に --state-layer-hover-color・--state-layer-active-color で渡す(色を部品ごとに書くと、濃さと切り替わる速さがずれるため。class を付けられる要素は、stateLayerControl.ts の stateLayer か stateLayerControl を cx で重ねる)', () => {
+    expect([...handWritten].filter((file) => !HAND_WRITTEN_STATE_SURFACES.has(file))).toEqual([]);
+  });
+
+  test('面を手書きする一覧のファイルは、まだ面を手書きしている(直したら、一覧から消す)', () => {
+    expect([...HAND_WRITTEN_STATE_SURFACES.keys()].filter((file) => !handWritten.has(file))).toEqual([]);
+  });
+
+  /** 規則を直接包む規則。間の @media などは飛ばす */
+  const ownerRule = (rule: Rule) => {
+    let parent = rule.parent;
+    while (parent && parent.type !== 'rule' && parent.type !== 'root') parent = parent.parent;
+
+    return parent;
+  };
+  const isSurface = ({ value }: Declaration) => value !== 'transparent' && value !== 'none';
+  // 押せない要素の hover
+  const HOVER_ONLY_SURFACES = new Map([
+    ['src/ui/styles/base/index.css: &:hover', '表の行。操作でなく、hover は読んでいる行を追うための面'],
+  ]);
+
+  test('hover で面を出す規則は、同じ要素の active の規則で、面を変えるか縮める(hover だけだと、押している間の面が hover のまま変わらず、タッチの画面では押しても何も変わらないため。押せない要素は、理由を付けて HOVER_ONLY_SURFACES に足す)', () => {
+    const hoverOnly = styleTexts.flatMap(({ file, text }) => {
+      // hover と active を別々に解析しない。包む規則が同じかを、同じ木のノードで比べるため
+      const rules = rulesMatching(text, /:(?:hover|active)\b/);
+      const pressed = new Set(
+        rules
+          .filter(
+            (rule) =>
+              rule.selector.includes(':active') &&
+              hasDeclaration(rule, /^(?:background|--state-layer-color$|transform$|scale$)/, isSurface),
+          )
+          .map(ownerRule),
+      );
+
+      return rules
+        .filter(
+          (rule) =>
+            rule.selector.includes(':hover') &&
+            hasDeclaration(rule, /^(?:background|--state-layer-color$)/, isSurface) &&
+            !pressed.has(ownerRule(rule)),
+        )
+        .map((rule) => `${file}: ${rule.selector}`);
+    });
+
+    expect(hoverOnly.filter((rule) => !HOVER_ONLY_SURFACES.has(rule))).toEqual([]);
+    // 一覧に、もう当たらない行を残さない。直した要素の例外が残ると、後から同じ場所に足した hover だけの面を通すため
+    expect([...HOVER_ONLY_SURFACES.keys()].filter((rule) => !hoverOnly.includes(rule))).toEqual([]);
   });
 });
 
@@ -379,20 +487,15 @@ describe('遅延読み込み', () => {
 describe('行数・幅で打ち切る省略', () => {
   const TRUNCATING_FILES = new Map([
     ['src/components/UI/LinkPreview.tsx', '高さが固定で、題名とドメインを 1 行、説明を 1 行に収める'],
-    ['src/ui/styles/tools/index.css', 'line-clamp の mixin を定義する'],
-    ['src/ui/styles/utilities/index.css', 'data-line-clamp 属性のスタイルを定義する'],
   ]);
-  const TRUNCATION = /(?<![\w-])(?:-webkit-)?line-clamp\b|\[data-line-clamp\b|text-overflow\s*:\s*ellipsis\b/;
+  const TRUNCATION = /(?<![\w-])(?:-webkit-)?line-clamp\b|text-overflow\s*:\s*ellipsis\b/;
   const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
 
-  const truncating = new Set([
-    ...styleTexts.filter(({ text }) => TRUNCATION.test(withoutComments(text))).map(({ file }) => file),
-    ...tsxProduct.filter((file) =>
-      nodesOf(file).some((node) => ts.isJsxAttribute(node) && node.name.getText() === 'data-line-clamp'),
-    ),
-  ]);
+  const truncating = new Set(
+    styleTexts.filter(({ text }) => TRUNCATION.test(withoutComments(text))).map(({ file }) => file),
+  );
 
-  test('line-clamp・data-line-clamp・text-overflow: ellipsis を使うのは、許可リストのファイルだけ(一覧とカードのタイトルは全文を出すため)', () => {
+  test('line-clamp・text-overflow: ellipsis を使うのは、許可リストのファイルだけ(一覧のタイトルは全文を出すため)', () => {
     expect([...truncating].filter((file) => !TRUNCATING_FILES.has(file))).toEqual([]);
   });
 
@@ -476,6 +579,15 @@ describe('採らない API と書き方', () => {
     expect(hooks.length).toBeGreaterThan(0);
     expect(lonely).toEqual([]);
   });
+
+  // oxlint の typescript/no-dynamic-delete にしない。`delete obj[key]` しか検出せず、`delete obj.key` と `delete obj['key']` を通すため
+  test('本番コードで delete 演算子を使わない(キーを足し引きする辞書は Map にし、除外はスプレッドの残りで作る)', () => {
+    const files = listFiles(['src', 'build', 'scripts']).filter(
+      (file) => SOURCE_FILE.test(file) && !file.endsWith('.d.ts') && !TEST_OR_STORY.test(file),
+    );
+
+    expect(locate(files, ts.isDeleteExpression)).toEqual([]);
+  });
 });
 
 describe('テストの書き方', () => {
@@ -501,23 +613,53 @@ describe('テストの書き方', () => {
   });
 });
 
+describe('コードコメント', () => {
+  // styled のテンプレートの中の CSS コメントも調べるため、構文木でなく文字列から取り出す
+  // 直前の文字を見るのは、文字列の中の URL と glob（'**/*.ts'）をコメントの始まりと取り違えないため
+  const COMMENTS = [
+    { files: /\.([cm]?[jt]sx?|css|jsonc)$/, comment: /(?<![\w*:'"`/])(?:\/\*[\s\S]*?\*\/|\/\/.*)/g },
+    // uses: の行の版は、固定したハッシュがどの版かを示す注記なので調べない
+    { files: /\.(sh|ya?ml)$/, comment: /(?<!\S)(?<!uses:.*)#.*/g },
+  ];
+  // 引用符で始まる値は、書式の例として許す
+  const DATE = /(?<!["'`\d])20\d{2}[-/年]\d{1,2}(?!\d)/;
+  // WCAG の番号は、達成基準の名前であって依存の版ではない
+  const VERSION = /(?<!WCAG |[\d.])\d+\.\d+\.\d+(?![\d.])/;
+
+  test('コメントに日付と依存の版番号を書かない(書いた時点でしか正しくなく、更新されずに残るため。理由と、その記述が要らなくなる条件を書く)', () => {
+    const found = listFiles().flatMap((file) => {
+      const pattern = COMMENTS.find(({ files }) => files.test(file))?.comment;
+      if (!pattern) return [];
+      const text = readRepoFile(file);
+      return [...text.matchAll(pattern)].flatMap(({ 0: comment, index }) => {
+        const stale = DATE.exec(comment) ?? VERSION.exec(comment);
+        if (!stale) return [];
+        const line = text.slice(0, index + stale.index).split('\n').length;
+        return [`${file}:${line}: ${stale[0]}`];
+      });
+    });
+
+    expect(found).toEqual([]);
+  });
+});
+
+const workflows = listFiles(['.github/workflows']).filter((file) => /\.ya?ml$/.test(file));
+
 // continue-on-error を置くのは vrt.yml の Run Playwright VRT の 1 か所だけ。PR では差分があっても、差分の収集・artifact の upload・PR へのコメントを続けるため。
 // 一致する行ごとに 1 件を数えるので、vrt.yml の 2 か所目もほかのファイルの 1 か所目も失敗する
 test('continue-on-error は vrt.yml の 1 か所にだけ置く(失敗した検査を成功として通さないため)', () => {
-  const found = listFiles(['.github/workflows'])
-    .filter((file) => /\.ya?ml$/.test(file))
-    .flatMap((file) =>
-      readRepoFile(file)
-        .split('\n')
-        .filter((line) => /^\s*continue-on-error:/.test(line))
-        .map(() => file),
-    );
+  const found = workflows.flatMap((file) =>
+    readRepoFile(file)
+      .split('\n')
+      .filter((line) => /^\s*continue-on-error:/.test(line))
+      .map(() => file),
+  );
 
   expect(found).toEqual(['.github/workflows/vrt.yml']);
 });
 
 test('workflow の起動に pull_request_target を使わない(GitHub が公開リポジトリで既定で禁止していて、起動に失敗するため。pull_request を使い、Dependabot の PR で要る secrets は Dependabot の secrets にも登録する)', () => {
-  const found = listFiles(['.github/workflows']).filter((file) =>
+  const found = workflows.filter((file) =>
     readRepoFile(file)
       .split('\n')
       .some((line) => /^[^#]*\bpull_request_target\b/.test(line)),
@@ -527,9 +669,7 @@ test('workflow の起動に pull_request_target を使わない(GitHub が公開
 });
 
 test('workflow は、最上位に permissions を書く(書かないと GITHUB_TOKEN がリポジトリの既定の書き込み権限を持つため。使う権限だけを書き、write-all にしない)', () => {
-  const missing = listFiles(['.github/workflows'])
-    .filter((file) => /\.ya?ml$/.test(file))
-    .filter((file) => !/^permissions:(?!\s*write-all)/m.test(readRepoFile(file)));
+  const missing = workflows.filter((file) => !/^permissions:(?!\s*write-all)/m.test(readRepoFile(file)));
 
   expect(missing).toEqual([]);
 });
@@ -569,8 +709,7 @@ test('wrangler の preview 環境は本番のルートを持たず、本番と�
 
 // --env を省いた deploy は最上位の routes を使う。プレビューで省くと、PR の Worker が b.0218.jp を奪う
 test('workflow の wrangler deploy は、本番が最上位の環境、プレビューが preview 環境を指定する', () => {
-  const found = listFiles(['.github/workflows'])
-    .filter((file) => /\.ya?ml$/.test(file))
+  const found = workflows
     .flatMap((file) =>
       readRepoFile(file)
         .split('\n')

@@ -61,11 +61,12 @@ const TooltipContent = styled.span`
   left: 50%;
   z-index: var(--z-index-base);
   padding: var(--spacing-75) var(--spacing-100);
-  font-size: var(--font-sizes-xs);
+  font-size: var(--font-sizes-sm);
   line-height: var(--line-heights-md);
   color: var(--colors-dark-foregrounds);
   white-space: nowrap;
   user-select: none;
+  outline: var(--floating-surface-outline);
   background-color: var(--colors-dark-backgrounds);
   border-radius: var(--radii-sm);
   transform: translate(-50%, 0%);

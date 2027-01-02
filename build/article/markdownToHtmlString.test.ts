@@ -156,6 +156,15 @@ describe('createMarkdownToPostHtmlString', () => {
     expect(html).toContain('クリック');
   });
 
+  it('Twitter の埋め込みが含まれる場合、blockquote の class は twitter-tweet だけを残した HTML を返す', async () => {
+    const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
+    const html = await markdownToHtml(
+      '<blockquote class="twitter-tweet other" data-lang="ja"><p lang="ja" dir="ltr">本文</p></blockquote>',
+    );
+
+    expect(html).toBe('<blockquote class="twitter-tweet" data-lang="ja"><p lang="ja" dir="ltr">本文</p></blockquote>');
+  });
+
   it('コードブロックが含まれる場合、Shiki でハイライトした HTML を返す', async () => {
     const markdownToHtml = createMarkdownToPostHtmlString({ sharedCache: new Map() });
     const html = await markdownToHtml('```js\nconst x = 1;\n```');

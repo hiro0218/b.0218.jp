@@ -69,9 +69,5 @@ test-results-e2e/
 ## Vitest
 .vitest/
 
-## knip
-knip-report.json
-.knip-cache/
-
 # next-agents-md
 .next-docs/

@@ -4,4 +4,4 @@ import { readStorage, writeStorage } from '@/lib/browser/storage';
 
 export const getLocalStorage = (key: string): unknown => readStorage(() => localStorage, key);
 
-export const setLocalStorage = <T>(key: string, value: T): boolean => writeStorage(() => localStorage, key, value);
+export const setLocalStorage = <T>(key: string, value: T): void => writeStorage(() => localStorage, key, value);

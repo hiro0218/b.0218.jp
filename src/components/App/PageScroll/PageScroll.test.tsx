@@ -64,24 +64,16 @@ test('キーボードでボタンにフォーカスした場合、待たずに�
   expect(screen.getByRole('tooltip', { hidden: true }).textContent).toBe('ページトップへ');
 });
 
-test('動きを減らす設定の場合、ボタンを押すと先頭へ即座に移動する', () => {
-  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true } as MediaQueryList));
+test.each([
+  ['設定の', '即座に', true, 'instant'],
+  ['設定でない', 'なめらかに', false, 'smooth'],
+])('動きを減らす%s場合、ボタンを押すと先頭へ%s移動する', (_label, _speed, matches, behavior) => {
+  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches } as MediaQueryList));
   const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   render(<PageScroll />);
 
   fireEvent.click(screen.getByRole('button', { hidden: true, name: 'ページトップへ' }));
 
   expect(scrollToSpy).toHaveBeenCalledOnce();
-  expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
-});
-
-test('動きを減らす設定でない場合、ボタンを押すと先頭へなめらかに移動する', () => {
-  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false } as MediaQueryList));
-  const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  render(<PageScroll />);
-
-  fireEvent.click(screen.getByRole('button', { hidden: true, name: 'ページトップへ' }));
-
-  expect(scrollToSpy).toHaveBeenCalledOnce();
-  expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+  expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior });
 });
