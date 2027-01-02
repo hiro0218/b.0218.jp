@@ -47,7 +47,7 @@ const Header = styled.header`
   will-change: transform, opacity;
 
   @media (prefers-reduced-motion: reduce) {
-    transition: opacity 0.01s;
+    transition: opacity var(--transition-slow);
   }
 
   /* 帯は塗らない。塗ると、先頭では body の斜めの帯が隠れる。スクロールで戻して本文の上に重なったときは、本文が隠れる。
@@ -67,6 +67,13 @@ const Header = styled.header`
     &[data-is-hide='true']:not(:has(:focus-visible)) {
       opacity: 0;
       transform: translateY(-100%);
+
+      /* 動きを減らす設定では、薄れ終えてから画面の外へ移す。先に移すと、薄れる様子が見えず、突然消えるため */
+      @media (prefers-reduced-motion: reduce) {
+        transition:
+          opacity var(--transition-slow),
+          transform 0s var(--durations-slow);
+      }
     }
   }
 `;

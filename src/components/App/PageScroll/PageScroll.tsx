@@ -54,16 +54,13 @@ const Root = styled.div`
   z-index: var(--z-index-base);
   visibility: hidden;
   opacity: 0;
+  transition:
+    opacity var(--transition-slow),
+    visibility var(--transition-slow);
 
   &[data-is-shown='true'] {
     visibility: visible;
     opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      opacity var(--transition-slow),
-      visibility var(--transition-slow);
   }
 `;
 

@@ -38,14 +38,6 @@ const dialogStyle = css`
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-
-    &::backdrop {
-      transition: none;
-    }
-  }
-
   &[open] {
     display: grid;
     place-items: center;

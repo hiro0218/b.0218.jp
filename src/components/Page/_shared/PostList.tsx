@@ -90,10 +90,6 @@ const Item = styled.li`
     opacity var(--transition-fast),
     var(--state-layer-transition);
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: var(--state-layer-transition);
-  }
-
   &:has(a[data-item-link]:focus-visible) {
     outline: var(--border-widths-medium) solid var(--colors-focus-ring);
     outline-offset: var(--border-widths-medium);

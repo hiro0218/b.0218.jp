@@ -43,10 +43,6 @@ const zoomIndicatorStyle = css`
   border-radius: var(--radii-full);
   opacity: 0;
   transition: opacity var(--transition-slow);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: opacity 0.01s;
-  }
 `;
 
 const zoomIconStyle = css`
