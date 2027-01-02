@@ -23,21 +23,12 @@ const Root = styled.span`
   position: relative;
   display: inline-grid;
 
-  &[data-active-icon='primary'] > [data-icon='primary'],
-  &[data-active-icon='secondary'] > [data-icon='secondary'] {
-    opacity: 1;
-    transform: scale(1);
-  }
-
   &[data-active-icon='primary'] > [data-icon='secondary'],
   &[data-active-icon='secondary'] > [data-icon='primary'] {
     opacity: 0;
-    transform: scale(0.25);
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    > [data-icon] {
-      transition: none !important;
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(0.25);
     }
   }
 `;
@@ -47,6 +38,10 @@ const IconSlot = styled.span`
   grid-area: 1 / 1;
   place-items: center;
   transition:
-    opacity var(--durations-slow) ease-in-out,
-    transform var(--durations-slow) ease-in-out;
+    opacity var(--transition-slow),
+    transform var(--transition-slow);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--transition-slow);
+  }
 `;

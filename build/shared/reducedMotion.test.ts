@@ -48,14 +48,6 @@ const UNDECIDED = new Map([
   ],
 ]);
 
-// 同じファイルの別の selector が、reduce で !important を付けて止めるもの。selector が別の要素を指す形なので、selector の並びでは対を結べない
-const PAIRED_BY_IMPORTANT = new Map([
-  [
-    'src/components/UI/IconSwap.tsx: transition: opacity var(--durations-slow) ease-in-out, transform var(--durations-slow) ease-in-out',
-    'Root の `> [data-icon]` が IconSlot を指して止める',
-  ],
-]);
-
 const files = listFiles(['src']).filter((file) => /\.(css|ts|tsx)$/.test(file) && !TEST_OR_STORY.test(file));
 
 type StyleRoot = { root: Root; firstLine: number };
@@ -214,10 +206,9 @@ function covers(stopper: string[][], motion: string[][]): boolean {
   );
 }
 
-function findUnpaired(): { key: string; line: number; importantStopperInFile: boolean }[] {
-  return [...roots].flatMap(([file, fileRoots]) => {
-    const importantStoppers = new Set<Family>();
-    const unpaired = fileRoots.flatMap(({ root, firstLine }) => {
+function findUnpaired(): { key: string; line: number }[] {
+  return [...roots].flatMap(([file, fileRoots]) =>
+    fileRoots.flatMap(({ root, firstLine }) => {
       const stoppers: { family: Family; path: string[][] }[] = [];
       const motions: { decl: Declaration; family: Family }[] = [];
       root.walkDecls((decl) => {
@@ -228,7 +219,6 @@ function findUnpaired(): { key: string; line: number; importantStopperInFile: bo
         if (media.some((atRule) => REDUCE.test(atRule.params))) {
           if (!stopsMotion(decl)) return;
           stoppers.push({ family, path: selectorPath(decl) });
-          if (decl.important) importantStoppers.add(family);
           return;
         }
         if (makesMotion(decl)) motions.push({ decl, family });
@@ -238,34 +228,22 @@ function findUnpaired(): { key: string; line: number; importantStopperInFile: bo
           const path = selectorPath(decl);
           return !stoppers.some((stopper) => stopper.family === family && covers(stopper.path, path));
         })
-        .map(({ decl, family }) => ({
-          family,
+        .map(({ decl }) => ({
           key: `${file}: ${decl.prop}: ${decl.value.replace(/\s+/g, ' ')}`,
           line: firstLine + (decl.source?.start?.line ?? 1) - 1,
         }));
-    });
-    // importantStopperInFile は内側で決めない。ファイルのすべてのテンプレートを歩き終えるまで、importantStoppers が決まらないため
-    return unpaired.map(({ family, ...entry }) => ({
-      ...entry,
-      importantStopperInFile: importantStoppers.has(family),
-    }));
-  });
+    }),
+  );
 }
 
 const unpairedMotions = findUnpaired();
 
 test('位置・大きさ・形を変える transition と animation は、prefers-reduced-motion で止める対を持つ', () => {
   const violations = unpairedMotions
-    .filter(({ key }) => !UNDECIDED.has(key) && !PAIRED_BY_IMPORTANT.has(key))
+    .filter(({ key }) => !UNDECIDED.has(key))
     .map(({ key, line }) => `${key} (${line} 行)`);
 
   expect(violations).toEqual([]);
-});
-
-test('!important で止めるとした動きは、同じファイルに reduce の !important の対を持つ', () => {
-  const unpaired = new Map(unpairedMotions.map((entry) => [entry.key, entry]));
-
-  expect([...PAIRED_BY_IMPORTANT.keys()].filter((key) => !unpaired.get(key)?.importantStopperInFile)).toEqual([]);
 });
 
 test('許可リストは、対を持たない動きだけを持つ', () => {
