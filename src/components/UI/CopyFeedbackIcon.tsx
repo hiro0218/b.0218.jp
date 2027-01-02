@@ -1,7 +1,7 @@
 import { CheckIcon } from '@phosphor-icons/react/dist/ssr/Check';
 import { ProhibitIcon } from '@phosphor-icons/react/dist/ssr/Prohibit';
 import { XIcon } from '@phosphor-icons/react/dist/ssr/X';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { IconSwap } from '@/components/UI/IconSwap';
 import { type ClipboardCopyState, isCopyResultState } from '@/hooks/useClipboardCopy';
 import { ICON_SIZE_SM } from '@/ui/iconSizes';
@@ -13,10 +13,9 @@ type CopyFeedbackIconProps = {
   idleIcon: ReactNode;
 };
 
-// idle / copying の結果アイコンを、成功と別の絵にしない。成功と違う絵が隠れていると、成功へ切り替わるとき、絵は変わって見えるため
-const RESULT_ICONS: Record<ClipboardCopyState, typeof CheckIcon> = {
-  idle: CheckIcon,
-  copying: CheckIcon,
+type CopyResultState = Exclude<ClipboardCopyState, 'idle' | 'copying'>;
+
+const RESULT_ICONS: Record<CopyResultState, typeof CheckIcon> = {
   copied: CheckIcon,
   failed: XIcon,
   unsupported: ProhibitIcon,
@@ -26,7 +25,10 @@ const RESULT_ICONS: Record<ClipboardCopyState, typeof CheckIcon> = {
  * @summary コピー操作の状態を示すアイコン。idle のアイコンから、成功・失敗・未対応のアイコンへ切り替え、状態の色を付ける。
  */
 export function CopyFeedbackIcon({ state, idleIcon }: CopyFeedbackIconProps) {
-  const ResultIcon = RESULT_ICONS[state];
+  // idle に戻った時点で、結果のアイコンを決め打ちの絵にしない。薄れて消えるまで見えているので、失敗の × が成功の ✓ に変わって見えるため
+  const [lastResult, setLastResult] = useState<CopyResultState>('copied');
+  if (isCopyResultState(state) && state !== lastResult) setLastResult(state);
+  const ResultIcon = RESULT_ICONS[lastResult];
 
   return (
     <Root data-state={state}>

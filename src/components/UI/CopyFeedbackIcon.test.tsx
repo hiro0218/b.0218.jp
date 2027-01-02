@@ -38,6 +38,22 @@ describe('CopyFeedbackIcon', () => {
     expect(new Set(resultIcons).size).toBe(3);
   });
 
+  // idle に戻ったあとも、結果のアイコンは薄れて消えるまで見えている
+  it.each(['copied', 'failed'] as const)(
+    '%s から idle に戻った場合、消えていく結果のアイコンを別の絵に変えない',
+    (state) => {
+      const idleIcon = <svg data-testid="idle-icon" />;
+      const { container, rerender } = render(<CopyFeedbackIcon idleIcon={idleIcon} state={state} />);
+      const resultIcon = container.querySelector('[data-icon="secondary"]')?.innerHTML;
+
+      rerender(<CopyFeedbackIcon idleIcon={idleIcon} state="idle" />);
+
+      expect(resultIcon).toBeTruthy();
+      expect(container.querySelector('[data-active-icon]')?.getAttribute('data-active-icon')).toBe('primary');
+      expect(container.querySelector('[data-icon="secondary"]')?.innerHTML).toBe(resultIcon);
+    },
+  );
+
   it('状態を data-state に付ける（色の切り替えに使う）', () => {
     const container = renderIcon('failed');
 
