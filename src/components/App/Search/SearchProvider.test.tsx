@@ -13,14 +13,21 @@ vi.mock('./engineLoader', () => ({
 
 type StubProps = {
   isClosing: boolean;
+  isInstant: boolean;
   popularPosts: unknown[];
   onRequestCloseAction: () => void;
   onClosedAction: () => void;
 };
 
-function StubSearchDialog({ isClosing, popularPosts, onRequestCloseAction, onClosedAction }: StubProps) {
+function StubSearchDialog({ isClosing, isInstant, popularPosts, onRequestCloseAction, onClosedAction }: StubProps) {
   return (
-    <div aria-label="記事検索" data-closing={String(isClosing)} data-popular-count={popularPosts.length} role="dialog">
+    <div
+      aria-label="記事検索"
+      data-closing={String(isClosing)}
+      data-instant={String(isInstant)}
+      data-popular-count={popularPosts.length}
+      role="dialog"
+    >
       <button onClick={onRequestCloseAction} type="button">
         閉じる要求
       </button>
@@ -103,6 +110,18 @@ test('ボタンの aria-keyshortcuts が示す / キーでも開く', async () =
 
   expect(wasNotPrevented).toBe(false);
   expect(getDialog()).toBeDefined();
+});
+
+test('ショートカットで開いた場合だけ、検索ダイアログに動かさない指定を渡す', async () => {
+  renderProvider();
+
+  await openDialog();
+  expect(getDialog().getAttribute('data-instant')).toBe('false');
+
+  fireEvent.click(screen.getByRole('button', { name: '閉じる要求' }));
+  fireEvent.keyDown(document.body, { key: '/' });
+  await settleDialogImport();
+  expect(getDialog().getAttribute('data-instant')).toBe('true');
 });
 
 test('Ctrl+K でも開く', async () => {

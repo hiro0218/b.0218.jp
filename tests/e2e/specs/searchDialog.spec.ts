@@ -210,6 +210,45 @@ test('開く途中に Esc で閉じた場合、開き切った姿へ跳ばずに
   await expect(page.getByRole('dialog', { name: SEARCH_DIALOG_NAME })).toBeHidden();
 });
 
+// 開いた直後の濃さは、Playwright から読むと遅れて開き切ったあとの値になるため、ページの中で毎フレーム読む
+for (const { operation, isInstant, operate } of [
+  {
+    operation: '/ キー',
+    isInstant: true,
+    operate: (page: Page) => openSearchDialogWith(page, () => page.keyboard.press('/')),
+  },
+  { operation: '検索ボタン', isInstant: false, operate: openSearchDialogByTrigger },
+]) {
+  test(`${operation}で開いた場合、検索ダイアログと背景を${isInstant ? '即座に出す' : '薄い姿から出す'}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const sampling = page.locator('body').evaluate(
+      (body) =>
+        new Promise<number[][]>((resolve) => {
+          const samples: number[][] = [];
+          const sample = () => {
+            const dialog = [...body.children].find((child) => child instanceof HTMLDialogElement);
+            if (dialog?.open) {
+              samples.push([undefined, '::backdrop'].map((pseudo) => Number(getComputedStyle(dialog, pseudo).opacity)));
+            }
+            if (samples.length >= 15) resolve(samples);
+            else requestAnimationFrame(sample);
+          };
+          requestAnimationFrame(sample);
+        }),
+    );
+
+    await operate(page);
+    const samples = await sampling;
+
+    for (const part of [0, 1]) {
+      expect(Math.min(...samples.map((opacities) => opacities[part])) === 1).toBe(isInstant);
+    }
+  });
+}
+
 // locator.click で押さない。押せるようになるまで待つため、閉じ終えてから押した場合と見分けられない
 test('閉じる途中に検索ボタンを押した場合、押下は背景に吸われず、検索ダイアログを開き直す', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });

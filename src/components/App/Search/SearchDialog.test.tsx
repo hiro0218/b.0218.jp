@@ -75,6 +75,7 @@ function renderDialog(props: Partial<ComponentProps<typeof SearchDialog>> = {}) 
   render(
     <SearchDialog
       isClosing={false}
+      isInstant={false}
       onClosedAction={onClosedAction}
       onRequestCloseAction={onRequestCloseAction}
       popularPosts={[{ slug: 'popular-1', title: '人気の記事' }]}
@@ -1059,6 +1060,7 @@ function createDialogElement({
   return (
     <SearchDialog
       isClosing={isClosing}
+      isInstant={false}
       onClosedAction={onClosedAction}
       onRequestCloseAction={onRequestCloseAction}
       popularPosts={[{ slug: 'popular-1', title: '人気の記事' }]}

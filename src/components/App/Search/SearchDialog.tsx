@@ -22,6 +22,8 @@ type Props = {
   popularPosts: PopularPost[];
   /** 閉じる途中。dialog はすぐに閉じ、閉じる遷移が終わるまで描画したままにする。false に戻すと、同じ dialog を開き直す */
   isClosing: boolean;
+  /** 開閉を動かさず、即座に切り替える。ショートカットで開いたときに渡す */
+  isInstant: boolean;
   /** 閉じる操作（Esc・戻る・背景・閉じるボタン・記事を開く）の要求。閉じる途中への移行は呼び出し側が行う */
   onRequestCloseAction: () => void;
   /** 閉じる遷移が終わったとき。呼び出し側がこのダイアログを外す */
@@ -36,7 +38,7 @@ function useSettledMessage(message: string, isSettled: boolean): string {
   return settledMessage;
 }
 
-export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, onClosedAction }: Props) {
+export function SearchDialog({ popularPosts, isClosing, isInstant, onRequestCloseAction, onClosedAction }: Props) {
   const id = useId();
   const labelledId = `${id}-labelled`;
   const describedId = `${id}-described`;
@@ -124,6 +126,7 @@ export function SearchDialog({ popularPosts, isClosing, onRequestCloseAction, on
     <FocusScope contain={!isClosing} restoreFocus>
       <Dialog
         {...dialogProps}
+        data-instant={isInstant}
         onCancel={handleCancel}
         onClick={handleBackdropClick}
         // 閉じ終えを直接知らせない。cancel を止められないとき（連続した Esc など）も、ほかの閉じ方と同じく閉じる遷移を見せてから外す
@@ -254,17 +257,23 @@ const Dialog = styled.dialog`
     cursor: pointer;
     background-color: var(--colors-overlay-backgrounds);
     opacity: 0;
-    transition: opacity var(--transition-normal);
+    transition: opacity var(--search-dialog-transition);
   }
 
   &[open]::backdrop {
     pointer-events: auto;
     opacity: 1;
-    transition: opacity var(--transition-slow);
 
     @starting-style {
       opacity: 0;
     }
+  }
+
+  /* ショートカットで開いたときは動かさない。キーボードの操作の結果を遅らせるため。
+     [open] の並びを省かない。上の &[open] と詳細度が並び、どちらが勝つかが CSS の出力順で決まるため */
+  &[data-instant='true'],
+  &[open][data-instant='true'] {
+    --search-dialog-transition: 0s;
   }
 `;
 

@@ -42,17 +42,19 @@ type SearchProviderProps = {
  */
 export function SearchProvider({ popularPosts, children }: SearchProviderProps) {
   const [status, setStatus] = useState<Status>('closed');
+  const [isInstant, setIsInstant] = useState(false);
   const [LoadedDialog, setLoadedDialog] = useState<typeof SearchDialog | null>(null);
   const pathname = usePathname();
   const previousPathname = useRef(pathname);
 
   // React.lazy と Suspense を使わない。fallback を一度出すと、先読み済みでも React の throttle（FALLBACK_THROTTLE_MS = 300）で表示が約 300 ms 遅れる。
   // 開いてから読み込む順にしない。失敗すると開いた状態が残り、/ キーも「開いている」と判定されて再試行できない
-  const open = () => {
+  const open = (options: { isInstant: boolean }) => {
     prefetch();
     importSearchDialog()
       .then((loaded) => {
         setLoadedDialog(() => loaded.SearchDialog);
+        setIsInstant(options.isInstant);
         setStatus('open');
       })
       .catch((error) => console.error('Failed to load SearchDialog:', error));
@@ -74,7 +76,7 @@ export function SearchProvider({ popularPosts, children }: SearchProviderProps) 
     if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea'))) return;
 
     event.preventDefault();
-    open();
+    open({ isInstant: true });
   });
 
   useEffect(() => {
@@ -83,11 +85,12 @@ export function SearchProvider({ popularPosts, children }: SearchProviderProps) 
   }, []);
 
   return (
-    <SearchOpenerContext value={{ open, prefetch }}>
+    <SearchOpenerContext value={{ open: () => open({ isInstant: false }), prefetch }}>
       {children}
       {LoadedDialog && status !== 'closed' ? (
         <LoadedDialog
           isClosing={status === 'closing'}
+          isInstant={isInstant}
           onClosedAction={() => setStatus(toClosed)}
           onRequestCloseAction={() => setStatus(toClosing)}
           popularPosts={popularPosts}
